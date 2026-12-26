@@ -36,6 +36,7 @@ const name = (c) => `${c.tool}${c.args.action ? ` ${c.args.action}` : ''}`;
 
 test('every tool that deletes something has a case here', () => {
   const elsewhere = ['edit_funnel',            // funnel-writes.test.mjs
+    'import_csv',                              // import-tools.test.mjs: it takes away only its own file that HighLevel refused
     'edit_workflow', 'restore_workflow_version', // the triggers of a workflow: read as one list with the workflow
     'set_course_access'];                      // stop-tools.test.mjs: the member's own access is read
   const deletes = TOOLS.filter((t) => (t.capabilities ?? []).some((c) => c.method === 'DELETE')).map((t) => t.name);

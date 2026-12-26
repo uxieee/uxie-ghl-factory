@@ -16,6 +16,8 @@ import { makeBrandKitTools } from '../core/brand-kit-tools.mjs';
 import { makeEmailTemplateTools } from '../core/email-template-tools.mjs';
 import { makeStoreTools } from '../core/store-tools.mjs';
 import { makeImportTools } from '../core/import-tools.mjs';
+import { makeMediaUploadTools } from '../core/media-upload.mjs';
+import { makePlaceFileTools } from '../core/place-files.mjs';
 import { makeBlogTools } from '../core/blog-tools.mjs';
 import { makePlatformTools } from '../core/platform-tools.mjs';
 import { makeMarketplaceTools } from '../core/marketplace-tools.mjs';
@@ -25,7 +27,7 @@ import { makeWebhookTestTools } from '../core/webhook-test-tools.mjs';
 
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..', 'core');
 // Tools defined in tools.mjs itself, outside the three seams. Adding or removing one of these changes this number.
-const BASE_TOOL_COUNT = 112;
+const BASE_TOOL_COUNT = 113;
 const deps = { describe: () => ({}), schema: () => ({}), guard: () => {} };
 const SEAMS = [
   ['makeW6cTools', 'workflow-w6c-tools.mjs', makeW6cTools],
@@ -36,6 +38,8 @@ const SEAMS = [
   ['makeEmailTemplateTools', 'email-template-tools.mjs', makeEmailTemplateTools],
   ['makeStoreTools', 'store-tools.mjs', makeStoreTools],
   ['makeImportTools', 'import-tools.mjs', makeImportTools],
+  ['makeMediaUploadTools', 'media-upload.mjs', makeMediaUploadTools],
+  ['makePlaceFileTools', 'place-files.mjs', makePlaceFileTools],
   ['makeBlogTools', 'blog-tools.mjs', makeBlogTools],
   ['makePlatformTools', 'platform-tools.mjs', makePlatformTools],
   ['makeMarketplaceTools', 'marketplace-tools.mjs', makeMarketplaceTools],
@@ -44,7 +48,7 @@ const SEAMS = [
   ['makeWebhookTestTools', 'webhook-test-tools.mjs', makeWebhookTestTools],
 ];
 
-test('TOOLS is the 111 base tools plus whatever the seams return', () => {
+test('TOOLS is the 113 base tools plus whatever the seams return', () => {
   const seamTotal = SEAMS.reduce((n, [, , make]) => n + make(deps).length, 0);
   assert.equal(TOOLS.length, BASE_TOOL_COUNT + seamTotal);
 });

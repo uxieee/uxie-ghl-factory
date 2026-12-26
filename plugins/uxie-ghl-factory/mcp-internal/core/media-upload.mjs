@@ -57,7 +57,7 @@ const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|pa
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
 /** The bytes of the file, its name and its kind, or why it does not go out. */
-export function fileOf({ filePath, text, name }) {
+export function fileOf({ filePath, text, name }, kinds = FILE_KINDS) {
   if ((filePath === undefined) === (text === undefined)) return bad('pass filePath (a file on this computer) or text (what the file shall hold), one of the two');
   let bytes, called = name, from = null;
   if (filePath !== undefined) {
@@ -75,9 +75,9 @@ export function fileOf({ filePath, text, name }) {
     } catch (x) { return bad(`filePath could not be read: ${x.code ?? 'error'}`, 'Pass the path of a file on this computer.'); }
   } else { if (called === undefined) return bad('a text needs a name with its ending, for example "notes.md"'); bytes = Buffer.from(text, 'utf8'); }
   if (typeof called !== 'string' || !called.trim() || called.length > 200 || /[/\\\p{Cc}]/u.test(called)) return bad('name must be a plain file name of at most 200 letters');
-  const end = extname(called).slice(1).toLowerCase(), kind = Object.hasOwn(FILE_KINDS, end) ? FILE_KINDS[end] : null;
-  if (!kind) return bad(`the name ends with "${end.slice(0, 12)}"; this tool takes ${Object.keys(FILE_KINDS).join(', ')}`, 'Give the name with one of these endings, for example "logo.png".');
-  if (from && extname(from).slice(1).toLowerCase() !== end && FILE_KINDS[extname(from).slice(1).toLowerCase()]?.[0] !== kind[0]) return bad('the ending of name is another one than that of the file');
+  const end = extname(called).slice(1).toLowerCase(), kind = Object.hasOwn(kinds, end) ? kinds[end] : null;
+  if (!kind) return bad(`the name ends with "${end.slice(0, 12)}"; this ${kinds === FILE_KINDS ? 'tool' : 'place'} takes ${Object.keys(kinds).join(', ')}`, 'Give the name with one of these endings, for example "logo.png".');
+  if (from && extname(from).slice(1).toLowerCase() !== end && kinds[extname(from).slice(1).toLowerCase()]?.[0] !== kind[0]) return bad('the ending of name is another one than that of the file');
   if (!bytes.length) return bad('the file is empty');
   if (kind[1] === true) {
     let said; try { said = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return bad(`the file is no text in UTF-8, and its name says ${end}`); }

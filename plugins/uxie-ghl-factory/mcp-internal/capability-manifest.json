@@ -3756,6 +3756,60 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/affiliate-manager/{locationId}/affiliates/upload",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/affiliate-manager/{locationId}/affiliates/import/step-1",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/affiliate-manager/{locationId}/affiliates/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/affiliate-manager/{locationId}/affiliates",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/reputation/reviews/manual/csv-upload/initiate",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/reputation/reviews/manual/csv-upload/complete",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/reputation/reviews/manual/csv-upload/cancel",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/reputation/reviews/manual/csv-upload/sessions/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/reputation/reviews/manual/csv-upload/sessions/{id}/failed-records",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "upload_media_file",
     "method": "POST",
     "path": "/medias/files/",
@@ -3844,6 +3898,30 @@
     "method": "PUT",
     "path": "/objects/{key}/records/{id}",
     "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/restaurants/menus/items/{id}/photo",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/restaurants/menus/items/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/brand-boards/custom-fonts/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/brand-boards/custom-fonts/{locationId}",
+    "origin": "https://services.leadconnectorhq.com"
   },
   {
     "tool": "list_blogs",

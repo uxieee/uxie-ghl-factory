@@ -109,3 +109,33 @@ test('blog posts: a row that HighLevel did not read, a refused step or no id mak
   assert.equal((await posts({ confirm: true }, press({ refuse: /trigger/ }))).ok, false); assert.equal((await posts({ confirm: true }, press({ end: 'failed' }))).ok, false); const slow = await posts({ confirm: true }, press({ end: 'in-progress' })); assert.deepEqual([slow.data.finished, slow.data.imported], [false, null]);
 });
 test('blog posts: blogId belongs to blog posts, and only to them', async () => { for (const [args, gw] of [[{ kind: 'blog_posts', csv: POSTS }, press()], [{ blogId: 'FAKEBLOG1' }, fake()]]) { const r = await run({ ...args, confirm: true }, gw); assert.equal(r.ok, false); assert.match(r.detail, /blogId/); assert.equal(gw.calls.length, 0); } });
+
+// ── partners and reviews of the business (import-more.mjs) ──
+const PARTNERS = 'First Name,Last Name,Email\nAna,Reyes,ana@example.com\nLeo,Cruz,leo@example.com', REVIEWS = 'name,comment,rating,date\nAna,"Good bread, warm",5,2026-01-02\nLeo,Fine,4,';
+const said = (json, status = 200) => ({ ok: status < 300, status, json });
+const partnerWorld = ({ lost = false, noMail = false, noPlace = false } = {}) => { const calls = [], gw = { calls, call: async (method, path, body) => {
+  calls.push({ method, path, body }); if (path.endsWith('/upload')) return said(noPlace ? {} : { filePath: 'imports/p.csv', name: 'partners.csv' }, 201);
+  if (path.endsWith('/step-1')) return said({ headers: [{ fileColumn: 'First Name', column: 'first_name' }, { fileColumn: 'Last Name', column: 'last_name' }, { fileColumn: 'Email', column: noMail ? '' : 'email' }], properties: [] }, 201);
+  if (path.endsWith('/import')) return said({ ok: true }, 201); const q = new URL(`https://x.test${path}`).searchParams.get('query'); return said({ affiliates: lost ? [{ email: 'another@example.com' }] : [{ email: q.toUpperCase() }] });
+} }; return gw; };
+const reviewWorld = ({ state = 'completed', stats = { totalRows: 2, successfulRows: 2, failedRows: 0, skippedRows: 0 }, store = 200, place = 'https://storage.googleapis.com/b/reviews.csv?sig=x' } = {}) => { const calls = [], gw = { calls, call: async (method, path, body, o) => {
+  calls.push({ method, path, body, o }); if (path.endsWith('/initiate')) return said({ data: { uploadUrl: place, uploadSessionId: 'FAKESESSION1' } }, 201); if (method === 'PUT') return said(null, store);
+  if (path.includes('/failed-records')) return said({ data: [{ errorMessage: 'rating is missing' }] }); if (path.includes('/sessions/')) return said({ data: { status: state, stats } }); return said({ data: {} }, 201);
+} }; return gw; };
+test('partners: a look first, then the file, the columns that HighLevel proposes, the import, and a read of the list for each address', async () => {
+  const none = partnerWorld(), look = await run({ kind: 'partners', csv: PARTNERS }, none); assert.equal(look.data.preview, true); assert.equal(look.data.partners, 2); assert.match(look.data.whatHappens, /contact/); assert.equal(none.calls.length, 0);
+  const gw = partnerWorld(), r = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, gw); assert.deepEqual([r.data.imported, r.data.finished, r.data.partnersInTheList], [true, true, 2]); const go = gw.calls.find((c) => c.path.endsWith('/affiliates/import')).body;
+  assert.deepEqual([go.filePath, go.keyMap, go.conflictOption, go.updatedEmptyField], ['imports/p.csv', { 'First Name': 'first_name', 'Last Name': 'last_name', Email: 'email' }, 'BOTH', true]); assert.equal(await gw.calls[0].body.get('file').text(), PARTNERS);
+  const late = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, partnerWorld({ lost: true })); assert.deepEqual([late.ok, late.data.imported, late.data.partnersInTheList], [true, null, 0]);
+  for (const how of [{ noMail: true }, { noPlace: true }]) { const w = partnerWorld(how), a = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, w); assert.equal(a.ok, false); assert.ok(!w.calls.some((c) => c.path.endsWith('/affiliates/import')), JSON.stringify(how)); }
+});
+test('partners and reviews: a row that says nothing useful stops the file before anything goes out', async () => {
+  for (const [kind, csv, word] of [['partners', 'First Name,Email\nAna,ana', /row 2/], ['partners', 'First Name,Email\nAna,a@example.com\nLeo,A@example.com', /row 3/], ['partners', 'First Name,Phone Number\nAna,1', /Email/], ['reviews', 'name,rating\nAna,6', /row 2/], ['reviews', 'name,rating\n ,5', /no name/], ['reviews', 'name,rating,date\nAna,5,2099-01-01', /date/], ['reviews', 'name,rating,date\nAna,5,01/02/2026', /date/], ['reviews', 'name,comment\nAna,x', /rating/]]) { const gw = partnerWorld(), r = await run({ kind, csv, confirm: true }, gw); assert.equal(r.ok, false, csv); assert.match(r.detail ?? JSON.stringify(r), word); assert.equal(gw.calls.length, 0); }
+  for (const more of [{ storeId: STORE }, { blogId: 'B1' }, { dateFormat: 'YYYY-MM-DD' }]) assert.equal((await run({ kind: 'reviews', csv: REVIEWS, ...more }, reviewWorld())).ok, false);
+});
+test('reviews: the bytes go to the store without a login, and only a clean end is a success', async () => {
+  const gw = reviewWorld(), r = await run({ kind: 'reviews', csv: REVIEWS, confirm: true }, gw); assert.deepEqual([r.data.imported, r.data.finished, r.data.came, r.data.uploadId], [true, true, 2, 'FAKESESSION1'], JSON.stringify(r));
+  const put = gw.calls.find((c) => c.method === 'PUT'); assert.equal(put.body.toString(), REVIEWS); assert.deepEqual([put.o.signedUpload, put.o.headers], [true, { 'content-type': 'text/csv' }]); assert.deepEqual(gw.calls[0].body, { fileName: 'reviews.csv', fileSize: Buffer.byteLength(REVIEWS), mimeType: 'text/csv', locationId: LOC, source: -1, encoding: 'utf-8' });
+  for (const how of [{ state: 'failed' }, { stats: { totalRows: 2, successfulRows: 1, failedRows: 1 } }, { stats: { totalRows: 2, successfulRows: 0, failedRows: 0, skippedRows: 2 } }, { store: 403 }, { place: null }]) { const w = reviewWorld(how), a = await run({ kind: 'reviews', csv: REVIEWS, confirm: true }, w); assert.equal(a.ok, false, JSON.stringify(how)); if (how.store) assert.ok(w.calls.some((c) => c.path.endsWith('/cancel')) && !w.calls.some((c) => c.path.endsWith('/complete'))); if (how.stats?.failedRows) assert.match(a.detail, /rating is missing/); }
+  const slow = await run({ kind: 'reviews', csv: REVIEWS, confirm: true }, reviewWorld({ state: 'processing' })); assert.deepEqual([slow.ok, slow.data.imported], [true, null]);
+});

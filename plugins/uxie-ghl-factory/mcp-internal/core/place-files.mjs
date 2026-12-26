@@ -1,0 +1,41 @@
+// A picture or a font of this computer to the one place of HighLevel that takes it (read in the public code of the app on 2026-12-26):
+//   dish_photo:  POST /restaurants/menus/items/{id}/photo?locationId=  (form data, part "photo")   read back: GET /restaurants/menus/items/{id}
+//   brand_font:  POST /brand-boards/custom-fonts/{location}            (form data, part "file")    read back: GET /brand-boards/custom-fonts/{location}
+import { z } from 'zod';
+import { ok, fail, fromHttp, CODES } from './errors.mjs';
+import { FILE_KINDS, fileOf } from './media-upload.mjs';
+
+const BACKEND = 'https://backend.leadconnectorhq.com', SERVICES = 'https://services.leadconnectorhq.com', SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/, e = encodeURIComponent;
+const only = (...ends) => Object.fromEntries(ends.map((x) => [x, FILE_KINDS[x]]));
+export const FONT_KINDS = { ttf: ['font/ttf', /^(00010000|74727565)/], otf: ['font/otf', /^4f54544f/], woff: ['font/woff', /^774f4646/], woff2: ['font/woff2', /^774f4632/] };
+const inner = (j) => j?.data ?? j ?? {}, no = (why, next = 'Nothing was sent.') => fail(CODES.VALIDATION_FAILED, why, next), MOST = { dish_photo: 10_000_000, brand_font: 5_000_000 };
+
+export function makePlaceFileTools({ describe, schema, guard }) {
+  const cap = (method, path, origin = BACKEND) => ({ method, path, origin });
+  return [{
+    name: 'upload_file_to_place',
+    description: describe('upload_file_to_place', 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "brand_font": a font for the brand kit (ttf, otf, woff or woff2, up to 5 MB), for all pages and emails of the sub-account; pass fontRights: true only when the user said that they may use this font on websites. The answer says what a read after it shows. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (From the code of the app.)'),
+    inputSchema: schema({ locationId: z.string(), place: z.enum(['dish_photo', 'brand_font']), filePath: z.string(), menuItemId: z.string().optional(), fontRights: z.boolean().optional(), confirm: z.boolean().default(false) }),
+    capabilities: [cap('POST', '/restaurants/menus/items/{id}/photo'), cap('GET', '/restaurants/menus/items/{id}'), cap('POST', '/brand-boards/custom-fonts/{locationId}', SERVICES), cap('GET', '/brand-boards/custom-fonts/{locationId}', SERVICES)],
+    handler: async (args, h) => guard(async () => {
+      const { locationId: loc, place, menuItemId: dish } = args, isDish = place === 'dish_photo'; if (!SAFE_ID.test(String(loc ?? ''))) return no('locationId must be a plain id', 'Pass the sub-account id.');
+      if (isDish ? !SAFE_ID.test(String(dish ?? '')) : dish !== undefined) return no(isDish ? 'dish_photo needs menuItemId, the id of the dish' : 'menuItemId belongs to dish_photo only'); if (isDish && args.fontRights !== undefined) return no('fontRights belongs to brand_font only');
+      const f = fileOf({ filePath: args.filePath }, isDish ? only('png', 'jpg', 'jpeg', 'gif', 'webp') : FONT_KINDS); if (f.failure) return f.failure; if (f.bytes.length > MOST[place]) return no(`the file has ${(f.bytes.length / 1e6).toFixed(1)} MB; this place takes at most ${MOST[place] / 1e6} MB here`);
+      const about = { place, name: f.name, contentType: f.contentType, bytes: f.bytes.length, from: f.from }, gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), host = { base: isDish ? BACKEND : SERVICES };
+      const at = isDish ? `/restaurants/menus/items/${e(dish)}?locationId=${e(loc)}` : `/brand-boards/custom-fonts/${e(loc)}`;
+      const read = async () => { const a = await gw.call('GET', at, undefined, host); if (!a.ok) return { failure: fromHttp(a.status, a.json) }; const d = inner(a.json); return { it: isDish ? d.item ?? d : [d, d.fonts, d.customFonts, d.items, a.json?.data].find(Array.isArray) ?? null }; };
+      const before = await read(); if (before.failure) return before.failure; if (isDish ? before.it.id !== dish && before.it._id !== dish : before.it === null) return no(isDish ? 'HighLevel does not show this dish in the sub-account' : 'HighLevel does not show the fonts of the sub-account in a way that this tool knows');
+      if (isDish && before.it.locationId !== undefined && before.it.locationId !== loc) return no('this dish belongs to another sub-account');
+      const now = isDish ? { dish: before.it.name ?? dish, photoNow: Boolean(before.it.photoUrl), dishIsOn: before.it.active ?? null } : { fontsNow: before.it.length };
+      if (!args.confirm) return ok({ preview: true, ...about, ...now, note: `Nothing was sent. ${isDish ? `With confirm:true the file becomes the photo of the dish${before.it.photoUrl ? ', in the place of the one that stands there' : ''}. Everybody who has its address can open it.` : 'With confirm:true the font stands in the brand kit, for everybody who builds a page. HighLevel asks whether you may use it: pass fontRights: true when the user said so.'} This tool did not look at what the file shows.` });
+      if (!isDish && args.fontRights !== true) return no('HighLevel takes a font only from somebody who may use it, and nobody said so', 'Ask the user whether they may use this font on websites. Then pass fontRights: true.');
+
+      const form = new FormData(); form.append(isDish ? 'photo' : 'file', new Blob([f.bytes], { type: f.contentType }), f.name);
+      const up = await gw.call('POST', isDish ? `/restaurants/menus/items/${e(dish)}/photo?locationId=${e(loc)}` : `/brand-boards/custom-fonts/${e(loc)}`, form, host); if (!up.ok) return fromHttp(up.status, up.json);
+      const after = await read(); if (after.failure) return fail(CODES.VERIFY_UNCLEAR, 'HighLevel took the file, and nobody could read the place after it.', 'Look at the place in HighLevel before you send it again.');
+      if (isDish) { const url = after.it.photoUrl; return url && url !== before.it.photoUrl ? ok({ uploaded: true, ...about, dish: now.dish, photoUrl: url, note: 'The read after it shows a new photo at the dish.' }) : fail(CODES.VERIFY_FAILED, 'HighLevel took the file, and the read after it shows no new photo at the dish.', 'Look at the dish in HighLevel before you send it again.'); }
+      const had = new Set(before.it.map((x) => x.id ?? x._id)), fresh = (after.it ?? []).filter((x) => !had.has(x.id ?? x._id)); if (fresh.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the font, and the read after it shows ${fresh.length} new fonts, not one.`, 'Look at the fonts in the brand kit before you send it again.');
+      return ok({ uploaded: true, ...about, fontId: fresh[0].id ?? fresh[0]._id, shown: { name: fresh[0].name ?? null, family: fresh[0].family ?? null, format: fresh[0].format ?? null }, note: 'The read after it shows the new font. HighLevel takes its name from the file itself, not from the name of the file.' });
+    }, args),
+  }];
+}

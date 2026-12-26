@@ -93,6 +93,7 @@ const KNOWN_HOST_DISAGREEMENTS = new Map([
   // Added 2026-12-01 (bl-1429 plugin sync): the 2026-11-30 platform CRM wave documented these routes on services, so the
   // catalogue rows moved there. Each host is live-proven by its own run, not by a same-hour differential.
   ['/locations/{loc}/tags', 'BOTH hosts are live, each proven by a write read back on a separate request: backend on 2026-09-23 (create {name} 201, then a list read) and services on 2026-11-30 (rename 200, then delete 200, each confirmed by a separate list read). No same-hour differential has been run. The workflow tools dial backend, where they were live-fired; the catalogue rows naming services are also correct'],
+  ['/blogs/site/import', 'the backend host is live: a file of posts went in and its state was read there on 2026-12-26, with a separate read of the post; the row of the catalogue comes from the source code of the app and names the services host.'],
   ['/locations/{loc}/customFields', 'BOTH hosts are live, each proven by a write read back on a separate request: backend on 2026-08-31 (field filing into folders) and services on 2026-11-30 (field create, rename, GET-by-id and delete). No same-hour differential has been run. create_custom_field_folder and edit_workflow dial backend; the catalogue rows naming services are also correct'],
 ]);
 const knownReason = (path) => {
