@@ -28,12 +28,12 @@ const SECRET_LINE = new RegExp(`(?:^|[\\s,;{(\\["'|])${SECRET_WORD}["']?\\s*(?:[
 /** A table with a column of secrets, and at least one row. */
 const COLUMN = new RegExp(`^${SECRET_WORD}$`, 'i'), parted = (v) => v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2');
 /** The head of a table can stand under a title, so every line with a row after it is looked at. */
-const secretColumn = (t) => t.split(/\r?\n/).filter((l) => l.trim()).slice(0, -1).some((l) => /[,;\t|]/.test(l) && l.length < 5000 && l.split(/[,;\t|]/).some((c) => COLUMN.test(c.trim().replace(/^["']|["']$/g, ''))));
+const secretColumn = (t) => t.split(/\r?\n/).filter((l) => l.trim()).slice(0, -1).some((l) => /[,;\t|]/.test(l) && l.split(/[,;\t|]/).some((c) => c.length <= 200 && COLUMN.test(c.trim().replace(/^["']|["']$/g, ''))));
 /** The text as a person reads it: without the marks of Markdown, and with camelCase in its words. A secret in bold is a secret. */
 const readable = (t) => { const bare = t.replace(/\*{1,3}(?=\S)|(?<=\S)\*{1,3}|`+|(?<![A-Za-z0-9])_{1,3}(?=\S)|(?<=\S)_{1,3}(?![A-Za-z0-9])|~~/g, ''); return [t, bare, parted(bare)]; };
 /** Codes to get back into an account: four or more lines that are each one code, or a row of 12 to 24 small words and nothing else (a seed phrase). */
 const backCodes = (t) => { const l = t.split(/\r?\n/).map((x) => x.trim().replace(/^\d{1,2}[.)]\s*/, '')).filter(Boolean); return l.filter((x) => /^(?=.*\d)[a-z0-9]{4,8}([ -][a-z0-9]{4,8}){1,7}$/i.test(x) || /^\d{6,10}$/.test(x) || /^(?=.*\d)(?=.*[a-z])[a-z0-9]{8,16}$/i.test(x)).length >= 4 || l.some((x) => { const w = x.split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((y) => /^[a-z]{3,8}$/.test(y)); }); };
-const secretText = (t) => Boolean(findCodeSecret(t)) || GOOGLE_KEY.test(t) || readable(t).some((x) => SECRET_LINE.test(x) || secretColumn(x)) || NETRC.test(t) || backCodes(t);
+const secretText = (t) => readable(t).some((x) => Boolean(findCodeSecret(x)) || GOOGLE_KEY.test(x) || SECRET_LINE.test(x) || secretColumn(x) || NETRC.test(x) || backCodes(x.replace(/^[ \t]*(?:[-+>*•][ \t]+)+/gm, '')));
 const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
