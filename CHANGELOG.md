@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- `upload_file_to_place` knows two more places. `pdf_document`: a PDF of this computer becomes a new draft under Documents & Contracts, one page for each page of the PDF; nobody gets it. `form_picture`: a picture for a form, a survey or a quiz; the answer gives the address that the form has to name. Both ran in a live test account on 27 December with a separate read: a PDF of two pages, and a picture between the questions of a form that a visitor of the page sees. Not seen live: the header and the background of a form, and a survey.
+- `upload_file_to_place` knows two more places. `pdf_document`: a PDF of this computer becomes a new draft under Documents & Contracts, one page for each page of the PDF; nobody gets it. `form_picture`: a picture for a form, a survey or a quiz; the answer gives the address that the form has to name. Both ran in a live test account on 27 December with a separate read: a PDF of two pages, and a picture between the questions of a form, which stands on the public page. Not seen live: the header and the background of a form, a survey and a quiz.
 
 ### Fixed
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)

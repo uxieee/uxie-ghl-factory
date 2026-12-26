@@ -265137,7 +265137,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   try {
     created2 = kind === "studio" && plan2.create.json !== true ? await gw.stream("POST", plan2.create.path, plan2.create.body, { base: AI_BASE2, terminalEvents: STUDIO_TERMINAL_EVENTS }) : await gw.call(plan2.create.method, plan2.create.path, plan2.create.body, { base: AI_BASE2 });
   } catch (error51) {
-    return failure(error51?.code ?? "AGENT_CREATE_FAILED", "create", report, typeof error51?.message === "string" && error51.message ? { serverMessage: error51.message.slice(0, 300) } : {});
+    return failure(error51?.code ?? "AGENT_CREATE_FAILED", "create", report, { serverMessage: serverMessage(error51?.gatewayResponse?.json) ?? (typeof error51?.message === "string" && error51.message ? error51.message.slice(0, 300) : null) });
   }
   if (!created2.ok) return failure(`HTTP_${created2.status}`, "create", report, { createStatus: created2.status, serverMessage: serverMessage(created2.json) });
   report.agentId = extractAgentId(kind, created2);
