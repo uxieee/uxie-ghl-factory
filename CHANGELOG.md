@@ -29,6 +29,12 @@ What ran in a live test account on 26 and 27 December, with a separate read:
 Not seen live:
 - **Partners from a file: HighLevel takes the file and says ok, and no partner came in three tests.** The tool says so, and does not say that they are in. Make partners one by one until this is solved.
 - An invoice file with taxes, and an update of partners who are there.
+- The day of the installation and the word about an update in `list_installed_apps`: the test account has no installed app.
+
+Take care:
+- **The first day of a bill from a file came in one day too early, in three live runs.** The due date was right. Look at one bill before you import many.
+- The import of an order started no workflow in our one test of it.
+- The address of a file that you upload is open to everybody who has it.
 
 ### Added
 - `upload_media_file`: a file of this computer, or a text, goes into the media library, or takes the place of a file that stands there (same id). A text that looks like a password, a key or a card number stays on this computer. It says "uploaded" only when the read shows the account, the folder and the size.
