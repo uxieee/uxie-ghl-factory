@@ -222,7 +222,7 @@ any action on the list below.
 
 **Reading what an agent did** (all read-only, live 2026-09-29):
 - Every AI product, with the span trace of each turn → Agent Logs: `list_agent_sessions` (rows carry `messageCount`;
-  products include `ai_studio`), `get_agent_session` (each turn's `userQueries[]` / `aiResponses[]`),
+  products include `ai_studio`, and `content_ai_text` / `content_ai_image` for the texts and pictures of Content AI), `get_agent_session` (each turn's `userQueries[]` / `aiResponses[]`),
   `get_agent_message_trace`, `list_agent_contacts`, `get_agent_metrics`. For the exact agentName / channel / contact /
   voice spellings to filter on, `get_agent_log_filter_values`. 🔴 Agent Logs does not validate `products`, and a
   wrong channel or product returns 0 rows, not an error.

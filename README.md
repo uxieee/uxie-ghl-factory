@@ -76,11 +76,11 @@ are on. Throughout this repo they're called the **public rail** and the **intern
 |---|---|---|
 | What | GHL's official, documented v2/v3 API | the same endpoints GHL's own web app calls |
 | Auth | a Private Integration Token, long-lived | a browser session JWT, auto-renewed |
-| Surface | **<!-- doc-counts:publicOperations -->1678<!-- /doc-counts --> operations across <!-- doc-counts:categories -->95<!-- /doc-counts --> categories** | **<!-- doc-counts:internalEndpoints -->1989<!-- /doc-counts --> catalogued endpoints** |
+| Surface | **<!-- doc-counts:publicOperations -->1678<!-- /doc-counts --> operations across <!-- doc-counts:categories -->95<!-- /doc-counts --> categories** | **<!-- doc-counts:internalEndpoints -->2026<!-- /doc-counts --> catalogued endpoints** |
 | Server | `@uxieee/ghl-mcp` (npm, runs locally) | `uxie-ghl-internal-mcp` (bundled, local stdio) |
 | Status | supported, stable | undocumented, can change without notice |
 
-Counts as of <!-- doc-counts:asof -->2026-12-25<!-- /doc-counts -->, from `scripts/doc-counts.mjs`. Public operations are the non-deprecated entries of `mcp-internal/catalog/public-ops.json`; catalogued endpoints are the compiled catalogue, `mcp-internal/catalog/internal-endpoints.json`.
+Counts as of <!-- doc-counts:asof -->2026-12-26<!-- /doc-counts -->, from `scripts/doc-counts.mjs`. Public operations are the non-deprecated entries of `mcp-internal/catalog/public-ops.json`; catalogued endpoints are the compiled catalogue, `mcp-internal/catalog/internal-endpoints.json`.
 
 **Default to public.** The internal rail exists because the public API cannot reach the workflow
 builder, memberships and courses, events, funnel/page content, Voice AI behaviour, or knowledge
@@ -174,7 +174,7 @@ the execution and the catalogue does the lookup, so what a skill carries is what
 
 ## The internal MCP server
 
-Bundled and local. **51 tools** — the workflow build/edit/publish rail, runtime reads, memberships,
+Bundled and local. **197 tools** — the workflow build/edit/publish rail, runtime reads, memberships,
 AI agent creation, folders, versions — plus `search_endpoints` / `describe_endpoint` over the
 catalogue and `raw_request` as the escape hatch. Every non-GET requires an explicit `confirm`.
 

@@ -46,7 +46,7 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 | delete | `delete_shipping_profile`, `delete_pickup_location` | needs the id **and** the current name; permanent |
 
 ## Import a CSV file
-`import_csv` brings in products (with their sizes and prices), orders, transactions, product reviews, invoices or blog posts, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
+`import_csv` brings in products (with their sizes and prices), orders, transactions, product reviews, invoices, blog posts, partners (affiliates) or reviews of the business, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
 computer and names its rows and columns. **An import cannot be taken back**, and imported orders and transactions have no delete. A review finds its product by the short name in `Handle`, and the product has to be in the online store. **An invoice of a file is never a draft**: a row with the state Draft came in as `sent`. It cannot be deleted, only made void. An order of a file comes in as fulfilled. So try one row first. So show the user the number of rows and two of them, and ask, before you confirm.
 Orders and transactions can make contacts; whether they start workflows is not measured, so look for published workflows first. `finished: false` is no failure: do not send the file again, read the list later.
 

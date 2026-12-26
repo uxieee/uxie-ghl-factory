@@ -158,6 +158,18 @@ creates a preview configuration, and Overview and Reviews start a create and a p
 reaches a real person: get a yes to the recipient and the text first, and ask before switching on automatic requests or
 AI auto-replies.
 
+## Files
+
+| The user has | Tool |
+|---|---|
+| a picture, a video, a PDF or a text for pages, emails or products | `upload_media_file` (with `replaceFileId` it changes a file that stands there, and its id stays) |
+| a contract, a photo or a paper for one contact, one deal or one record | `attach_file_to_field`: a field of the kind "file upload" |
+| the photo of a dish, a font for the brand kit, a picture for a blog comment | `upload_file_to_place` |
+| a CSV with products, orders, payments, invoices, blog posts, partners or reviews | `import_csv` |
+
+Each one says first what would go out, and sends only with `confirm:true`. The address of a file is open for everybody who has it.
+Never load up a file with passwords, keys or data of a person who did not agree.
+
 ## App store (reads)
 
 The app store (the Marketplace screen, the Installed Apps tab, private integrations, the agency's marketplace
@@ -167,9 +179,9 @@ so do not read a missing list as "none".
 
 | Question | Tool | Notes |
 |---|---|---|
-| What apps are in the store? | `search_marketplace_apps` | `query`, `limit` (up to 50), `skip`; `filters:true` adds the category and business-type lists. Rows are summaries |
+| What apps are in the store? | `search_marketplace_apps` | `query`, `limit` (up to 50), `skip`; `filters:true` adds the category and business-type lists, whose values `category` and `businessTypes` take; `price` and `collection` narrow it too. Rows are summaries |
 | Tell me about one app | `get_marketplace_app` | `appId`; add `plans`, `versions`, `ratings`, `scopes` for those legs |
-| What is installed in this sub-account? | `list_installed_apps` | `query`, `limit`, `skip`, `companyId` |
+| What is installed in this sub-account, and does an update wait? | `list_installed_apps` | `query`, `limit`, `skip`, `companyId`; rows say `installedAt` and `isUpdateAvailable` where HighLevel does |
 | What private integrations does it have? | `list_private_integrations` | metadata only: scopes, dates, creator, whether a key exists. **The key is never returned** |
 | What does the agency's marketplace show and earn? | `get_agency_marketplace` | `apps`, `appsLimit`, `appsSkip`, `earnings` (counts) |
 
@@ -177,13 +189,11 @@ so do not read a missing list as "none".
 apps installed in a sub-account (`create-ghl-workflow`). For "what apps do we have" use `list_installed_apps`.
 
 Say plainly what these cannot do:
-1. `list_installed_apps` rows do not carry an install date or an update-available flag, so it cannot answer "which
-   apps have updates".
-2. No price or collection filter, no release-note text and no earnings amounts are readable.
-3. Install, uninstall, update, connect, review, vote, support, billing and private-integration create, edit, rotate
+1. No release-note text and no earnings amounts are readable.
+2. Install, uninstall, update, connect, review, vote, support, billing and private-integration create, edit, rotate
    or delete have **no tool**. Do them in the GoHighLevel app. Connected apps are out of scope, and key writes are not
    available yet.
-4. The App Studio link from the marketplace is a screen only; no tool opens or reads it (bl-1448).
+3. The App Studio link from the marketplace is a screen only; no tool opens or reads it (bl-1448).
 
 ## Inbox, messages and snippets
 
