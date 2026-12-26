@@ -3930,6 +3930,60 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/forms/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/surveys/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/forms/image",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/surveys/image",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/proposals/document",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/proposals/{locationId}/upload-pdf",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/proposals/process-pdf",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/proposals/check-pdf-status/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/proposals/document/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",

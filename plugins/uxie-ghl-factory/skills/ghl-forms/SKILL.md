@@ -155,6 +155,7 @@ Every row below is written the same way: `raw_request` `POST /forms/{id}` with t
 | Full-screen mode | `formData.form.fullScreenMode` | boolean |
 | Show form recommendations | `formData.form.showRecommendationsBeforeSaving` | boolean; absent means on. Once written it cannot be removed, so a restore from absent writes `true` |
 | Image element (Media Center result) | `formData.form.fields[i].url` on the `type:"img"` field | string URL; send the whole `fields` array, it is replaced whole |
+| A picture of this computer in the form | `upload_file_to_place`, `place: "form_picture"`, `formPart: "picture"` gives `urlForTheForm` | write that address into `url` of a `type:"img"` field, with the whole `fields` array |
 | Builder branding (read) | `formData.form.company` `{name, domain, logoURL}`, `formData.form.style.acBranding` | read on `GET /forms/{id}`; the builder fills `company` from the location |
 | Submit message styling | `formData.form.submitMessageStyle` | object |
 | Footer HTML | `formData.form.formAction.footerHtml` | string |

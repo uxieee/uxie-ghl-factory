@@ -4477,7 +4477,7 @@
     ]
   },
   "import_csv": {
-    "description": "Import a CSV file into the sub-account: products, orders, transactions, or product reviews; without confirm nothing leaves this computer — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "description": "Import a CSV file into the sub-account: products, orders, transactions, invoices, blog posts, product reviews, partners or reviews of the business; without confirm nothing leaves this computer — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-12-26)",
     "proofFloor": "source-derived",
@@ -4571,9 +4571,9 @@
     ]
   },
   "attach_file_to_field": {
-    "description": "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "description": "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
-    "proof": "live-runtime (2026-12-26)",
+    "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",
     "proofRows": [
       "ai-agents--contacts",
@@ -4649,37 +4649,85 @@
     ]
   },
   "upload_file_to_place": {
-    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
-    "proof": "live-runtime (2026-12-26)",
+    "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",
     "proofRows": [
       "brand-kit--brand-boards-custom-fonts",
       "brand-kit--get-brand-boards-custom-fonts",
+      "forms--get-forms-get",
+      "forms--get-surveys",
+      "forms--post-forms-image",
+      "surveys-service--get-survey-by-id",
       "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--forms",
+      "typed--upload_file_to_place--forms-image",
       "typed--upload_file_to_place--items-photo",
-      "typed--upload_file_to_place--menus-items"
+      "typed--upload_file_to_place--menus-items",
+      "typed--upload_file_to_place--proposals-check-pdf-status",
+      "typed--upload_file_to_place--proposals-document",
+      "typed--upload_file_to_place--proposals-document-2",
+      "typed--upload_file_to_place--proposals-process-pdf",
+      "typed--upload_file_to_place--proposals-upload-pdf",
+      "typed--upload_file_to_place--surveys-image"
     ],
     "proofFloorRows": [
       "brand-kit--brand-boards-custom-fonts",
       "brand-kit--get-brand-boards-custom-fonts",
+      "forms--get-forms-get",
+      "forms--get-surveys",
+      "forms--post-forms-image",
+      "surveys-service--get-survey-by-id",
       "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--forms",
+      "typed--upload_file_to_place--forms-image",
       "typed--upload_file_to_place--items-photo",
-      "typed--upload_file_to_place--menus-items"
+      "typed--upload_file_to_place--menus-items",
+      "typed--upload_file_to_place--proposals-check-pdf-status",
+      "typed--upload_file_to_place--proposals-document",
+      "typed--upload_file_to_place--proposals-document-2",
+      "typed--upload_file_to_place--proposals-process-pdf",
+      "typed--upload_file_to_place--proposals-upload-pdf",
+      "typed--upload_file_to_place--surveys-image"
     ],
     "riskRows": [
       "brand-kit--brand-boards-custom-fonts",
       "brand-kit--get-brand-boards-custom-fonts",
+      "forms--get-forms-get",
+      "forms--get-surveys",
+      "forms--post-forms-image",
+      "surveys-service--get-survey-by-id",
       "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--forms",
+      "typed--upload_file_to_place--forms-image",
       "typed--upload_file_to_place--items-photo",
-      "typed--upload_file_to_place--menus-items"
+      "typed--upload_file_to_place--menus-items",
+      "typed--upload_file_to_place--proposals-check-pdf-status",
+      "typed--upload_file_to_place--proposals-document",
+      "typed--upload_file_to_place--proposals-document-2",
+      "typed--upload_file_to_place--proposals-process-pdf",
+      "typed--upload_file_to_place--proposals-upload-pdf",
+      "typed--upload_file_to_place--surveys-image"
     ],
     "rows": [
       "brand-kit--brand-boards-custom-fonts",
       "brand-kit--get-brand-boards-custom-fonts",
+      "forms--get-forms-get",
+      "forms--get-surveys",
+      "forms--post-forms-image",
+      "surveys-service--get-survey-by-id",
       "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--forms",
+      "typed--upload_file_to_place--forms-image",
       "typed--upload_file_to_place--items-photo",
-      "typed--upload_file_to_place--menus-items"
+      "typed--upload_file_to_place--menus-items",
+      "typed--upload_file_to_place--proposals-check-pdf-status",
+      "typed--upload_file_to_place--proposals-document",
+      "typed--upload_file_to_place--proposals-document-2",
+      "typed--upload_file_to_place--proposals-process-pdf",
+      "typed--upload_file_to_place--proposals-upload-pdf",
+      "typed--upload_file_to_place--surveys-image"
     ]
   },
   "manage_document_layouts": {

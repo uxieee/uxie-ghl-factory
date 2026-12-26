@@ -8,6 +8,8 @@ const inner = (j) => (j && typeof j === 'object' && j.data && typeof j.data === 
 /** The cells of one column, by the name in the head. */
 const column = ([head, ...rows], name) => { const i = head.findIndex((x) => small(x) === small(name)); return i < 0 ? [] : rows.map((r) => String(r[i] ?? '').trim()); };
 
+/** The name that the app gives to an import, for example 27_DEC_2026_3_40_AM. */
+const importName = (d = new Date()) => { const h = d.getUTCHours(); return `${d.getUTCDate()}_${['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][d.getUTCMonth()]}_${d.getUTCFullYear()}_${h % 12 || 12}_${String(d.getUTCMinutes()).padStart(2, '0')}_${h < 12 ? 'AM' : 'PM'}`; };
 export const MORE_KINDS = {
   partners: { more: 'partners', needs: ['First Name', 'Email'], columns: ['First Name', 'Last Name', 'Email', 'Phone Number', 'Industry', 'Website'] },
   reviews: { more: 'reviews', needs: ['name', 'rating'], columns: ['name', 'comment', 'rating', 'profile photo', 'images', 'date'] },
@@ -50,7 +52,7 @@ export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExi
   const mailTo = keyMap[Object.keys(keyMap).find((k) => small(k) === 'email')]; if (!/email/i.test(mailTo ?? '')) return no('HighLevel did not find the column of the addresses in the file. No partner was made.', 'Name the columns as in the sample file: First Name, Last Name, Email, Phone Number, Industry, Website.');
   const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn), astray = heads.filter((h) => h.column && FIELD_OF[small(h.fileColumn)] && !FIELD_OF[small(h.fileColumn)].test(h.column)).map((h) => `${h.fileColumn} → ${h.column}`), lost = loose.filter((c) => FIELD_OF[small(c)] && column(rows, c).some(Boolean));
   if (astray.length || lost.length) return no(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} → nowhere`)].join('; ')}. No partner was made.`, 'Take the column out of the file, or import the file in HighLevel and set the fields by hand.');
-  const go = await gw.call('POST', `${A}/affiliates/import`, { filePath: file.filePath, keyMap, importName: `import ${new Date().toISOString().slice(0, 16)}`, conflictOption: updateExisting ? 'BOTH' : 'CREATE', updatedEmptyField: false }); if (!go.ok) return fromHttp(go.status, go.json);
+  const go = await gw.call('POST', `${A}/affiliates/import`, { filePath: file.filePath, keyMap, importName: importName(), conflictOption: updateExisting ? 'BOTH' : 'CREATE', updatedEmptyField: false }); if (!go.ok) return fromHttp(go.status, go.json);
   // Nothing says how far such an import is. So the list of the partners is asked for the first addresses of the file.
   const there = new Set(), more = { wereThereBefore: before.length, ...(loose.length ? { columnsThatGoNowhere: loose } : {}) };
   for (let i = 0; i < TIMES; i += 1) {
@@ -60,7 +62,7 @@ export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExi
     if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import${updateExisting && before.length ? ', and they have the first and last name of the file now; the other columns were not compared' : ''}. Put them into a campaign next.` });
     await wait(PAUSE);
   }
-  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later.' });
+  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one.' });
 }
 
 /** The reviews of a file: the place, the bytes, the start, and then the numbers that HighLevel gives. */

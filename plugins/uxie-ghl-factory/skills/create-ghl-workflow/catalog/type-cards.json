@@ -23335,7 +23335,7 @@
    "family": ".",
    "title": "Starts and steps for loyalty programmes, the client portal, access roles, events and the live chat",
    "status": "proven-live",
-   "lastVerified": "2026-12-26",
+   "lastVerified": "2026-12-27",
    "summary": "17 starts and 8 steps were built with `build_workflow` (`marketplace: true`) in a draft on 2026-12-26, and a separate read showed each one with its settings. **They were stored, not run:** no person went through them.",
    "hasCanonicalExample": false,
    "configSurface": "none"

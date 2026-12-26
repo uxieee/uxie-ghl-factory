@@ -9,15 +9,15 @@ var __esm = (fn, res, err) => function __init() {
   if (err) throw err[0];
   try {
     return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e6) {
-    throw err = [e6], e6;
+  } catch (e7) {
+    throw err = [e7], e7;
   }
 };
 var __commonJS = (cb, mod) => function __require() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  } catch (e6) {
-    throw mod = 0, e6;
+  } catch (e7) {
+    throw mod = 0, e7;
   }
 };
 var __export = (target, all) => {
@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-25",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2026,
+      count: 2034,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -11021,6 +11021,50 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "typed--upload_file_to_place--forms",
+          aka: [
+            "/forms/{id}"
+          ],
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/forms/{setting}",
+          path: "/forms/{setting}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "create_form",
+            "create_funnel",
+            "get_form",
+            "update_form_data",
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "setting"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (get_form, create_form, update_form_data, create_funnel, upload_file_to_place)"
+          ]
+        },
+        {
           id: "funnels--categories-get-categories",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/forms/categories/get-categories",
@@ -11187,6 +11231,39 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "none-observed",
             returns: "none-observed"
           }
+        },
+        {
+          id: "typed--upload_file_to_place--forms-image",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/forms/image",
+          path: "/forms/image",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
         },
         {
           id: "forms--forms-submission",
@@ -31084,7 +31161,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           note: "Live-proven 2026-09-06: {survey:{\u2026, formData:{form, slides[]}}}. Survey save is POST /surveys/{id} {name, formData} (source-derived from the builder SPA; not executed).",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "upload_file_to_place"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -31110,6 +31189,39 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "none-observed",
             returns: "none-observed"
           }
+        },
+        {
+          id: "typed--upload_file_to_place--surveys-image",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/surveys/image",
+          path: "/surveys/image",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
         },
         {
           id: "funnels--templates-list",
@@ -62308,7 +62420,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "create_form",
             "create_funnel",
             "get_form",
-            "update_form_data"
+            "update_form_data",
+            "upload_file_to_place"
           ],
           rawCallable: true,
           transport: "json",
@@ -62969,7 +63082,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "write",
           proof: "observed",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "upload_file_to_place"
+          ],
           rawCallable: false,
           transport: "multipart",
           responseMode: "json",
@@ -76098,6 +76213,183 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "typed--upload_file_to_place--proposals-upload-pdf",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/proposals/{locationId}/upload-pdf",
+          path: "/proposals/{locationId}/upload-pdf",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
+        },
+        {
+          id: "typed--upload_file_to_place--proposals-check-pdf-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/proposals/check-pdf-status/{id}",
+          path: "/proposals/check-pdf-status/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
+        },
+        {
+          id: "typed--upload_file_to_place--proposals-document",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/proposals/document",
+          path: "/proposals/document",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
+        },
+        {
+          id: "typed--upload_file_to_place--proposals-document-2",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/proposals/document/{id}",
+          path: "/proposals/document/{id}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "id"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
+        },
+        {
+          id: "typed--upload_file_to_place--proposals-process-pdf",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/proposals/process-pdf",
+          path: "/proposals/process-pdf",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "upload_file_to_place"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "upload_file_to_place",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (upload_file_to_place)"
+          ]
+        },
+        {
           id: "funnels--library-templates",
           method: "GET",
           url: "https://services.leadconnectorhq.com/public/library/templates",
@@ -77105,7 +77397,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           note: "Live-proven 2026-09-06: {survey:{\u2026, formData:{form, slides[]}}}. Survey save is POST /surveys/{id} {name, formData} (source-derived from the builder SPA; not executed).",
           proof: "observed",
           reach: "proven",
-          coveredBy: [],
+          coveredBy: [
+            "upload_file_to_place"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -90633,7 +90927,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       import_csv: {
-        description: "Import a CSV file into the sub-account: products, orders, transactions, or product reviews; without confirm nothing leaves this computer \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+        description: "Import a CSV file into the sub-account: products, orders, transactions, invoices, blog posts, product reviews, partners or reviews of the business; without confirm nothing leaves this computer \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
         risk: "write",
         proof: "live-runtime (2026-12-26)",
         proofFloor: "source-derived",
@@ -90727,9 +91021,9 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       attach_file_to_field: {
-        description: "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+        description: "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back \u2014 proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
         risk: "write",
-        proof: "live-runtime (2026-12-26)",
+        proof: "live-runtime (2026-12-27)",
         proofFloor: "source-derived",
         proofRows: [
           "ai-agents--contacts",
@@ -90805,37 +91099,85 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       upload_file_to_place: {
-        description: "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment \u2014 proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+        description: "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document \u2014 proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
         risk: "write",
-        proof: "live-runtime (2026-12-26)",
+        proof: "live-runtime (2026-12-27)",
         proofFloor: "source-derived",
         proofRows: [
           "brand-kit--brand-boards-custom-fonts",
           "brand-kit--get-brand-boards-custom-fonts",
+          "forms--get-forms-get",
+          "forms--get-surveys",
+          "forms--post-forms-image",
+          "surveys-service--get-survey-by-id",
           "typed--upload_file_to_place--comments-attachments",
+          "typed--upload_file_to_place--forms",
+          "typed--upload_file_to_place--forms-image",
           "typed--upload_file_to_place--items-photo",
-          "typed--upload_file_to_place--menus-items"
+          "typed--upload_file_to_place--menus-items",
+          "typed--upload_file_to_place--proposals-check-pdf-status",
+          "typed--upload_file_to_place--proposals-document",
+          "typed--upload_file_to_place--proposals-document-2",
+          "typed--upload_file_to_place--proposals-process-pdf",
+          "typed--upload_file_to_place--proposals-upload-pdf",
+          "typed--upload_file_to_place--surveys-image"
         ],
         proofFloorRows: [
           "brand-kit--brand-boards-custom-fonts",
           "brand-kit--get-brand-boards-custom-fonts",
+          "forms--get-forms-get",
+          "forms--get-surveys",
+          "forms--post-forms-image",
+          "surveys-service--get-survey-by-id",
           "typed--upload_file_to_place--comments-attachments",
+          "typed--upload_file_to_place--forms",
+          "typed--upload_file_to_place--forms-image",
           "typed--upload_file_to_place--items-photo",
-          "typed--upload_file_to_place--menus-items"
+          "typed--upload_file_to_place--menus-items",
+          "typed--upload_file_to_place--proposals-check-pdf-status",
+          "typed--upload_file_to_place--proposals-document",
+          "typed--upload_file_to_place--proposals-document-2",
+          "typed--upload_file_to_place--proposals-process-pdf",
+          "typed--upload_file_to_place--proposals-upload-pdf",
+          "typed--upload_file_to_place--surveys-image"
         ],
         riskRows: [
           "brand-kit--brand-boards-custom-fonts",
           "brand-kit--get-brand-boards-custom-fonts",
+          "forms--get-forms-get",
+          "forms--get-surveys",
+          "forms--post-forms-image",
+          "surveys-service--get-survey-by-id",
           "typed--upload_file_to_place--comments-attachments",
+          "typed--upload_file_to_place--forms",
+          "typed--upload_file_to_place--forms-image",
           "typed--upload_file_to_place--items-photo",
-          "typed--upload_file_to_place--menus-items"
+          "typed--upload_file_to_place--menus-items",
+          "typed--upload_file_to_place--proposals-check-pdf-status",
+          "typed--upload_file_to_place--proposals-document",
+          "typed--upload_file_to_place--proposals-document-2",
+          "typed--upload_file_to_place--proposals-process-pdf",
+          "typed--upload_file_to_place--proposals-upload-pdf",
+          "typed--upload_file_to_place--surveys-image"
         ],
         rows: [
           "brand-kit--brand-boards-custom-fonts",
           "brand-kit--get-brand-boards-custom-fonts",
+          "forms--get-forms-get",
+          "forms--get-surveys",
+          "forms--post-forms-image",
+          "surveys-service--get-survey-by-id",
           "typed--upload_file_to_place--comments-attachments",
+          "typed--upload_file_to_place--forms",
+          "typed--upload_file_to_place--forms-image",
           "typed--upload_file_to_place--items-photo",
-          "typed--upload_file_to_place--menus-items"
+          "typed--upload_file_to_place--menus-items",
+          "typed--upload_file_to_place--proposals-check-pdf-status",
+          "typed--upload_file_to_place--proposals-document",
+          "typed--upload_file_to_place--proposals-document-2",
+          "typed--upload_file_to_place--proposals-process-pdf",
+          "typed--upload_file_to_place--proposals-upload-pdf",
+          "typed--upload_file_to_place--surveys-image"
         ]
       },
       manage_document_layouts: {
@@ -91444,17 +91786,17 @@ var require_codegen = __commonJS({
         const cond = this.condition;
         if (cond === true)
           return this.nodes;
-        let e6 = this.else;
-        if (e6) {
-          const ns = e6.optimizeNodes();
-          e6 = this.else = Array.isArray(ns) ? new Else(ns) : ns;
+        let e7 = this.else;
+        if (e7) {
+          const ns = e7.optimizeNodes();
+          e7 = this.else = Array.isArray(ns) ? new Else(ns) : ns;
         }
-        if (e6) {
+        if (e7) {
           if (cond === false)
-            return e6 instanceof _If ? e6 : e6.nodes;
+            return e7 instanceof _If ? e7 : e7.nodes;
           if (this.nodes.length)
             return this;
-          return new _If(not(cond), e6 instanceof _If ? [e6] : e6.nodes);
+          return new _If(not(cond), e7 instanceof _If ? [e7] : e7.nodes);
         }
         if (cond === false || !this.nodes.length)
           return void 0;
@@ -91898,8 +92240,8 @@ var require_codegen = __commonJS({
         delete names5[n.str];
         return c;
       }
-      function canOptimize(e6) {
-        return e6 instanceof code_1._Code && e6._items.some((c) => c instanceof code_1.Name && names5[c.str] === 1 && constants[c.str] !== void 0);
+      function canOptimize(e7) {
+        return e7 instanceof code_1._Code && e7._items.some((c) => c instanceof code_1.Name && names5[c.str] === 1 && constants[c.str] !== void 0);
       }
     }
     function subtractNames(names5, from) {
@@ -92827,7 +93169,7 @@ var require_keyword = __commonJS({
       }
       function validateAsync() {
         const ruleErrs = gen.let("ruleErrs", null);
-        gen.try(() => assignValid((0, codegen_1._)`await `), (e6) => gen.assign(valid, false).if((0, codegen_1._)`${e6} instanceof ${it.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e6}.errors`), () => gen.throw(e6)));
+        gen.try(() => assignValid((0, codegen_1._)`await `), (e7) => gen.assign(valid, false).if((0, codegen_1._)`${e7} instanceof ${it.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e7}.errors`), () => gen.throw(e7)));
         return ruleErrs;
       }
       function validateSync() {
@@ -93952,12 +94294,12 @@ var require_compile = __commonJS({
         }
         sch.validate = validate;
         return sch;
-      } catch (e6) {
+      } catch (e7) {
         delete sch.validate;
         delete sch.validateName;
         if (sourceCode)
           this.logger.error("Error compiling schema, function code:", sourceCode);
-        throw e6;
+        throw e7;
       } finally {
         this._compilations.delete(sch);
       }
@@ -94851,8 +95193,8 @@ var require_fast_uri = __commonJS({
           if (parsed2.host && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed2.host)) {
             try {
               parsed2.host = new URL("http://" + parsed2.host).hostname;
-            } catch (e6) {
-              parsed2.error = parsed2.error || "Host's domain name can not be converted to ASCII: " + e6;
+            } catch (e7) {
+              parsed2.error = parsed2.error || "Host's domain name can not be converted to ASCII: " + e7;
             }
           }
         }
@@ -95136,11 +95478,11 @@ var require_core = __commonJS({
         async function _compileAsync(sch) {
           try {
             return this._compileSchemaEnv(sch);
-          } catch (e6) {
-            if (!(e6 instanceof ref_error_1.default))
-              throw e6;
-            checkLoaded.call(this, e6);
-            await loadMissingSchema.call(this, e6.missingSchema);
+          } catch (e7) {
+            if (!(e7 instanceof ref_error_1.default))
+              throw e7;
+            checkLoaded.call(this, e7);
+            await loadMissingSchema.call(this, e7.missingSchema);
             return _compileAsync.call(this, sch);
           }
         }
@@ -95336,7 +95678,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e6) => `${dataVar}${e6.instancePath} ${e6.message}`).reduce((text4, msg) => text4 + separator + msg);
+        return errors.map((e7) => `${dataVar}${e7.instancePath} ${e7.message}`).reduce((text4, msg) => text4 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -95656,9 +95998,9 @@ var require_ref = __commonJS({
           addEvaluatedFrom(v);
           if (!allErrors)
             gen.assign(valid, true);
-        }, (e6) => {
-          gen.if((0, codegen_1._)`!(${e6} instanceof ${it.ValidationError})`, () => gen.throw(e6));
-          addErrorsFrom(e6);
+        }, (e7) => {
+          gen.if((0, codegen_1._)`!(${e7} instanceof ${it.ValidationError})`, () => gen.throw(e7));
+          addErrorsFrom(e7);
           if (!allErrors)
             gen.assign(valid, false);
         });
@@ -98035,7 +98377,7 @@ var require_formats = __commonJS({
       try {
         new RegExp(str);
         return true;
-      } catch (e6) {
+      } catch (e7) {
         return false;
       }
     }
@@ -98266,8 +98608,8 @@ var util;
     return util2.objectValues(filtered);
   };
   util2.objectValues = (obj) => {
-    return util2.objectKeys(obj).map(function(e6) {
-      return obj[e6];
+    return util2.objectKeys(obj).map(function(e7) {
+      return obj[e7];
     });
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object3) => {
@@ -101447,13 +101789,13 @@ var ZodFunction = class _ZodFunction extends ZodType {
       const me = this;
       return OK(async function(...args) {
         const error51 = new ZodError([]);
-        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e6) => {
-          error51.addIssue(makeArgsIssue(args, e6));
+        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e7) => {
+          error51.addIssue(makeArgsIssue(args, e7));
           throw error51;
         });
         const result = await Reflect.apply(fn, this, parsedArgs);
-        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e6) => {
-          error51.addIssue(makeReturnsIssue(result, e6));
+        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e7) => {
+          error51.addIssue(makeReturnsIssue(result, e7));
           throw error51;
         });
         return parsedReturns;
@@ -101762,25 +102104,25 @@ var ZodEffects = class extends ZodType {
         return acc;
       };
       if (ctx.common.async === false) {
-        const inner5 = this._def.schema._parseSync({
+        const inner6 = this._def.schema._parseSync({
           data: ctx.data,
           path: ctx.path,
           parent: ctx
         });
-        if (inner5.status === "aborted")
+        if (inner6.status === "aborted")
           return INVALID;
-        if (inner5.status === "dirty")
+        if (inner6.status === "dirty")
           status.dirty();
-        executeRefinement(inner5.value);
-        return { status: status.value, value: inner5.value };
+        executeRefinement(inner6.value);
+        return { status: status.value, value: inner6.value };
       } else {
-        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner5) => {
-          if (inner5.status === "aborted")
+        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner6) => {
+          if (inner6.status === "aborted")
             return INVALID;
-          if (inner5.status === "dirty")
+          if (inner6.status === "dirty")
             status.dirty();
-          return executeRefinement(inner5.value).then(() => {
-            return { status: status.value, value: inner5.value };
+          return executeRefinement(inner6.value).then(() => {
+            return { status: status.value, value: inner6.value };
           });
         });
       }
@@ -103375,9 +103717,9 @@ var _parse = (_Err) => (schema2, value, _ctx, _params) => {
     throw new $ZodAsyncError();
   }
   if (result.issues.length) {
-    const e6 = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-    captureStackTrace(e6, _params?.callee);
-    throw e6;
+    const e7 = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+    captureStackTrace(e7, _params?.callee);
+    throw e7;
   }
   return result.value;
 };
@@ -103388,9 +103730,9 @@ var _parseAsync = (_Err) => async (schema2, value, _ctx, params) => {
   if (result instanceof Promise)
     result = await result;
   if (result.issues.length) {
-    const e6 = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-    captureStackTrace(e6, params?.callee);
-    throw e6;
+    const e7 = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+    captureStackTrace(e7, params?.callee);
+    throw e7;
   }
   return result.value;
 };
@@ -106278,7 +106620,7 @@ var $ZodFunction = /* @__PURE__ */ $constructor("$ZodFunction", (inst, def) => {
 var $ZodPromise = /* @__PURE__ */ $constructor("$ZodPromise", (inst, def) => {
   $ZodType.init(inst, def);
   inst._zod.parse = (payload, ctx) => {
-    return Promise.resolve(payload.value).then((inner5) => def.innerType._zod.run({ value: inner5, issues: [] }, ctx));
+    return Promise.resolve(payload.value).then((inner6) => def.innerType._zod.run({ value: inner6, issues: [] }, ctx));
   };
 });
 var $ZodLazy = /* @__PURE__ */ $constructor("$ZodLazy", (inst, def) => {
@@ -106294,8 +106636,8 @@ var $ZodLazy = /* @__PURE__ */ $constructor("$ZodLazy", (inst, def) => {
   defineLazy(inst._zod, "optin", () => inst._zod.innerType?._zod?.optin ?? void 0);
   defineLazy(inst._zod, "optout", () => inst._zod.innerType?._zod?.optout ?? void 0);
   inst._zod.parse = (payload, ctx) => {
-    const inner5 = inst._zod.innerType;
-    return inner5._zod.run(payload, ctx);
+    const inner6 = inst._zod.innerType;
+    return inner6._zod.run(payload, ctx);
   };
 });
 var $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
@@ -108394,15 +108736,15 @@ var error17 = () => {
   };
   const typeEntry = (t) => t ? TypeNames[t] : void 0;
   const typeLabel = (t) => {
-    const e6 = typeEntry(t);
-    if (e6)
-      return e6.label;
+    const e7 = typeEntry(t);
+    if (e7)
+      return e7.label;
     return t ?? TypeNames.unknown.label;
   };
   const withDefinite = (t) => `\u05D4${typeLabel(t)}`;
   const verbFor = (t) => {
-    const e6 = typeEntry(t);
-    const gender = e6?.gender ?? "m";
+    const e7 = typeEntry(t);
+    const gender = e7?.gender ?? "m";
     return gender === "f" ? "\u05E6\u05E8\u05D9\u05DB\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA" : "\u05E6\u05E8\u05D9\u05DA \u05DC\u05D4\u05D9\u05D5\u05EA";
   };
   const getSizing = (origin) => {
@@ -114473,13 +114815,13 @@ var recordProcessor = (schema2, ctx, _json, params) => {
 };
 var nullableProcessor = (schema2, ctx, json3, params) => {
   const def = schema2._zod.def;
-  const inner5 = process2(def.innerType, ctx, params);
+  const inner6 = process2(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema2);
   if (ctx.target === "openapi-3.0") {
     seen.ref = def.innerType;
     json3.nullable = true;
   } else {
-    json3.anyOf = [inner5, { type: "null" }];
+    json3.anyOf = [inner6, { type: "null" }];
   }
 };
 var nonoptionalProcessor = (schema2, ctx, _json, params) => {
@@ -121005,8 +121347,8 @@ var Protocol = class {
           if (task) {
             this.assertTaskCapability(request.method);
           }
-        } catch (e6) {
-          earlyReject(e6);
+        } catch (e7) {
+          earlyReject(e7);
           return;
         }
       }
@@ -122808,8 +123150,8 @@ var McpServer = class {
     this._registeredPrompts[name] = registeredPrompt;
     if (argsSchema) {
       const hasCompletable = Object.values(argsSchema).some((field2) => {
-        const inner5 = field2 instanceof ZodOptional2 ? field2._def?.innerType : field2;
-        return isCompletable(inner5);
+        const inner6 = field2 instanceof ZodOptional2 ? field2._def?.innerType : field2;
+        return isCompletable(inner6);
       });
       if (hasCompletable) {
         this.setCompletionRequestHandler();
@@ -124312,8 +124654,8 @@ async function readBack({ read, saved, before, delays = READ_BACK_DELAYS_MS, sle
       value2 = await read(reads);
       values2.push(value2);
       if (saved(value2)) return { answer: "saved", value: value2, reads, why: `read ${reads} shows the new value` };
-    } catch (e6) {
-      error51 = e6 instanceof Error ? e6 : new Error(String(e6));
+    } catch (e7) {
+      error51 = e7 instanceof Error ? e7 : new Error(String(e7));
       errors.push(error51);
     }
     if (stop?.({ value: value2, error: error51 })) break;
@@ -124441,7 +124783,7 @@ function workflowReadBack({ get: get3, before, sentTemplates, check: check3, set
 }
 var rowsById = (rows3, idOf11) => [...rows3 ?? []].sort((a, b) => String(idOf11(a)).localeCompare(String(idOf11(b))));
 function triggerReadBack({ request, earlier, before, idOf: idOf11, read }) {
-  const known = new Set([...before.map(idOf11), ...earlier.map((e6) => e6.returnedId)].filter(Boolean));
+  const known = new Set([...before.map(idOf11), ...earlier.map((e7) => e7.returnedId)].filter(Boolean));
   const part = (rows3) => rowsById(rows3.filter((row2) => request.method === "POST" ? !known.has(idOf11(row2)) : idOf11(row2) === request.triggerId), idOf11);
   return { before: part(before), read: async () => part(await read()) };
 }
@@ -124895,7 +125237,7 @@ function convert(type, value, at4) {
   if (def.type === "boolean") return typeof value === "string" && /^\s*(true|false)\s*$/i.test(value) ? value.trim().toLowerCase() === "true" : void 0;
   if (def.type === "string") return Number.isSafeInteger(value) ? String(value) : void 0;
   if (def.type === "enum" && typeof value === "string") {
-    const same9 = Object.values(def.entries).filter((e6) => String(e6).toLowerCase() === value.trim().toLowerCase());
+    const same9 = Object.values(def.entries).filter((e7) => String(e7).toLowerCase() === value.trim().toLowerCase());
     return same9.length === 1 ? same9[0] : void 0;
   }
   return void 0;
@@ -124991,8 +125333,8 @@ function open(type) {
   const def = defOf2(type);
   if (!def) return type;
   if (WRAPPERS.has(def.type)) {
-    const inner5 = open(def.innerType);
-    return inner5 === def.innerType ? type : copy(type, { innerType: inner5 });
+    const inner6 = open(def.innerType);
+    return inner6 === def.innerType ? type : copy(type, { innerType: inner6 });
   }
   if (def.type === "array") {
     const element = open(def.element);
@@ -151687,10 +152029,10 @@ function entranceCss(id, cls, parentOffset = 0) {
   if (!name || !KEYFRAMES[name]) return mobile;
   const s = knob(scale, { min: 0, exclusiveMin: true });
   const d = knob(dur, { min: 0, exclusiveMin: true });
-  const e6 = typeof easing === "string" && EASINGS.includes(easing) ? easing : "linear";
+  const e7 = typeof easing === "string" && EASINGS.includes(easing) ? easing : "linear";
   const total = (Number(delay) || 0) + (parentOffset || 0);
   const kn = `${name}-${id}`;
-  const rule2 = `.animate__${kn}{animation:${kn} ${num(d ?? 1)}s ${e6} ${num(total || 0)}s forwards!important;-webkit-animation-name:${kn};animation-name:${kn}}`;
+  const rule2 = `.animate__${kn}{animation:${kn} ${num(d ?? 1)}s ${e7} ${num(total || 0)}s forwards!important;-webkit-animation-name:${kn};animation-name:${kn}}`;
   return rule2 + keyframesCss(kn, KEYFRAMES[name](s ?? 1)) + mobile;
 }
 var HOVER_EFFECT_CATEGORY = Object.freeze({
@@ -151726,8 +152068,8 @@ function hoverCss(id, cls) {
   const vars = [];
   const dur = knob(cls.hoverDuration?.value, { min: 0 }) ?? 0.3;
   const delay = knob(cls.hoverDelay?.value, { min: 0 }) ?? 0;
-  const e6 = cls.hoverEasing?.value;
-  vars.push(`--hover-duration:${dur}s`, `--hover-delay:${delay}s`, `--hover-easing:${typeof e6 === "string" && EASINGS.includes(e6) ? e6 : "ease-in-out"}`);
+  const e7 = cls.hoverEasing?.value;
+  vars.push(`--hover-duration:${dur}s`, `--hover-delay:${delay}s`, `--hover-easing:${typeof e7 === "string" && EASINGS.includes(e7) ? e7 : "ease-in-out"}`);
   const scale = knob(cls.hoverScale?.value, { min: 0, exclusiveMin: true });
   if (allowed.has("hoverScale") && scale != null) vars.push(`--hover-scale:${scale}`);
   if (allowed.has("hoverAngle")) {
@@ -158097,7 +158439,7 @@ function videoTypeOf(url2) {
   if (u.includes("vimeo.com")) return "vimeo";
   if (u.includes("wistia.com")) return "wistia";
   const lower = u.toLowerCase();
-  if (DIRECT_VIDEO_EXTENSIONS.some((e6) => lower.includes(e6))) return "html";
+  if (DIRECT_VIDEO_EXTENSIONS.some((e7) => lower.includes(e7))) return "html";
   return "custom_embed";
 }
 function normalizeVideoExtra(extra = {}) {
@@ -158135,9 +158477,9 @@ function refusedKindProblems(pageData) {
 }
 function refusedInSubtree(section, nodeId) {
   const els = section?.elements ?? [];
-  const byId = new Map(els.map((e6) => [e6.id, e6]));
+  const byId = new Map(els.map((e7) => [e7.id, e7]));
   const ids3 = [];
-  if (section && section.id === nodeId) ids3.push(...els.map((e6) => e6.id));
+  if (section && section.id === nodeId) ids3.push(...els.map((e7) => e7.id));
   else {
     const seen = /* @__PURE__ */ new Set();
     const walk5 = (id) => {
@@ -158555,7 +158897,7 @@ var autosaveEnvelope = ({ funnelId, pageData, pageVersion = 1 }) => ({
   integrations: {
     videoBackground: false,
     blogMeta: { selectedBlogCategories: [], categoryNavigationList: [] },
-    customCode: pageData.sections.reduce((n, s) => n + s.elements.filter((e6) => e6.meta === "custom-code").length, 0),
+    customCode: pageData.sections.reduce((n, s) => n + s.elements.filter((e7) => e7.meta === "custom-code").length, 0),
     popup: false
   }
 });
@@ -158744,8 +159086,8 @@ function copyRulesUnderNewIds(css, map2) {
   const walk5 = (text4) => blocks(text4).map((b) => {
     if (b.body === null) return "";
     if (/^@(media|supports|container|layer)\b/i.test(b.prelude)) {
-      const inner5 = walk5(b.body);
-      return inner5 ? `${b.prelude}{${inner5}}` : "";
+      const inner6 = walk5(b.body);
+      return inner6 ? `${b.prelude}{${inner6}}` : "";
     }
     if (b.prelude.startsWith("@")) return "";
     const sel = splitSelectors(b.prelude).filter((s) => names5.test(s));
@@ -158759,8 +159101,8 @@ function stripRulesNaming(css, ids3) {
   const walk5 = (text4) => blocks(text4).map((b) => {
     if (b.body === null) return b.raw ?? `${b.prelude};`;
     if (/^@(media|supports|container|layer)\b/i.test(b.prelude)) {
-      const inner5 = walk5(b.body);
-      return inner5 ? `${b.prelude}{${inner5}}` : "";
+      const inner6 = walk5(b.body);
+      return inner6 ? `${b.prelude}{${inner6}}` : "";
     }
     if (b.prelude.startsWith("@")) return `${b.prelude}{${b.body}}`;
     const sels = splitSelectors(b.prelude);
@@ -158771,7 +159113,7 @@ function stripRulesNaming(css, ids3) {
   return walk5(css);
 }
 function subtreeIds(section, rootId) {
-  const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e6) => [e6.id, e6])]);
+  const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e7) => [e7.id, e7])]);
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const walk5 = (id) => {
@@ -158817,7 +159159,7 @@ function movedIndex(child, from, o) {
 }
 function cloneSubtree(section, rootId, taken, rnd) {
   const ids3 = subtreeIds(section, rootId);
-  const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e6) => [e6.id, e6])]);
+  const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e7) => [e7.id, e7])]);
   const map2 = new Map(ids3.map((id) => [id, randomId(id.replace(/-[^-]*$/, ""), taken, rnd)]));
   const rename = idRenamer(map2);
   const nodes = ids3.map((id) => {
@@ -158834,11 +159176,11 @@ function allIds(pageData) {
   const s = /* @__PURE__ */ new Set();
   for (const sec of pageData.sections ?? []) {
     s.add(sec.id);
-    for (const e6 of sec.elements ?? []) s.add(e6.id);
+    for (const e7 of sec.elements ?? []) s.add(e7.id);
   }
   for (const p2 of pageData.popupsList ?? []) {
     s.add(p2.id);
-    for (const e6 of p2.elements ?? []) s.add(e6.id);
+    for (const e7 of p2.elements ?? []) s.add(e7.id);
   }
   return s;
 }
@@ -158963,8 +159305,8 @@ function matchTemplates(pathname, method, endpoints2) {
   const segs = pathname.split("/").filter(Boolean).map(decoded2);
   const scored = [];
   let globalBest = -1;
-  for (const e6 of endpoints2) {
-    const t = (e6.path ?? "").replace(/\{query\}$/, "").split("/").filter(Boolean);
+  for (const e7 of endpoints2) {
+    const t = (e7.path ?? "").replace(/\{query\}$/, "").split("/").filter(Boolean);
     if (t.length !== segs.length) continue;
     let literals = 0, ok2 = true;
     for (let i = 0; i < t.length; i++) {
@@ -158977,10 +159319,10 @@ function matchTemplates(pathname, method, endpoints2) {
     }
     if (!ok2) continue;
     if (literals > globalBest) globalBest = literals;
-    scored.push({ e: e6, literals });
+    scored.push({ e: e7, literals });
   }
   const best = scored.filter((s) => s.literals === globalBest).map((s) => s.e);
-  const own = best.filter((e6) => (e6.method ?? "GET") === method);
+  const own = best.filter((e7) => (e7.method ?? "GET") === method);
   return own.length ? own : best;
 }
 var isAgencyWideWrite = (method, segs) => method !== "GET" && segs[0]?.toLowerCase() === "workflow" && segs[2]?.toLowerCase() === "workflow-company-setting";
@@ -159299,9 +159641,9 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
         "Target a permitted account, or rebind the registration."
       );
     }
-    for (const e6 of matchTemplates(url2.pathname, method, opts.endpoints ?? [])) {
-      const isOwnRow = (e6.method ?? "GET") === method;
-      const templates = [e6.path ?? "", ...e6.aka ?? []];
+    for (const e7 of matchTemplates(url2.pathname, method, opts.endpoints ?? [])) {
+      const isOwnRow = (e7.method ?? "GET") === method;
+      const templates = [e7.path ?? "", ...e7.aka ?? []];
       for (const i of templates.flatMap((t) => locationPositions(t))) {
         const v = segs[i];
         if (v && !allowed.has(v) && (isOwnRow || looksLikeAccount(v))) return fail(
@@ -159412,9 +159754,9 @@ function refuseNewMark(steps, storedSteps) {
   return added.length ? refusal(added.map(({ step, path }) => `${step.id} "${step.name ?? ""}" (${nameOf(path)})`)) : null;
 }
 var PUT_BACK2 = {
-  build_funnel_page: (args) => Array.isArray(args?.edits) ? { ...args, edits: args.edits.map((e6) => {
-    if (e6?.op !== "replace-text") return e6;
-    const { oldText, newText, ...rest } = e6;
+  build_funnel_page: (args) => Array.isArray(args?.edits) ? { ...args, edits: args.edits.map((e7) => {
+    if (e7?.op !== "replace-text") return e7;
+    const { oldText, newText, ...rest } = e7;
     return rest;
   }) } : args
 };
@@ -159971,8 +160313,8 @@ function makePopup(spec, i, composeLeaf, saltBase = "P", label3 = `popups[${i}]`
   const salt = `${saltBase}${i}`;
   const css = [];
   const columns = cols.map((c, ci) => {
-    const leaves2 = (c.elements ?? []).map((e6) => {
-      const { leaf, css: lc } = composeLeaf(e6, `${salt}C${ci}`);
+    const leaves2 = (c.elements ?? []).map((e7) => {
+      const { leaf, css: lc } = composeLeaf(e7, `${salt}C${ci}`);
       if (lc) css.push(lc);
       return leaf;
     });
@@ -160068,7 +160410,7 @@ var groupsOf = (page) => [...(page.sections ?? []).map((s) => ({ id: s.id, eleme
 function treeFaults(page) {
   const faults = [];
   for (const { id, elements, roots } of groupsOf(page)) {
-    const byId = new Map(elements.map((e6) => [e6.id, e6]));
+    const byId = new Map(elements.map((e7) => [e7.id, e7]));
     const seen = /* @__PURE__ */ new Set();
     if (!Array.isArray(roots)) faults.push(`${id}: metaData has no list \`child\``);
     const visit = (child) => {
@@ -160083,7 +160425,7 @@ function treeFaults(page) {
       for (const next of Array.isArray(node.child) ? node.child : []) visit(next);
     };
     for (const root of Array.isArray(roots) ? roots : []) visit(root);
-    for (const e6 of elements) if (!seen.has(e6.id)) faults.push(`${e6.id} is in no child list of ${id}: it would show nowhere`);
+    for (const e7 of elements) if (!seen.has(e7.id)) faults.push(`${e7.id} is in no child list of ${id}: it would show nowhere`);
   }
   return faults;
 }
@@ -160141,8 +160483,8 @@ function readContentFile(path, call3) {
     const { size } = statSync(path);
     if (size > MOST_BYTES) return no(`the file at contentPath is too large: ${(size / 1e6).toFixed(1)} MB. A page has 1 to 1.5 MB; more than ${MOST_BYTES / 1e6} MB is not read.`, "Nothing was sent. Look whether it is the right file.");
     text4 = readFileSync2(path, "utf8");
-  } catch (e6) {
-    return no(`contentPath could not be read: ${e6.code ?? e6.message}`, "Pass the path of a file on this computer.");
+  } catch (e7) {
+    return no(`contentPath could not be read: ${e7.code ?? e7.message}`, "Pass the path of a file on this computer.");
   }
   try {
     raw2 = JSON.parse(text4.replace(/^\uFEFF/, ""));
@@ -160192,13 +160534,13 @@ function outlineFault(page) {
   const seen = /* @__PURE__ */ new Set();
   for (const [i, s] of page.sections.entries()) {
     if (!isObject5(s) || typeof s.id !== "string" || !isObject5(s.metaData)) return `sections[${i}] has no id or no metaData`;
-    if (!Array.isArray(s.elements) || s.elements.some((e6) => !isObject5(e6) || typeof e6.id !== "string")) return `sections[${i}] (${s.id}) has no list of elements, or an element has no id`;
-    for (const id of [s.id, ...s.elements.map((e6) => e6.id)]) {
+    if (!Array.isArray(s.elements) || s.elements.some((e7) => !isObject5(e7) || typeof e7.id !== "string")) return `sections[${i}] (${s.id}) has no list of elements, or an element has no id`;
+    for (const id of [s.id, ...s.elements.map((e7) => e7.id)]) {
       if (seen.has(id)) return `the id ${id} stands twice in the page data: a copy needs an id of its own (the edit op clone makes one)`;
       seen.add(id);
     }
   }
-  if (page.popupsList !== void 0 && (!Array.isArray(page.popupsList) || page.popupsList.some((p2) => !isObject5(p2) || typeof p2.id !== "string" || !Array.isArray(p2.elements) || p2.elements.some((e6) => !isObject5(e6) || typeof e6.id !== "string")))) return "popupsList has a popup without an id or without a list of elements";
+  if (page.popupsList !== void 0 && (!Array.isArray(page.popupsList) || page.popupsList.some((p2) => !isObject5(p2) || typeof p2.id !== "string" || !Array.isArray(p2.elements) || p2.elements.some((e7) => !isObject5(e7) || typeof e7.id !== "string")))) return "popupsList has a popup without an id or without a list of elements";
   return null;
 }
 function foreignPart(page, stored2, args) {
@@ -160227,7 +160569,7 @@ function pairRows(now, was, key) {
   return pairs3.map((p2, i) => p2 ?? { was: was[i], isSure: isOne && isAlike(now[i], was[i]) });
 }
 function putBack(sent, stored2) {
-  const storedNodes = new Map(groupsOf2(stored2).flatMap((g) => (g.elements ?? []).map((e6) => [e6.id, e6])));
+  const storedNodes = new Map(groupsOf2(stored2).flatMap((g) => (g.elements ?? []).map((e7) => [e7.id, e7])));
   const storedGroups = new Map(groupsOf2(stored2).map((g) => [g.id, g]));
   const lost = [];
   const parts = [];
@@ -160307,7 +160649,7 @@ function putBack(sent, stored2) {
   };
   const group = (g) => {
     const was = storedGroups.get(g.id);
-    return { ...node({ ...g, elements: void 0 }, was && { ...was, elements: void 0 }), elements: g.elements.map((e6) => node(e6, storedNodes.get(e6.id))) };
+    return { ...node({ ...g, elements: void 0 }, was && { ...was, elements: void 0 }), elements: g.elements.map((e7) => node(e7, storedNodes.get(e7.id))) };
   };
   const { sections, popupsList, ...rest } = sent;
   const { sections: _, popupsList: __, ...storedRest } = stored2;
@@ -160359,7 +160701,7 @@ function fitPageFile({ head, page: sent }, read, { args, allowed, step }) {
   }
   const { isSame: isSame2, changedIds, row: row2 } = difference(stored2, page);
   if (isSame2) return no("the file says the same as the stored page: there is nothing to save.", "Change pageData in the file first.");
-  const shared = page.sections.filter((s) => s.isGlobal === true && [s.id, ...s.elements.map((e6) => e6.id)].some((i) => changedIds.includes(i)));
+  const shared = page.sections.filter((s) => s.isGlobal === true && [s.id, ...s.elements.map((e7) => e7.id)].some((i) => changedIds.includes(i)));
   if (shared.length) return no(`the file changes the global section ${shared[0].id}: a page shows the copy that the funnel keeps, so this change would show nowhere.`, "Nothing was written. Change a global section in the page builder.");
   const faults = messagesOf({ sections: [], ...stored2 }, step);
   const known = [...faults];
@@ -160925,7 +161267,7 @@ function setPageColors(pageData, given = {}) {
 function findNode(pageData, nodeId) {
   for (const [si, s] of (pageData.sections ?? []).entries()) {
     if (s.id === nodeId) return { section: s, sectionIndex: si, node: s.metaData ?? s, isSection: true };
-    const n = (s.elements ?? []).find((e6) => e6.id === nodeId);
+    const n = (s.elements ?? []).find((e7) => e7.id === nodeId);
     if (n) return { section: s, sectionIndex: si, node: n, isSection: false };
   }
   return null;
@@ -160943,7 +161285,7 @@ var globalRefusal = (pageData, nodeId, { inside = false } = {}) => {
   const hit = nodeId === void 0 ? null : findNode(pageData, nodeId);
   return hit?.section.isGlobal === true && !(inside && hit.isSection) ? `${nodeId} ${IN_GLOBAL}` : null;
 };
-var inPopup = (pageData, nodeId) => (pageData.popupsList ?? []).some((p2) => (p2.elements ?? []).some((e6) => e6.id === nodeId));
+var inPopup = (pageData, nodeId) => (pageData.popupsList ?? []).some((p2) => (p2.elements ?? []).some((e7) => e7.id === nodeId));
 var fencedBlock = (kind, text4) => {
   const marker = `uxie:append:${createHash2("sha1").update(text4).digest("hex").slice(0, 8)}`;
   const body3 = kind === "css" ? `/* ${marker} */${text4}/* /uxie:append */` : `<!-- ${marker} -->${text4}<!-- /uxie:append -->`;
@@ -161025,8 +161367,8 @@ function moveNode(pageData, o) {
     dest.child = [...(dest.child ?? []).slice(0, at4), o.nodeId, ...(dest.child ?? []).slice(at4)];
     for (const p2 of [cur.parent, dest]) if (p2.element && typeof p2.element === "object") p2.element.child = [...p2.child];
     return { moved: hit.node.meta, parentId: dest.id, fromParent: cur.parent.id, to: at4, siblings: [...dest.child] };
-  } catch (e6) {
-    return { error: e6.message };
+  } catch (e7) {
+    return { error: e7.message };
   }
 }
 function cloneNode(pageData, o) {
@@ -161085,9 +161427,9 @@ function removePopup(pageData, o) {
   if (hit.ambiguous) return { error: `${o.popupId} names several popups (${hit.ambiguous.join(", ")}); use the popup id` };
   const id = hit.popup.id;
   const openers = [];
-  for (const sec of pageData.sections ?? []) for (const e6 of sec.elements ?? []) if (e6.extra?.popupId?.value === id || Object.values(e6.extra ?? {}).some((v) => v?.value?.popupId === id)) openers.push(e6.id);
+  for (const sec of pageData.sections ?? []) for (const e7 of sec.elements ?? []) if (e7.extra?.popupId?.value === id || Object.values(e7.extra ?? {}).some((v) => v?.value?.popupId === id)) openers.push(e7.id);
   if (openers.length) return { error: `${openers.join(", ")} open this popup; point them elsewhere (set) or remove them first` };
-  const ids3 = (hit.popup.elements ?? []).map((e6) => e6.id);
+  const ids3 = (hit.popup.elements ?? []).map((e7) => e7.id);
   const before = pageData.pageStyles ?? "";
   const keep2 = stripRulesNaming(before, ids3);
   pageData.popupsList = pageData.popupsList.filter((p2) => p2.id !== id);
@@ -161176,8 +161518,8 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         try {
           knobs = sectionKnobs(o);
           styling = sectionStylingPatch(o.customClass === "" ? { ...o, customClass: [] } : o);
-        } catch (e6) {
-          report.push({ i, op: "set", nodeId: o.nodeId, error: e6.message });
+        } catch (e7) {
+          report.push({ i, op: "set", nodeId: o.nodeId, error: e7.message });
           continue;
         }
         const meta3 = hit.node;
@@ -161260,8 +161602,8 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           clsPatch = { ...clsPatch, ...hoverClass(o.hoverAnimation) };
         }
         for (const k of ["entranceAnimation", "hoverAnimation"]) if (o[k] === null && hit.node.class?.[k]?.value) clsPatch[k] = OFF;
-      } catch (e6) {
-        report.push({ i, op: "set", nodeId: o.nodeId, error: e6.message });
+      } catch (e7) {
+        report.push({ i, op: "set", nodeId: o.nodeId, error: e7.message });
         continue;
       }
       if (typeof o.appendCss === "string" && o.appendCss) write2(o.appendCss);
@@ -161288,16 +161630,16 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
           const html = o.extra?.text?.value ?? hit.node.extra?.text?.value;
           const d = applyDynamicText(html, o.dynamicText);
           o.extra = { ...o.extra ?? {}, text: { value: d.html }, dtr: { ...hit.node.extra?.dtr ?? {}, ...d.dtr } };
-        } catch (e6) {
-          report.push({ i, op: "set", nodeId: o.nodeId, error: e6.message });
+        } catch (e7) {
+          report.push({ i, op: "set", nodeId: o.nodeId, error: e7.message });
           continue;
         }
       }
       if (o.extra) {
         try {
           o.extra = withStoredClass(routeClickAction(hit.node.meta, o.extra));
-        } catch (e6) {
-          report.push({ i, op: "set", nodeId: o.nodeId, error: e6.message });
+        } catch (e7) {
+          report.push({ i, op: "set", nodeId: o.nodeId, error: e7.message });
           continue;
         }
       }
@@ -161313,8 +161655,8 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
       let layers = {};
       try {
         for (const k of ["styles", ...LAYER_SPEC_KEYS]) if (o[k] && Object.keys(o[k]).length) layers[k] = k === "styles" ? o[k] : storedMap(o[k]);
-      } catch (e6) {
-        report.push({ i, op: "set", nodeId: o.nodeId, error: e6.message });
+      } catch (e7) {
+        report.push({ i, op: "set", nodeId: o.nodeId, error: e7.message });
         continue;
       }
       if (!isPorted) {
@@ -161425,8 +161767,8 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
       let at4;
       try {
         at4 = positionIn(secs.map((x) => x.id), o, "append-section");
-      } catch (e6) {
-        report.push({ i, op: "append-section", error: e6.message });
+      } catch (e7) {
+        report.push({ i, op: "append-section", error: e7.message });
         continue;
       }
       next.sections = [...secs.slice(0, at4), o.section, ...secs.slice(at4)].map((x, k) => ({ ...x, sequence: k }));
@@ -161440,8 +161782,8 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
       let target;
       try {
         target = insertTarget(next, o);
-      } catch (e6) {
-        report.push({ i, op: "insert", error: e6.message });
+      } catch (e7) {
+        report.push({ i, op: "insert", error: e7.message });
         continue;
       }
       const { section, col, at: at4 } = target;
@@ -161495,14 +161837,14 @@ function applyPageEdits(pageData, ops, { compileSizes = () => "", kindLayer = nu
         let grew = true;
         while (grew) {
           grew = false;
-          for (const e6 of hit.section.elements) if (drop.has(e6.id)) {
-            for (const c of e6.child ?? []) if (!drop.has(c)) {
+          for (const e7 of hit.section.elements) if (drop.has(e7.id)) {
+            for (const c of e7.child ?? []) if (!drop.has(c)) {
               drop.add(c);
               grew = true;
             }
           }
         }
-        hit.section.elements = hit.section.elements.filter((e6) => !drop.has(e6.id)).map((e6) => ({ ...e6, child: (e6.child ?? []).filter((c) => !drop.has(c)) }));
+        hit.section.elements = hit.section.elements.filter((e7) => !drop.has(e7.id)).map((e7) => ({ ...e7, child: (e7.child ?? []).filter((c) => !drop.has(c)) }));
         report.push({ i, op: "remove-node", nodeId: o.nodeId, removed: [...drop] });
       }
     } else if (o.op === "page") {
@@ -161693,24 +162035,24 @@ function verifyEdits(stored2, report) {
       const applied = textAt(stored2, r.expect) === r.expect.text;
       out.push({ ...r.nodeId ? { nodeId: r.nodeId } : {}, field: r.field, applied, ...applied ? {} : { notApplied: [r.field] } });
     } else if (r.op === "page") {
-      const e6 = r.expectPage ?? {};
+      const e7 = r.expectPage ?? {};
       const wrong = [];
-      for (const [k2, v] of Object.entries(e6.trackingCode ?? {})) if (stored2.trackingCode?.[k2] !== v) wrong.push(`trackingCode.${k2}`);
-      if (typeof e6.customCss === "string") {
-        if ((stored2.general?.general?.pageStyles ?? "") !== e6.customCss) wrong.push("general.general.pageStyles");
-        if (e6.customCss && !(stored2.pageStyles ?? "").endsWith(e6.customCss)) wrong.push("pageStyles");
+      for (const [k2, v] of Object.entries(e7.trackingCode ?? {})) if (stored2.trackingCode?.[k2] !== v) wrong.push(`trackingCode.${k2}`);
+      if (typeof e7.customCss === "string") {
+        if ((stored2.general?.general?.pageStyles ?? "") !== e7.customCss) wrong.push("general.general.pageStyles");
+        if (e7.customCss && !(stored2.pageStyles ?? "").endsWith(e7.customCss)) wrong.push("pageStyles");
       }
-      if (e6.appended?.css) {
-        if (countOf(stored2.general?.general?.pageStyles, e6.appended.css) !== 1) wrong.push("general.general.pageStyles");
-        if (!(stored2.pageStyles ?? "").endsWith(e6.appended.css)) wrong.push("pageStyles");
+      if (e7.appended?.css) {
+        if (countOf(stored2.general?.general?.pageStyles, e7.appended.css) !== 1) wrong.push("general.general.pageStyles");
+        if (!(stored2.pageStyles ?? "").endsWith(e7.appended.css)) wrong.push("pageStyles");
       }
       for (const kind of ["headerCode", "footerCode"]) {
-        if (e6.appended?.[kind] && countOf(stored2.trackingCode?.[kind], e6.appended[kind]) !== 1) wrong.push(`trackingCode.${kind}`);
+        if (e7.appended?.[kind] && countOf(stored2.trackingCode?.[kind], e7.appended[kind]) !== 1) wrong.push(`trackingCode.${kind}`);
       }
       const bg = stored2.settings?.settings?.background;
-      if (e6.background?.imageUrl !== void 0 && bg?.bgImage?.value?.url !== e6.background.imageUrl) wrong.push("background.imageUrl");
-      if (e6.background?.color !== void 0 && bg?.backgroundColor?.value !== e6.background.color) wrong.push("background.color");
-      for (const [which, family] of [["headline", e6.typography?.headlineFont], ["content", e6.typography?.contentFont]]) {
+      if (e7.background?.imageUrl !== void 0 && bg?.bgImage?.value?.url !== e7.background.imageUrl) wrong.push("background.imageUrl");
+      if (e7.background?.color !== void 0 && bg?.backgroundColor?.value !== e7.background.color) wrong.push("background.color");
+      for (const [which, family] of [["headline", e7.typography?.headlineFont], ["content", e7.typography?.contentFont]]) {
         if (!family) continue;
         const [key, varName2] = TYPOGRAPHY_SLOTS[which];
         if (isCustomFont(family)) {
@@ -161725,8 +162067,8 @@ function verifyEdits(stored2, report) {
         if (!new RegExp(`--${varName2}\\s*:\\s*'${family.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`).test(stored2.pageStyles ?? "")) wrong.push(`pageStyles.--${varName2}`);
       }
       for (const slot of Object.keys(PAGE_COLOR_SLOTS)) {
-        if (e6.typography?.[slot] === void 0) continue;
-        const want = pageColorValue(e6.typography[slot], slot);
+        if (e7.typography?.[slot] === void 0) continue;
+        const want = pageColorValue(e7.typography[slot], slot);
         const cssVar = PAGE_COLOR_SLOTS[slot][0];
         if (stored2.settings?.settings?.typography?.colors?.[slot]?.value?.value !== want) wrong.push(`typography.colors.${slot}`);
         if (!new RegExp(`${cssVar}\\s*:\\s*${want.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[;}]`).test(stored2.pageStyles ?? "")) wrong.push(`pageStyles.${cssVar}`);
@@ -161847,9 +162189,9 @@ function unusedArgs(op, args) {
   const out = list8.includes("redirect") && REDIRECT_ARGS[redirect?.type] ? Object.keys(redirect).filter((k) => k !== "type" && isGiven(redirect[k]) && !REDIRECT_ARGS[redirect.type].includes(k)).map((k) => `redirect.${k}`) : [];
   for (const [key, value] of Object.entries(args)) {
     if (COMMON.includes(key) || list8.includes(key) || !isGiven(value)) continue;
-    const inner5 = list8.filter((a) => a.startsWith(`${key}.`)).map((a) => a.slice(key.length + 1));
-    if (!inner5.length) out.push(key);
-    else if (value && typeof value === "object") out.push(...Object.keys(value).filter((k) => isGiven(value[k]) && !inner5.includes(k)).map((k) => `${key}.${k}`));
+    const inner6 = list8.filter((a) => a.startsWith(`${key}.`)).map((a) => a.slice(key.length + 1));
+    if (!inner6.length) out.push(key);
+    else if (value && typeof value === "object") out.push(...Object.keys(value).filter((k) => isGiven(value[k]) && !inner6.includes(k)).map((k) => `${key}.${k}`));
   }
   return out;
 }
@@ -161904,7 +162246,7 @@ function editArgsRefusal(args) {
   if (whole2.length) return { detail: `${whole2.join(", ")} ${whole2.length > 1 ? "are" : "is"} not used with \`${mode}\`.`, remediation: `${whole2.map((k) => `${k}: ${WHOLE_PAGE[k]}.`).join(" ")} ${NOTHING_SENT}` };
   const append = (args.edits ?? []).map(appendKeyRefusal).find(Boolean);
   if (append) return { detail: append, remediation: NOTHING_SENT };
-  const bad2 = (args.edits ?? []).map((e6, i) => ({ i, op: e6?.op, unused: unusedEditArgs(e6) })).filter((x) => x.unused.length);
+  const bad2 = (args.edits ?? []).map((e7, i) => ({ i, op: e7?.op, unused: unusedEditArgs(e7) })).filter((x) => x.unused.length);
   if (!bad2.length) return null;
   return { detail: bad2.slice(0, 5).map(({ i, op, unused }) => `${unused.map((k) => `edits[${i}].${k}`).join(", ")} ${unused.length > 1 ? "are" : "is"} not used by ${op}. Allowed: ${EDIT_ARGS[op].join(", ")}.`).join(" "), remediation: NOTHING_SENT };
 }
@@ -161916,14 +162258,14 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var elementsOf = (page) => [...page?.sections ?? [], ...page?.popupsList ?? []].flatMap((s) => s?.elements ?? []).filter((e6) => e6?.type === "element");
-var isForm = (e6) => e6.meta === "order-form";
+var elementsOf = (page) => [...page?.sections ?? [], ...page?.popupsList ?? []].flatMap((s) => s?.elements ?? []).filter((e7) => e7?.type === "element");
+var isForm = (e7) => e7.meta === "order-form";
 var isPixel = (code) => /\bfbq\s*\(/.test(JSON.stringify(code) ?? "");
-var hasPixel = (page, funnel) => [page?.trackingCode, funnel?.trackingCodeHead, funnel?.trackingCodeBody, ...elementsOf(page).filter((e6) => e6.meta === "custom-code").map((e6) => e6.extra)].some(isPixel);
+var hasPixel = (page, funnel) => [page?.trackingCode, funnel?.trackingCodeHead, funnel?.trackingCodeBody, ...elementsOf(page).filter((e7) => e7.meta === "custom-code").map((e7) => e7.extra)].some(isPixel);
 var ONE_RECURRING = 'An order form takes one recurring product in an order. When a buyer ticks two, it refuses at the end: "Only one recurring product is allowed".';
 var isRecurring = (row2) => row2?.price?.type === "recurring";
 var recurringNote = (price, rows3) => !isRecurring({ price }) || !rows3.length ? [] : rows3.some(isRecurring) ? [ONE_RECURRING] : rows3.some((r) => !r.price?.type) ? [`It is not known if this step already has a recurring product: HighLevel did not send the type of its price. ${ONE_RECURRING}`] : [];
-var hasProductBoxes = (page) => elementsOf(page).some((e6) => isForm(e6) && e6.extra?.enableMultiProductSelect?.value === true);
+var hasProductBoxes = (page) => elementsOf(page).some((e7) => isForm(e7) && e7.extra?.enableMultiProductSelect?.value === true);
 function orderFormNotes(page, { products, funnel, pageRead: pageRead2 = true } = {}) {
   const notes = [], main = (products ?? []).filter((p2) => p2.bumpProduct !== true), unread = [...pageRead2 ? [] : ["the stored page"], ...funnel === null ? ["the funnel"] : []];
   if (products === null && hasProductBoxes(page)) notes.push("The products of this step could not be read, so nobody looked if the form shows a checkbox for each of them.");
@@ -163405,7 +163747,7 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
       own: (p2) => seen.findLast((g) => !g.stale && pathKey(g.path) === pathKey(p2)),
       seen: (paths) => seen.filter((g) => [paths].flat().some((p2) => route(p2).test(g.path)))
     };
-    const same9 = uncertain.find((e6) => e6.method === verb && e6.path === path && sameValue(e6.body, body3) && !e6.handedOver);
+    const same9 = uncertain.find((e7) => e7.method === verb && e7.path === path && sameValue(e7.body, body3) && !e7.handedOver);
     if (same9) {
       if (same9.write.threw) throw same9.write.error;
       return same9.write.value;
@@ -163475,15 +163817,15 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
     if (result?.code === CODES.CONFIRM_REQUIRED) return result;
     if (!uncertain.length) return landed && isUnproven(result) ? unproven(result) : result;
     const proven = provenByTool(result);
-    const mine = uncertain.filter((e6) => e6.result || e6.toolDecides || !wasJudged(e6.write));
+    const mine = uncertain.filter((e7) => e7.result || e7.toolDecides || !wasJudged(e7.write));
     if (!mine.length) return result;
     if (rule2.inTool && result?.ok === false && ["not-saved", "unclear"].includes(result.data?.answer)) return result;
-    const open2 = mine.filter((e6) => !(e6.result?.answer === "saved" || proven && (e6.toolDecides || !e6.result)));
-    const statusOf = (e6) => e6.write.value?.status ?? "no answer";
+    const open2 = mine.filter((e7) => !(e7.result?.answer === "saved" || proven && (e7.toolDecides || !e7.result)));
+    const statusOf = (e7) => e7.write.value?.status ?? "no answer";
     if (!open2.length) {
       if (isUnproven(result)) return unproven(result);
       if (!isObject6(result?.data)) return result;
-      if (result.ok !== true) return { ...result, data: { ...result.data, alsoSaved: mine.map((e6) => e6.plan.what) } };
+      if (result.ok !== true) return { ...result, data: { ...result.data, alsoSaved: mine.map((e7) => e7.plan.what) } };
       return { ...result, data: {
         ...result.data,
         answer: "saved",
@@ -163492,21 +163834,21 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
       } };
     }
     const next = rule2.next ? rule2.next(args, result?.data ?? {}) : null;
-    const worst = open2.find((e6) => e6.result?.answer !== "not-saved") ?? open2[0];
+    const worst = open2.find((e7) => e7.result?.answer !== "not-saved") ?? open2[0];
     const judgedAs = worst.result?.answer === "not-saved" ? worst.result : {
       reads: worst.result?.reads ?? 0,
       answer: "unclear",
       why: worst.toolDecides ? "the reads after it do not show the full change" : worst.result?.why ?? noReadWhy(rule2, worst)
     };
     const others = landed + mine.length - open2.length;
-    const isLost = (e6) => e6.result?.answer === "not-saved";
+    const isLost = (e7) => e7.result?.answer === "not-saved";
     const named5 = (list8) => {
-      const all = [...new Set(list8.map((e6) => e6.plan?.what ?? `the write (${e6.method} ${pathOf(e6.path)})`))];
+      const all = [...new Set(list8.map((e7) => e7.plan?.what ?? `the write (${e7.method} ${pathOf(e7.path)})`))];
       return `${all.slice(0, MOST_NAMED).join(", ")}${all.length > MOST_NAMED ? ` and ${all.length - MOST_NAMED} more` : ""}`;
     };
     const lost = judgedAs.answer === "not-saved" ? [] : open2.filter(isLost);
     const failure2 = readBackFailure(judgedAs, {
-      what: named5(open2.filter((e6) => !lost.includes(e6))),
+      what: named5(open2.filter((e7) => !lost.includes(e7))),
       next,
       seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named5(lost)}.` : ""].filter(Boolean).join(" "),
       adds: worst.plan?.adds,
@@ -163996,7 +164338,7 @@ var WRITE_RULES = {
   // The tool reads the file by its id at the end. After a lost answer the id of a new file is not known, and two files may have one name.
   attach_file_to_field: { next: raw((a) => a.contactId ? `/contacts/${a.contactId}` : a.opportunityId ? `/opportunities/${a.opportunityId}` : `/objects/${a.objectKey}/records/${a.recordId}?locationId=${a.locationId}`), noRead: "a file has two steps, the file and then the field; the field itself shows which files stand in it" },
   upload_media_file: { next: raw((a) => a.replaceFileId ? `/medias/file/get-hierarchy?altId=${a.locationId}&altType=location&fileId=${a.replaceFileId}` : `/medias/files?altId=${a.locationId}&altType=location&type=file&sortBy=createdAt&sortOrder=desc&limit=20&offset=0${a.folderId ? `&parentId=${a.folderId}` : ""}`), noRead: "a file has several steps, and two files of the library may have one name" },
-  upload_file_to_place: { next: raw((a) => a.place === "dish_photo" ? `/restaurants/menus/items/${a.menuItemId}?locationId=${a.locationId}` : `/brand-boards/custom-fonts/${a.locationId}`), noRead: "the tool reads the place before and after the file itself, and HighLevel gives the photo or the font a new name of its own" },
+  upload_file_to_place: { next: (a, d) => a.place === "pdf_document" ? { tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: `/proposals/document${d?.documentId ? `/${e(d.documentId)}?` : "?limit=20&skip=0&"}locationId=${a.locationId}` } } : raw(() => a.place === "form_picture" ? `/${a.formId ? "forms" : "surveys"}/${e(a.formId ?? a.surveyId)}` : a.place === "dish_photo" ? `/restaurants/menus/items/${a.menuItemId}?locationId=${a.locationId}` : `/brand-boards/custom-fonts/${a.locationId}`)(a, d), noRead: "the tool reads the place before and after the file itself, and HighLevel gives the photo or the font a new name of its own" },
   // HighLevel imports in the background. The tool asks for the state of the file itself; no read here can tell a new row from an old one.
   import_csv: { next: raw((a) => ({ products: `/products/?locationId=${a.locationId}&limit=20&offset=0`, orders: `/payments/orders/?altId=${a.locationId}&altType=location&limit=20&offset=0`, transactions: `/payments/transactions/?altId=${a.locationId}&altType=location&limit=20&offset=0`, product_reviews: `/products/reviews?altId=${a.locationId}&altType=location&limit=20&offset=0`, invoices: `/invoices/?altId=${a.locationId}&altType=location&limit=20&offset=0`, blog_posts: `/blogs/posts/all?locationId=${a.locationId}&blogId=${a.blogId}&limit=5&offset=0`, partners: `/affiliate-manager/${a.locationId}/affiliates?limit=20&skip=0`, reviews: `/reputation/reviews?filterParams[locationId][0][condition]=eq&filterParams[locationId][0][value]=${a.locationId}&pageNumber=1&pageSize=20` })[a.kind] ?? `/products/?locationId=${a.locationId}&limit=20&offset=0`), noRead: "HighLevel imports in the background, and a list cannot tell the new rows from the old ones" },
   delete_pickup_location: { next: at3("list_pickup_locations"), writes: [changed({ on: "DELETE /store/pickup-store/{pickupId}", again: "/store/pickup-store" })] },
@@ -164203,7 +164545,7 @@ var asJson = (text4) => {
 };
 var fieldsOf = (path) => {
   const query = queryOf(path);
-  return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner5, k) => ({ [k]: inner5 }), asJson(v)));
+  return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner6, k) => ({ [k]: inner6 }), asJson(v)));
 };
 var standsAt = (object3, at4) => at4.reduce((list8, key) => list8.flat(Infinity).filter(isMap4).map((o) => o[key]), [object3]);
 var nameOf3 = (at4) => at4.filter((k) => /^[A-Za-z_][\w-]{0,39}$/.test(k)).slice(0, 6).join(".");
@@ -164864,11 +165206,11 @@ function authStatus(state2) {
       otherAccounts: otherAccountsStatus(state2)
       // does the server know the other accounts of this login? Numbers only (core/foreign-accounts.mjs)
     };
-  } catch (e6) {
+  } catch (e7) {
     return {
       tokenFile: state2.tokenFile,
       jwtClaims: { present: false },
-      error: { code: e6.code, detail: e6.detail, remediation: e6.remediation },
+      error: { code: e7.code, detail: e7.detail, remediation: e7.remediation },
       engine: state2.engineVersion ?? "unknown",
       // Which build is actually answering. A user-scoped server resolves its plugin build at LAUNCH
       // and /reload-plugins does not restart it, so an upgrade mid-session does not reach it and
@@ -165024,7 +165366,7 @@ var animationOf = (node) => {
   return name ? { animation: String(name).split(" ").pop().replace("animate__", "") } : {};
 };
 function outlineOf(page, { search: search2, limit = PAGE2, offset = 0 } = {}) {
-  const home = new Map([...(page.sections ?? []).flatMap((s) => (s.elements ?? []).map((e6) => [e6.id, s.id])), ...(page.popupsList ?? []).flatMap((p2) => (p2.elements ?? []).map((e6) => [e6.id, p2.id]))]);
+  const home = new Map([...(page.sections ?? []).flatMap((s) => (s.elements ?? []).map((e7) => [e7.id, s.id])), ...(page.popupsList ?? []).flatMap((p2) => (p2.elements ?? []).map((e7) => [e7.id, p2.id]))]);
   const nodes = [...page.sections ?? [], ...page.popupsList ?? []].flatMap((s) => s.elements ?? []);
   const texts2 = /* @__PURE__ */ new Map();
   for (const t of textsOf(page)) if (t.nodeId) texts2.set(t.nodeId, [...texts2.get(t.nodeId) ?? [], t]);
@@ -165043,7 +165385,7 @@ function outlineOf(page, { search: search2, limit = PAGE2, offset = 0 } = {}) {
   }) : nodes.filter((n) => n.type === "element").map((node) => row2(node));
   const next = offset + limit;
   return {
-    ...search2 ? {} : { sections: (page.sections ?? []).map((s) => ({ id: s.id, elements: (s.elements ?? []).filter((e6) => e6.type === "element").length, ...s.isGlobal === true ? { isGlobal: true } : {}, ...animationOf(s.metaData) })) },
+    ...search2 ? {} : { sections: (page.sections ?? []).map((s) => ({ id: s.id, elements: (s.elements ?? []).filter((e7) => e7.type === "element").length, ...s.isGlobal === true ? { isGlobal: true } : {}, ...animationOf(s.metaData) })) },
     total: found.length,
     elements: found.slice(offset, next),
     ...found.length > next ? { nextOffset: next } : {}
@@ -165430,7 +165772,7 @@ function missing(action, extra, { page, steps, isLast }) {
       return ACTION_VALUES.includes(action) ? null : `its action ${/^[\w-]{1,40}$/.test(action) ? action : ""} is one that HighLevel does not know`;
   }
 }
-var popupNode = (p2) => (p2.elements ?? []).find((e6) => e6.id === p2.id) ?? (p2.elements ?? [])[0];
+var popupNode = (p2) => (p2.elements ?? []).find((e7) => e7.id === p2.id) ?? (p2.elements ?? [])[0];
 var popupName = (p2) => {
   const title = String(popupNode(p2)?.title ?? "").trim();
   return title || p2.id;
@@ -165534,8 +165876,8 @@ function scanPage({ pageData, pageId, pageName = null, steps = null }) {
       if (k === "productId" && o.action?.value !== "sell-product") continue;
       if (k === "countdownTimerId" && !v?.value) continue;
       if (REF_CLASS[k] && v && typeof v === "object" && "value" in v) {
-        const inner5 = v.value && typeof v.value === "object" && !Array.isArray(v.value) ? v.value.id : v.value;
-        refs.push({ prop: k, cls: REF_CLASS[k], value: String(inner5 ?? ""), text: v.text ?? null, pageId, pageName });
+        const inner6 = v.value && typeof v.value === "object" && !Array.isArray(v.value) ? v.value.id : v.value;
+        refs.push({ prop: k, cls: REF_CLASS[k], value: String(inner6 ?? ""), text: v.text ?? null, pageId, pageName });
       } else if (k === "customFontId" && typeof v === "string") {
         refs.push({ prop: k, cls: REF_CLASS[k], value: v, text: null, pageId, pageName });
       }
@@ -165833,14 +166175,14 @@ function judgeStyles({ pageData, pageId, pageName = null }) {
     for (const n of nodes) {
       if (!styled(n)) continue;
       const k = kindOf4(n);
-      const e6 = byKind.get(k) ?? { total: 0, naked: 0 };
-      e6.total += 1;
-      if (!css.includes(n.id)) e6.naked += 1;
-      byKind.set(k, e6);
+      const e7 = byKind.get(k) ?? { total: 0, naked: 0 };
+      e7.total += 1;
+      if (!css.includes(n.id)) e7.naked += 1;
+      byKind.set(k, e7);
     }
     const leafKinds = new Set(nodes.filter((n) => n.type === "element" && styled(n)).map(kindOf4));
-    const anyCompiled = [...byKind].some(([k, e6]) => leafKinds.has(k) && e6.naked < e6.total);
-    const noEmitter = anyCompiled ? new Set([...byKind].filter(([, e6]) => e6.total > 0 && e6.naked === e6.total).map(([t]) => t)) : /* @__PURE__ */ new Set();
+    const anyCompiled = [...byKind].some(([k, e7]) => leafKinds.has(k) && e7.naked < e7.total);
+    const noEmitter = anyCompiled ? new Set([...byKind].filter(([, e7]) => e7.total > 0 && e7.naked === e7.total).map(([t]) => t)) : /* @__PURE__ */ new Set();
     const damaged = naked.filter((n) => !noEmitter.has(kindOf4(n)));
     if (noEmitter.size) {
       findings.push({
@@ -166629,8 +166971,8 @@ var readIdentityValue = (raw2) => {
   if (Array.isArray(raw2)) return WRAPPED;
   for (const key of ID_WRAPPER_KEYS) {
     if (!Object.hasOwn(raw2, key)) continue;
-    const inner5 = raw2[key];
-    if (inner5 !== null && inner5 !== void 0 && typeof inner5 !== "object") return { value: inner5 };
+    const inner6 = raw2[key];
+    if (inner6 !== null && inner6 !== void 0 && typeof inner6 !== "object") return { value: inner6 };
     return WRAPPED;
   }
   return WRAPPED;
@@ -167166,10 +167508,10 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
         origin = null;
       }
       if (origin !== AI_HOST) {
-        const e6 = new Error(`ai rail may only target ${AI_HOST}, not ${origin ?? base}`);
-        e6.code = "AI_RAIL_HOST_INVALID";
-        e6.remediation = "The AI credential rail attaches an agency-admin token-id; route AI calls to the AI host only.";
-        throw e6;
+        const e7 = new Error(`ai rail may only target ${AI_HOST}, not ${origin ?? base}`);
+        e7.code = "AI_RAIL_HOST_INVALID";
+        e7.remediation = "The AI credential rail attaches an agency-admin token-id; route AI calls to the AI host only.";
+        throw e7;
       }
       requireAiCredentials(creds);
       h.authorization = `Bearer ${creds.jwt}`;
@@ -167182,24 +167524,24 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
         origin = null;
       }
       if (origin !== FIRESTORE_HOST) {
-        const e6 = new Error(`firebase rail may only target ${FIRESTORE_HOST}, not ${origin ?? base}`);
-        e6.code = "FIREBASE_RAIL_HOST_INVALID";
-        e6.remediation = "The firebase rail carries a Firestore idToken; route it to Firestore only.";
-        throw e6;
+        const e7 = new Error(`firebase rail may only target ${FIRESTORE_HOST}, not ${origin ?? base}`);
+        e7.code = "FIREBASE_RAIL_HOST_INVALID";
+        e7.remediation = "The firebase rail carries a Firestore idToken; route it to Firestore only.";
+        throw e7;
       }
       if (!overrides?.authorization) {
-        const e6 = new Error("firebase rail call is missing an idToken (options.headers.authorization)");
-        e6.code = CODES.TOKEN_MISSING;
-        e6.remediation = "Every firebase-rail call must supply a Firestore idToken via options.headers.authorization \u2014 see ai-studio.mjs#getIdToken / queryProjectHistory.";
-        throw e6;
+        const e7 = new Error("firebase rail call is missing an idToken (options.headers.authorization)");
+        e7.code = CODES.TOKEN_MISSING;
+        e7.remediation = "Every firebase-rail call must supply a Firestore idToken via options.headers.authorization \u2014 see ai-studio.mjs#getIdToken / queryProjectHistory.";
+        throw e7;
       }
       h.authorization = overrides.authorization;
     } else if (rail === "token-id") {
       if (!creds.tokenId) {
-        const e6 = new Error("no token-id in capture file");
-        e6.code = "TOKEN_MISSING";
-        e6.remediation = RECAPTURE2;
-        throw e6;
+        const e7 = new Error("no token-id in capture file");
+        e7.code = "TOKEN_MISSING";
+        e7.remediation = RECAPTURE2;
+        throw e7;
       }
       h["token-id"] = creds.tokenId;
     } else {
@@ -167211,10 +167553,10 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
         }
       }
       if (creds.secondsRemaining <= 0) {
-        const e6 = new Error("JWT exp is in the past");
-        e6.code = "TOKEN_EXPIRED";
-        e6.remediation = RECAPTURE2;
-        throw e6;
+        const e7 = new Error("JWT exp is in the past");
+        e7.code = "TOKEN_EXPIRED";
+        e7.remediation = RECAPTURE2;
+        throw e7;
       }
       h.authorization = `Bearer ${creds.jwt}`;
     }
@@ -167504,12 +167846,12 @@ function copiedClass(given) {
   const left = all.filter(([key, x]) => typeof x === "string" && !PLAIN.test(x) && !(key === "borders" && isKnown) && !/^(animation|hover(?!Animation))/.test(key));
   return { ...isKnown ? { borders } : {}, notes: left.length ? [`${left.map(([key, x]) => `class.${key} (${x})`).join(", ")}${NOT_TAKEN}`] : [] };
 }
-function withoutBlock(e6, named5) {
+function withoutBlock(e7, named5) {
   const notes = [];
   const out = { ...named5 };
-  for (const [key, styles] of Object.entries(e6.css ? e6.meta === "button" ? OF_BUTTON : OF_TEXT2 : {})) for (const layer of ["styles", ...e6.meta === "button" && key === "align" ? ["wrapper"] : []]) for (const name of styles) {
-    if (e6.css[key] === void 0 || e6.css[key] === null || e6.css[key] === "" || out[layer]?.[name] === void 0) continue;
-    if (!isSame(e6.css[key], out[layer][name])) notes.push(`${layer}.${name} shows nothing: css.${key} of this element says something else, and that one shows`);
+  for (const [key, styles] of Object.entries(e7.css ? e7.meta === "button" ? OF_BUTTON : OF_TEXT2 : {})) for (const layer of ["styles", ...e7.meta === "button" && key === "align" ? ["wrapper"] : []]) for (const name of styles) {
+    if (e7.css[key] === void 0 || e7.css[key] === null || e7.css[key] === "" || out[layer]?.[name] === void 0) continue;
+    if (!isSame(e7.css[key], out[layer][name])) notes.push(`${layer}.${name} shows nothing: css.${key} of this element says something else, and that one shows`);
     out[layer] = Object.fromEntries(Object.entries(out[layer]).filter(([k]) => k !== name));
   }
   return { named: out, notes };
@@ -167517,33 +167859,33 @@ function withoutBlock(e6, named5) {
 var FRAMED = /* @__PURE__ */ Symbol("framed");
 function leafLook(spec, isPorted) {
   const block = readBlock(spec.meta, spec.css);
-  const e6 = { ...spec, css: block.css };
+  const e7 = { ...spec, css: block.css };
   const { borders, notes: ofClass } = copiedClass(spec.class);
-  const given = Object.fromEntries(LAYERS2.filter((layer) => e6[layer]).map((layer) => [layer, layer === "styles" ? e6.styles : storedMap(e6[layer])]));
-  const { named: named5, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e6, given);
-  const base = e6.css ? nodeStylesFromCss(e6.meta, e6.css) : {};
+  const given = Object.fromEntries(LAYERS2.filter((layer) => e7[layer]).map((layer) => [layer, layer === "styles" ? e7.styles : storedMap(e7[layer])]));
+  const { named: named5, notes: against } = isPorted ? { named: given, notes: [] } : withoutBlock(e7, given);
+  const base = e7.css ? nodeStylesFromCss(e7.meta, e7.css) : {};
   const none2 = base.borderColor && [["border", /^(0\D*|none|hidden)(\s|$)/], ["borderStyle", /^(none|hidden)$/], ["borderWidth", /^0\D*$/]].find(([key, is]) => is.test(cssValue(named5.styles?.[key]) ?? ""))?.[0];
   if (none2) {
     for (const key of FRAME) delete base[key];
     against.push(`css.borderColor shows nothing: styles.${none2} of this element takes the border away`);
   }
-  const { maps, moved, notes } = isPorted ? { maps: named5, moved: [], notes: [] } : placeStyles(e6.meta, named5, { styles: base, extra: { text: { value: e6.html ?? cssValue(e6.extra?.text) } } });
+  const { maps, moved, notes } = isPorted ? { maps: named5, moved: [], notes: [] } : placeStyles(e7.meta, named5, { styles: base, extra: { text: { value: e7.html ?? cssValue(e7.extra?.text) } } });
   return {
     maps: { ...maps, styles: { ...base, ...maps.styles } },
-    css: e6.css,
+    css: e7.css,
     cls: borders ? { borders: { value: borders } } : {},
     finish(leaf) {
-      const own = e6.css ? (e6.meta === "button" ? buttonCss : textCss)(leaf.id, e6.css) : "";
+      const own = e7.css ? (e7.meta === "button" ? buttonCss : textCss)(leaf.id, e7.css) : "";
       const sentences = (list9) => list9.map((note) => `${leaf.id}: ${note.replace(/^note: /, "")}`);
       if (isPorted) return { css: own, notes: sentences([...block.notes, ...ofClass]) };
-      if (!TEXT_KINDS.has(e6.meta)) for (const { from, to } of moved) {
+      if (!TEXT_KINDS.has(e7.meta)) for (const { from, to } of moved) {
         const side = to.split(".")[1];
         if (from.startsWith("styles.") && /^margin/.test(side) && side in leaf.styles) leaf.styles[side] = { value: 0, unit: "px" };
       }
-      const frame = borders ? { notes: [] } : placeBorder(e6.meta, leaf.class, { ...named5, styles: { ...Object.fromEntries(FRAME.filter((key) => base[key]).map((key) => [key, base[key]])), ...named5.styles } }, leaf.styles);
+      const frame = borders ? { notes: [] } : placeBorder(e7.meta, leaf.class, { ...named5, styles: { ...Object.fromEntries(FRAME.filter((key) => base[key]).map((key) => [key, base[key]])), ...named5.styles } }, leaf.styles);
       if (frame.on) leaf.class = { ...leaf.class, ...showBorder(leaf) };
       const beside = own && LAYERS2.map((layer) => namedCss(leaf, layer, shortFirst(Object.keys(maps[layer] ?? {})))).join("");
-      const icons = iconCss(leaf, e6.extra, e6.styles);
+      const icons = iconCss(leaf, e7.extra, e7.styles);
       const list8 = [...block.notes, ...ofClass, ...against, ...notes, ...silentStyles(leaf, named5), ...["styles", "tabletStyles", "mobileStyles"].flatMap((layer) => silentKeys(leaf, layer, Object.keys(maps[layer] ?? {}))), ...icons.notes, ...frame.notes];
       return { css: own + beside + mergeCss("", icons.css), notes: sentences(list8), isFramed: Boolean(frame.on) };
     }
@@ -167573,7 +167915,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { createHash as createHash5 } from "node:crypto";
-var popupTitle = (p2) => p2?.elements?.find((e6) => e6?.meta === "hl_main_popup")?.title ?? p2?.id ?? "?";
+var popupTitle = (p2) => p2?.elements?.find((e7) => e7?.meta === "hl_main_popup")?.title ?? p2?.id ?? "?";
 var unionBy = (stored2 = [], composed = [], keyOf = (x) => x) => {
   const have = new Set(stored2.map(keyOf));
   return [...stored2, ...composed.filter((c) => !have.has(keyOf(c)))];
@@ -167941,18 +168283,18 @@ function planDeleteHeader({ funnel, locationId, key, expectValue }) {
   return { method: "POST", path: "/funnels/funnel/headers/delete", body: { locationId, funnelId: funnel._id ?? funnel.id, key: cur.key }, target: { key: cur.key, value: cur.value } };
 }
 var META_EVENTS = Object.freeze(["page_view", "view_content", "initiate_checkout", "add_payment_info", "purchase"]);
-var eventProblems = (funnel, e6) => {
+var eventProblems = (funnel, e7) => {
   if (funnel.type === "website") return "meta events were captured on a funnel only; a website's Events screen is not measured";
-  if (!/^\d{6,20}$/.test(String(e6.pixelId ?? ""))) return "pixelId must be the Meta pixel id (digits only)";
-  if (!Array.isArray(e6.events) || !e6.events.length || e6.events.some((x) => !META_EVENTS.includes(x))) return `events must be a non-empty list from ${META_EVENTS.join(", ")}`;
-  if (new Set(e6.events).size !== e6.events.length) return "events lists an event twice";
-  if (e6.level !== "funnel" && e6.level !== "page") return 'level must be "funnel" or "page"';
-  if (e6.level === "page") {
+  if (!/^\d{6,20}$/.test(String(e7.pixelId ?? ""))) return "pixelId must be the Meta pixel id (digits only)";
+  if (!Array.isArray(e7.events) || !e7.events.length || e7.events.some((x) => !META_EVENTS.includes(x))) return `events must be a non-empty list from ${META_EVENTS.join(", ")}`;
+  if (new Set(e7.events).size !== e7.events.length) return "events lists an event twice";
+  if (e7.level !== "funnel" && e7.level !== "page") return 'level must be "funnel" or "page"';
+  if (e7.level === "page") {
     const onFunnel = new Set((funnel.steps ?? []).flatMap((st) => st.pages ?? []));
-    if (!Array.isArray(e6.pageIds) || !e6.pageIds.length) return 'level "page" needs pageIds';
-    const off = e6.pageIds.filter((id) => !onFunnel.has(id));
+    if (!Array.isArray(e7.pageIds) || !e7.pageIds.length) return 'level "page" needs pageIds';
+    const off = e7.pageIds.filter((id) => !onFunnel.has(id));
     if (off.length) return `pageIds ${off.join(", ")} are not pages of this funnel`;
-  } else if (e6.pageIds?.length) return 'level "funnel" takes no pageIds';
+  } else if (e7.pageIds?.length) return 'level "funnel" takes no pageIds';
   return null;
 };
 function planAddEvent({ funnel, locationId, event, existing = [] }) {
@@ -168176,7 +168518,7 @@ function planAddStepProduct({ funnel, stepId, expectName, product, prices, exist
   if (!price) {
     return { refuse: `price ${priceId} is not a price of product ${JSON.stringify(product.name)} (its prices: ${(prices ?? []).map((p2) => `${p2._id} ${JSON.stringify(p2.name)}`).join(", ") || "none"})` };
   }
-  const dup = (existing ?? []).find((e6) => String(e6.product?._id ?? e6.product) === product._id && String(e6.price?._id ?? e6.price) === priceId && e6.deleted !== true);
+  const dup = (existing ?? []).find((e7) => String(e7.product?._id ?? e7.product) === product._id && String(e7.price?._id ?? e7.price) === priceId && e7.deleted !== true);
   if (dup) return { refuse: `this step already lists ${JSON.stringify(product.name)} at that price (step product ${dup._id}); nothing was added` };
   const q5 = stepProductQuantity({ quantity, bump });
   if (q5.refuse) return q5;
@@ -168428,8 +168770,8 @@ function blockAfter(css, from) {
 function blocksOf(css, re) {
   const out = [];
   for (const m of css.matchAll(re)) {
-    const inner5 = blockAfter(css, m.index + m[0].length);
-    if (inner5 !== null) out.push({ index: m.index, rules: flatRules(inner5) });
+    const inner6 = blockAfter(css, m.index + m[0].length);
+    if (inner6 !== null) out.push({ index: m.index, rules: flatRules(inner6) });
   }
   return out;
 }
@@ -168662,18 +169004,18 @@ var DID_YOU_MEAN = Object.freeze({
   responsive: "mobileStyles / tabletStyles"
 });
 var elementSpecKeys = (meta3) => Object.keys(ELEMENT_SPEC_KEYS).filter((k) => ELEMENT_SPEC_KEYS[k](meta3));
-function elementSpecProblem(e6) {
-  if (!e6 || typeof e6 !== "object" || !ELEMENTS[e6.meta]) return null;
-  const allowed = elementSpecKeys(e6.meta);
-  const isOwnName = e6.class !== void 0 && (!e6.class || typeof e6.class !== "object" || Array.isArray(e6.class));
-  const bad2 = Object.keys(e6).filter((k) => !allowed.includes(k) || k === "class" && isOwnName);
+function elementSpecProblem(e7) {
+  if (!e7 || typeof e7 !== "object" || !ELEMENTS[e7.meta]) return null;
+  const allowed = elementSpecKeys(e7.meta);
+  const isOwnName = e7.class !== void 0 && (!e7.class || typeof e7.class !== "object" || Array.isArray(e7.class));
+  const bad2 = Object.keys(e7).filter((k) => !allowed.includes(k) || k === "class" && isOwnName);
   if (!bad2.length) return null;
   const why = bad2.map((k) => {
     if (k === "class") return '`class` is the class map of a copied element ({borders: {value: "noBorder"}}) \u2014 did you mean extra.customClass?';
-    if (ELEMENT_SPEC_KEYS[k]) return `\`${k}\` is not offered on ${e6.meta}.`;
+    if (ELEMENT_SPEC_KEYS[k]) return `\`${k}\` is not offered on ${e7.meta}.`;
     return DID_YOU_MEAN[k] ? `unknown key \`${k}\` \u2014 did you mean ${DID_YOU_MEAN[k]}?` : `unknown key \`${k}\`.`;
   });
-  return `element ${e6.meta}: ${why.join("; ")} Keys ${e6.meta} takes: ${allowed.join(", ")}.`;
+  return `element ${e7.meta}: ${why.join("; ")} Keys ${e7.meta} takes: ${allowed.join(", ")}.`;
 }
 
 // core/cookie-consent.mjs
@@ -169029,9 +169371,9 @@ function rollupEnrollmentCounts(rows3, { workflowIds = null, fromDate, toDate } 
 function windowGuard(fromDate, toDate) {
   const r = checkHeatMapWindow(fromDate, toDate);
   if (!r.ok) {
-    const e6 = new Error(r.detail);
-    e6.code = r.code;
-    throw e6;
+    const e7 = new Error(r.detail);
+    e7.code = r.code;
+    throw e7;
   }
   return true;
 }
@@ -169273,8 +169615,8 @@ function makeW6cTools(deps) {
       handler: async (args, handlerDeps) => guard2(async () => {
         try {
           windowGuard(args.fromDate, args.toDate);
-        } catch (e6) {
-          return fail(e6.code, e6.message, "Choose a window of at most 60 days ending after it starts.");
+        } catch (e7) {
+          return fail(e7.code, e7.message, "Choose a window of at most 60 days ending after it starts.");
         }
         const gw = handlerDeps.makeGw({ loc: args.locationId, state: handlerDeps.state });
         const q5 = `locationId=${encodeURIComponent(args.locationId)}&fromDate=${encodeURIComponent(new Date(args.fromDate).toISOString())}&toDate=${encodeURIComponent(new Date(args.toDate).toISOString())}`;
@@ -170774,15 +171116,15 @@ function hasNestedBracketsInExpressions(str) {
   const expressions = String(str ?? "").match(HANDLEBARS_EXPRESSION);
   if (!expressions) return false;
   for (const expr of expressions) {
-    const inner5 = expr.slice(2, -2).trim();
-    if (inner5.startsWith("#") || inner5.startsWith("/")) continue;
+    const inner6 = expr.slice(2, -2).trim();
+    if (inner6.startsWith("#") || inner6.startsWith("/")) continue;
     let i = 0;
-    while (i < inner5.length) {
-      if (inner5[i] === "[") {
+    while (i < inner6.length) {
+      if (inner6[i] === "[") {
         const start = i + 1;
-        const end = inner5.indexOf("]", start);
+        const end = inner6.indexOf("]", start);
         if (end === -1) break;
-        const segment = inner5.substring(start, end);
+        const segment = inner6.substring(start, end);
         if (segment.includes("[") || segment.includes("]")) return true;
         i = end + 1;
       } else {
@@ -236177,11 +236519,11 @@ function fires(rule2, attrs) {
 var ruleKey = (type, r) => `${type}.${r.field}${r.variant ? "@" + r.variant : ""}`;
 var skipped = (skip, key) => skip === true || Array.isArray(skip) && skip.includes(key);
 function checkEnforcement(node, attrs, meta3, ctx) {
-  const e6 = meta3?.enforcement;
-  if (!e6) return;
+  const e7 = meta3?.enforcement;
+  if (!e7) return;
   const skip = ctx?.skipEnforcement;
-  const fired = (e6.throw ?? []).filter((r) => !skipped(skip, ruleKey(meta3.type, r)) && fires(r, attrs));
-  for (const r of e6.warn ?? []) {
+  const fired = (e7.throw ?? []).filter((r) => !skipped(skip, ruleKey(meta3.type, r)) && fires(r, attrs));
+  for (const r of e7.warn ?? []) {
     if (skipped(skip, ruleKey(meta3.type, r))) continue;
     if (fires(r, attrs)) ctx?.warn?.(`ENFORCEMENT_SOFT: '${node.ref ?? node.name ?? "?"}' (${meta3.type}) trips GHL's rule on '${r.field}' \u2014 guard: ${r.guard} \u2014 ${r.support}`);
   }
@@ -237324,13 +237666,13 @@ function elementGuards(compiled, p2, mintedPaths = []) {
 function applyResidual(template, entries) {
   let applied = 0;
   const pristine = structuredClone(template);
-  const minted = (entries ?? []).filter((e6) => e6.any).map((e6) => e6.p);
-  for (const e6 of entries ?? []) {
-    if ((e6.g ?? []).some(([k, h]) => elementPrint(pristine, e6.p.slice(0, k + 1), minted) !== h)) continue;
-    const cur = getAt(template, e6.p);
-    const matches = e6.any ? cur.found : "f" in e6 ? cur.found && same2(cur.value, e6.f) : !cur.found;
+  const minted = (entries ?? []).filter((e7) => e7.any).map((e7) => e7.p);
+  for (const e7 of entries ?? []) {
+    if ((e7.g ?? []).some(([k, h]) => elementPrint(pristine, e7.p.slice(0, k + 1), minted) !== h)) continue;
+    const cur = getAt(template, e7.p);
+    const matches = e7.any ? cur.found : "f" in e7 ? cur.found && same2(cur.value, e7.f) : !cur.found;
     if (!matches) continue;
-    setAt(template, e6.p, e6);
+    setAt(template, e7.p, e7);
     applied++;
   }
   return applied;
@@ -237416,12 +237758,12 @@ function loopRanges(text4) {
   const ranges = [];
   const stack = [];
   for (const m of text4.matchAll(CV_REGEX)) {
-    const inner5 = m[1].trim();
-    if (LOOP_OPEN.test(inner5)) {
+    const inner6 = m[1].trim();
+    if (LOOP_OPEN.test(inner6)) {
       stack.push(m.index);
       continue;
     }
-    if (LOOP_CLOSE.test(inner5) && stack.length) ranges.push({ start: stack.pop(), end: m.index + m[0].length });
+    if (LOOP_CLOSE.test(inner6) && stack.length) ranges.push({ start: stack.pop(), end: m.index + m[0].length });
   }
   while (stack.length) ranges.push({ start: stack.pop(), end: text4.length });
   return ranges;
@@ -237595,8 +237937,8 @@ function oneGroupAdvice(b, groups, siblings) {
     return `They mean the same as one group: put all ${groups.reduce((n, g) => n + g.conditions.length, 0)} conditions into "conditions", with op: '${join6}'.`;
   }
   const group = (g) => ({ op: opOf(g), conditions: bareRows(g.conditions) });
-  const gate = (name, rows3, no4) => ({ kind: "if_else", name, branches: [...rows3, { name: "no", else: true, then: no4 }] });
-  const asks = (list8, yes, no4) => join6 === "and" ? list8.reduceRight((then, g, i) => [gate(`${b.name}: group ${i + 1 + groups.length - list8.length}`, [{ name: "yes", ...group(g), then }], no4)], yes) : [gate(`${b.name}: which group`, list8.map((g, i) => ({ name: `group ${i + 1}`, ...group(g), then: yes })), no4)];
+  const gate = (name, rows3, no5) => ({ kind: "if_else", name, branches: [...rows3, { name: "no", else: true, then: no5 }] });
+  const asks = (list8, yes, no5) => join6 === "and" ? list8.reduceRight((then, g, i) => [gate(`${b.name}: group ${i + 1 + groups.length - list8.length}`, [{ name: "yes", ...group(g), then }], no5)], yes) : [gate(`${b.name}: which group`, list8.map((g, i) => ({ name: `group ${i + 1}`, ...group(g), then: yes })), no5)];
   const steps = "\u2026the steps of this branch\u2026";
   const once = "The If/Else takes the first branch that fits, so the steps run once." + (join6 === "or" ? " Do not make a Router branch of each group: every branch that fits runs, so a contact that fits two would get the steps twice." : "");
   if (siblings.some((s) => s?.branchType === "fallback")) {
@@ -237751,9 +238093,9 @@ function checkRange(loop) {
     if (!WHOLE_NUMBER.test(v)) throw new IRError("LOOP_RANGE", `loop_range_bound_invalid: loop '${nameOf5(loop)}' ${label3} '${v}' is not a whole number or a single expression.`);
     if (v.startsWith("-")) throw new IRError("LOOP_RANGE", `loop_range_bound_negative: loop '${nameOf5(loop)}' ${label3} '${v}' is negative.`);
   }
-  const s = String(bounds.start).trim(), e6 = String(bounds.end).trim();
-  if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e6)) {
-    const start = Number(s), end = Number(e6);
+  const s = String(bounds.start).trim(), e7 = String(bounds.end).trim();
+  if (WHOLE_NUMBER.test(s) && WHOLE_NUMBER.test(e7)) {
+    const start = Number(s), end = Number(e7);
     if (end < start) throw new IRError("LOOP_RANGE", `loop_range_end_before_start: loop '${nameOf5(loop)}' endNumber (${end}) is below its startNumber (${start}).`);
     const count4 = end - start + 1;
     if (count4 > LOOP_RANGE_MAX_COUNT) {
@@ -237812,9 +238154,9 @@ function checkEmptyLoopBodies(graph) {
       const here = [...path, n.name ?? n.ref ?? n.type ?? n.kind];
       if (isLoop(n) && (n.body ?? []).length === 0) {
         const label3 = here.join(" > ");
-        const e6 = new IRError("loop-body-empty", `loop-body-empty: the Loop '${label3}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or drop the loop.`);
-        e6.path = label3;
-        throw e6;
+        const e7 = new IRError("loop-body-empty", `loop-body-empty: the Loop '${label3}' has no actions inside it (GHL's validator refuses this on save). Add a step to its body or drop the loop.`);
+        e7.path = label3;
+        throw e7;
       }
       for (const b of n.branches ?? []) walk5(b.then, [...here, b.name ?? b.ref ?? "branch"]);
       for (const p2 of n.paths ?? []) walk5(p2.then, [...here, p2.name ?? "path"]);
@@ -242307,9 +242649,9 @@ function editCommitBody(fresh, newTemplates, diff, uid, opts = {}) {
       continue;
     }
     const path = stepPathOf(newTemplates, L.id);
-    const e6 = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). ${was ? `Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{\u2026}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).` : 'Write its steps into the loop step of this edit: "body": [{\u2026}].'}`);
-    e6.path = path;
-    throw e6;
+    const e7 = new IRError("loop-body-empty", `loop-body-empty: the Loop '${path}' has no actions inside it (GHL's validator refuses this on save). ${was ? `Add a step to its body: {"op":"appendToBranch","branchEntryId":"${L.id}","step":{\u2026}}. If the loop has no use any more, ask the user if it may go (deleteStep on the loop; the steps after it stay).` : 'Write its steps into the loop step of this edit: "body": [{\u2026}].'}`);
+    e7.path = path;
+    throw e7;
   }
   const oppTouched = /* @__PURE__ */ new Set([...diff.createdSteps ?? [], ...diff.modifiedSteps ?? []]);
   const oppTypes = /* @__PURE__ */ new Set(["internal_update_opportunity", "internal_create_opportunity"]);
@@ -242670,8 +243012,8 @@ function hideSecrets(value, at4 = "data") {
         return HIDDEN3;
       }
       if (/^\s*[[{]/.test(v)) try {
-        const at0 = hidden.length, inner5 = walk5(JSON.parse(v), name, path);
-        if (hidden.length > at0) return JSON.stringify(inner5);
+        const at0 = hidden.length, inner6 = walk5(JSON.parse(v), name, path);
+        if (hidden.length > at0) return JSON.stringify(inner6);
       } catch {
       }
       const text4 = hideTokens(v.replace(ANYWHERE, HIDDEN3).replace(FACEBOOK, HIDDEN3)).split(REDACTED).join(HIDDEN3);
@@ -242705,13 +243047,13 @@ var sorted3 = (value) => {
 var sameStored = (a, b) => JSON.stringify(sorted3(a)) === JSON.stringify(sorted3(b));
 var answerOf = (json3) => {
   if (!json3 || typeof json3 !== "object") return {};
-  const inner5 = json3.json && typeof json3.json === "object" && json3.status == null && json3.data == null ? json3.json : json3;
-  if (inner5.data && typeof inner5.data === "object" && (inner5.status != null || inner5.headers)) return inner5;
-  if (inner5.status != null && inner5.data == null) {
-    const data2 = Object.fromEntries(Object.entries(inner5).filter(([name]) => !/^(?:status|headers)$/i.test(name)));
-    return { status: inner5.status, data: data2, headers: inner5.headers ?? {} };
+  const inner6 = json3.json && typeof json3.json === "object" && json3.status == null && json3.data == null ? json3.json : json3;
+  if (inner6.data && typeof inner6.data === "object" && (inner6.status != null || inner6.headers)) return inner6;
+  if (inner6.status != null && inner6.data == null) {
+    const data2 = Object.fromEntries(Object.entries(inner6).filter(([name]) => !/^(?:status|headers)$/i.test(name)));
+    return { status: inner6.status, data: data2, headers: inner6.headers ?? {} };
   }
-  return inner5;
+  return inner6;
 };
 function makeWebhookTestTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps;
@@ -244273,7 +244615,7 @@ var EVENT_PATCH_SHAPE = {
   locationType: external_exports.enum(["online", "in-person"])
 };
 var EVENT_TS = /^(updatedAt|updated_at|lastUpdated|modifiedAt|lastModified|dateUpdated)$/;
-var eventField = { type: (e6) => e6?.type ?? null, locationType: (e6) => e6?.location?.type ?? null };
+var eventField = { type: (e7) => e7?.type ?? null, locationType: (e7) => e7?.location?.type ?? null };
 async function readEvent(gw, eventId, locationId) {
   const r = await gw.call("GET", `/events-management/event/${eventId}?locationId=${encodeURIComponent(locationId)}`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
@@ -245581,6 +245923,10 @@ var column = ([head, ...rows3], name) => {
   const i = head.findIndex((x) => small(x) === small(name));
   return i < 0 ? [] : rows3.map((r) => String(r[i] ?? "").trim());
 };
+var importName = (d = /* @__PURE__ */ new Date()) => {
+  const h = d.getUTCHours();
+  return `${d.getUTCDate()}_${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getUTCMonth()]}_${d.getUTCFullYear()}_${h % 12 || 12}_${String(d.getUTCMinutes()).padStart(2, "0")}_${h < 12 ? "AM" : "PM"}`;
+};
 var MORE_KINDS = {
   partners: { more: "partners", needs: ["First Name", "Email"], columns: ["First Name", "Last Name", "Email", "Phone Number", "Industry", "Website"] },
   reviews: { more: "reviews", needs: ["name", "rating"], columns: ["name", "comment", "rating", "profile photo", "images", "date"] }
@@ -245636,7 +245982,7 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
   if (!/email/i.test(mailTo ?? "")) return no2("HighLevel did not find the column of the addresses in the file. No partner was made.", "Name the columns as in the sample file: First Name, Last Name, Email, Phone Number, Industry, Website.");
   const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn), astray = heads.filter((h) => h.column && FIELD_OF[small(h.fileColumn)] && !FIELD_OF[small(h.fileColumn)].test(h.column)).map((h) => `${h.fileColumn} \u2192 ${h.column}`), lost = loose.filter((c) => FIELD_OF[small(c)] && column(rows3, c).some(Boolean));
   if (astray.length || lost.length) return no2(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} \u2192 nowhere`)].join("; ")}. No partner was made.`, "Take the column out of the file, or import the file in HighLevel and set the fields by hand.");
-  const go = await gw.call("POST", `${A}/affiliates/import`, { filePath: file2.filePath, keyMap, importName: `import ${(/* @__PURE__ */ new Date()).toISOString().slice(0, 16)}`, conflictOption: updateExisting ? "BOTH" : "CREATE", updatedEmptyField: false });
+  const go = await gw.call("POST", `${A}/affiliates/import`, { filePath: file2.filePath, keyMap, importName: importName(), conflictOption: updateExisting ? "BOTH" : "CREATE", updatedEmptyField: false });
   if (!go.ok) return fromHttp(go.status, go.json);
   const there = /* @__PURE__ */ new Set(), more = { wereThereBefore: before.length, ...loose.length ? { columnsThatGoNowhere: loose } : {} };
   for (let i = 0; i < TIMES; i += 1) {
@@ -245649,7 +245995,7 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
     if (there.size === want.length) return ok({ imported: true, finished: want.length === rows3.length - 1, ...about2, ...more, partnersInTheList: there.size, note: `${want.length === rows3.length - 1 ? "Each address" : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import${updateExisting && before.length ? ", and they have the first and last name of the file now; the other columns were not compared" : ""}. Put them into a campaign next.` });
     await wait(PAUSE);
   }
-  return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later." });
+  return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one." });
 }
 async function bringReviews({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
   const sentRows = rows3.length - 1, R = "/reputation/reviews/manual/csv-upload", bytes = Buffer.from(csv, "utf8");
@@ -245897,7 +246243,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), or reviews of the business. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts, and whether they start workflows is not measured. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live 2026-12-26, each seen by a separate read: products, orders, transactions, invoices, blog posts; the others stand only in the code of the app)."),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), or reviews of the business. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but one. A file of partners: HighLevel said ok in three tests, and no partner came)."),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),
@@ -246138,38 +246484,38 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
     inputSchema: schema2({ locationId: external_exports.string(), filePath: external_exports.string().optional(), text: external_exports.string().optional(), name: external_exports.string().optional(), folderId: external_exports.string().optional(), replaceFileId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [cap("POST", "/medias/files/"), cap("POST", "/medias/files/verify"), cap("POST", "/medias/create-signed-url-for-replace"), cap("POST", "/medias/confirm-file-replace"), cap("GET", "/medias/file/get-hierarchy")],
     handler: async (args, h) => guard2(async () => {
-      const loc2 = args.locationId, no4 = (why, next) => bad(why, next).failure;
-      if (!SAFE_ID8.test(String(loc2 ?? ""))) return no4("locationId must be a plain id", "Pass the sub-account id.");
-      for (const k of ["folderId", "replaceFileId"]) if (args[k] !== void 0 && !SAFE_ID8.test(args[k])) return no4(`${k} must be a plain id`, "Take it from the list of the media library.");
-      if (args.folderId !== void 0 && args.replaceFileId !== void 0) return no4("a file that takes the place of another one stays in its folder", "Leave folderId out.");
+      const loc2 = args.locationId, no5 = (why, next) => bad(why, next).failure;
+      if (!SAFE_ID8.test(String(loc2 ?? ""))) return no5("locationId must be a plain id", "Pass the sub-account id.");
+      for (const k of ["folderId", "replaceFileId"]) if (args[k] !== void 0 && !SAFE_ID8.test(args[k])) return no5(`${k} must be a plain id`, "Take it from the list of the media library.");
+      if (args.folderId !== void 0 && args.replaceFileId !== void 0) return no5("a file that takes the place of another one stays in its folder", "Leave folderId out.");
       const f = fileOf(args);
       if (f.failure) return f.failure;
       const about2 = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...f.from ? { from: f.from } : {}, ...args.replaceFileId ? { replaces: args.replaceFileId } : { folder: args.folderId ?? "the top of the library" } };
       if (!args.confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${f.unread ? " This tool did not look at what the file shows or says: make sure that it holds nothing private." : " This tool looked for keys and passwords in the text and found none; it cannot find each of them, and it cannot know what else is private."}${args.replaceFileId ? " The file that stands there now is gone then; HighLevel keeps no older one." : ""}` });
-      const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), here = { altId: loc2, altType: "location" }, inner5 = (j) => j?.data ?? j ?? {}, whose = `?altId=${e4(loc2)}&altType=location`;
+      const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), here = { altId: loc2, altType: "location" }, inner6 = (j) => j?.data ?? j ?? {}, whose = `?altId=${e4(loc2)}&altType=location`;
       const look = async (id2) => {
         const a = await gw.call("GET", `/medias/file/get-hierarchy?altId=${e4(loc2)}&altType=location&fileId=${e4(id2)}`);
-        return a.ok ? { file: inner5(a.json).file ?? null, above: inner5(a.json).parentHierarchy } : { failure: fromHttp(a.status, a.json) };
+        return a.ok ? { file: inner6(a.json).file ?? null, above: inner6(a.json).parentHierarchy } : { failure: fromHttp(a.status, a.json) };
       };
       let before = null;
       if (args.replaceFileId) {
         const now2 = await look(args.replaceFileId);
         if (now2.failure) return now2.failure;
         before = now2.file;
-        if (!before || String(before.altId) !== loc2) return no4("HighLevel does not show this file in the sub-account", "Take the id from the list of the media library.");
-        if (before.type !== "file") return no4("replaceFileId names a folder, not a file");
-        if (typeof before.contentType === "string" && before.contentType.toLowerCase() !== f.contentType) return no4(`the file that stands there is ${before.contentType}, and the new one is ${f.contentType}`, "Send a file of the same kind, or load it up as a new one.");
+        if (!before || String(before.altId) !== loc2) return no5("HighLevel does not show this file in the sub-account", "Take the id from the list of the media library.");
+        if (before.type !== "file") return no5("replaceFileId names a folder, not a file");
+        if (typeof before.contentType === "string" && before.contentType.toLowerCase() !== f.contentType) return no5(`the file that stands there is ${before.contentType}, and the new one is ${f.contentType}`, "Send a file of the same kind, or load it up as a new one.");
       }
       let folder = null;
       if (args.folderId !== void 0) {
         const f_ = await look(args.folderId);
         if (f_.failure) return f_.failure;
         folder = f_.file;
-        if (!folder || String(folder.altId) !== loc2 || folder.type !== "folder") return no4("HighLevel does not show this folder in the sub-account", "Take the id from the list of the folders of the media library.");
+        if (!folder || String(folder.altId) !== loc2 || folder.type !== "folder") return no5("HighLevel does not show this folder in the sub-account", "Take the id from the list of the folders of the media library.");
       }
       const asked = await gw.call("POST", args.replaceFileId ? `/medias/create-signed-url-for-replace${whose}` : "/medias/files/", args.replaceFileId ? { fileId: args.replaceFileId, contentType: f.contentType, size: f.bytes.length } : { name: f.name, contentType: f.contentType, parentId: args.folderId ?? "", ...here, size: f.bytes.length, mode: "public" });
       if (!asked.ok) return fromHttp(asked.status, asked.json);
-      const { url: url2, aknId, tempPath } = inner5(asked.json), id = args.replaceFileId ?? aknId;
+      const { url: url2, aknId, tempPath } = inner6(asked.json), id = args.replaceFileId ?? aknId;
       if (typeof url2 !== "string" || typeof id !== "string" || !SAFE_ID8.test(id) || args.replaceFileId && typeof tempPath !== "string") return fail(CODES.ENGINE_ABORT, "HighLevel gave no place for the file. Nothing was sent.", "Try again once. If it stays so, load the file up in HighLevel.");
       const part = (what) => `${what} ${args.replaceFileId ? "The file that stood there is still the old one." : `An empty file may stand in the library now (${id}).`}`;
       let sent;
@@ -246189,7 +246535,7 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
       if (wrong.length) return fail(CODES.VERIFY_FAILED, `HighLevel took the file (${id}), and the read after it shows another one: ${wrong.join("; ")}.`, "Look at the file in the library.");
       const silent = facts.filter(([, got]) => got === void 0).map(([k]) => k);
       if (silent.length) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file (${id}), and the read after it does not say its ${silent.join(" and ")}, so nobody can say that ${args.replaceFileId ? "the new file stands there" : "all of it arrived"}.`, "Look at the file in the library before you send it again.");
-      return ok({ uploaded: true, ...about2, fileId: id, url: o.url ?? inner5(end.json).url ?? null, shown: { name: o.name, contentType: o.contentType ?? null, bytes: Number.isFinite(Number(o.size)) ? Number(o.size) : null }, note: args.replaceFileId ? "The read after it shows the new file under the same id. A page can show the old one for some time, until its copy in between has ended." : "The read after it shows the file." });
+      return ok({ uploaded: true, ...about2, fileId: id, url: o.url ?? inner6(end.json).url ?? null, shown: { name: o.name, contentType: o.contentType ?? null, bytes: Number.isFinite(Number(o.size)) ? Number(o.size) : null }, note: args.replaceFileId ? "The read after it shows the new file under the same id. A page can show the old one for some time, until its copy in between has ended." : "The read after it shows the file." });
     }, args)
   }, {
     name: "attach_file_to_field",
@@ -246197,23 +246543,23 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
     inputSchema: schema2({ locationId: external_exports.string(), fieldId: external_exports.string(), contactId: external_exports.string().optional(), opportunityId: external_exports.string().optional(), objectKey: external_exports.string().optional(), recordId: external_exports.string().optional(), filePath: external_exports.string().optional(), text: external_exports.string().optional(), name: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [cap("GET", "/locations/{locationId}/customFields/{id}"), cap("GET", "/contacts/{id}"), cap("GET", "/opportunities/{id}"), cap("GET", "/objects/{key}"), cap("GET", "/objects/{key}/records/{id}"), cap("POST", "/documents/upload"), cap("POST", "/locations/{locationId}/customFields/upload"), cap("PUT", "/contacts/{id}"), cap("PUT", "/opportunities/{id}"), cap("PUT", "/objects/{key}/records/{id}")],
     handler: async (args, h) => guard2(async () => {
-      const loc2 = args.locationId, no4 = (why, next) => bad(why, next).failure, { fieldId, contactId, opportunityId, objectKey, recordId } = args, inner5 = (j) => j?.data ?? j ?? {};
-      for (const k of ["locationId", "fieldId", "contactId", "opportunityId", "recordId"]) if (args[k] !== void 0 && !SAFE_ID8.test(args[k])) return no4(`${k} must be a plain id`);
-      if (objectKey !== void 0 && !/^custom_objects\.[a-z0-9_]{1,80}$/.test(objectKey)) return no4("objectKey must be the key of a custom object, such as custom_objects.pet");
-      if ([contactId, opportunityId, recordId].filter((x) => x !== void 0).length !== 1 || recordId === void 0 !== (objectKey === void 0)) return no4("name one target: contactId, opportunityId, or objectKey with recordId");
+      const loc2 = args.locationId, no5 = (why, next) => bad(why, next).failure, { fieldId, contactId, opportunityId, objectKey, recordId } = args, inner6 = (j) => j?.data ?? j ?? {};
+      for (const k of ["locationId", "fieldId", "contactId", "opportunityId", "recordId"]) if (args[k] !== void 0 && !SAFE_ID8.test(args[k])) return no5(`${k} must be a plain id`);
+      if (objectKey !== void 0 && !/^custom_objects\.[a-z0-9_]{1,80}$/.test(objectKey)) return no5("objectKey must be the key of a custom object, such as custom_objects.pet");
+      if ([contactId, opportunityId, recordId].filter((x) => x !== void 0).length !== 1 || recordId === void 0 !== (objectKey === void 0)) return no5("name one target: contactId, opportunityId, or objectKey with recordId");
       const f = fileOf(args);
       if (f.failure) return f.failure;
       const T = contactId ? { word: "contact", id: contactId, path: `/contacts/${contactId}`, box: "contact" } : opportunityId ? { word: "opportunity", id: opportunityId, path: `/opportunities/${opportunityId}`, box: "opportunity" } : { word: "record", id: recordId, path: `/objects/${objectKey}/records/${recordId}?locationId=${e4(loc2)}`, box: "record" };
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state });
       const fr = await gw.call("GET", recordId ? `/objects/${objectKey}?locationId=${e4(loc2)}&fetchProperties=true` : `/locations/${loc2}/customFields/${fieldId}`);
       if (!fr.ok) return fromHttp(fr.status, fr.json);
-      const field2 = recordId ? (inner5(fr.json).fields ?? []).find((x) => (x.id ?? x._id) === fieldId) : inner5(fr.json).customField ?? inner5(fr.json);
-      if (!field2 || (field2.id ?? field2._id) !== fieldId) return no4("HighLevel does not show this field", "Take the id from the list of the custom fields.");
-      if (field2.dataType !== "FILE_UPLOAD") return no4(`the field is of the kind ${String(field2.dataType)}, not a file upload`);
-      if (!recordId && field2.model !== void 0 && field2.model !== T.word) return no4(`the field belongs to ${String(field2.model)}, not to ${T.word}`);
+      const field2 = recordId ? (inner6(fr.json).fields ?? []).find((x) => (x.id ?? x._id) === fieldId) : inner6(fr.json).customField ?? inner6(fr.json);
+      if (!field2 || (field2.id ?? field2._id) !== fieldId) return no5("HighLevel does not show this field", "Take the id from the list of the custom fields.");
+      if (field2.dataType !== "FILE_UPLOAD") return no5(`the field is of the kind ${String(field2.dataType)}, not a file upload`);
+      if (!recordId && field2.model !== void 0 && field2.model !== T.word) return no5(`the field belongs to ${String(field2.model)}, not to ${T.word}`);
       const read = async () => {
         const a = await gw.call("GET", T.path);
-        return a.ok ? { it: inner5(a.json)[T.box] ?? inner5(a.json) } : { failure: fromHttp(a.status, a.json) };
+        return a.ok ? { it: inner6(a.json)[T.box] ?? inner6(a.json) } : { failure: fromHttp(a.status, a.json) };
       };
       const tail = String(field2.fieldKey ?? "").split(".").at(-1);
       const filesIn = (it) => {
@@ -246229,16 +246575,16 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
       const listOf4 = (v) => (v && typeof v === "object" ? Object.values(v) : []).filter((x) => x && typeof x === "object" && x.url && !x.deleted && !x.meta?.deleted);
       const now = await read();
       if (now.failure) return now.failure;
-      if (now.it.locationId !== loc2) return no4(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
-      if (strange(now.it)) return no4(`the field of this ${T.word} holds something that this tool cannot read, and a save would lose it`, "Add the file in HighLevel.");
+      if (now.it.locationId !== loc2) return no5(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
+      if (strange(now.it)) return no5(`the field of this ${T.word} holds something that this tool cannot read, and a save would lose it`, "Add the file in HighLevel.");
       const before = filesIn(now.it), standing = listOf4(before), most = field2.isMultipleFile === false || field2.isMultiFileAllowed === false ? 1 : Number(field2.maxFileLimit ?? field2.maxNumberOfFiles ?? 0) || null;
-      if (most && standing.length >= most) return no4(`the field holds ${standing.length} file${standing.length === 1 ? "" : "s"} already, and it takes ${most}`, "Take a file out in HighLevel first, or raise the limit of the field.");
+      if (most && standing.length >= most) return no5(`the field holds ${standing.length} file${standing.length === 1 ? "" : "s"} already, and it takes ${most}`, "Take a file out in HighLevel first, or raise the limit of the field.");
       const about2 = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...f.from ? { from: f.from } : {}, field: field2.name ?? fieldId, target: `${T.word} ${T.id}`, filesThereNow: standing.length };
       if (!args.confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it. A workflow that waits for a change of this ${T.word} starts then.${f.unread ? " This tool did not look at what the file shows or says: make sure that it holds nothing private." : " This tool looked for keys and passwords in the text and found none; it cannot find each of them, and it cannot know what else is private."}` });
-      const form2 = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length);
+      const form2 = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length), key = randomUUID4();
       let up, value, urls;
       if (contactId) {
-        form2.append(`${fieldId}_${randomUUID4()}`, blob, f.name);
+        form2.append(`${fieldId}_${key}`, blob, f.name);
         form2.append("contact", JSON.stringify({ id: contactId, data: { location_id: loc2 } }));
         up = await gw.call("POST", `/documents/upload?locationId=${e4(loc2)}&contactId=${contactId}&customFieldId=${fieldId}&folderKey=CUSTOM_FIELDS`, form2);
       } else {
@@ -246249,20 +246595,23 @@ function makeMediaUploadTools({ describe: describe4, schema: schema2, guard: gua
       }
       if (!up.ok) return fromHttp(up.status, up.json);
       if (contactId) {
-        const got = inner5(up.json).customField?.[fieldId], fresh = Object.fromEntries(Object.entries(got && typeof got === "object" ? got : {}).filter(([k, x]) => k !== "id" && x && typeof x === "object" && x.url));
+        const got = inner6(up.json).customField?.[fieldId], old = before && !Array.isArray(before) ? before : {}, all = Object.entries(got && typeof got === "object" ? got : {}).filter(([k, x]) => k !== "id" && x && typeof x === "object" && x.url), mine = all.filter(([k]) => k === key), fresh = Object.fromEntries(mine.length ? mine : all.filter(([k]) => !Object.hasOwn(old, k)));
         urls = Object.values(fresh).map((x) => x.url);
-        value = { ...before && !Array.isArray(before) ? before : {}, ...fresh };
+        value = { ...old, ...fresh };
       } else {
-        const got = inner5(up.json).meta, fresh = Array.isArray(got) ? got.filter((x) => x?.url) : [];
+        const got = inner6(up.json).meta, fresh = Array.isArray(got) ? got.filter((x) => x?.url) : [];
         urls = fresh.map((x) => x.url);
         value = recordId ? { add: urls.map((url2) => ({ url: url2 })) } : [...Array.isArray(before) ? before : [], ...fresh.map((x) => ({ url: x.url, meta: { mimetype: x.mimetype, name: x.fieldname ?? f.name, size: x.size }, deleted: false }))];
       }
-      if (urls.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file, and its answer names no address for it. The field of the ${T.word} was not changed.`, "Look at the field in HighLevel before you send the file again.");
+      if (urls.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file, and its answer ${urls.length ? "names more than one new file, so nobody can say which one is yours" : "names no address for it"}. The field of the ${T.word} was not changed.`, "Look at the field in HighLevel before you send the file again.");
       const put = await gw.call("PUT", T.path, recordId ? { properties: { [tail]: value } } : { customFields: [{ id: fieldId, field_value: value }] });
       if (!put.ok) return fromHttp(put.status, put.json);
       const after = await read();
       if (after.failure) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file and the save, and the ${T.word} could not be read after it.`, "Look at the field in HighLevel.");
-      const there = listOf4(filesIn(after.it)), plain9 = (u) => String(u).split("?")[0];
+      const there = listOf4(filesIn(after.it)), plain9 = (u) => {
+        const [at4, q5 = ""] = String(u).split("?"), left = q5.split("&").filter((x) => x && !/^(x-goog|x-amz|googleaccessid|expires|signature|token|key-pair)/i.test(x));
+        return left.length ? `${at4}?${left.join("&")}` : at4;
+      };
       if (!there.some((x) => plain9(x.url) === plain9(urls[0]))) return fail(CODES.VERIFY_FAILED, `HighLevel took the file and the save, and the read after it does not show the file in the field.`, "Look at the field in HighLevel before you send the file again.");
       const lost = standing.filter((x) => !there.some((y) => plain9(y.url) === plain9(x.url))).length;
       if (lost) return fail(CODES.VERIFY_FAILED, `The file stands in the field, but ${lost} file${lost === 1 ? "" : "s"} that stood there before cannot be seen any more.`, "Look at the field in HighLevel.");
@@ -246278,36 +246627,139 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// core/place-more.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
 var BACKEND9 = "https://backend.leadconnectorhq.com";
 var SERVICES5 = "https://services.leadconnectorhq.com";
 var SAFE_ID9 = /^[A-Za-z0-9_-]{1,64}$/;
 var e5 = encodeURIComponent;
-var only = (...ends) => Object.fromEntries(ends.map((x) => [x, FILE_KINDS[x]]));
-var FONT_KINDS = { ttf: ["font/ttf", /^(00010000|74727565)/], otf: ["font/otf", /^4f54544f/], woff: ["font/woff", /^774f4646/], woff2: ["font/woff2", /^774f4632/] };
 var inner3 = (j) => j?.data ?? j ?? {};
 var no3 = (why, next = "Nothing was sent.") => fail(CODES.VALIDATION_FAILED, why, next);
-var MOST6 = { dish_photo: 1e7, brand_font: 5e6, blog_comment: 5e6 };
+var PARTS3 = { picture: "builder", header: "header", background: "background" };
+var FORM_PARTS = Object.keys(PARTS3);
+async function formPicture(args, { loc: loc2, file: file2, about: about2, gw }) {
+  const { formId, surveyId, formPart, confirm } = args, id = formId ?? surveyId;
+  if (formId === void 0 === (surveyId === void 0) || !SAFE_ID9.test(String(id))) return no3("form_picture needs formId (a form or a quiz) or surveyId, exactly one of them");
+  if (!Object.hasOwn(PARTS3, formPart ?? "")) return no3(`form_picture needs formPart, the place in the form: ${FORM_PARTS.join(", ")}`);
+  const kind = formId ? "forms" : "surveys", host = { base: BACKEND9 };
+  const read = await gw.call("GET", `/${kind}/${e5(id)}`, void 0, host);
+  if (!read.ok) return fromHttp(read.status, read.json);
+  const it = inner3(read.json).form ?? inner3(read.json).survey ?? inner3(read.json);
+  if (![it._id, it.id].includes(id) || it.deleted === true) return no3(`HighLevel shows no ${formId ? "form" : "survey"} with this id, or it is deleted`);
+  const owners = accountsOfRecord(inner3(read.json).form ?? inner3(read.json).survey ?? read.json);
+  if (owners.length !== 1 || owners[0] !== loc2) return no3(`HighLevel does not say that this ${formId ? "form" : "survey"} belongs to the sub-account`);
+  if (!confirm) return ok({ preview: true, ...about2, formPart, note: "Nothing was sent. With confirm:true the picture goes to the store of HighLevel, and everybody who has its address can open it. The form itself does not change. This tool did not look at what the file shows." });
+  const form2 = new FormData();
+  form2.append("locationId", loc2);
+  form2.append("file", new Blob([file2.bytes], { type: file2.contentType }), file2.name);
+  form2.append("type", PARTS3[formPart]);
+  form2.append(formId ? "formId" : "surveyId", id);
+  const up = await gw.call("POST", `/${kind}/image?locationId=${e5(loc2)}`, form2, host);
+  if (!up.ok) return fromHttp(up.status, up.json);
+  const url2 = inner3(up.json).imageUrl;
+  if (typeof url2 !== "string" || !/^https:\/\//.test(url2)) return fail(CODES.VERIFY_UNCLEAR, "HighLevel took the picture, and its answer names no address for it. The form was not changed.", "Look at the picture in the builder of the form before you send it again.");
+  return ok({ uploaded: true, ...about2, formPart, imageUrl: url2, urlForTheForm: `https://images.leadconnectorhq.com/image/f_webp/q_${formPart === "picture" ? 85 : 100}/r_1000/u_${url2}`, note: "HighLevel took the picture. The form does not show it yet: the builder writes urlForTheForm into the form (the `url` of an image field, or the picture of its header or background). Save the form with it, and read the form after it." });
+}
+async function pdfDocument(args, { loc: loc2, file: file2, about: about2, gw, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
+  const host = { base: SERVICES5 }, name = String(args.documentName ?? file2.name.replace(/\.pdf$/i, "")).trim();
+  if (!name || name.length > 200) return no3("documentName must have 1 to 200 letters");
+  if (!args.confirm) return ok({ preview: true, ...about2, documentName: name, note: "Nothing was sent. With confirm:true a new document stands under Payments > Documents & Contracts as a draft, with the pages of the PDF. It goes to nobody. This tool did not look at what the file shows." });
+  const made = await gw.call("POST", "/proposals/document", { name, type: "proposal", locale: "en-US", locationId: loc2 }, host);
+  if (!made.ok) return fromHttp(made.status, made.json);
+  const doc = inner3(made.json).document ?? inner3(made.json), id = doc._id ?? doc.id;
+  if (!SAFE_ID9.test(String(id ?? ""))) return fail(CODES.VERIFY_UNCLEAR, "HighLevel made a document, and its answer names no id for it. The PDF was not sent.", `Look for "${name}" in the list of documents.`);
+  const half = (code, why) => ({ ...fail(code, `${why} The draft "${name}" (${id}) stands in the account without the pages.`, `Read the document first. Then delete the draft or use it, and send the PDF again.`), data: { documentId: id, documentName: name } });
+  const look = async () => {
+    const a = await gw.call("GET", `/proposals/document/${e5(id)}?locationId=${e5(loc2)}`, void 0, host);
+    return a.ok ? inner3(a.json).document ?? inner3(a.json) : null;
+  }, count4 = (d) => Array.isArray(d?.pages) ? d.pages.length : 0;
+  const before = await look();
+  if (!before) return half(CODES.VERIFY_UNCLEAR, "Nobody can read the new draft, so the PDF was not sent.");
+  const form2 = new FormData();
+  form2.append("file", new Blob([file2.bytes], { type: file2.contentType }), file2.name);
+  const up = await gw.call("POST", `/proposals/${e5(loc2)}/upload-pdf?documentId=${e5(id)}&order=1`, form2, host), at4 = inner3(up.json);
+  if (!up.ok) return half(CODES.ENGINE_ABORT, `HighLevel did not take the PDF (HTTP ${up.status}).`);
+  if (typeof at4.url !== "string" || typeof at4.storagePath !== "string") return half(CODES.ENGINE_ABORT, "HighLevel took the PDF, and its answer names no place for it.");
+  const begun = await gw.call("POST", "/proposals/process-pdf", { documentId: id, locationId: loc2, files: [{ url: at4.url, storagePath: at4.storagePath, type: at4.type, order: 1 }] }, host), job = inner3(begun.json)._id;
+  if (!begun.ok || !SAFE_ID9.test(String(job ?? ""))) return half(CODES.ENGINE_ABORT, `HighLevel did not start to read the PDF (HTTP ${begun.status}).`);
+  const done = (v) => v === true || /^(completed?|done|success)$/i.test(String(v ?? "")), broke = (x) => x?.error || /^(failed|error)$/i.test(String(x?.status ?? ""));
+  let state2;
+  for (let i = 0; i < 20; i += 1) {
+    await sleep(i ? 3e3 : 1500);
+    const a = await gw.call("GET", `/proposals/check-pdf-status/${e5(job)}?locationId=${e5(loc2)}`, void 0, host);
+    state2 = a.ok ? inner3(a.json) : null;
+    if (broke(state2) || done(state2?.status)) break;
+  }
+  if (broke(state2)) return half(CODES.ENGINE_ABORT, "HighLevel could not read the PDF.");
+  if (!done(state2?.status)) return half(CODES.VERIFY_UNCLEAR, "HighLevel has not said within one minute that the PDF is done.");
+  const told = Number.isInteger(state2.meta?.pageCount) ? state2.meta.pageCount : null, first = count4(before), whole2 = (d) => count4(d) >= (told ?? 1) && (count4(d) > first || told !== null && told > 0 && first <= 1 && count4(d) === told && JSON.stringify(d.pages) !== JSON.stringify(before.pages));
+  let after;
+  for (let i = 0; i < 4 && !whole2(after); i += 1) {
+    if (i) await sleep(3e3);
+    after = await look();
+  }
+  if (!after) return half(CODES.VERIFY_UNCLEAR, "HighLevel says that it read the PDF, and nobody can read the document now.");
+  if (![after._id, after.id].includes(id) || after.locationId !== loc2 || after.name !== name || after.status !== "draft") return { ...fail(CODES.VERIFY_UNCLEAR, `The read after it does not show this draft: ${![after._id, after.id].includes(id) ? "another id" : after.locationId !== loc2 ? "another sub-account" : after.name !== name ? "another name" : `the state ${JSON.stringify(after.status ?? null)}`}.`, "Read the document by its id before you go on."), data: { documentId: id, documentName: name } };
+  if (!whole2(after)) return half(CODES.VERIFY_UNCLEAR, `HighLevel says that it read the PDF, and the document shows ${count4(after)} pages${told === null ? "" : ` of ${told}`}, ${first} of them from before.`);
+  return ok({ uploaded: true, ...about2, documentId: id, documentName: name, pages: count4(after), pagesOfThePdf: told, note: `The read after it shows ${count4(after) === 1 ? "one page" : `${count4(after)} pages`} in the draft.${told === null ? " HighLevel did not say how many pages the PDF has: compare it with the document." : ""} Nobody got it. Fields for a signature do not stand in it yet.` });
+}
+
+// core/place-files.mjs
+var BACKEND10 = "https://backend.leadconnectorhq.com";
+var SERVICES6 = "https://services.leadconnectorhq.com";
+var SAFE_ID10 = /^[A-Za-z0-9_-]{1,64}$/;
+var e6 = encodeURIComponent;
+var only = (...ends) => Object.fromEntries(ends.map((x) => [x, FILE_KINDS[x]]));
+var FONT_KINDS = { ttf: ["font/ttf", /^(00010000|74727565)/], otf: ["font/otf", /^4f54544f/], woff: ["font/woff", /^774f4646/], woff2: ["font/woff2", /^774f4632/] };
+var inner4 = (j) => j?.data ?? j ?? {};
+var no4 = (why, next = "Nothing was sent.") => fail(CODES.VALIDATION_FAILED, why, next);
+var MOST6 = { dish_photo: 1e7, brand_font: 5e6, blog_comment: 5e6, form_picture: 1e7, pdf_document: 15e6 };
 function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard2 }) {
-  const cap = (method, path, origin = BACKEND9) => ({ method, path, origin });
+  const cap = (method, path, origin = BACKEND10) => ({ method, path, origin });
   return [{
     name: "upload_file_to_place",
-    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "brand_font": a font for the brand kit (ttf, otf, woff or woff2, up to 5 MB), for all pages and emails of the sub-account; pass fontRights: true only when the user said that they may use this font on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (From the code of the app.)'),
-    inputSchema: schema2({ locationId: external_exports.string(), place: external_exports.enum(["dish_photo", "brand_font", "blog_comment"]), filePath: external_exports.string(), menuItemId: external_exports.string().optional(), fontRights: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
-    capabilities: [cap("POST", "/restaurants/menus/items/{id}/photo"), cap("GET", "/restaurants/menus/items/{id}"), cap("POST", "/brand-boards/custom-fonts/{locationId}", SERVICES5), cap("GET", "/brand-boards/custom-fonts/{locationId}", SERVICES5), cap("POST", "/blogs/comments/attachments")],
+    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "brand_font": a font for the brand kit (ttf, otf, woff or woff2, up to 5 MB), for all pages and emails of the sub-account; pass fontRights: true only when the user said that they may use this font on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. place "form_picture": a picture for a form, a survey or a quiz (formId or surveyId; formPart picture, header or background; up to 10 MB); the answer gives the address that the form has to name, and the form itself does not change. place "pdf_document": a PDF (up to 15 MB) becomes a new draft under Documents & Contracts, one page for each page of the PDF (documentName, or the name of the file); nobody gets it. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (Seen live, December 2026: each of the five places; of a form only the picture between the questions.)'),
+    inputSchema: schema2({ locationId: external_exports.string(), place: external_exports.enum(["dish_photo", "brand_font", "blog_comment", "form_picture", "pdf_document"]), filePath: external_exports.string(), menuItemId: external_exports.string().optional(), formId: external_exports.string().optional(), surveyId: external_exports.string().optional(), formPart: external_exports.enum(FORM_PARTS).optional(), documentName: external_exports.string().optional(), fontRights: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
+    capabilities: [
+      cap("POST", "/restaurants/menus/items/{id}/photo"),
+      cap("GET", "/restaurants/menus/items/{id}"),
+      cap("POST", "/brand-boards/custom-fonts/{locationId}", SERVICES6),
+      cap("GET", "/brand-boards/custom-fonts/{locationId}", SERVICES6),
+      cap("POST", "/blogs/comments/attachments"),
+      cap("GET", "/forms/{id}"),
+      cap("GET", "/surveys/{id}"),
+      cap("POST", "/forms/image"),
+      cap("POST", "/surveys/image"),
+      cap("POST", "/proposals/document", SERVICES6),
+      cap("POST", "/proposals/{locationId}/upload-pdf", SERVICES6),
+      cap("POST", "/proposals/process-pdf", SERVICES6),
+      cap("GET", "/proposals/check-pdf-status/{id}", SERVICES6),
+      cap("GET", "/proposals/document/{id}", SERVICES6)
+    ],
     handler: async (args, h) => guard2(async () => {
-      const { locationId: loc2, place, menuItemId: dish } = args, isDish = place === "dish_photo", isTalk = place === "blog_comment";
-      if (!SAFE_ID9.test(String(loc2 ?? ""))) return no3("locationId must be a plain id", "Pass the sub-account id.");
-      if (isDish ? !SAFE_ID9.test(String(dish ?? "")) : dish !== void 0) return no3(isDish ? "dish_photo needs menuItemId, the id of the dish" : "menuItemId belongs to dish_photo only");
-      if (place !== "brand_font" && args.fontRights !== void 0) return no3("fontRights belongs to brand_font only");
-      const f = fileOf({ filePath: args.filePath }, isDish || isTalk ? only("png", "jpg", "jpeg", "gif", "webp") : FONT_KINDS);
+      const { locationId: loc2, place, menuItemId: dish } = args, isDish = place === "dish_photo", isTalk = place === "blog_comment", isForm2 = place === "form_picture", isPdf = place === "pdf_document";
+      if (!SAFE_ID10.test(String(loc2 ?? ""))) return no4("locationId must be a plain id", "Pass the sub-account id.");
+      if (isDish ? !SAFE_ID10.test(String(dish ?? "")) : dish !== void 0) return no4(isDish ? "dish_photo needs menuItemId, the id of the dish" : "menuItemId belongs to dish_photo only");
+      if (place !== "brand_font" && args.fontRights !== void 0) return no4("fontRights belongs to brand_font only");
+      const odd = [["formId", isForm2], ["surveyId", isForm2], ["formPart", isForm2], ["documentName", isPdf]].find(([k, fits]) => args[k] !== void 0 && !fits);
+      if (odd) return no4(`${odd[0]} does not belong to ${place}`);
+      const f = fileOf({ filePath: args.filePath }, isPdf ? only("pdf") : isDish || isTalk || isForm2 ? only("png", "jpg", "jpeg", "gif", "webp") : FONT_KINDS);
       if (f.failure) return f.failure;
-      if (f.bytes.length > MOST6[place]) return no3(`the file has ${(f.bytes.length / 1e6).toFixed(1)} MB; this place takes at most ${MOST6[place] / 1e6} MB here`);
-      const about2 = { place, name: f.name, contentType: f.contentType, bytes: f.bytes.length, from: f.from }, gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), host = { base: isDish ? BACKEND9 : SERVICES5 };
+      if (f.bytes.length > MOST6[place]) return no4(`the file has ${(f.bytes.length / 1e6).toFixed(1)} MB; this place takes at most ${MOST6[place] / 1e6} MB here`);
+      const about2 = { place, name: f.name, contentType: f.contentType, bytes: f.bytes.length, from: f.from }, gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), host = { base: isDish ? BACKEND10 : SERVICES6 };
+      if (isForm2) return formPicture(args, { loc: loc2, file: f, about: about2, gw });
+      if (isPdf) return pdfDocument(args, { loc: loc2, file: f, about: about2, gw, sleep: h.sleep });
       if (isTalk) {
         if (!args.confirm) return ok({ preview: true, ...about2, note: "Nothing was sent. With confirm:true the picture goes to the store of HighLevel, and everybody who has its address can open it. It stands under no post before a comment names it. This tool did not look at what the file shows." });
-        const asked = await gw.call("POST", "/blogs/comments/attachments", { locationId: loc2, contentType: f.contentType, size: f.bytes.length }, { base: BACKEND9 });
+        const asked = await gw.call("POST", "/blogs/comments/attachments", { locationId: loc2, contentType: f.contentType, size: f.bytes.length }, { base: BACKEND10 });
         if (!asked.ok) return fromHttp(asked.status, asked.json);
-        const { uploadUrl, url: url2, contentType } = inner3(asked.json);
+        const { uploadUrl, url: url2, contentType } = inner4(asked.json);
         if (typeof uploadUrl !== "string" || typeof url2 !== "string" || !/^https:\/\//.test(url2)) return fail(CODES.ENGINE_ABORT, "HighLevel gave no place for the picture. Nothing was sent.", "Try again once.");
         if (contentType !== void 0 && contentType !== f.contentType) return fail(CODES.ENGINE_ABORT, `HighLevel wants this picture as ${contentType}, and it is ${f.contentType}. Nothing was sent.`, "Send the picture in another form.");
         let sent;
@@ -246319,23 +246771,23 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
         if (!sent.ok) return fail(CODES.ENGINE_ABORT, `The store of HighLevel did not take the picture (HTTP ${sent.status}). No comment was changed.`, "Try again once.");
         return ok({ uploaded: true, ...about2, attachments: [{ mediaType: "IMAGE", url: url2 }], note: "The store of HighLevel took the picture. No comment has it yet, so no read can show it: put attachments in the body of POST /blogs/comments, and read the comment after it (GET /blogs/comments/thread)." });
       }
-      const at4 = isDish ? `/restaurants/menus/items/${e5(dish)}?locationId=${e5(loc2)}` : `/brand-boards/custom-fonts/${e5(loc2)}`;
+      const at4 = isDish ? `/restaurants/menus/items/${e6(dish)}?locationId=${e6(loc2)}` : `/brand-boards/custom-fonts/${e6(loc2)}`;
       const read = async () => {
         const a = await gw.call("GET", at4, void 0, host);
         if (!a.ok) return { failure: fromHttp(a.status, a.json) };
-        const d = inner3(a.json);
+        const d = inner4(a.json);
         return { it: isDish ? d.item ?? d : [d, d.fonts, d.customFonts, d.items, a.json?.data].find(Array.isArray) ?? null };
       };
       const before = await read();
       if (before.failure) return before.failure;
-      if (isDish ? before.it.id !== dish && before.it._id !== dish : before.it === null) return no3(isDish ? "HighLevel does not show this dish in the sub-account" : "HighLevel does not show the fonts of the sub-account in a way that this tool knows");
-      if (isDish && before.it.locationId !== loc2) return no3("HighLevel does not say that this dish belongs to the sub-account");
+      if (isDish ? before.it.id !== dish && before.it._id !== dish : before.it === null) return no4(isDish ? "HighLevel does not show this dish in the sub-account" : "HighLevel does not show the fonts of the sub-account in a way that this tool knows");
+      if (isDish && before.it.locationId !== loc2) return no4("HighLevel does not say that this dish belongs to the sub-account");
       const now = isDish ? { dish: before.it.name ?? dish, photoNow: Boolean(before.it.photoUrl), dishIsOn: before.it.active ?? null } : { fontsNow: before.it.length };
       if (!args.confirm) return ok({ preview: true, ...about2, ...now, note: `Nothing was sent. ${isDish ? `With confirm:true the file becomes the photo of the dish${before.it.photoUrl ? ", in the place of the one that stands there" : ""}. Everybody who has its address can open it.` : "With confirm:true the font stands in the brand kit, for everybody who builds a page. HighLevel asks whether you may use it: pass fontRights: true when the user said so."} This tool did not look at what the file shows.` });
-      if (!isDish && args.fontRights !== true) return no3("HighLevel takes a font only from somebody who may use it, and nobody said so", "Ask the user whether they may use this font on websites. Then pass fontRights: true.");
+      if (!isDish && args.fontRights !== true) return no4("HighLevel takes a font only from somebody who may use it, and nobody said so", "Ask the user whether they may use this font on websites. Then pass fontRights: true.");
       const form2 = new FormData();
       form2.append(isDish ? "photo" : "file", new Blob([f.bytes], { type: f.contentType }), f.name);
-      const up = await gw.call("POST", isDish ? `/restaurants/menus/items/${e5(dish)}/photo?locationId=${e5(loc2)}` : `/brand-boards/custom-fonts/${e5(loc2)}`, form2, host);
+      const up = await gw.call("POST", isDish ? `/restaurants/menus/items/${e6(dish)}/photo?locationId=${e6(loc2)}` : `/brand-boards/custom-fonts/${e6(loc2)}`, form2, host);
       if (!up.ok) return fromHttp(up.status, up.json);
       const after = await read();
       if (after.failure) return fail(CODES.VERIFY_UNCLEAR, "HighLevel took the file, and nobody could read the place after it.", "Look at the place in HighLevel before you send it again.");
@@ -246345,7 +246797,7 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
         const url2 = after.it.photoUrl;
         return url2 && url2 !== before.it.photoUrl ? ok({ uploaded: true, ...about2, dish: now.dish, photoUrl: url2, note: "The read after it shows a new photo at the dish." }) : fail(CODES.VERIFY_FAILED, "HighLevel took the file, and the read after it shows no new photo at the dish.", "Look at the dish in HighLevel before you send it again.");
       }
-      const had = new Set(before.it.map((x) => x.id ?? x._id)), told = [inner3(up.json), inner3(up.json).font, inner3(up.json).customFont].map((x) => x?.id ?? x?._id).find((x) => typeof x === "string"), all = (after.it ?? []).filter((x) => !had.has(x.id ?? x._id)), fresh = told === void 0 ? all : all.filter((x) => (x.id ?? x._id) === told);
+      const had = new Set(before.it.map((x) => x.id ?? x._id)), told = [inner4(up.json), inner4(up.json).font, inner4(up.json).customFont].map((x) => x?.id ?? x?._id).find((x) => typeof x === "string"), all = (after.it ?? []).filter((x) => !had.has(x.id ?? x._id)), fresh = told === void 0 ? all : all.filter((x) => (x.id ?? x._id) === told);
       if (fresh.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the font, and the read after it shows ${told === void 0 ? `${fresh.length} new fonts, not one` : "no font with the id that the upload gave"}.`, "Look at the fonts in the brand kit before you send it again.");
       return ok({ uploaded: true, ...about2, fontId: fresh[0].id ?? fresh[0]._id, shown: { name: fresh[0].name ?? null, family: fresh[0].family ?? null, format: fresh[0].format ?? null }, note: "The read after it shows the new font. HighLevel takes its name from the file itself, not from the name of the file." });
     }, args)
@@ -246359,20 +246811,20 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var SERVICES6 = "https://services.leadconnectorhq.com";
-var SAFE_ID10 = /^[A-Za-z0-9_-]{1,64}$/;
+var SERVICES7 = "https://services.leadconnectorhq.com";
+var SAFE_ID11 = /^[A-Za-z0-9_-]{1,64}$/;
 var SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var PAGE5 = 5;
 var MAX_PAGES3 = 200;
 var SITE_PAGE = 100;
-var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES6 };
+var SITE_LIST = { method: "GET", path: "/funnels/funnel/blog/list/", origin: SERVICES7 };
 var KINDS3 = { category: { path: "categories", key: "categories", nameKey: "label" }, author: { path: "authors", key: "authors", nameKey: "name" } };
 var idOf3 = (r) => r?._id ?? r?.id;
 var postRow = (r) => ({ id: idOf3(r), title: r.title, status: r.status, publishedAt: r.publishedAt, ...r.scheduledAt ? { scheduledAt: r.scheduledAt } : {}, archived: r.archived, urlSlug: r.urlSlug, blogId: r.blogId, updatedAt: r.updatedAt });
 var taxRow = (kind, r) => ({ id: idOf3(r), name: r[KINDS3[kind].nameKey], urlSlug: r.urlSlug, description: r.description, canonicalLink: r.canonicalLink });
 function checkIds4(args, ...names5) {
-  if (!SAFE_ID10.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID10.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
+  if (!SAFE_ID11.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID11.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list tool.");
   return null;
 }
 async function pageAll(gw, base, key) {
@@ -246479,7 +246931,7 @@ function makeBlogTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string() }),
       capabilities: [
         SITE_LIST,
-        { method: "GET", path: "/blogs/posts/metrics", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/posts/metrics", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args);
@@ -246495,7 +246947,7 @@ function makeBlogTools(deps) {
       name: "list_blog_posts",
       description: describe4("list_blog_posts", "List every post of one blog site (GET /blogs/posts/all, paged at 5 until the count) \u2014 risk: read. Refuses a blogId that is not one of the sub-account's sites. Archived posts can be missing from this list; read them with get_blog_post."),
       inputSchema: schema2({ locationId: external_exports.string(), blogId: external_exports.string() }),
-      capabilities: [SITE_LIST, { method: "GET", path: "/blogs/posts/all", origin: SERVICES6 }],
+      capabilities: [SITE_LIST, { method: "GET", path: "/blogs/posts/all", origin: SERVICES7 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "blogId");
         if (bad2) return bad2;
@@ -246512,8 +246964,8 @@ function makeBlogTools(deps) {
       description: describe4("get_blog_post", "Read one blog post by id (GET /blogs/posts/{id}), optionally with its saved versions (GET /blogs/posts/versions) \u2014 risk: read. Refuses a post whose read names another sub-account."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), versions: external_exports.boolean().default(false) }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/posts/versions", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/posts/versions", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246536,8 +246988,8 @@ function makeBlogTools(deps) {
       description: describe4("list_blog_taxonomy", "List the sub-account's blog categories or authors (GET /blogs/categories or /blogs/authors, paged at 5 until the count) \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), kind: kindEnum }),
       capabilities: [
-        { method: "GET", path: "/blogs/categories", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/authors", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/categories", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/authors", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args);
@@ -246552,14 +247004,14 @@ function makeBlogTools(deps) {
       description: describe4("upsert_blog_taxonomy", "Create or edit one blog category or author. Create: POST /blogs/categories {label, urlSlug, locationId} or POST /blogs/authors {name, locationId}. Edit (with id + expectedName): PUT /blogs/{kind}/{id} with the stored row plus the changes; canonicalLink goes through POST /blogs/{kind}/update-canonical with asset as a one-row array \u2014 risk: write. Edit refuses a row that does not name this sub-account. Preview unless confirm. Reads the list back on a separate request."),
       inputSchema: schema2({ locationId: external_exports.string(), kind: kindEnum, id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), urlSlug: external_exports.string().regex(SLUG).optional(), description: external_exports.string().max(2e3).optional(), canonicalLink: external_exports.string().url().optional(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/categories", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/authors", origin: SERVICES6 },
-        { method: "POST", path: "/blogs/categories", origin: SERVICES6 },
-        { method: "POST", path: "/blogs/authors", origin: SERVICES6 },
-        { method: "PUT", path: "/blogs/categories/{id}", origin: SERVICES6 },
-        { method: "PUT", path: "/blogs/authors/{id}", origin: SERVICES6 },
-        { method: "POST", path: "/blogs/categories/update-canonical", origin: SERVICES6 },
-        { method: "POST", path: "/blogs/authors/update-canonical", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/categories", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/authors", origin: SERVICES7 },
+        { method: "POST", path: "/blogs/categories", origin: SERVICES7 },
+        { method: "POST", path: "/blogs/authors", origin: SERVICES7 },
+        { method: "PUT", path: "/blogs/categories/{id}", origin: SERVICES7 },
+        { method: "PUT", path: "/blogs/authors/{id}", origin: SERVICES7 },
+        { method: "POST", path: "/blogs/categories/update-canonical", origin: SERVICES7 },
+        { method: "POST", path: "/blogs/authors/update-canonical", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "id");
@@ -246615,10 +247067,10 @@ function makeBlogTools(deps) {
       description: describe4("delete_blog_taxonomy", "Delete one blog category or author (DELETE /blogs/{kind}/{id}) \u2014 risk: destructive. Refuses unless a fresh paged list shows exactly that id with expectedName, the row names this sub-account, and that name is listed once. Needs confirm. Re-lists after: the id must be gone."),
       inputSchema: schema2({ locationId: external_exports.string(), kind: kindEnum, id: external_exports.string(), expectedName: external_exports.string(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/categories", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/authors", origin: SERVICES6 },
-        { method: "DELETE", path: "/blogs/categories/{id}", origin: SERVICES6 },
-        { method: "DELETE", path: "/blogs/authors/{id}", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/categories", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/authors", origin: SERVICES7 },
+        { method: "DELETE", path: "/blogs/categories/{id}", origin: SERVICES7 },
+        { method: "DELETE", path: "/blogs/authors/{id}", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "id");
@@ -246644,10 +247096,10 @@ function makeBlogTools(deps) {
       description: describe4("delete_blog_post", "Delete one blog post (DELETE /blogs/posts/{locationId}/{id}; it goes to the trash) \u2014 risk: destructive. Refuses unless a fresh read by id shows this sub-account's post on one of its blog sites, titled expectedName, and the site's paged list holds that title at most once. Needs confirm. Reads back: the id must be gone from the list and the read by id 404."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/posts/all", origin: SERVICES6 },
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/posts/all", origin: SERVICES7 },
         SITE_LIST,
-        { method: "DELETE", path: "/blogs/posts/{locationId}/{postId}", origin: SERVICES6 }
+        { method: "DELETE", path: "/blogs/posts/{locationId}/{postId}", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246676,8 +247128,8 @@ function makeBlogTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), blogId: external_exports.string(), title: external_exports.string().min(1).max(300), rawHTML: external_exports.string().max(5e5).default(""), urlSlug: external_exports.string().regex(SLUG).optional(), confirm }),
       capabilities: [
         SITE_LIST,
-        { method: "GET", path: "/blogs/posts/all", origin: SERVICES6 },
-        { method: "POST", path: "/blogs/posts", origin: SERVICES6 }
+        { method: "GET", path: "/blogs/posts/all", origin: SERVICES7 },
+        { method: "POST", path: "/blogs/posts", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "blogId");
@@ -246703,9 +247155,9 @@ function makeBlogTools(deps) {
       description: describe4("update_blog_post", "Edit a blog post's title, body or slug (PUT /blogs/posts/{id} with the editor's whole body: the read minus server keys, isAutoSave false) \u2014 risk: write. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id: before, after and applied. SEO, custom code, cover image and category/author assignment are not offered (uncited keys answered 422)."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), title: external_exports.string().min(1).max(300).optional(), rawHTML: external_exports.string().max(5e5).optional(), urlSlug: external_exports.string().regex(SLUG).optional(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
         SITE_LIST,
-        { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES6 }
+        { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246721,9 +247173,9 @@ function makeBlogTools(deps) {
       description: describe4("publish_blog_post", "Publish, schedule or unpublish one blog post (the editor PUT /blogs/posts/{id} with status PUBLISHED, SCHEDULED + scheduledAt, or DRAFT; publishedAt is the time of the plan, 15 minutes from now or later) \u2014 risk: write; publishing makes the post public, and any published workflow with a blog-post trigger on the sub-account can fire. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id. The public page itself is not checked."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), action: external_exports.enum(["publish", "schedule", "unpublish"]), publishedAt: external_exports.string().datetime().optional(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
         SITE_LIST,
-        { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES6 }
+        { method: "PUT", path: "/blogs/posts/{postId}", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246741,10 +247193,10 @@ function makeBlogTools(deps) {
       description: describe4("duplicate_blog_post", `Duplicate one blog post (POST /blogs/posts/duplicate {postId, locationId}; the copy is titled "<title> - Copy") \u2014 risk: write. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Re-lists the site after and returns the new copy.`),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
-        { method: "GET", path: "/blogs/posts/all", origin: SERVICES6 },
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
+        { method: "GET", path: "/blogs/posts/all", origin: SERVICES7 },
         SITE_LIST,
-        { method: "POST", path: "/blogs/posts/duplicate", origin: SERVICES6 }
+        { method: "POST", path: "/blogs/posts/duplicate", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246769,9 +247221,9 @@ function makeBlogTools(deps) {
       description: describe4("archive_blog_post", "Archive one blog post (POST /blogs/posts/archive {postId, locationId, status}; sets archived, keeps status; an archived post can drop out of the list) \u2014 risk: write. Refuses unless the read by id shows this sub-account's post on one of its blog sites, titled expectedName. Preview unless confirm. Reads back by id: archived must be true."),
       inputSchema: schema2({ locationId: external_exports.string(), postId: external_exports.string(), expectedName: external_exports.string(), confirm }),
       capabilities: [
-        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES6 },
+        { method: "GET", path: "/blogs/posts/{postId}", origin: SERVICES7 },
         SITE_LIST,
-        { method: "POST", path: "/blogs/posts/archive", origin: SERVICES6 }
+        { method: "POST", path: "/blogs/posts/archive", origin: SERVICES7 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds4(args, "postId");
@@ -246958,16 +247410,16 @@ function updateAnswer(result, { what, next, data: data2 = {} }) {
 }
 
 // core/platform-tools.mjs
-var SERVICES7 = "https://services.leadconnectorhq.com";
-var BACKEND10 = "https://backend.leadconnectorhq.com";
-var SAFE_ID11 = /^[A-Za-z0-9_-]{1,64}$/;
+var SERVICES8 = "https://services.leadconnectorhq.com";
+var BACKEND11 = "https://backend.leadconnectorhq.com";
+var SAFE_ID12 = /^[A-Za-z0-9_-]{1,64}$/;
 var idOf4 = (r) => r?.id ?? r?._id;
 var READS = 3;
 var LAG_MS = 5e3;
 var LAG_WAITS = Array.from({ length: READS }, (_, n) => n ? LAG_MS : 0);
 function checkIds5(args, ...names5) {
-  if (!SAFE_ID11.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
-  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID11.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
+  if (!SAFE_ID12.test(String(args.locationId ?? ""))) return fail(CODES.VALIDATION_FAILED, "locationId must be a plain id", "Pass the sub-account id.");
+  for (const n of names5) if (args[n] !== void 0 && !SAFE_ID12.test(String(args[n]))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, "Take it from the matching list.");
   return null;
 }
 var needName = (v, what) => typeof v === "string" && v.trim() !== "" ? null : fail(CODES.VALIDATION_FAILED, `${what} must be a non-empty string`, `Pass ${what}.`);
@@ -247099,14 +247551,14 @@ function makePlatformTools(deps) {
     confirm
   });
   const crud = (kind) => [
-    { method: "GET", path: `/locations/{loc}/${KINDS4[kind].path}`, origin: SERVICES7 },
-    { method: "POST", path: `/locations/{loc}/${KINDS4[kind].path}`, origin: SERVICES7 },
-    ...KINDS4[kind].inList ? [] : [{ method: "GET", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES7 }],
-    { method: "PUT", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES7 },
-    { method: "DELETE", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES7 }
+    { method: "GET", path: `/locations/{loc}/${KINDS4[kind].path}`, origin: SERVICES8 },
+    { method: "POST", path: `/locations/{loc}/${KINDS4[kind].path}`, origin: SERVICES8 },
+    ...KINDS4[kind].inList ? [] : [{ method: "GET", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES8 }],
+    { method: "PUT", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES8 },
+    { method: "DELETE", path: `/locations/{loc}/${KINDS4[kind].path}/{id}`, origin: SERVICES8 }
   ];
   const listFolders2 = async (gw, loc2) => {
-    const r = await gw.call("GET", `/locations/${loc2}/customValues/search?documentType=folder`, void 0, { base: BACKEND10 });
+    const r = await gw.call("GET", `/locations/${loc2}/customValues/search?documentType=folder`, void 0, { base: BACKEND11 });
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     if (!Array.isArray(r.json?.customValueFolders)) return { error: fail(CODES.ENGINE_ABORT, "the folder search answered with no customValueFolders array.", "Nothing was concluded; retry.") };
     return { rows: r.json.customValueFolders };
@@ -247126,7 +247578,7 @@ function makePlatformTools(deps) {
       const clash = list8.rows.find((r) => r?.name === args.name);
       if (clash) return failWith(fail(CODES.VALIDATION_FAILED, `a value folder named '${args.name}' already exists (id ${idOf4(clash)})`, "Reuse it. Nothing was written."), { preview: { action: "create", body: body3 } });
       if (args.confirm !== true) return preview("value folder create", { action: "create", body: body3 });
-      const cr = await gw.call("POST", `/locations/${loc2}/customValues`, body3, { base: BACKEND10 });
+      const cr = await gw.call("POST", `/locations/${loc2}/customValues`, body3, { base: BACKEND11 });
       if (!cr.ok) return fromHttp(cr.status, cr.json);
       const id = idOf4(cr.json?.customValue ?? cr.json);
       if (!id) return failWith(fail(CODES.ENGINE_ABORT, "the folder create answered without an id.", "Check the folder list before retrying."), { response: cr.json });
@@ -247142,7 +247594,7 @@ function makePlatformTools(deps) {
     const why = proveTarget5(list8.rows, args.id, args.expectedName);
     if (why) return fail(CODES.VALIDATION_FAILED, `target not proven: ${why}`, "Nothing was written.");
     if (args.confirm !== true) return preview("value folder delete", { action: "delete", id: args.id, name: args.expectedName });
-    const del = await gw.call("DELETE", `/locations/${loc2}/customValues/${args.id}`, void 0, { base: BACKEND10 });
+    const del = await gw.call("DELETE", `/locations/${loc2}/customValues/${args.id}`, void 0, { base: BACKEND11 });
     if (!del.ok) return fromHttp(del.status, del.json);
     const back = await settle(() => listFolders2(gw, loc2), (rows3) => !rows3.some((r) => idOf4(r) === args.id), sleep);
     if (back.error) return back.error;
@@ -247156,11 +247608,11 @@ function makePlatformTools(deps) {
       inputSchema: schema2({ locationId: external_exports.string(), limit: external_exports.number().int().min(1).max(100).default(10), skip: external_exports.number().int().min(0).default(0) }),
       // a search, not a write (TSR/CRF): cleared read-only by reading this handler — its one route is the search
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND10 }],
+      capabilities: [{ method: "POST", path: "/locations/{loc}/tasks/search", origin: BACKEND11 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds5(args);
         if (bad2) return bad2;
-        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND10 });
+        const r = await be(args, h).call("POST", `/locations/${args.locationId}/tasks/search`, { limit: args.limit ?? 10, skip: args.skip ?? 0 }, { base: BACKEND11 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows3 = r.json?.tasks;
         if (!Array.isArray(rows3)) return fail(CODES.ENGINE_ABORT, "the task search answered with no tasks array.", "Nothing was concluded; retry.");
@@ -247172,9 +247624,9 @@ function makePlatformTools(deps) {
       description: describe4("get_location", "Read the sub-account's location record (GET /locations/{id}), optionally its timezone list (GET /locations/{id}/timezones) and Labs feature flags (GET /labs/feature-flags/location/{id}) \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), timezones: external_exports.boolean().default(false), labs: external_exports.boolean().default(false) }),
       capabilities: [
-        { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "GET", path: "/locations/{loc}/timezones", origin: SERVICES7 },
-        { method: "GET", path: "/labs/feature-flags/location/{loc}", origin: SERVICES7 }
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES8 },
+        { method: "GET", path: "/locations/{loc}/timezones", origin: SERVICES8 },
+        { method: "GET", path: "/labs/feature-flags/location/{loc}", origin: SERVICES8 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds5(args);
@@ -247202,8 +247654,8 @@ function makePlatformTools(deps) {
       description: describe4("update_location", "Set the sub-account's facebookUrl \u2014 the ONLY location key this tool writes (PUT /locations/{id} with {facebookUrl}), read back on a separate GET \u2014 risk: write. Preview unless confirm. Refuses if the read-back shows any change beyond facebookUrl, its social mirror and the nested dateUpdated stamps. Never re-sends server-managed objects. Other keys (timezone, business info, consent/compliance, messaging, settings, reseller) are not supported; calendar language is set_location_calendar_language."),
       inputSchema: schema2({ locationId: external_exports.string(), facebookUrl: external_exports.string(), confirm }),
       capabilities: [
-        { method: "GET", path: "/locations/{loc}", origin: SERVICES7 },
-        { method: "PUT", path: "/locations/{loc}", origin: SERVICES7 }
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES8 },
+        { method: "PUT", path: "/locations/{loc}", origin: SERVICES8 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds5(args);
@@ -247252,9 +247704,9 @@ function makePlatformTools(deps) {
       inputSchema: manageSchema({ value: external_exports.string().optional(), folder: external_exports.boolean().default(false) }),
       capabilities: [
         ...crud("value"),
-        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND10 },
-        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND10 },
-        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND10 }
+        { method: "GET", path: "/locations/{loc}/customValues/search", origin: BACKEND11 },
+        { method: "POST", path: "/locations/{loc}/customValues", origin: BACKEND11 },
+        { method: "DELETE", path: "/locations/{loc}/customValues/{id}", origin: BACKEND11 }
       ],
       handler: async (args, h) => guard2(() => args.folder ? valueFolder(args, h) : manage("value", (a, name, upd) => {
         if (upd) {
@@ -247650,9 +248102,9 @@ function assetStatusDrift({ before, requested, after }) {
 }
 
 // core/marketplace-tools.mjs
-var BACKEND11 = "https://backend.leadconnectorhq.com";
-var SERVICES8 = "https://services.leadconnectorhq.com";
-var SAFE_ID12 = /^[A-Za-z0-9_-]{1,64}$/;
+var BACKEND12 = "https://backend.leadconnectorhq.com";
+var SERVICES9 = "https://services.leadconnectorhq.com";
+var SAFE_ID13 = /^[A-Za-z0-9_-]{1,64}$/;
 var SECRET_KEY = /secret|passw|authoriz|tokens?$|api[-_]?key|private[-_]?key|credential/i;
 var pick4 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
 function scrub2(v) {
@@ -247663,7 +248115,7 @@ function scrub2(v) {
 function checkIds6(args, ...names5) {
   for (const n of ["locationId", ...names5]) {
     if (n !== "locationId" && args[n] === void 0) continue;
-    if (!SAFE_ID12.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
+    if (!SAFE_ID13.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the marketplace listing.`);
   }
   return null;
 }
@@ -247673,20 +248125,20 @@ var PRICES = ["free", "freemium", "oneTime", "monthly", "yearly", "usageBased"];
 var COLLECTIONS = ["topInstalledApps", "newAndNoteworthyApps", "topFreeApps", "topPaidApps", "conversationProviderApps", "workflowAutomationApps", "webWidgetApps"];
 var APP_DETAIL = [...APP_ROW, "description", "version", "allowedScopes", "hasExternalAuth", "hasSubAccountProfile", "totalLocationInstallations", "totalCompanyInstallations", "previewImageUrls", "supportConfig", "reviewSummary", "securityReview", "paymentPlans", "businessNiche"];
 var rows = (json3) => Array.isArray(json3?.integrations) ? json3.integrations : null;
-var entryId = (e6) => typeof e6 === "string" ? e6 : e6?.locationId ?? e6?.id ?? e6?._id;
+var entryId = (e7) => typeof e7 === "string" ? e7 : e7?.locationId ?? e7?.id ?? e7?._id;
 function boundList(list8, allowed, hidden, label3) {
   if (!allowed || list8 === null || list8 === void 0) return list8;
   if (!Array.isArray(list8)) {
     hidden[label3] = 1;
     return null;
   }
-  const kept = list8.filter((e6) => allowed.has(entryId(e6)));
+  const kept = list8.filter((e7) => allowed.has(entryId(e7)));
   hidden[label3] = list8.length - kept.length;
   return kept;
 }
 function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
-  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND11 });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND12 });
   const leg = async (gw, path) => {
     const r = await get3(gw, path);
     return r.ok ? { status: "ok", json: r.json } : { status: "failed", httpStatus: r.status };
@@ -247708,11 +248160,11 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).optional(), limit: external_exports.number().int().min(1).max(50).default(10), skip: external_exports.number().int().min(0).default(0), filters: external_exports.boolean().default(false), price: external_exports.array(external_exports.enum(PRICES)).min(1).max(6).optional(), category: external_exports.string().min(1).max(100).optional(), businessTypes: external_exports.array(external_exports.string().min(1).max(100)).min(1).max(20).optional(), collection: external_exports.enum(COLLECTIONS).optional() }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/locations/{loc}", origin: SERVICES8 },
-        { method: "GET", path: "/oauth/integration", origin: BACKEND11 },
-        { method: "GET", path: "/oauth/public/integration", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND11 }
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES9 },
+        { method: "GET", path: "/oauth/integration", origin: BACKEND12 },
+        { method: "GET", path: "/oauth/public/integration", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/public/categories", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/businesses", origin: BACKEND12 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds6(args, "companyId");
@@ -247745,13 +248197,13 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND11 },
-        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND11 }
+        { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/versions", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND12 },
+        { method: "GET", path: "/oauth/static/scopes", origin: BACKEND12 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds6(args, "appId");
@@ -247800,8 +248252,8 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, query: external_exports.string().max(200).default(""), limit: external_exports.number().int().min(1).max(100).default(50), skip: external_exports.number().int().min(0).default(0) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/locations/{loc}", origin: SERVICES8 },
-        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND11 }
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES9 },
+        { method: "GET", path: "/oauth/v2/integration", origin: BACKEND12 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds6(args, "companyId");
@@ -247821,7 +248273,7 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       description: describe4("list_private_integrations", "List the sub-account's private integrations by METADATA only (GET /marketplace/private-integration/location/{locationId} on backend): id, name, description, scopes, who made and changed it, dates, last use, and `hasKey`. The key itself (`activeToken`) is read by the server and dropped here: it is never returned, logged or kept. Create, edit, rotate and delete are not supported. A read \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string() }),
       readOnly: true,
-      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND11 }],
+      capabilities: [{ method: "GET", path: "/marketplace/private-integration/location/{loc}", origin: BACKEND12 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds6(args);
         if (bad2) return bad2;
@@ -247844,11 +248296,11 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
       inputSchema: schema2({ locationId: external_exports.string(), companyId: companyIdSchema, apps: external_exports.boolean().default(false), appsLimit: external_exports.number().int().min(1).max(100).default(25), appsSkip: external_exports.number().int().min(0).default(0), earnings: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/locations/{loc}", origin: SERVICES8 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND11 },
-        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND11 }
+        { method: "GET", path: "/locations/{loc}", origin: SERVICES9 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/whitelabel/{companyId}/apps", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/summary", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/billing/earnings/dashboard/filters/", origin: BACKEND12 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds6(args, "companyId");
@@ -247894,8 +248346,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND12 = "https://backend.leadconnectorhq.com";
-var SAFE_ID13 = /^[A-Za-z0-9_-]{1,64}$/;
+var BACKEND13 = "https://backend.leadconnectorhq.com";
+var SAFE_ID14 = /^[A-Za-z0-9_-]{1,64}$/;
 var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
 var MAX_DAYS = 366;
 var MAX_PAGES4 = 20;
@@ -247905,7 +248357,7 @@ var pick5 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0
 function checkIds7(args, ...names5) {
   for (const n of ["locationId", ...names5]) {
     if (n !== "locationId" && args[n] === void 0) continue;
-    if (!SAFE_ID13.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
+    if (!SAFE_ID14.test(String(args[n] ?? ""))) return fail(CODES.VALIDATION_FAILED, `${n} must be a plain id`, n === "locationId" ? "Pass the sub-account id." : `Take ${n} from the matching list tool.`);
   }
   return null;
 }
@@ -247942,7 +248394,7 @@ var linkRow = (l) => ({
 });
 function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const be = (args, h) => h.makeGw({ loc: args.locationId, state: h.state });
-  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND12 });
+  const get3 = (gw, path) => gw.call("GET", path, void 0, { base: BACKEND13 });
   async function readVariants(gw, loc2, base, extra = "") {
     let last = null;
     for (const q5 of variants(loc2)) {
@@ -247985,7 +248437,7 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       description: describe4("get_payment_links", "List the payment links of a sub-account, or find one by id (GET /payment-links/ on backend, altId + altType in the query). Each row: name, active, whether it is LIVE or TEST mode (mode: live | test | unknown, from liveMode: read it before any checkout, a live link takes real money), prices (amount, currency, quantity, type) and usage count. `products` is empty on this list by design: the product detail is /payment-links/preview, not this tool. total comes from the server; complete is true only when every row was read. Read-only."),
       inputSchema: schema2({ locationId: external_exports.string(), id: external_exports.string().optional(), limit: external_exports.number().int().min(1).max(50).default(10), offset: external_exports.number().int().min(0).default(0) }),
       readOnly: true,
-      capabilities: [{ method: "GET", path: "/payment-links/", origin: BACKEND12 }],
+      capabilities: [{ method: "GET", path: "/payment-links/", origin: BACKEND13 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args, "id");
         if (bad2) return bad2;
@@ -248009,8 +248461,8 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), invoiceId: external_exports.string() }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/{id}", origin: BACKEND12 },
-        { method: "GET", path: "/invoices/gen-url", origin: BACKEND12 }
+        { method: "GET", path: "/invoices/{id}", origin: BACKEND13 },
+        { method: "GET", path: "/invoices/gen-url", origin: BACKEND13 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args, "invoiceId");
@@ -248031,8 +248483,8 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), what: external_exports.enum(["invoice_layout", "estimate_layout"]) }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/layout", origin: BACKEND12 },
-        { method: "GET", path: "/invoices/estimate/layout", origin: BACKEND12 }
+        { method: "GET", path: "/invoices/layout", origin: BACKEND13 },
+        { method: "GET", path: "/invoices/estimate/layout", origin: BACKEND13 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args);
@@ -248050,7 +248502,7 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       description: describe4("get_gift_card_sales", "Gift-card sales per day over a date range (POST /products/gift-cards/analytics/line-chart/sales on backend: a POST that only reads, nothing is created). startDate and endDate are YYYY-MM-DD, at most 366 days apart. Returns the summary and the days that had sales; daysInRange and daysWithoutSales say how many empty days were left out. Read-only."),
       inputSchema: schema2({ locationId: external_exports.string(), startDate: external_exports.string(), endDate: external_exports.string() }),
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/products/gift-cards/analytics/line-chart/sales", origin: BACKEND12 }],
+      capabilities: [{ method: "POST", path: "/products/gift-cards/analytics/line-chart/sales", origin: BACKEND13 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args);
         if (bad2) return bad2;
@@ -248060,7 +248512,7 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
         if (Number.isNaN(a) || Number.isNaN(b) || b < a) return fail(CODES.VALIDATION_FAILED, "endDate must be a real day on or after startDate", "Fix the range.");
         if ((b - a) / 864e5 + 1 > MAX_DAYS) return fail(CODES.VALIDATION_FAILED, `the range may span at most ${MAX_DAYS} days`, "Ask in smaller ranges.");
         const body3 = { altId: args.locationId, altType: "location", limit: 10, offset: 0, startDate: args.startDate, endDate: args.endDate };
-        const r = await be(args, h).call("POST", "/products/gift-cards/analytics/line-chart/sales", body3, { base: BACKEND12 });
+        const r = await be(args, h).call("POST", "/products/gift-cards/analytics/line-chart/sales", body3, { base: BACKEND13 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const rows3 = r.json?.analytics;
         if (!Array.isArray(rows3)) return fail(CODES.ENGINE_ABORT, "the gift-card sales read answered with no analytics array.", "Nothing was concluded; retry.");
@@ -248074,8 +248526,8 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["invoice", "payment_link"]), id: external_exports.string() }),
       readOnly: true,
       capabilities: [
-        { method: "GET", path: "/invoices/{id}", origin: BACKEND12 },
-        { method: "GET", path: "/payment-links/", origin: BACKEND12 }
+        { method: "GET", path: "/invoices/{id}", origin: BACKEND13 },
+        { method: "GET", path: "/payment-links/", origin: BACKEND13 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args, "id");
@@ -248107,9 +248559,9 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND13 = "https://backend.leadconnectorhq.com";
+var BACKEND14 = "https://backend.leadconnectorhq.com";
 var SERVICE = "/layout-management/layout_management.v1.";
-var SAFE_ID14 = /^[A-Za-z0-9_-]{1,64}$/;
+var SAFE_ID15 = /^[A-Za-z0-9_-]{1,64}$/;
 var WAITS2 = [0, 1500, 3e3];
 var PAPERS = { A4: "PAPER_SIZE_A4", LETTER: "PAPER_SIZE_LETTER" };
 var SHOWN = "LAYOUT_STATUS_PUBLISHED";
@@ -248120,7 +248572,7 @@ var whole = (o) => ({ ...short(o), description: o.description ?? "", paper: o.pr
 function makeLayoutTools(deps) {
   const { describe: describe4, schema: schema2, guard: guard2 } = deps, bad2 = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
   const preview2 = (msg, data2) => ({ ...fail(CODES.CONFIRM_REQUIRED, `${msg} preview is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: data2 } });
-  const cap = (what) => ({ method: "POST", path: `${SERVICE}${what}`, origin: BACKEND13 });
+  const cap = (what) => ({ method: "POST", path: `${SERVICE}${what}`, origin: BACKEND14 });
   return [{
     name: "manage_document_layouts",
     description: describe4("manage_document_layouts", "The document layouts of a sub-account (Payments, Invoices, Layouts): how a bill looks on paper and on its public page. Actions: list (the layouts, and the kinds of documents with the merge fields that each one offers), get (html, css, versions; with version: the text of that published version), create, update, publish, delete. html is a Handlebars page: {{invoiceNumber}}, {{#each invoiceItems}}\u2026{{/each}}; css is its look. A new layout is a draft; publish makes a numbered version that bills can use, and an update after that is a draft again until the next publish. Every write is a preview unless confirm; update, publish and delete need layoutId AND expectedName from list. A page with a script, a form, an iframe or an address that loads code is refused. risk: destructive (delete takes every version with it; what a bill that used it looks like then is not measured). A bill uses a layout when it is saved with documentLayout: {layoutId}. Proven live 2026-12-26, each write by a separate read."),
@@ -248129,7 +248581,7 @@ function makeLayoutTools(deps) {
     capabilities: ["DocumentTypeService/ListDocumentTypes", "LayoutService/ListLayouts", "LayoutService/GetLayout", "LayoutService/ListLayoutVersions", "LayoutService/GetLayoutVersion", "LayoutService/CreateLayout", "LayoutService/UpdateLayout", "LayoutService/PublishLayout", "LayoutService/DeleteLayout"].map(cap),
     handler: async (args, h) => guard2(async () => {
       const loc2 = args.locationId;
-      if (!SAFE_ID14.test(String(loc2 ?? ""))) return bad2("locationId must be a plain id", "Pass the sub-account id.");
+      if (!SAFE_ID15.test(String(loc2 ?? ""))) return bad2("locationId must be a plain id", "Pass the sub-account id.");
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), ask = (what, body3) => gw.call("POST", `${SERVICE}${what}`, body3), anchor = { anchorId: loc2, anchorType: "ANCHOR_TYPE_LOCATION" };
       const napping = deps.sleep ? { sleep: deps.sleep } : {}, { action } = args;
       const all = async () => {
@@ -248159,7 +248611,7 @@ function makeLayoutTools(deps) {
         if (k.error) return k.error;
         return ok({ layouts: l2.rows.map(short), documentKinds: k.rows.map((x) => ({ key: x.key, name: x.displayName, id: x.id, fields: (x.fields ?? []).map((f) => f.name) })) });
       }
-      if (action !== "create" && !SAFE_ID14.test(String(args.layoutId ?? ""))) return bad2("layoutId must be a plain id", "Take it from action list.");
+      if (action !== "create" && !SAFE_ID15.test(String(args.layoutId ?? ""))) return bad2("layoutId must be a plain id", "Take it from action list.");
       if (action === "get") {
         const l2 = await all();
         if (l2.error) return l2.error;
@@ -248237,28 +248689,28 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND14 = "https://backend.leadconnectorhq.com";
-var SERVICES9 = "https://services.leadconnectorhq.com";
-var SAFE_ID15 = /^[A-Za-z0-9_-]{1,64}$/;
+var BACKEND15 = "https://backend.leadconnectorhq.com";
+var SERVICES10 = "https://services.leadconnectorhq.com";
+var SAFE_ID16 = /^[A-Za-z0-9_-]{1,64}$/;
 var THREAD_ROW = ["id", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type"];
 var pick6 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-var badId = (v, name) => SAFE_ID15.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
+var badId = (v, name) => SAFE_ID16.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
 var arr = (v) => Array.isArray(v) ? v : null;
 var SECTIONS = {
-  sla: [(l) => `/conversations/sla-settings/${l}`, SERVICES9, (j) => j && typeof j.enabled === "boolean" ? j : null],
-  smsLimit: [(l) => `/conversations/messages/${l}/sms/usage`, SERVICES9, (j) => j && j.currentLimit !== void 0 ? j : null],
-  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND14, (j) => arr(j?.data)],
-  savedViews: [(l) => `/conversations/filters/custom-views?locationId=${l}`, SERVICES9, (j) => arr(j)],
+  sla: [(l) => `/conversations/sla-settings/${l}`, SERVICES10, (j) => j && typeof j.enabled === "boolean" ? j : null],
+  smsLimit: [(l) => `/conversations/messages/${l}/sms/usage`, SERVICES10, (j) => j && j.currentLimit !== void 0 ? j : null],
+  subscriptionTypes: [(l) => `/conversations/preferences/custom-subtypes?locationId=${l}`, BACKEND15, (j) => arr(j?.data)],
+  savedViews: [(l) => `/conversations/filters/custom-views?locationId=${l}`, SERVICES10, (j) => arr(j)],
   manualActions: [
     (l, a) => `/conversations/manual-actions/${l}/search?status=${a.status ?? "not_completed"}&page=next${a.cursor ? `&cursor=${a.cursor}` : ""}`,
-    SERVICES9,
+    SERVICES10,
     (j) => arr(j?.manualActions) ? { items: j.manualActions, nextCursor: j.pagination?.hasNext ? j.pagination.nextId : null } : null
   ]
 };
 var idOf5 = (r) => r?._id ?? r?.id;
 var WAIT = (ms) => new Promise((r) => setTimeout(r, ms));
 async function snippetRows(gw, loc2) {
-  const r = await gw.call("GET", `/snippets/${loc2}?all=true`, void 0, { base: SERVICES9 });
+  const r = await gw.call("GET", `/snippets/${loc2}?all=true`, void 0, { base: SERVICES10 });
   const list8 = r.ok ? arr(r.json) ?? arr(r.json?.snippets) : null;
   return list8 ? { rows: list8 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the snippet list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
 }
@@ -248281,7 +248733,7 @@ async function manageSnippets(args, h, gw) {
   if (a === "list") return ok({ snippets: rows3.filter((r) => !r.isFolder).map(snippetRow), folders: folders2 });
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const write2 = async (method, path2, body3) => {
-    const r = await gw.call(method, path2, body3, { base: SERVICES9 });
+    const r = await gw.call(method, path2, body3, { base: SERVICES10 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const folderKnown = (id) => id === "" || folders2.some((f) => f.id === id);
@@ -248342,13 +248794,13 @@ async function manageThreadAi(args, h, gw) {
   const id = args.conversationId;
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const get3 = async (path) => {
-    const r = await gw.call("GET", path, void 0, { base: SERVICES9 });
+    const r = await gw.call("GET", path, void 0, { base: SERVICES10 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const t = await get3(`/conversations/${id}`);
   if (t.error) return t.error;
   const contactId = t.json?.contactId;
-  if (t.json?.locationId !== loc2 || !SAFE_ID15.test(String(contactId ?? ""))) return refuse6("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
+  if (t.json?.locationId !== loc2 || !SAFE_ID16.test(String(contactId ?? ""))) return refuse6("that thread is not of this sub-account, or carries no contact.", "Take conversationId from this sub-account's inbox.");
   const pair = [args.reactivateAfterTimeValue, args.reactivateAfterTimeUnit].filter((v) => v !== void 0);
   if (pair.length === 1) return refuse6("give both reactivateAfterTimeValue and reactivateAfterTimeUnit, or neither.", "Pass both.");
   const given = pair.length ? { reactivateAfterTimeValue: args.reactivateAfterTimeValue, reactivateAfterTimeUnit: args.reactivateAfterTimeUnit } : {};
@@ -248367,8 +248819,8 @@ async function manageThreadAi(args, h, gw) {
   if (args.action === "read") return ok({ ...before.summary, configId: before.id, contactId, note: "Reading the AI configuration creates one when the contact has none." });
   if (was === want) return ok({ unchanged: true, ...before.summary });
   if (!["active", "inactive"].includes(was)) return refuse6(`the AI status reads ${was}; only active and inactive are switched.`, "Change it in the app.");
-  if (!SAFE_ID15.test(String(before.id))) return refuse6("the AI configuration id is not a plain id.", "Report it.");
-  const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc2, data: { status: want, ...given } }, { base: SERVICES9 });
+  if (!SAFE_ID16.test(String(before.id))) return refuse6("the AI configuration id is not a plain id.", "Report it.");
+  const w = await gw.call("PUT", `${AI_CONFIGS}/${before.id}`, { locationId: loc2, data: { status: want, ...given } }, { base: SERVICES10 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let after = before.summary;
   for (let i = 0; i < 5 && after.status !== want; i++) {
@@ -248390,14 +248842,14 @@ async function manageInternalChat(args, h, gw) {
   }
   if (args.action === "send" && !String(args.text ?? "").trim()) return refuse6("send needs text.", "Pass text.");
   if (args.action === "send" && !args.confirm) return ok({ preview: true, recipients: userIds, text: args.text, note: "Preview only: no request made. This message reaches every recipient and cannot be deleted. Send confirm:true to send it." });
-  const check3 = () => gw.call("POST", "/conversations/internal/check", { userIds, locationId: loc2 }, { base: SERVICES9 });
+  const check3 = () => gw.call("POST", "/conversations/internal/check", { userIds, locationId: loc2 }, { base: SERVICES10 });
   const r = await check3();
   if (!r.ok) return fromHttp(r.status, r.json);
   const chat = r.json?.conversation ?? null;
   if (chat?.locationId && chat.locationId !== loc2) return refuse6("the chat found is not of this sub-account; nothing was sent.", "Check userIds.");
   const found = chatId(chat);
   if (args.action === "find") return ok({ conversationId: found, note: "The lookup is a POST that may create an empty chat." });
-  const w = await gw.call("POST", "/conversations/internal", { body: args.text, locationId: loc2, userIds, subject: args.subject ?? "", attachments: [] }, { base: SERVICES9 });
+  const w = await gw.call("POST", "/conversations/internal", { body: args.text, locationId: loc2, userIds, subject: args.subject ?? "", attachments: [] }, { base: SERVICES10 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let conversationId = w.json?.conversationId ?? chatId(w.json?.conversation) ?? found;
   if (!conversationId) {
@@ -248406,9 +248858,9 @@ async function manageInternalChat(args, h, gw) {
   }
   const messageId = w.json?.messageId ?? null;
   let applied = false;
-  for (let i = 0; i < 5 && !applied && SAFE_ID15.test(String(conversationId ?? "")); i++) {
+  for (let i = 0; i < 5 && !applied && SAFE_ID16.test(String(conversationId ?? "")); i++) {
     if (i) await (h.sleep ?? WAIT)(1500);
-    const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES9 });
+    const m = await gw.call("GET", `/conversations/${conversationId}/messages`, void 0, { base: SERVICES10 });
     const rows3 = arr(m.json?.messages?.messages) ?? arr(m.json?.messages) ?? [];
     applied = m.ok && rows3.some((x) => messageId ? idOf5(x) === messageId : x.body === args.text);
   }
@@ -248424,7 +248876,7 @@ async function bulkStar(args, h, gw) {
     if (bad2) return bad2;
   }
   const read = async (id) => {
-    const r = await gw.call("GET", `/conversations/${id}`, void 0, { base: SERVICES9 });
+    const r = await gw.call("GET", `/conversations/${id}`, void 0, { base: SERVICES10 });
     return r.ok ? { thread: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const targets = [];
@@ -248435,7 +248887,7 @@ async function bulkStar(args, h, gw) {
     targets.push({ id, starred: t.thread.starred === true });
   }
   if (!args.confirm) return ok({ preview: true, starred: args.starred, targets, note: "Preview only: reads, no write. Send confirm:true to apply." });
-  const w = await gw.call("POST", "/conversations/bulk", { locationId: loc2, conversationIds: ids3, action: "starred", value: args.starred, filter: "selected" }, { base: SERVICES9 });
+  const w = await gw.call("POST", "/conversations/bulk", { locationId: loc2, conversationIds: ids3, action: "starred", value: args.starred, filter: "selected" }, { base: SERVICES10 });
   if (!w.ok) return fromHttp(w.status, w.json);
   let left = ids3;
   for (let i = 0; i < 5 && left.length; i++) {
@@ -248456,11 +248908,11 @@ async function manageInboxItems(args, h, gw) {
   const refuse6 = (msg, fix) => fail(CODES.VALIDATION_FAILED, msg, fix);
   const preview2 = (extra) => ok({ preview: true, ...extra, note: "Preview only: no write. Send confirm:true to apply." });
   const send = async (method, path2, body4) => {
-    const r = await gw.call(method, path2, body4, { base: SERVICES9 });
+    const r = await gw.call(method, path2, body4, { base: SERVICES10 });
     return r.ok ? { json: r.json } : { error: fromHttp(r.status, r.json) };
   };
   const list8 = async (path2, key) => {
-    const r = await gw.call("GET", path2, void 0, { base: SERVICES9 });
+    const r = await gw.call("GET", path2, void 0, { base: SERVICES10 });
     const rows3 = r.ok ? arr(r.json) ?? arr(r.json?.[key]) : null;
     return rows3 ? { rows: rows3 } : { error: r.ok ? fail(CODES.ENGINE_ABORT, "the list answered with no array.", "Nothing was written; retry.") : fromHttp(r.status, r.json) };
   };
@@ -248533,11 +248985,11 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
       description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns thread rows (contact, last message) and the totals. To list or read threads and messages, use the public MCP \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), text: external_exports.string().min(1).max(200), limit: external_exports.number().int().min(1).max(50).default(20) }),
       readOnly: true,
-      capabilities: [{ method: "POST", path: "/conversations/message-search", origin: SERVICES9 }],
+      capabilities: [{ method: "POST", path: "/conversations/message-search", origin: SERVICES10 }],
       handler: async (args, h) => guard2(async () => {
         const bad2 = badId(args.locationId, "locationId");
         if (bad2) return bad2;
-        const r = await ai(args, h).call("POST", "/conversations/message-search", { locationId: args.locationId, query: args.text, pageLimit: args.limit ?? 20, sortDirection: "desc" }, { base: SERVICES9 });
+        const r = await ai(args, h).call("POST", "/conversations/message-search", { locationId: args.locationId, query: args.text, pageLimit: args.limit ?? 20, sortDirection: "desc" }, { base: SERVICES10 });
         if (!r.ok) return fromHttp(r.status, r.json);
         const list8 = arr(r.json?.conversations);
         if (!list8) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
@@ -248559,7 +249011,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         const sources = {};
         for (const name of args.sections ?? Object.keys(SECTIONS)) {
           const [path, origin, read] = SECTIONS[name];
-          const r = await (origin === BACKEND14 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
+          const r = await (origin === BACKEND15 ? backend() : gw).call("GET", path(args.locationId, args), void 0, { base: origin });
           out[name] = r.ok ? read(r.json) : null;
           sources[name] = out[name] === null ? "failed" : "ok";
         }
@@ -248572,11 +249024,11 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
       inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["list", "create", "create_folder", "update", "move", "delete"]), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), type: external_exports.enum(["sms", "email"]).optional(), body: external_exports.string().max(5e3).optional(), subject: external_exports.string().max(300).optional(), html: external_exports.string().max(2e5).optional(), folderId: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
-        { method: "GET", path: "/snippets/{loc}", origin: SERVICES9 },
-        { method: "POST", path: "/snippets/{loc}", origin: SERVICES9 },
-        { method: "PUT", path: "/snippets/{loc}/{id}", origin: SERVICES9 },
-        { method: "POST", path: "/snippets/{loc}/bulk/move", origin: SERVICES9 },
-        { method: "DELETE", path: "/snippets/{loc}/{id}", origin: SERVICES9 }
+        { method: "GET", path: "/snippets/{loc}", origin: SERVICES10 },
+        { method: "POST", path: "/snippets/{loc}", origin: SERVICES10 },
+        { method: "PUT", path: "/snippets/{loc}/{id}", origin: SERVICES10 },
+        { method: "POST", path: "/snippets/{loc}/bulk/move", origin: SERVICES10 },
+        { method: "DELETE", path: "/snippets/{loc}/{id}", origin: SERVICES10 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = badId(args.locationId, "locationId") ?? (args.id === void 0 ? null : badId(args.id, "id"));
@@ -248589,15 +249041,15 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
       inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["create_view", "update_view", "delete_view", "list_drafts", "save_draft", "delete_draft", "bulk_star"]), conversationIds: external_exports.array(external_exports.string()).max(25).optional(), starred: external_exports.boolean().optional(), id: external_exports.string().optional(), expectedName: external_exports.string().optional(), name: external_exports.string().min(1).max(200).optional(), filters: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional(), sortDirection: external_exports.enum(["asc", "desc"]).optional(), contactId: external_exports.string().optional(), body: external_exports.string().min(1).max(5e3).optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
-        { method: "GET", path: "/conversations/filters/custom-views", origin: SERVICES9 },
-        { method: "POST", path: "/conversations/filters/custom-views", origin: SERVICES9 },
-        { method: "PUT", path: "/conversations/filters/custom-views/{id}", origin: SERVICES9 },
-        { method: "DELETE", path: "/conversations/filters/custom-views/{id}", origin: SERVICES9 },
-        { method: "GET", path: "/conversations/messages/drafts/{loc}/contacts/{contactId}", origin: SERVICES9 },
-        { method: "POST", path: "/conversations/messages/drafts", origin: SERVICES9 },
-        { method: "DELETE", path: "/conversations/messages/drafts/{id}", origin: SERVICES9 },
-        { method: "GET", path: "/conversations/{id}", origin: SERVICES9 },
-        { method: "POST", path: "/conversations/bulk", origin: SERVICES9 }
+        { method: "GET", path: "/conversations/filters/custom-views", origin: SERVICES10 },
+        { method: "POST", path: "/conversations/filters/custom-views", origin: SERVICES10 },
+        { method: "PUT", path: "/conversations/filters/custom-views/{id}", origin: SERVICES10 },
+        { method: "DELETE", path: "/conversations/filters/custom-views/{id}", origin: SERVICES10 },
+        { method: "GET", path: "/conversations/messages/drafts/{loc}/contacts/{contactId}", origin: SERVICES10 },
+        { method: "POST", path: "/conversations/messages/drafts", origin: SERVICES10 },
+        { method: "DELETE", path: "/conversations/messages/drafts/{id}", origin: SERVICES10 },
+        { method: "GET", path: "/conversations/{id}", origin: SERVICES10 },
+        { method: "POST", path: "/conversations/bulk", origin: SERVICES10 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = badId(args.locationId, "locationId") ?? (args.id === void 0 ? null : badId(args.id, "id")) ?? (args.contactId === void 0 ? null : badId(args.contactId, "contactId"));
@@ -248610,9 +249062,9 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
       inputSchema: schema2({ locationId: external_exports.string(), conversationId: external_exports.string(), action: external_exports.enum(["read", "pause", "resume"]), reactivateAfterTimeValue: external_exports.number().int().nonnegative().optional(), reactivateAfterTimeUnit: external_exports.enum(["hour", "day"]).optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
-        { method: "GET", path: "/conversations/{id}", origin: SERVICES9 },
-        { method: "GET", path: "/conversations-ai/employeeConfigs", origin: SERVICES9 },
-        { method: "PUT", path: "/conversations-ai/employeeConfigs/{id}", origin: SERVICES9 }
+        { method: "GET", path: "/conversations/{id}", origin: SERVICES10 },
+        { method: "GET", path: "/conversations-ai/employeeConfigs", origin: SERVICES10 },
+        { method: "PUT", path: "/conversations-ai/employeeConfigs/{id}", origin: SERVICES10 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = badId(args.locationId, "locationId") ?? badId(args.conversationId, "conversationId");
@@ -248625,9 +249077,9 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
       inputSchema: schema2({ locationId: external_exports.string(), action: external_exports.enum(["find", "send"]), userIds: external_exports.array(external_exports.string()).max(10), text: external_exports.string().optional(), subject: external_exports.string().optional(), confirm: external_exports.boolean().default(false) }),
       readOnly: false,
       capabilities: [
-        { method: "POST", path: "/conversations/internal/check", origin: SERVICES9 },
-        { method: "POST", path: "/conversations/internal", origin: SERVICES9 },
-        { method: "GET", path: "/conversations/{id}/messages", origin: SERVICES9 }
+        { method: "POST", path: "/conversations/internal/check", origin: SERVICES10 },
+        { method: "POST", path: "/conversations/internal", origin: SERVICES10 },
+        { method: "GET", path: "/conversations/{id}/messages", origin: SERVICES10 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = badId(args.locationId, "locationId");
@@ -248756,8 +249208,8 @@ function storedSeo(seo) {
   if (!Array.isArray(seo?.canonicalMeta)) return { seo };
   try {
     return { seo: { ...seo, canonicalMeta: canonicalLinks(seo.canonicalMeta) } };
-  } catch (e6) {
-    return { failure: fail(CODES.VALIDATION_FAILED, e6.message, "Nothing was written. Give the address of the page that search engines shall show. [] takes the link away.") };
+  } catch (e7) {
+    return { failure: fail(CODES.VALIDATION_FAILED, e7.message, "Nothing was written. Give the address of the page that search engines shall show. [] takes the link away.") };
   }
 }
 function metaPost(pageId, record2, meta3) {
@@ -248847,7 +249299,7 @@ init_define_TOOL_CATALOG();
 var refuse3 = (message, remediation) => {
   throw Object.assign(new Error(message), { remediation });
 };
-var idsOf = (group) => /* @__PURE__ */ new Set([group.id, ...(group.elements ?? []).map((e6) => e6.id)]);
+var idsOf = (group) => /* @__PURE__ */ new Set([group.id, ...(group.elements ?? []).map((e7) => e7.id)]);
 var groupsOf3 = (page) => [...page.sections ?? [], ...page.popupsList ?? []];
 function refuseShared(a, b) {
   const others = idsOf(b);
@@ -248883,11 +249335,11 @@ function makeRoom(page, borrowed, edits) {
   const rename = idRenamer(newIds);
   const { sections, ...rest } = page;
   const moved = { ...renameDeep(rest, rename), sections: sections.map((s) => s.isGlobal === true ? s : renameDeep(s, rename)) };
-  const first = edits.findIndex((e6) => e6.op === "append-section" && known.has(e6.section?.globalSection?.id));
+  const first = edits.findIndex((e7) => e7.op === "append-section" && known.has(e7.section?.globalSection?.id));
   const put = (v) => typeof v === "string" ? newIds.get(v) ?? v : Array.isArray(v) ? v.map(put) : v;
-  const ownEdits = edits.map((e6, i) => {
+  const ownEdits = edits.map((e7, i) => {
     const clear = i <= first ? [...NAMED, "order"] : [];
-    const { section, ...others } = e6;
+    const { section, ...others } = e7;
     const text4 = { ...others, ...section?.globalSection ? {} : { section } };
     for (const key of clear) delete text4[key];
     let id = null;
@@ -248896,7 +249348,7 @@ function makeRoom(page, borrowed, edits) {
       return s;
     });
     if (id) refuse3(`edits[${i}] names ${id}. An element of this page has this id, and an element of the global section too, so it is not clear which one is meant`, `Nothing was written. Add the global section in a call of its own. Its answer names the new ids of your elements (newIds); then make the other edits.`);
-    return { ...e6, ...Object.fromEntries(clear.filter((k) => e6[k] !== void 0).map((k) => [k, put(e6[k])])) };
+    return { ...e7, ...Object.fromEntries(clear.filter((k) => e7[k] !== void 0).map((k) => [k, put(e7[k])])) };
   });
   return { page: moved, edits: ownEdits, newIds };
 }
@@ -250119,15 +250571,15 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
     markOwned(t.id, t.id);
     try {
       return common(t, inverse(t));
-    } catch (e6) {
-      if (!(e6 instanceof Lossy)) throw e6;
+    } catch (e7) {
+      if (!(e7 instanceof Lossy)) throw e7;
       for (const id of reachedLog.splice(mark)) {
         reached2.delete(id);
         owner.delete(id);
         delete frozen[id];
         reasons.delete(id);
       }
-      return freezeNode(t, e6.message);
+      return freezeNode(t, e7.message);
     }
   }
   function inverse(t) {
@@ -250415,8 +250867,8 @@ function liftSettings(doc, refusals) {
     try {
       normalizeSettings({ [k]: v });
       out[k] = structuredClone(v);
-    } catch (e6) {
-      refusals.push({ kind: "setting", key: k, code: e6.code ?? "SETTING", message: e6.message });
+    } catch (e7) {
+      refusals.push({ kind: "setting", key: k, code: e7.code ?? "SETTING", message: e7.message });
     }
   }
   return out;
@@ -250455,8 +250907,8 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
     try {
       compile({ name: "x", triggers: [lt], graph: [] }, { ...baseCtx, idGen: tokenGen() });
       liftedTriggers.push(lt);
-    } catch (e6) {
-      refusals.push({ kind: "trigger", id: lt.ref, code: e6.code ?? "TRIGGER", message: e6.message });
+    } catch (e7) {
+      refusals.push({ kind: "trigger", id: lt.ref, code: e7.code ?? "TRIGGER", message: e7.message });
     }
   }
   const freeze = /* @__PURE__ */ new Map();
@@ -250490,17 +250942,17 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
     let built;
     try {
       built = compile(structuredClone(ir), { ...baseCtx, idGen: tokenGen(), pinIds: true, pins: stored2.pins });
-    } catch (e6) {
-      if (!(e6 instanceof IRError)) throw e6;
-      if (e6.code === "GOTO_LOOP" && Array.isArray(e6.loops) && e6.loops.length) {
-        for (const l of e6.loops) accepted.gotoLoops.push(`${l.id}>${l.target}`);
+    } catch (e7) {
+      if (!(e7 instanceof IRError)) throw e7;
+      if (e7.code === "GOTO_LOOP" && Array.isArray(e7.loops) && e7.loops.length) {
+        for (const l of e7.loops) accepted.gotoLoops.push(`${l.id}>${l.target}`);
         continue;
       }
-      if (e6.code === "OPP_UNASSOCIATED" && e6.ref) {
-        accepted.oppUnassociated.push(e6.ref);
+      if (e7.code === "OPP_UNASSOCIATED" && e7.ref) {
+        accepted.oppUnassociated.push(e7.ref);
         continue;
       }
-      const ak = e6.code === "ATTR_KEY" && /unknown attribute key\(s\) \[([^\]]*)\] on '([^']+)'/.exec(e6.message);
+      const ak = e7.code === "ATTR_KEY" && /unknown attribute key\(s\) \[([^\]]*)\] on '([^']+)'/.exec(e7.message);
       if (ak && g.owner.get(ak[2]) === ak[2] && !freeze.has(ak[2])) {
         const keys = ak[1].split(",").map((k) => k.trim()).filter(Boolean);
         const have = stripKeys.get(ak[2]) ?? /* @__PURE__ */ new Set();
@@ -250510,14 +250962,14 @@ function liftWorkflow({ doc, triggers = [], stickyNotes = [] }, { catalog, marke
           continue;
         }
       }
-      const hit = T.map((t) => t.id).filter((id) => e6.message.includes(id) && g.owner.has(id) && !freeze.has(g.owner.get(id)));
-      const byName = hit.length ? [] : [...names5].filter(([n, id]) => id && n && e6.message.includes(`'${n}'`) && g.owner.has(id) && !freeze.has(g.owner.get(id))).map(([, id]) => id);
+      const hit = T.map((t) => t.id).filter((id) => e7.message.includes(id) && g.owner.has(id) && !freeze.has(g.owner.get(id)));
+      const byName = hit.length ? [] : [...names5].filter(([n, id]) => id && n && e7.message.includes(`'${n}'`) && g.owner.has(id) && !freeze.has(g.owner.get(id))).map(([, id]) => id);
       const targets = [...new Set([...hit, ...byName].map((id) => g.owner.get(id)))];
       if (!targets.length) {
-        refusals.push({ kind: "workflow", code: e6.code, message: e6.message });
+        refusals.push({ kind: "workflow", code: e7.code, message: e7.message });
         return { ir: null, refusals, report: { warnings } };
       }
-      for (const id of targets) freeze.set(id, `${e6.code}: ${e6.message.slice(0, 200)}`);
+      for (const id of targets) freeze.set(id, `${e7.code}: ${e7.message.slice(0, 200)}`);
       continue;
     }
     const C = new Map(built.autoSaveBody.workflowData.templates.map((t) => [t.id, t]));
@@ -250616,9 +251068,9 @@ function scrubSpecResidual(spec, storedSteps = []) {
   const out = {};
   for (const [id, entries] of Object.entries(residual)) {
     const step = byId.get(id) ?? {};
-    out[id] = entries.map((e6) => {
-      const r = { ...e6 };
-      const secretPath = e6.p.some((k) => typeof k === "string" && isSecretKey(k));
+    out[id] = entries.map((e7) => {
+      const r = { ...e7 };
+      const secretPath = e7.p.some((k) => typeof k === "string" && isSecretKey(k));
       for (const k of ["f", "t"]) {
         if (!(k in r) || r[k] === "" || r[k] == null) continue;
         if (secretPath) {
@@ -250626,8 +251078,8 @@ function scrubSpecResidual(spec, storedSteps = []) {
           continue;
         }
         const copy2 = structuredClone(step);
-        placeAt(copy2, e6.p, structuredClone(r[k]));
-        r[k] = readAt(scrubSecrets(copy2), e6.p);
+        placeAt(copy2, e7.p, structuredClone(r[k]));
+        r[k] = readAt(scrubSecrets(copy2), e7.p);
       }
       return r;
     });
@@ -250687,22 +251139,22 @@ function rollupStepCounts(window, { groupBy: groupBy2 = [], timeBucket = null, t
   const wantType = types?.length ? new Set(types) : null;
   const groups = /* @__PURE__ */ new Map();
   let count4 = 0;
-  for (const { timestamp, event: e6 } of window.runtimeEvents) {
-    if (wantStatus && !wantStatus.has(e6?.status)) continue;
-    if (wantType && !wantType.has(e6?.type)) continue;
+  for (const { timestamp, event: e7 } of window.runtimeEvents) {
+    if (wantStatus && !wantStatus.has(e7?.status)) continue;
+    if (wantType && !wantType.has(e7?.type)) continue;
     if (fmt2 && !Number.isFinite(timestamp)) {
       return { refused: "INCOMPLETE_WINDOW", reason: "a log row has no readable time, so it cannot be placed in a time bucket." };
     }
     const row2 = {};
     for (const g2 of groupBy2) {
-      if (g2 === "status") row2.status = e6?.status ?? null;
-      else if (g2 === "type") row2.type = e6?.type ?? null;
+      if (g2 === "status") row2.status = e7?.status ?? null;
+      else if (g2 === "type") row2.type = e7?.type ?? null;
       else if (g2 === "stepId") {
-        row2.stepId = e6?.stepId ?? null;
-        row2.stepName = e6?.stepName ?? null;
+        row2.stepId = e7?.stepId ?? null;
+        row2.stepName = e7?.stepName ?? null;
         if (containers.has(row2.stepId)) row2.containerId = containers.get(row2.stepId);
-      } else if (g2 === "removedReason") row2.removedReason = e6?.meta?.removedFrom?.type ?? e6?.removedFrom?.type ?? null;
-      else if (g2 === "skippedReason") row2.skippedReason = e6?.meta?.skippedFor?.type ?? e6?.skippedFor?.type ?? null;
+      } else if (g2 === "removedReason") row2.removedReason = e7?.meta?.removedFrom?.type ?? e7?.removedFrom?.type ?? null;
+      else if (g2 === "skippedReason") row2.skippedReason = e7?.meta?.skippedFor?.type ?? e7?.skippedFor?.type ?? null;
     }
     if (fmt2) row2.bucket = bucketOf(timestamp, timeBucket, fmt2);
     const key = JSON.stringify(row2);
@@ -251043,8 +251495,8 @@ var unwrapId = (raw2) => {
   if (Array.isArray(raw2)) return null;
   for (const key of ID_WRAPPER_KEYS2) {
     if (!Object.hasOwn(raw2, key)) continue;
-    const inner5 = raw2[key];
-    return inner5 !== null && inner5 !== void 0 && typeof inner5 !== "object" ? inner5 : null;
+    const inner6 = raw2[key];
+    return inner6 !== null && inner6 !== void 0 && typeof inner6 !== "object" ? inner6 : null;
   }
   return null;
 };
@@ -252624,9 +253076,9 @@ var isWhatsApp = (t) => /whatsapp/i.test(t ?? "");
 function planReadinessChecks({ templates = [], triggerTypes = [], settings = {}, catalog = null } = {}) {
   const plan2 = /* @__PURE__ */ new Map();
   const need = (key, why) => {
-    const e6 = plan2.get(key) ?? { key, why: [] };
-    if (!e6.why.includes(why)) e6.why.push(why);
-    plan2.set(key, e6);
+    const e7 = plan2.get(key) ?? { key, why: [] };
+    if (!e7.why.includes(why)) e7.why.push(why);
+    plan2.set(key, e7);
   };
   for (const t of templates) {
     const ty = t?.type;
@@ -252646,9 +253098,9 @@ function planReadinessChecks({ templates = [], triggerTypes = [], settings = {},
       const m = t?.attributes?.model;
       if (typeof m === "string" && m.trim() && !m.includes("{{")) {
         need("ai_model", `step '${t.name ?? t.id}' (ai_agent model '${m}')`);
-        const e6 = plan2.get("ai_model");
-        e6.models = e6.models ?? [];
-        if (!e6.models.includes(m)) e6.models.push(m);
+        const e7 = plan2.get("ai_model");
+        e7.models = e7.models ?? [];
+        if (!e7.models.includes(m)) e7.models.push(m);
       }
     }
   }
@@ -253228,7 +253680,7 @@ function askOnce(call3, isList) {
 var AGENTS = ["/voice-ai/agents", "/ai-employees/employees/search"];
 var agentPath = (route2, loc2) => `${route2}?${new URLSearchParams({ locationId: String(loc2) })}`;
 var agentRows = (j, i) => ([j?.agents, j?.employees, j?.data, j].find(Array.isArray) ?? []).filter(isObj3).map((a) => withAbout({ id: a.id || a._id, name: a.name || a.agentName || a.title }, a, ["voice", "chat"][i]));
-var LIST_NAMES = [...ENTITY_REGISTRY.map((e6) => e6.key), "agents"];
+var LIST_NAMES = [...ENTITY_REGISTRY.map((e7) => e7.key), "agents"];
 var FOLDERS = {
   key: "workflowFolders",
   path: (loc2, { offset = 0, limit = 100 } = {}) => `/workflow/${encodeURIComponent(String(loc2))}/list?${new URLSearchParams({ type: "directory", limit: String(limit), offset: String(offset), sortBy: "name", sortOrder: "asc", includeCustomObjects: "true", includeObjectiveBuilder: "true" })}`,
@@ -253245,20 +253697,20 @@ var withAbout = (row2, x, product) => Object.defineProperty(row2, "about", { enu
 } });
 var routeOf = (path) => path.split("?")[0];
 function isAccountList(loc2) {
-  const routes = /* @__PURE__ */ new Set([...ENTITY_REGISTRY.map((e6) => routeOf(e6.path(loc2))), ...AGENTS, "/marketplace/core/search/module", `/workflows-marketplace/location/${loc2}/assets`]);
+  const routes = /* @__PURE__ */ new Set([...ENTITY_REGISTRY.map((e7) => routeOf(e7.path(loc2))), ...AGENTS, "/marketplace/core/search/module", `/workflows-marketplace/location/${loc2}/assets`]);
   return (path) => routes.has(routeOf(path));
 }
 var MAX_PAGES5 = 60;
-async function readRows2(e6, loc2, get3) {
-  if (!e6.page) {
-    const json3 = await get3(e6.path(loc2));
-    return json3 ? e6.pick(json3).map((x) => withAbout(e6.project(x), x)) : [];
+async function readRows2(e7, loc2, get3) {
+  if (!e7.page) {
+    const json3 = await get3(e7.path(loc2));
+    return json3 ? e7.pick(json3).map((x) => withAbout(e7.project(x), x)) : [];
   }
   const rows3 = [], seen = /* @__PURE__ */ new Set();
   for (let i = 0; i < MAX_PAGES5; i += 1) {
-    const json3 = await get3(e6.path(loc2, { offset: i * e6.page.limit, limit: e6.page.limit }));
+    const json3 = await get3(e7.path(loc2, { offset: i * e7.page.limit, limit: e7.page.limit }));
     if (!json3) break;
-    const got = e6.pick(json3).map((x) => withAbout(e6.project(x), x));
+    const got = e7.pick(json3).map((x) => withAbout(e7.project(x), x));
     const fresh = got.filter((x) => {
       const k = x.id ?? JSON.stringify(x);
       if (seen.has(k)) return false;
@@ -253266,8 +253718,8 @@ async function readRows2(e6, loc2, get3) {
       return true;
     });
     rows3.push(...fresh);
-    const total = Number(e6.page.total(json3));
-    if (!fresh.length || got.length < e6.page.limit || Number.isFinite(total) && rows3.length >= total) break;
+    const total = Number(e7.page.total(json3));
+    if (!fresh.length || got.length < e7.page.limit || Number.isFinite(total) && rows3.length >= total) break;
   }
   return rows3;
 }
@@ -253304,13 +253756,13 @@ function accountLists({ call: call3, loc: loc2, readers = {} }) {
         const r = await ask("GET", path);
         if (r?.ok) return r.json;
         if (name !== "agents" || r?.status !== 404) failed({ status: r?.status ?? null });
-      } catch (e6) {
-        failed({ error: String(e6?.message ?? e6).slice(0, 120) });
+      } catch (e7) {
+        failed({ error: String(e7?.message ?? e7).slice(0, 120) });
       }
       return null;
     };
     try {
-      if (name !== "agents") return await readRows2(name === FOLDERS.key ? FOLDERS : ENTITY_REGISTRY.find((e6) => e6.key === name), loc2, get3);
+      if (name !== "agents") return await readRows2(name === FOLDERS.key ? FOLDERS : ENTITY_REGISTRY.find((e7) => e7.key === name), loc2, get3);
       return (await Promise.all(AGENTS.map((route2) => get3(agentPath(route2, loc2))))).flatMap(agentRows);
     } catch {
       return [];
@@ -253724,7 +254176,7 @@ var isOfContact = (f) => (f?.model ?? (/^(\w+)\./.exec(f?.fieldKey ?? "")?.[1] ?
 var STANDARD = Object.entries(CONTACT_ROW_TITLES).map(([id, title]) => ({ id, label: id, names: [title], keys: [id, words2(id), `contact.${words2(id)}`] }));
 var CONTACT_ID = { id: "id", label: "id", names: ["Contact ID"], keys: ["id", "contact.id"] };
 var plain7 = (list8, { names: names5 = (x) => [x.name], keys = () => [], id = (x) => x.id } = {}) => (lists) => (lists[list8] ?? []).map((x) => ({ id: id(x), label: id(x), names: names5(x), keys: [id(x), ...keys(x)], row: x }));
-var inner4 = (key) => text2(key).replace(/^\{\{\s*|\s*\}\}$/g, "");
+var inner5 = (key) => text2(key).replace(/^\{\{\s*|\s*\}\}$/g, "");
 var agents = (has3) => (lists) => plain7("agents", { names: (x) => [x.name, x.agentName, x.title] })({ agents: (lists.agents ?? []).filter((x) => has3(x.about?.product)) });
 var ROWS = {
   pipeline: plain7("pipelines"),
@@ -253746,7 +254198,7 @@ var ROWS = {
   bot: agents((product) => product !== "voice"),
   voiceAgent: agents((product) => product !== "chat"),
   coupon: plain7("coupons", { names: (x) => [x.name], keys: (x) => [x.code] }),
-  customValue: plain7("customValues", { keys: (x) => [x.fieldKey, inner4(x.fieldKey), inner4(x.fieldKey).replace(/^custom_values\./, "")] }),
+  customValue: plain7("customValues", { keys: (x) => [x.fieldKey, inner5(x.fieldKey), inner5(x.fieldKey).replace(/^custom_values\./, "")] }),
   phoneNumber: plain7("phoneNumbers", { names: (x) => [x.title], id: (x) => x.number }),
   object: plain7("objects", { names: (x) => [x.singular, x.plural], keys: (x) => [text2(x.key).replace(/^custom_objects\./, "")], id: (x) => x.key }),
   user: (lists) => (lists.users ?? []).map((u) => ({ id: u.id, label: u.email ?? u.id, names: [u.name, `${u.firstName ?? ""} ${u.lastName ?? ""}`], keys: [u.id, u.email] })),
@@ -253780,14 +254232,14 @@ var PLURAL = {
   lostReasonId: "lost reasons",
   callDisposition: "call dispositions"
 };
-var KINDS5 = [...Object.keys(ROWS), ...ENTITY_REGISTRY.filter((e6) => e6.resolver).map((e6) => e6.resolver.name)];
+var KINDS5 = [...Object.keys(ROWS), ...ENTITY_REGISTRY.filter((e7) => e7.resolver).map((e7) => e7.resolver.name)];
 function rowsOf7(kind, lists, how) {
   if (ROWS[kind]) return ROWS[kind](lists, how);
-  const e6 = ENTITY_REGISTRY.find((x) => x.resolver?.name === kind);
-  if (!e6) throw new Error(`no such kind of name: ${kind}`);
-  return (Array.isArray(lists[e6.key]) ? lists[e6.key] : []).map((x) => {
-    const id = e6.resolver.value ? e6.resolver.value(x) : x.id;
-    return { id, label: id, names: e6.resolver.match(x), keys: [id], row: x };
+  const e7 = ENTITY_REGISTRY.find((x) => x.resolver?.name === kind);
+  if (!e7) throw new Error(`no such kind of name: ${kind}`);
+  return (Array.isArray(lists[e7.key]) ? lists[e7.key] : []).map((x) => {
+    const id = e7.resolver.value ? e7.resolver.value(x) : x.id;
+    return { id, label: id, names: e7.resolver.match(x), keys: [id], row: x };
   });
 }
 function meant2(rows3, query) {
@@ -254036,7 +254488,7 @@ function buildResolvers(raw2 = {}) {
     documentTemplateId: idOf11("documentTemplate"),
     customObjectKey: idOf11("object"),
     // The kinds of the registry: a NAMEABLE account object is a row in entities.mjs, not an edit here.
-    ...Object.fromEntries(ENTITY_REGISTRY.filter((e6) => e6.resolver).map((e6) => [e6.resolver.name, idOf11(e6.resolver.name)]))
+    ...Object.fromEntries(ENTITY_REGISTRY.filter((e7) => e7.resolver).map((e7) => [e7.resolver.name, idOf11(e7.resolver.name)]))
   };
 }
 var looksLikeId2 = (v) => typeof v === "string" && /^[A-Za-z0-9_-]{16,}$/.test(v) && !/\s/.test(v);
@@ -254484,8 +254936,8 @@ async function validateAssets(call3, loc2, { templates, triggers, companyId } = 
   let res;
   try {
     res = await call3("POST", `/workflow/${encodeURIComponent(loc2)}/validate-assets`, reqBody);
-  } catch (e6) {
-    return { checked: false, skipped: `transport failed: ${e6?.message ?? String(e6)}`, errors: EMPTY2, warnings: EMPTY2 };
+  } catch (e7) {
+    return { checked: false, skipped: `transport failed: ${e7?.message ?? String(e7)}`, errors: EMPTY2, warnings: EMPTY2 };
   }
   if (!res || res.ok !== true) {
     return { checked: false, skipped: `endpoint returned ${res?.status ?? "no response"}`, errors: EMPTY2, warnings: EMPTY2 };
@@ -254664,7 +255116,7 @@ async function engineReferenceFindings(call3, loc2, templates = []) {
     } catch {
     }
     const r = checkCustomObjectSteps(templates, schemas);
-    errors.push(...r.errors.map((e6) => ({ ...e6, source: "custom-object-schema" })));
+    errors.push(...r.errors.map((e7) => ({ ...e7, source: "custom-object-schema" })));
     notChecked(r.notChecked);
   }
   const needs = needsReferenceSites(templates);
@@ -254675,7 +255127,7 @@ async function engineReferenceFindings(call3, loc2, templates = []) {
     } catch {
     }
     const r = checkReferenceSites(templates, ents);
-    errors.push(...r.errors.map((e6) => ({ ...e6, source: "engine-reference-site" })));
+    errors.push(...r.errors.map((e7) => ({ ...e7, source: "engine-reference-site" })));
     notChecked(r.notChecked);
   }
   return { errors, warnings };
@@ -254691,14 +255143,14 @@ init_define_TOOL_CATALOG();
 function parseServerValidation(json3) {
   const meta3 = json3?.errorMetadata ?? json3?.response?.data?.errorMetadata;
   if (!meta3 || meta3.validationFailure !== true) return null;
-  const findings = (meta3.errors?.length ? meta3.errors : (meta3.steps ?? []).flatMap((s) => (s.errors ?? []).map((message) => ({ message, ruleId: s.rule, stepId: s.stepId, stepName: s.stepName, stepType: s.stepType, source: s.source })))).map((e6) => ({
-    message: e6.message,
-    ruleId: e6.ruleId,
-    severity: e6.severity === "warning" ? "warning" : "error",
-    where: e6.triggerId || e6.source === "trigger" || meta3.validationType === "trigger" ? `trigger '${e6.triggerName ?? e6.stepName ?? e6.triggerId ?? e6.stepId ?? "?"}' (${e6.triggerType ?? e6.stepType ?? "?"})` : `step '${e6.stepName ?? e6.stepId ?? "?"}' (${e6.stepType ?? "?"})`,
-    ...e6.stepId || e6.triggerId ? { stepId: e6.triggerId ?? e6.stepId } : {},
-    ...e6.assetType ? { assetType: e6.assetType } : {},
-    ...e6.assetId ? { assetId: e6.assetId } : {}
+  const findings = (meta3.errors?.length ? meta3.errors : (meta3.steps ?? []).flatMap((s) => (s.errors ?? []).map((message) => ({ message, ruleId: s.rule, stepId: s.stepId, stepName: s.stepName, stepType: s.stepType, source: s.source })))).map((e7) => ({
+    message: e7.message,
+    ruleId: e7.ruleId,
+    severity: e7.severity === "warning" ? "warning" : "error",
+    where: e7.triggerId || e7.source === "trigger" || meta3.validationType === "trigger" ? `trigger '${e7.triggerName ?? e7.stepName ?? e7.triggerId ?? e7.stepId ?? "?"}' (${e7.triggerType ?? e7.stepType ?? "?"})` : `step '${e7.stepName ?? e7.stepId ?? "?"}' (${e7.stepType ?? "?"})`,
+    ...e7.stepId || e7.triggerId ? { stepId: e7.triggerId ?? e7.stepId } : {},
+    ...e7.assetType ? { assetType: e7.assetType } : {},
+    ...e7.assetId ? { assetId: e7.assetId } : {}
   }));
   return findings.length ? { validationType: meta3.validationType, findings } : null;
 }
@@ -256036,8 +256488,8 @@ function gateDocument(templates = [], { catalog = loadCatalog(), marketplaceType
   }
   try {
     checkStepRefs(templates);
-  } catch (e6) {
-    out.push({ check: "STEP_REF", severity: "error", stepId: null, stepName: null, type: null, message: String(e6.message).split("\n").slice(0, 4).join(" ") });
+  } catch (e7) {
+    out.push({ check: "STEP_REF", severity: "error", stepId: null, stepName: null, type: null, message: String(e7.message).split("\n").slice(0, 4).join(" ") });
   }
   const inScope = (f) => scope.has(f.stepId) || (f.members ?? []).some((id) => scope.has(id));
   for (const f of out) if (scope && f.stepId && !inScope(f) && f.severity === "error") f.severity = "warning";
@@ -256069,8 +256521,8 @@ async function liveValidate(call3, loc2, wid, { document, templates, triggers } 
   let r;
   try {
     r = await call3("POST", livePath(loc2, wid), body3);
-  } catch (e6) {
-    return { ran: false, why: `the validator could not be reached: ${e6?.message ?? e6}` };
+  } catch (e7) {
+    return { ran: false, why: `the validator could not be reached: ${e7?.message ?? e7}` };
   }
   const json3 = r?.json;
   if (!json3 || typeof json3 !== "object" || typeof json3.valid !== "boolean") {
@@ -256335,7 +256787,7 @@ function collectEmailTemplates(ir) {
 }
 function dryRunCheck(report, collected) {
   const errors = [...collected];
-  if (report.aborted && !errors.some((e6) => e6.stage === report.failurePhase)) {
+  if (report.aborted && !errors.some((e7) => e7.stage === report.failurePhase)) {
     errors.push({ code: String(report.failurePhase ?? "aborted").toUpperCase(), path: null, stage: report.failurePhase ?? null, context: report.aborted });
   }
   return {
@@ -256410,17 +256862,17 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     }
     return response;
   };
-  const compileRejected = (e6) => {
-    if (e6?.name !== "IRError") throw e6;
-    checkErrors.push({ code: e6.code ?? "IR_ERROR", path: e6.path ?? null, stage: "compile", context: e6.message });
+  const compileRejected = (e7) => {
+    if (e7?.name !== "IRError") throw e7;
+    checkErrors.push({ code: e7.code ?? "IR_ERROR", path: e7.path ?? null, stage: "compile", context: e7.message });
     report.failurePhase = "compile";
-    report.aborted = `compile rejected (${e6.code}): ${e6.message}`;
+    report.aborted = `compile rejected (${e7.code}): ${e7.message}`;
     return report;
   };
   try {
     ir.graph = readContainerForms(ir.graph);
-  } catch (e6) {
-    return compileRejected(e6);
+  } catch (e7) {
+    return compileRejected(e7);
   }
   const lists = accountLists({ call: call3, loc: loc2 });
   await lists.readFor((rows3) => resolveIR(structuredClone(ir), buildResolvers(rows3)));
@@ -256485,9 +256937,9 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
           if (r) return r;
         } else folderPlan = res;
       }
-    } catch (e6) {
-      if (e6?.name !== "IRError") throw e6;
-      const r = stop(e6.code, e6.message);
+    } catch (e7) {
+      if (e7?.name !== "IRError") throw e7;
+      const r = stop(e7.code, e7.message);
       if (r) return r;
     }
   }
@@ -256547,8 +256999,8 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     })));
     countLists();
     built = compile(ir, context(lists.rows(), (msg) => report.warnings.push(msg)));
-  } catch (e6) {
-    return compileRejected(e6);
+  } catch (e7) {
+    return compileRejected(e7);
   }
   report.authored = built.authored;
   report.compiled = built.compiled;
@@ -256628,8 +257080,8 @@ ${onlyIfCertain(offline)}`;
     });
     report.readiness = rPlan.length ? await runReadinessChecks(rPlan, { call: call3, loc: loc2 }) : [];
     for (const c2 of report.readiness) if (c2.ok === false) report.warnings.push(`readiness: ${c2.detail} (needed by ${c2.why.join("; ")})`);
-  } catch (e6) {
-    report.readiness = [{ key: "readiness", checked: false, ok: null, detail: `pre-flight failed to run: ${e6.message}`, why: [] }];
+  } catch (e7) {
+    report.readiness = [{ key: "readiness", checked: false, ok: null, detail: `pre-flight failed to run: ${e7.message}`, why: [] }];
   }
   for (const w of assetCheck.warnings ?? []) report.warnings.push(`asset: ${describeFinding(w)}`);
   if (dry) for (const f of assetCheck.errors ?? []) checkErrors.push({ code: f.ruleId ?? "ASSET_REFERENCE", path: f.stepId ?? null, stage: "validate_assets", context: describeFinding(f) });
@@ -256642,9 +257094,9 @@ ${onlyIfCertain(offline)}`;
   try {
     notePlans = planStickyNotes(ir.stickyNotes, { loc: loc2, wid: ph, skipStickyCheck: opts.skipStickyCheck });
     report.stickyNotes.planned = notePlans.length;
-  } catch (e6) {
+  } catch (e7) {
     report.failurePhase = "compile";
-    report.aborted = `sticky notes rejected (${e6.code ?? "STICKY_NOTE"}): ${e6.message}`;
+    report.aborted = `sticky notes rejected (${e7.code ?? "STICKY_NOTE"}): ${e7.message}`;
     return report;
   }
   if (opts.skipCustomCodeTest !== true) {
@@ -257029,12 +257481,12 @@ ${onlyIfCertain(gate)}`;
     const triggerTypes = (ir.triggers ?? []).map((t) => t.type).filter(Boolean);
     const schemaErrors = checkWorkflow(got, actionSchema, triggerTypes.length ? { triggerTypes } : {});
     report.schemaChecked = { source: "live", types: actionSchema.size, steps: got.length };
-    for (const e6 of schemaErrors) {
+    for (const e7 of schemaErrors) {
       report.verify.issues.push({
-        type: e6.type,
-        id: e6.stepId,
-        name: e6.step,
-        schemaErrors: e6.messages,
+        type: e7.type,
+        id: e7.stepId,
+        name: e7.step,
+        schemaErrors: e7.messages,
         note: `from GHL's own action schema \u2014 this is what the builder's "Resolve N Errors" panel would show.`
       });
     }
@@ -257503,8 +257955,8 @@ function runBuilderValidators(templates, bag, vname) {
     let out;
     try {
       out = bag[vn](arg);
-    } catch (e6) {
-      crashed.push({ step: s.name ?? s.id ?? null, type: s.type, validator: vn, error: String(e6?.message ?? e6).slice(0, 160) });
+    } catch (e7) {
+      crashed.push({ step: s.name ?? s.id ?? null, type: s.type, validator: vn, error: String(e7?.message ?? e7).slice(0, 160) });
       (unchecked[s.type] ??= []).push(s.name ?? s.id ?? null);
       continue;
     }
@@ -257902,9 +258354,9 @@ function compileSubgraph(node, ctx) {
       // w6d-8 (bl-893): the subgraph is compiled alone, so its step-output lint cannot see the target's steps. applyOps lints the whole workflow.
       { ...ctx, skipStepOutputCheck: true, ...typeof ctx?.warn === "function" ? { warn: (m, ...rest) => ctx.warn(own(m), ...rest) } : {} }
     );
-  } catch (e6) {
-    if (typeof e6?.message === "string") e6.message = own(e6.message);
-    throw e6;
+  } catch (e7) {
+    if (typeof e7?.message === "string") e7.message = own(e7.message);
+    throw e7;
   }
   const tpls = out._templates;
   const head = tpls.find((t) => (t.parentKey === null || t.parentKey === void 0) && t.parent == null) ?? tpls[0];
@@ -258490,8 +258942,8 @@ var listIn = (json3) => [json3, json3?.triggers, json3?.data].find(Array.isArray
 var outcome = async (run) => {
   try {
     return await run();
-  } catch (e6) {
-    return { ok: false, status: null, thrown: String(e6?.message ?? e6) };
+  } catch (e7) {
+    return { ok: false, status: null, thrown: String(e7?.message ?? e7) };
   }
 };
 var reason = (r) => r.thrown ?? `HTTP ${r.status}`;
@@ -258594,12 +259046,12 @@ init_define_TOOL_CATALOG();
 var LIST_IN_APP = "Only the app can delete or share a smart list: HighLevel answers 401 to all three sign-ins that we have (live 2026-12-24).";
 var isGroup3 = (n) => n && typeof n === "object" && Array.isArray(n.filters);
 function buildFilterSpec({ groups, page = 1, limit = 20, outerMatch = "OR" } = {}) {
-  const inner5 = (groups ?? []).map((g) => ({
+  const inner6 = (groups ?? []).map((g) => ({
     group: (g.match ?? "AND").toUpperCase(),
     filters: g.conditions ?? []
   }));
   return {
-    filters: [{ group: String(outerMatch).toUpperCase(), filters: inner5 }],
+    filters: [{ group: String(outerMatch).toUpperCase(), filters: inner6 }],
     page,
     limit
   };
@@ -259169,8 +259621,8 @@ function rawAnswer(writeTo, { locationId, method, path, body: body3 }) {
       let written;
       try {
         written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json: json3 }))))), ids3);
-      } catch (e6) {
-        written = { failure: fail(CODES.VALIDATION_FAILED, `${e6.code ?? e6.message}`, "") };
+      } catch (e7) {
+        written = { failure: fail(CODES.VALIDATION_FAILED, `${e7.code ?? e7.message}`, "") };
       }
       if (written.failure) return { status, json: json3, fileNote: `The file was not written (${written.failure.detail}). The request itself is done: do not send it again for the file.` };
       return { status, ...written, outline: outlineOf2(json3) };
@@ -260408,12 +260860,12 @@ var flowBotRulesDrift = (templates) => {
   const byNorm = /* @__PURE__ */ new Map();
   speaking.forEach((n, i) => {
     for (const [norm, s] of n.sentences) {
-      const e6 = byNorm.get(norm) ?? { raw: s.raw, tokens: s.tokens, nodes: /* @__PURE__ */ new Set() };
-      e6.nodes.add(i);
-      byNorm.set(norm, e6);
+      const e7 = byNorm.get(norm) ?? { raw: s.raw, tokens: s.tokens, nodes: /* @__PURE__ */ new Set() };
+      e7.nodes.add(i);
+      byNorm.set(norm, e7);
     }
   });
-  const shared = [...byNorm.values()].filter((e6) => e6.nodes.size >= 2);
+  const shared = [...byNorm.values()].filter((e7) => e7.nodes.size >= 2);
   const out = [];
   speaking.forEach((n, i) => {
     const name = n.t.name ?? n.t.id;
@@ -260551,8 +261003,8 @@ function loadDoctrinePack(json3) {
   if (typeof json3 === "string") {
     try {
       raw2 = JSON.parse(json3);
-    } catch (e6) {
-      return { rules: null, errors: [`not valid JSON: ${e6.message}`] };
+    } catch (e7) {
+      return { rules: null, errors: [`not valid JSON: ${e7.message}`] };
     }
   }
   if (!raw2 || typeof raw2 !== "object" || Array.isArray(raw2)) return { rules: null, errors: ["a doctrine pack must be a JSON object"] };
@@ -260717,8 +261169,8 @@ function runLints(doc, {
       for (const f of lintTriggerEffects(triggers, T, doc?.settings)) F2("platform", f.code, f.severity, f.msg, { triggerId: f.triggerId, ...f.stepId ? { stepId: f.stepId } : {} });
       for (const f of lintNameLength(T, triggers))
         F2("platform", f.code, f.severity, f.msg, f.stepId ? { stepId: f.stepId } : { triggerId: f.triggerId });
-    } catch (e6) {
-      out.notEvaluable.push(`platform crashed: ${e6.message}`);
+    } catch (e7) {
+      out.notEvaluable.push(`platform crashed: ${e7.message}`);
     }
   }
   if (packs.includes("hygiene")) {
@@ -260727,8 +261179,8 @@ function runLints(doc, {
         for (const hit of r.run({ templates: T, triggers }) ?? []) {
           F2("hygiene", r.rule, r.severity, hit.msg, hit.stepId ? { stepId: hit.stepId, name: hit.name } : {});
         }
-      } catch (e6) {
-        out.notEvaluable.push(`hygiene:${r.rule} crashed: ${e6.message}`);
+      } catch (e7) {
+        out.notEvaluable.push(`hygiene:${r.rule} crashed: ${e7.message}`);
       }
     }
   }
@@ -260737,8 +261189,8 @@ function runLints(doc, {
     else {
       try {
         out.doctrine.push(...runDoctrine({ templates: T, triggers }, doctrinePack));
-      } catch (e6) {
-        out.notEvaluable.push(`doctrine crashed: ${e6.message}`);
+      } catch (e7) {
+        out.notEvaluable.push(`doctrine crashed: ${e7.message}`);
       }
     }
   }
@@ -260926,12 +261378,12 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var BACKEND15 = "https://backend.leadconnectorhq.com";
+var BACKEND16 = "https://backend.leadconnectorhq.com";
 var Credentials = class {
   constructor(api) {
     this.api = api;
     this.loc = api.loc;
-    this.C = `${BACKEND15}/certificates/locations/${api.loc}`;
+    this.C = `${BACKEND16}/certificates/locations/${api.loc}`;
   }
   req(...a) {
     return this.api.req(...a);
@@ -261538,10 +261990,10 @@ async function buildCourse({
       let rows3 = [];
       try {
         rows3 = await members.waitForEnrollment(product.id, { timeoutMs: 25e3, expectContactIds: built.granted });
-      } catch (e6) {
+      } catch (e7) {
         rows3 = await members.productProgress(product.id).catch(() => []);
         if (!Array.isArray(rows3)) rows3 = [];
-        log(`  \u26A0 ${e6.message}`);
+        log(`  \u26A0 ${e7.message}`);
       }
       const present2 = new Set(rows3.map((r) => String(r?.contactId)));
       built.enrolled = built.granted.filter((id) => present2.has(String(id)));
@@ -262929,7 +263381,7 @@ function checkSpamConfig(v) {
   if (p2.notifyModes !== void 0 && (!Array.isArray(p2.notifyModes) || !p2.notifyModes.length || p2.notifyModes.some((m) => !SPAM_NOTIFY_MODES.includes(m)))) {
     throw new IRError2("SCHEMA", `spamConfig.postCallAnalysis.notifyModes must be a non-empty array of ${SPAM_NOTIFY_MODES.join(", ")}`);
   }
-  if (p2.notifyEmails !== void 0 && (!Array.isArray(p2.notifyEmails) || p2.notifyEmails.some((e6) => typeof e6 !== "string" || !e6.trim()))) {
+  if (p2.notifyEmails !== void 0 && (!Array.isArray(p2.notifyEmails) || p2.notifyEmails.some((e7) => typeof e7 !== "string" || !e7.trim()))) {
     throw new IRError2("SCHEMA", "spamConfig.postCallAnalysis.notifyEmails must be an array of email addresses");
   }
   if ((p2.notifyEmails ?? []).length && !(p2.notifyModes ?? []).includes("custom")) {
@@ -263090,7 +263542,7 @@ function compileSpamConfigUpdate(current, v) {
   if (!Array.isArray(p2.notifyModes) || !p2.notifyModes.length || p2.notifyModes.some((m) => m !== "admin" && m !== "custom")) {
     throw new IRError2("SCHEMA", "spamConfig.postCallAnalysis.notifyModes must be a non-empty array of admin, custom");
   }
-  if (!Array.isArray(p2.notifyEmails) || p2.notifyEmails.some((e6) => typeof e6 !== "string" || !e6.trim())) {
+  if (!Array.isArray(p2.notifyEmails) || p2.notifyEmails.some((e7) => typeof e7 !== "string" || !e7.trim())) {
     throw new IRError2("SCHEMA", "spamConfig.postCallAnalysis.notifyEmails must be an array of email addresses");
   }
   const notifyModes = [...new Set(p2.notifyModes)];
@@ -263098,7 +263550,7 @@ function compileSpamConfigUpdate(current, v) {
     enabled: p2.enabled,
     blockThreshold: p2.blockThreshold,
     notifyModes,
-    notifyEmails: notifyModes.includes("custom") ? p2.notifyEmails.map((e6) => e6.trim()) : []
+    notifyEmails: notifyModes.includes("custom") ? p2.notifyEmails.map((e7) => e7.trim()) : []
   } };
 }
 var ELSEWHERE2 = {
@@ -263144,21 +263596,21 @@ function mergeSessionVariables(stored2, entries) {
   }
   const out = (Array.isArray(stored2) ? stored2 : []).map((v) => ({ ...v }));
   const seen = /* @__PURE__ */ new Set();
-  for (const e6 of entries) {
-    if (!isObj4(e6) || typeof e6.name !== "string") throw new IRError2("SCHEMA", "each sessionVariables entry needs a string name");
-    if (seen.has(e6.name)) throw new IRError2("SCHEMA", `sessionVariables names ${e6.name} twice (the server refuses duplicates: 400 "Duplicate session variable name")`);
-    seen.add(e6.name);
-    const i = out.findIndex((v) => v.name === e6.name);
-    if (e6.remove === true) {
-      if (i < 0) throw new IRError2("SCHEMA", `cannot remove session variable ${e6.name}: the agent has none of that name. Nothing was sent.`);
+  for (const e7 of entries) {
+    if (!isObj4(e7) || typeof e7.name !== "string") throw new IRError2("SCHEMA", "each sessionVariables entry needs a string name");
+    if (seen.has(e7.name)) throw new IRError2("SCHEMA", `sessionVariables names ${e7.name} twice (the server refuses duplicates: 400 "Duplicate session variable name")`);
+    seen.add(e7.name);
+    const i = out.findIndex((v) => v.name === e7.name);
+    if (e7.remove === true) {
+      if (i < 0) throw new IRError2("SCHEMA", `cannot remove session variable ${e7.name}: the agent has none of that name. Nothing was sent.`);
       out.splice(i, 1);
       continue;
     }
-    if (!SESSION_VAR_NAME.test(e6.name)) throw new IRError2("SCHEMA", `session variable name ${JSON.stringify(e6.name)} must be "session." followed by letters, numbers, underscores or dashes (server rule)`);
-    if (e6.name.length > 64) throw new IRError2("SCHEMA", `session variable name ${e6.name} exceeds 64 characters (server rule)`);
-    const { remove, ...fields2 } = e6;
-    const next = i < 0 ? { label: e6.name.slice("session.".length), dataType: "string", defaultValue: "", ...fields2 } : { ...out[i], ...fields2 };
-    if (!SESSION_VAR_TYPES.includes(next.dataType)) throw new IRError2("SCHEMA", `session variable ${e6.name} dataType must be one of ${SESSION_VAR_TYPES.join(", ")} (server rule)`);
+    if (!SESSION_VAR_NAME.test(e7.name)) throw new IRError2("SCHEMA", `session variable name ${JSON.stringify(e7.name)} must be "session." followed by letters, numbers, underscores or dashes (server rule)`);
+    if (e7.name.length > 64) throw new IRError2("SCHEMA", `session variable name ${e7.name} exceeds 64 characters (server rule)`);
+    const { remove, ...fields2 } = e7;
+    const next = i < 0 ? { label: e7.name.slice("session.".length), dataType: "string", defaultValue: "", ...fields2 } : { ...out[i], ...fields2 };
+    if (!SESSION_VAR_TYPES.includes(next.dataType)) throw new IRError2("SCHEMA", `session variable ${e7.name} dataType must be one of ${SESSION_VAR_TYPES.join(", ")} (server rule)`);
     if (i < 0) out.push(next);
     else out[i] = next;
   }
@@ -263613,7 +264065,7 @@ function compileSpamConfig(v) {
     enabled: p2.enabled === true,
     blockThreshold: p2.blockThreshold ?? 5,
     notifyModes,
-    notifyEmails: notifyModes.includes("custom") ? (p2.notifyEmails ?? []).map((e6) => e6.trim()) : []
+    notifyEmails: notifyModes.includes("custom") ? (p2.notifyEmails ?? []).map((e7) => e7.trim()) : []
   } };
 }
 function buildUpdateBody(ir, { locationId } = {}) {
@@ -264565,9 +265017,9 @@ var STUDIO_TERMINAL_EVENTS = ["done", "agent_saved", "awaiting_input"];
 var MAX_OPTIONS_SHOWN = 20;
 function awaitingInput(events) {
   const list8 = Array.isArray(events) ? events : [];
-  const wait = list8.find((e6) => e6?.event === "awaiting_input");
+  const wait = list8.find((e7) => e7?.event === "awaiting_input");
   if (!wait) return null;
-  const questions = list8.filter((e6) => e6?.event === "build_question").map(({ data: q5 = {} }) => {
+  const questions = list8.filter((e7) => e7?.event === "build_question").map(({ data: q5 = {} }) => {
     const options = Array.isArray(q5.options) ? q5.options : [];
     return {
       id: q5.id ?? null,
@@ -264577,12 +265029,12 @@ function awaitingInput(events) {
       ...options.length > MAX_OPTIONS_SHOWN || q5.hasMore ? { moreOptions: true, totalCount: q5.totalCount ?? options.length } : {}
     };
   });
-  const started = list8.find((e6) => e6?.event === "conversation_started");
+  const started = list8.find((e7) => e7?.event === "conversation_started");
   return {
     sessionId: wait.data?.sessionId ?? null,
     count: Number(wait.data?.count ?? questions.length),
     questions,
-    stale: list8.some((e6) => e6?.event === "answers_stale"),
+    stale: list8.some((e7) => e7?.event === "answers_stale"),
     inlineQuestionsEnabled: typeof started?.data?.inlineQuestionsEnabled === "boolean" ? started.data.inlineQuestionsEnabled : null
   };
 }
@@ -265012,8 +265464,8 @@ async function executeDeployment({ gw, locationId, intent, confirm }) {
   let plan2;
   try {
     plan2 = planDeployment(before, intent, { locationId });
-  } catch (e6) {
-    return { ok: false, code: "ENGINE_ABORT", detail: e6.message };
+  } catch (e7) {
+    return { ok: false, code: "ENGINE_ABORT", detail: e7.message };
   }
   const preview2 = plan2;
   if (plan2.refuse) return { ok: false, code: "VALIDATION_FAILED", detail: plan2.refuse, preview: preview2 };
@@ -265292,7 +265744,7 @@ async function checkBundle({ bundle, agentId = null, states }) {
   };
   const list8 = Object.entries(bundle.components).flatMap(([surface, component]) => (component.items ?? []).filter((item) => item.tombstone !== true).map((item) => ({ surface, item })));
   for (const [surface, component] of Object.entries(bundle.components)) {
-    const lost = component.errors.find((e6) => e6.phase === "discovery");
+    const lost = component.errors.find((e7) => e7.phase === "discovery");
     if (!alone && (!component.items || lost)) miss(component.items?.length ? `a part of ${SURFACES[surface]}` : SURFACES[surface], lost?.detail ?? "the list could not be read", "nobody looked at them");
   }
   const look = async ({ surface, item }) => {
@@ -265856,10 +266308,10 @@ async function getIdToken({ gwJwt, locationId, cache, fetchImpl = fetch, nowMs =
   const r = await gwJwt.call("POST", `/oauth/2/login/signin/refresh?version=2&location_id=${locationId}`, {});
   const custom2 = r?.json?.token;
   if (!custom2) {
-    const e6 = new Error(`could not mint a Firebase custom token for this location (status ${r?.status})`);
-    e6.code = "FIREBASE_SIGNIN_FAILED";
-    e6.remediation = "Check the Bearer credential reaches this location; /vibe-ai is Bearer-only.";
-    throw e6;
+    const e7 = new Error(`could not mint a Firebase custom token for this location (status ${r?.status})`);
+    e7.code = "FIREBASE_SIGNIN_FAILED";
+    e7.remediation = "Check the Bearer credential reaches this location; /vibe-ai is Bearer-only.";
+    throw e7;
   }
   const res = await fetchImpl(
     `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${FIREBASE_KEY2}`,
@@ -265871,9 +266323,9 @@ async function getIdToken({ gwJwt, locationId, cache, fetchImpl = fetch, nowMs =
   );
   const body3 = await res.json();
   if (!res.ok || !body3?.idToken) {
-    const e6 = new Error(`Firebase token exchange failed: ${body3?.error?.message ?? res.status}`);
-    e6.code = "FIREBASE_SIGNIN_FAILED";
-    throw e6;
+    const e7 = new Error(`Firebase token exchange failed: ${body3?.error?.message ?? res.status}`);
+    e7.code = "FIREBASE_SIGNIN_FAILED";
+    throw e7;
   }
   const ttlMs = (Number(body3.expiresIn) || 3600) * 1e3;
   cache.set(locationId, { idToken: body3.idToken, expiresAt: nowMs() + ttlMs });
@@ -265895,11 +266347,11 @@ async function runQuery({ gwFirebase, idToken, collection, projectId, orderBy = 
   );
   if (!res.ok) {
     const authRejected = res.status === 401 || res.status === 403;
-    const e6 = new Error(`Firestore runQuery failed (status ${res.status})`);
-    e6.code = authRejected ? "FIRESTORE_AUTH_REJECTED" : "FIRESTORE_QUERY_FAILED";
-    e6.status = res.status;
-    e6.remediation = authRejected ? "The Firestore idToken was rejected. Mint a fresh one and retry." : "Firestore returned a non-ok status. Do not treat this as an empty collection \u2014 inspect it.";
-    throw e6;
+    const e7 = new Error(`Firestore runQuery failed (status ${res.status})`);
+    e7.code = authRejected ? "FIRESTORE_AUTH_REJECTED" : "FIRESTORE_QUERY_FAILED";
+    e7.status = res.status;
+    e7.remediation = authRejected ? "The Firestore idToken was rejected. Mint a fresh one and retry." : "Firestore returned a non-ok status. Do not treat this as an empty collection \u2014 inspect it.";
+    throw e7;
   }
   const rows3 = Array.isArray(res.json) ? res.json : [];
   return rows3.filter((x) => x.document).map((x) => Object.fromEntries(Object.entries(x.document.fields ?? {}).map(([k, v]) => [k, plain8(v)])));
@@ -265919,8 +266371,8 @@ async function queryProjectHistory({
   const idToken = await getIdToken({ gwJwt, locationId, cache, fetchImpl, nowMs });
   try {
     return await runQuery({ gwFirebase, idToken, collection, projectId, orderBy, limit });
-  } catch (e6) {
-    if (e6?.code !== "FIRESTORE_AUTH_REJECTED") throw e6;
+  } catch (e7) {
+    if (e7?.code !== "FIRESTORE_AUTH_REJECTED") throw e7;
     cache.delete(locationId);
     const freshToken = await getIdToken({ gwJwt, locationId, cache, fetchImpl, nowMs });
     try {
@@ -266067,10 +266519,10 @@ var StudioApi = class {
     if (!res.ok) {
       const hint = studioError(res.status, res.json);
       if (hint) {
-        const e6 = new Error(hint);
-        e6.code = "STUDIO_REQUEST_FAILED";
-        e6.remediation = hint;
-        throw e6;
+        const e7 = new Error(hint);
+        e7.code = "STUDIO_REQUEST_FAILED";
+        e7.remediation = hint;
+        throw e7;
       }
     }
     return res;
@@ -266159,17 +266611,17 @@ function readServerValidation(json3) {
     valid: false,
     layer: meta3.validationType ?? null,
     errorMessage: json3.errorMessage ?? json3.message ?? null,
-    errors: (Array.isArray(meta3.errors) ? meta3.errors : []).map((e6) => ({
-      message: e6?.message ?? null,
-      ruleId: e6?.ruleId ?? null,
-      severity: e6?.severity ?? null,
-      source: e6?.source ?? null,
-      stepId: e6?.stepId ?? null,
-      stepName: e6?.stepName ?? null,
-      stepType: e6?.stepType ?? null,
-      triggerId: e6?.triggerId ?? null,
-      triggerName: e6?.triggerName ?? null,
-      triggerType: e6?.triggerType ?? null
+    errors: (Array.isArray(meta3.errors) ? meta3.errors : []).map((e7) => ({
+      message: e7?.message ?? null,
+      ruleId: e7?.ruleId ?? null,
+      severity: e7?.severity ?? null,
+      source: e7?.source ?? null,
+      stepId: e7?.stepId ?? null,
+      stepName: e7?.stepName ?? null,
+      stepType: e7?.stepType ?? null,
+      triggerId: e7?.triggerId ?? null,
+      triggerName: e7?.triggerName ?? null,
+      triggerType: e7?.triggerType ?? null
     })),
     assetWarnings,
     note: "One layer per call: fix what this names and call again. Other layers may still fail."
@@ -266227,17 +266679,17 @@ var overlay = () => {
   }
   return OVERLAY;
 };
-var overlayFor = (e6) => overlay()[`${e6.method} ${e6.path}`] ?? {};
-var endpointKind = (e6) => e6.kind ?? overlayFor(e6).kind ?? (e6.method === "GET" ? "read" : e6.method === "DELETE" ? "destructive" : "write");
-var endpointWords = (e6) => ({
-  summary: e6.summary ?? overlayFor(e6).summary,
-  note: e6.note ?? overlayFor(e6).note,
-  reach: e6.reach ?? overlayFor(e6).reach,
+var overlayFor = (e7) => overlay()[`${e7.method} ${e7.path}`] ?? {};
+var endpointKind = (e7) => e7.kind ?? overlayFor(e7).kind ?? (e7.method === "GET" ? "read" : e7.method === "DELETE" ? "destructive" : "write");
+var endpointWords = (e7) => ({
+  summary: e7.summary ?? overlayFor(e7).summary,
+  note: e7.note ?? overlayFor(e7).note,
+  reach: e7.reach ?? overlayFor(e7).reach,
   // Set only on a row that one credential class provably reaches and another was refused on.
   // It rides with `reach` rather than replacing it, because both measurements are true.
-  refusedFor: e6.refusedFor ?? overlayFor(e6).refusedFor,
+  refusedFor: e7.refusedFor ?? overlayFor(e7).refusedFor,
   // The NAMED classes that reached it. With refusedFor, what reachForCaller reads.
-  provenFor: e6.provenFor
+  provenFor: e7.provenFor
 });
 var MUTATION_VERBS = /* @__PURE__ */ new Set([
   "create",
@@ -266289,12 +266741,12 @@ var intentVerbs = (terms) => ({
   mutating: terms.some((t) => MUTATION_VERBS.has(t)),
   destructive: terms.some((t) => DESTRUCTIVE_VERBS.has(t))
 });
-var scoreEndpoint = (e6, terms, verbs = intentVerbs(terms)) => {
+var scoreEndpoint = (e7, terms, verbs = intentVerbs(terms)) => {
   if (!terms.length) return 0;
-  const path = String(e6.path || "").toLowerCase();
+  const path = String(e7.path || "").toLowerCase();
   const segs = new Set(path.split(/[^a-z0-9]+/).filter(Boolean));
-  const words3 = endpointWords(e6);
-  const hay = `${e6.method} ${e6.origin ?? e6.base ?? ""} ${e6.path} ${e6.service ?? ""} ${e6.serviceClass ?? ""} ${words3.summary ?? ""} ${words3.note ?? ""}`.toLowerCase();
+  const words3 = endpointWords(e7);
+  const hay = `${e7.method} ${e7.origin ?? e7.base ?? ""} ${e7.path} ${e7.service ?? ""} ${e7.serviceClass ?? ""} ${words3.summary ?? ""} ${words3.note ?? ""}`.toLowerCase();
   let score = 0, segHits = 0;
   for (const t of terms) {
     const stem2 = t.length > 4 ? t.replace(/(ing|ed|es|s)$/, "") : t;
@@ -266314,11 +266766,11 @@ var scoreEndpoint = (e6, terms, verbs = intentVerbs(terms)) => {
   }
   score += segHits * segHits * 8;
   score -= (path.match(/:/g) ?? []).length;
-  if (String(e6.origin ?? e6.base ?? "").includes("backend.") && e6.path.startsWith("/workflow")) score += 5;
-  const kind = endpointKind(e6);
+  if (String(e7.origin ?? e7.base ?? "").includes("backend.") && e7.path.startsWith("/workflow")) score += 5;
+  const kind = endpointKind(e7);
   if (kind === "destructive" && !verbs.destructive) return 0;
   if (kind === "write" && !verbs.mutating) score -= 40;
-  if (endpointWords(e6).reach === "refused") score -= 60;
+  if (endpointWords(e7).reach === "refused") score -= 60;
   return score;
 };
 var FILTER_FIELDS3 = null;
@@ -266343,16 +266795,16 @@ var staticFilterFields = () => {
   }
   return FILTER_FIELDS3;
 };
-var endpointStub = (e6, callerClass = null) => {
-  const w = endpointWords(e6);
+var endpointStub = (e7, callerClass = null) => {
+  const w = endpointWords(e7);
   const forYou = reachForCaller(w, callerClass);
   return {
-    id: e6.id,
-    method: e6.method,
-    path: e6.path,
-    kind: endpointKind(e6),
+    id: e7.id,
+    method: e7.method,
+    path: e7.path,
+    kind: endpointKind(e7),
     ...w.summary ? { summary: w.summary } : {},
-    ...e6.coveredBy?.length ? { coveredBy: e6.coveredBy } : {},
+    ...e7.coveredBy?.length ? { coveredBy: e7.coveredBy } : {},
     ...w.note ? { note: w.note } : {},
     // ALWAYS, including `source-only`. Hiding it meant the 936 unproven rows looked identical to
     // a row nobody had annotated yet, so an agent could not tell "we know this is unreached" from
@@ -266364,12 +266816,12 @@ var endpointStub = (e6, callerClass = null) => {
     ...w.refusedFor ? { refusedFor: w.refusedFor } : {},
     // Said only when it DIFFERS from `reach` — `proven` for the caller's own class adds nothing.
     ...forYou && forYou !== "proven" ? { reachForYou: forYou } : {},
-    ...e6.proof ? { proof: e6.proof } : {},
-    ...e6.rawCallable === false ? { rawCallable: false } : {},
+    ...e7.proof ? { proof: e7.proof } : {},
+    ...e7.rawCallable === false ? { rawCallable: false } : {},
     // The public API's ids for this very path, and the rail-ledger decision for its job (W4) — so a caller sees a path
     // both rails serve as one, with the rail the ledger picked.
-    ...e6.publicEquivalent?.length ? { publicEquivalent: e6.publicEquivalent } : {},
-    ...e6.railDecision ? { railDecision: e6.railDecision } : {}
+    ...e7.publicEquivalent?.length ? { publicEquivalent: e7.publicEquivalent } : {},
+    ...e7.railDecision ? { railDecision: e7.railDecision } : {}
   };
 };
 var CARD_STOP = /* @__PURE__ */ new Set(["a", "an", "the", "to", "of", "for", "and", "or", "in", "on", "with", "my", "me", "i", "it", "is", "that", "this", "when", "how", "do", "does", "add", "set", "use"]);
@@ -266794,8 +267246,8 @@ async function customCodePreflight({ gw, loc: loc2, templates, touchedIds, stric
         "/workflow/custom-code/run-test",
         { location_id: loc2, attributes: { language: a.language ?? "javascript", code: a.code ?? "", inputData: a.inputData ?? {} } }
       );
-    } catch (e6) {
-      transportError = e6?.message ?? String(e6);
+    } catch (e7) {
+      transportError = e7?.message ?? String(e7);
     }
     const j = r?.ok && r.json && typeof r.json === "object" ? r.json : null;
     const out = j?.output;
@@ -266854,13 +267306,13 @@ async function assetPreflightFor({ gw, loc: loc2, templates, triggers, companyId
   await addEngineReferenceFindings(gw, loc2, templates, assetPreflight);
   for (const w of assetPreflight.warnings ?? []) warnings.push(`asset: ${describeFinding(w)}`);
   const blocking = [];
-  for (const e6 of assetPreflight.errors ?? []) {
-    if (e6.stepId && !touchedIds.has(e6.stepId)) warnings.push(`asset (pre-existing, untouched by this edit): ${describeFinding(e6)}`);
-    else blocking.push(e6);
+  for (const e7 of assetPreflight.errors ?? []) {
+    if (e7.stepId && !touchedIds.has(e7.stepId)) warnings.push(`asset (pre-existing, untouched by this edit): ${describeFinding(e7)}`);
+    else blocking.push(e7);
   }
   if (blocking.length && ignoreAssetErrors === true) {
     const replacing = idsBeingReplaced(ops);
-    const stillOld = blocking.filter((e6) => e6.assetId && replacing.has(e6.assetId));
+    const stillOld = blocking.filter((e7) => e7.assetId && replacing.has(e7.assetId));
     if (stillOld.length) {
       return { assetPreflight, refusal: withFailureData2(fail(
         CODES.VALIDATION_FAILED,
@@ -266880,9 +267332,9 @@ async function assetPreflightFor({ gw, loc: loc2, templates, triggers, companyId
 }
 async function assetPostcheck({ gw, loc: loc2, templates, triggers, companyId, touchedIds, warnings }) {
   const verdict2 = await validateAssets((m, p2, b) => gw.call(m, p2, b), loc2, { templates, triggers, companyId });
-  const persisting = (verdict2.errors ?? []).filter((e6) => !e6.stepId || touchedIds.has(e6.stepId));
-  for (const e6 of persisting) {
-    warnings.push(`ASSET_ERROR_PERSISTS_AFTER_WRITE: ${describeFinding(e6)} \u2014 GHL still reports this on the PERSISTED document. If this is the reference you meant to fix, the fix did not land: re-read with export_workflow and compare.`);
+  const persisting = (verdict2.errors ?? []).filter((e7) => !e7.stepId || touchedIds.has(e7.stepId));
+  for (const e7 of persisting) {
+    warnings.push(`ASSET_ERROR_PERSISTS_AFTER_WRITE: ${describeFinding(e7)} \u2014 GHL still reports this on the PERSISTED document. If this is the reference you meant to fix, the fix did not land: re-read with export_workflow and compare.`);
   }
   return { phase: "post-write", ...verdict2, persisting };
 }
@@ -266896,13 +267348,13 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
   const file2 = readContentFile(contentPath, args);
   const { raw: raw2 } = file2;
   if (file2.failure) return file2;
-  const no4 = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw: raw2 });
+  const no5 = (code, detail, remediation) => ({ failure: fail(code, detail, remediation), raw: raw2 });
   const twice = CONTENT_KEYS.filter((k) => args[k] !== void 0 && (file2.page ? k !== "seo" : file2.args[k] !== void 0));
-  if (twice.length) return no4(CODES.VALIDATION_FAILED, file2.page ? `the file holds a whole page, so ${twice.join(", ")} cannot stand in the same call` : `${twice.join(", ")} ${twice.length > 1 ? "stand" : "stands"} both in the call and in the file`, "Nothing was sent. Give it once.");
+  if (twice.length) return no5(CODES.VALIDATION_FAILED, file2.page ? `the file holds a whole page, so ${twice.join(", ")} cannot stand in the same call` : `${twice.join(", ")} ${twice.length > 1 ? "stand" : "stands"} both in the call and in the file`, "Nothing was sent. Give it once.");
   const digest2 = fingerprint(raw2);
   const [state2, seen] = [previewToken?.split(".")[0], previewToken?.split(".")[1]];
-  if (previewToken !== void 0 && seen !== digest2) return no4(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
-  if (args.publish === true && args.confirm === true && !seen) return no4(CODES.CONFIRM_REQUIRED, "publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent", "Call without confirm first, look at the preview, then send confirm:true with its previewToken.");
+  if (previewToken !== void 0 && seen !== digest2) return no5(CODES.PREVIEW_STALE, "the file at contentPath changed after this preview, or the previewToken is of another call; nothing was written", "Call without confirm again, look at the preview, then send its previewToken.");
+  if (args.publish === true && args.confirm === true && !seen) return no5(CODES.CONFIRM_REQUIRED, "publish:true with contentPath needs the previewToken of a preview of this file; nothing was sent", "Call without confirm first, look at the preview, then send confirm:true with its previewToken.");
   const given = { ...args, ...state2 ? { previewToken: state2 } : {} };
   if (file2.page) return { args: { ...given, edits: [{ op: "whole-page", ...file2.page }] }, raw: raw2, digest: digest2 };
   const tool = TOOLS2.find((t) => t.name === "build_funnel_page");
@@ -266910,7 +267362,7 @@ function withContentFile({ contentPath, previewToken, ...args }, deps) {
   const refused2 = refuseContent(all, { allowed: deps.state?.allowedLocations, marks: (value) => refuseMarkOf(tool.name, value) }) ?? validateRegisteredArgs(tool, all);
   if (refused2) return { failure: refused2, raw: raw2 };
   const parsed2 = tool.inputSchema.safeParse(all);
-  if (!parsed2.success) return no4(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed2.error.issues.slice(0, 5).map((e6) => `${e6.path.join(".")}: ${e6.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
+  if (!parsed2.success) return no5(CODES.VALIDATION_FAILED, `the file at contentPath: ${parsed2.error.issues.slice(0, 5).map((e7) => `${e7.path.join(".")}: ${e7.message}`).join("; ")}`, "Nothing was sent. Correct the file.");
   return { args: parsed2.data, raw: raw2, digest: digest2 };
 }
 function answerFromFile(result, { raw: raw2, digest: digest2 }) {
@@ -266930,8 +267382,8 @@ function readTemplatesFile(path) {
   let parsed2;
   try {
     parsed2 = JSON.parse(readFileSync7(path, "utf8"));
-  } catch (e6) {
-    return { failure: fail(CODES.VALIDATION_FAILED, `templatesPath could not be read as JSON: ${e6.message}`, "Point it at an export_workflow file or a JSON file holding the templates array.") };
+  } catch (e7) {
+    return { failure: fail(CODES.VALIDATION_FAILED, `templatesPath could not be read as JSON: ${e7.message}`, "Point it at an export_workflow file or a JSON file holding the templates array.") };
   }
   const templates = Array.isArray(parsed2) ? parsed2 : Array.isArray(parsed2?.templates) ? parsed2.templates : Array.isArray(parsed2?.workflowData?.templates) ? parsed2.workflowData.templates : Array.isArray(parsed2?.workflow?.workflowData?.templates) ? parsed2.workflow.workflowData.templates : null;
   if (!templates) {
@@ -266946,8 +267398,8 @@ function readSpecFile(path) {
   let parsed2;
   try {
     parsed2 = JSON.parse(readFileSync7(path, "utf8"));
-  } catch (e6) {
-    return { failure: fail(CODES.VALIDATION_FAILED, `specPath could not be read as JSON: ${e6.message}`, "Point it at an export_workflow {format:'spec'} file.") };
+  } catch (e7) {
+    return { failure: fail(CODES.VALIDATION_FAILED, `specPath could not be read as JSON: ${e7.message}`, "Point it at an export_workflow {format:'spec'} file.") };
   }
   const spec = Array.isArray(parsed2?.graph) ? parsed2 : Array.isArray(parsed2?.spec?.graph) ? parsed2.spec : null;
   if (!spec) return { failure: fail(CODES.VALIDATION_FAILED, "specPath holds no spec (no graph[]).", "Accepted shapes: the export_workflow {format:'spec'} result ({spec}) or the spec itself.") };
@@ -266980,8 +267432,8 @@ function readOpsFile(path) {
   let parsed2;
   try {
     parsed2 = JSON.parse(readFileSync7(path, "utf8"));
-  } catch (e6) {
-    return { failure: fail(CODES.VALIDATION_FAILED, `opsPath could not be read as JSON: ${e6.message}`, "Point it at a JSON file holding the ops array.") };
+  } catch (e7) {
+    return { failure: fail(CODES.VALIDATION_FAILED, `opsPath could not be read as JSON: ${e7.message}`, "Point it at a JSON file holding the ops array.") };
   }
   const ops = Array.isArray(parsed2) ? parsed2 : Array.isArray(parsed2?.ops) ? parsed2.ops : null;
   if (!ops) return { failure: fail(CODES.VALIDATION_FAILED, "opsPath holds no ops array.", "Accepted shapes: a bare array of ops, or {ops:[...]}.") };
@@ -267163,8 +267615,8 @@ async function readinessFor({ gw, loc: loc2, templates, touchedIds, triggerTypes
     const readiness = plan2.length ? await runReadinessChecks(plan2, { call: (m, p2, b) => gw.call(m, p2, b), loc: loc2 }) : [];
     for (const c of readiness) if (c.ok === false) warnings.push(`readiness: ${c.detail} (needed by ${c.why.join("; ")})`);
     return readiness;
-  } catch (e6) {
-    return [{ key: "readiness", checked: false, ok: null, detail: `pre-flight failed to run: ${e6.message}`, why: [] }];
+  } catch (e7) {
+    return [{ key: "readiness", checked: false, ok: null, detail: `pre-flight failed to run: ${e7.message}`, why: [] }];
   }
 }
 function persistedMissingRequired(gotTemplates, touchedIds, warnings) {
@@ -267697,8 +268149,8 @@ async function guard(fn, args, { credentialCode = CODES.VALIDATION_FAILED, sentW
       return credentialFailure(credentialCode, args);
     }
     return await fn();
-  } catch (e6) {
-    return fromThrown(e6, { beforeWrite: typeof sentWrite === "function" && !sentWrite() });
+  } catch (e7) {
+    return fromThrown(e7, { beforeWrite: typeof sentWrite === "function" && !sentWrite() });
   }
 }
 function trackWrites(gw) {
@@ -267754,10 +268206,10 @@ var assertProjectLocation = async (api, projectId, locationId) => {
   let res;
   try {
     res = await api.getProject(projectId);
-  } catch (e6) {
+  } catch (e7) {
     return { project: null, error: fail(
       CODES.VALIDATION_FAILED,
-      `could not verify which sub-account owns project ${projectId}: the boundary check itself failed (${e6?.message ?? e6})`,
+      `could not verify which sub-account owns project ${projectId}: the boundary check itself failed (${e7?.message ?? e7})`,
       'This is "could not verify", not "belongs to another sub-account" \u2014 the boundary GET threw rather than answering. Resolve the underlying error and retry; never treat a failed check as a pass.'
     ) };
   }
@@ -267844,9 +268296,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       current = room.page;
       newIds = room.newIds;
       args = { ...args, edits: room.edits };
-    } catch (e6) {
-      if (!e6.remediation) throw e6;
-      return fail(CODES.VALIDATION_FAILED, e6.message, e6.remediation);
+    } catch (e7) {
+      if (!e7.remediation) throw e7;
+      return fail(CODES.VALIDATION_FAILED, e7.message, e7.remediation);
     }
   }
   if (paletteRef) paletteRef.colors = mergePalette(current.general?.general?.colors);
@@ -267860,9 +268312,9 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       }
     }
     fonts.typography = { headline: typographyFamily(current, "headline"), content: typographyFamily(current, "content") };
-    for (const e6 of args.edits ?? []) if (e6.op === "page" && e6.typography) {
-      if (e6.typography.headlineFont) fonts.typography.headline = e6.typography.headlineFont;
-      if (e6.typography.contentFont) fonts.typography.content = e6.typography.contentFont;
+    for (const e7 of args.edits ?? []) if (e7.op === "page" && e7.typography) {
+      if (e7.typography.headlineFont) fonts.typography.headline = e7.typography.headlineFont;
+      if (e7.typography.contentFont) fonts.typography.content = e7.typography.contentFont;
     }
   }
   let ops;
@@ -267873,62 +268325,62 @@ async function editPage(args, deps, composeSection, { composeLeaf, popupIds, fon
       popupIds?.set(p2.id, p2.id);
     }
     const builtPopups = /* @__PURE__ */ new Map();
-    (args.edits ?? []).forEach((e6, i) => {
-      if (e6.op !== "append-popup") return;
-      if (!e6.popup) throw new Error(`edits[${i}]: append-popup needs \`popup\` (the same shape as popups[i])`);
-      if (popupIds.has(e6.popup.name)) throw new Error(`edits[${i}]: this page already has a popup named "${e6.popup.name}"`);
-      const built = makePopup(e6.popup, i, composeLeaf, `${salt}P`, `edits[${i}].popup`);
+    (args.edits ?? []).forEach((e7, i) => {
+      if (e7.op !== "append-popup") return;
+      if (!e7.popup) throw new Error(`edits[${i}]: append-popup needs \`popup\` (the same shape as popups[i])`);
+      if (popupIds.has(e7.popup.name)) throw new Error(`edits[${i}]: this page already has a popup named "${e7.popup.name}"`);
+      const built = makePopup(e7.popup, i, composeLeaf, `${salt}P`, `edits[${i}].popup`);
       popupIds.set(built.name, built.entry.id);
       builtPopups.set(i, built);
     });
-    ops = (args.edits ?? []).map((e6, i) => {
-      if (e6.op === "whole-page") return { op: "whole-page", page: pageDataForWrite(whole2.page, args.pageId), row: whole2.row };
-      if (e6.op === "append-popup") return { op: "append-popup", popup: builtPopups.get(i) };
-      if (e6.op === "set" && e6.styles) e6 = { ...e6, styles: normalizeStyles(e6.styles, `edits[${i}].styles`) };
-      if (e6.op === "set" && (e6.font !== void 0 || e6.styles?.fontFamily)) {
-        const hit = findNode(current, e6.nodeId);
-        if (e6.font !== void 0) {
-          if (!TYPOGRAPHY_SLOTS[e6.font]) throw new Error(`edits[${i}]: font must be 'headline' or 'content', not "${e6.font}"`);
-          if (!fonts.typography[e6.font]) throw new Error(`edits[${i}]: font: '${e6.font}' names the page's ${e6.font} font, but the page has none set \u2014 add a \`page\` op with typography in the same call`);
+    ops = (args.edits ?? []).map((e7, i) => {
+      if (e7.op === "whole-page") return { op: "whole-page", page: pageDataForWrite(whole2.page, args.pageId), row: whole2.row };
+      if (e7.op === "append-popup") return { op: "append-popup", popup: builtPopups.get(i) };
+      if (e7.op === "set" && e7.styles) e7 = { ...e7, styles: normalizeStyles(e7.styles, `edits[${i}].styles`) };
+      if (e7.op === "set" && (e7.font !== void 0 || e7.styles?.fontFamily)) {
+        const hit = findNode(current, e7.nodeId);
+        if (e7.font !== void 0) {
+          if (!TYPOGRAPHY_SLOTS[e7.font]) throw new Error(`edits[${i}]: font must be 'headline' or 'content', not "${e7.font}"`);
+          if (!fonts.typography[e7.font]) throw new Error(`edits[${i}]: font: '${e7.font}' names the page's ${e7.font} font, but the page has none set \u2014 add a \`page\` op with typography in the same call`);
         }
-        const { font, ...rest } = e6;
-        const styles = e6.styles?.fontFamily ? { ...e6.styles, fontFamily: typeof e6.styles.fontFamily === "object" ? { ...e6.styles.fontFamily, value: fonts.reg.ref(e6.styles.fontFamily.value) } : fonts.reg.ref(e6.styles.fontFamily) } : e6.styles;
-        e6 = {
+        const { font, ...rest } = e7;
+        const styles = e7.styles?.fontFamily ? { ...e7.styles, fontFamily: typeof e7.styles.fontFamily === "object" ? { ...e7.styles.fontFamily, value: fonts.reg.ref(e7.styles.fontFamily.value) } : fonts.reg.ref(e7.styles.fontFamily) } : e7.styles;
+        e7 = {
           ...rest,
           ...styles ? { styles } : {},
-          ...font ? { extra: { ...e6.extra ?? {}, typography: { value: `var(--${TYPOGRAPHY_SLOTS[font][1]})` } }, appendCss: hit ? typographyRule(hit.node.id, font) : "" } : {}
+          ...font ? { extra: { ...e7.extra ?? {}, typography: { value: `var(--${TYPOGRAPHY_SLOTS[font][1]})` } }, appendCss: hit ? typographyRule(hit.node.id, font) : "" } : {}
         };
       }
-      if (e6.op === "set" && e6.openPopup !== void 0) {
-        const pid = popupIds.get(e6.openPopup);
-        if (!pid) throw new Error(`edits[${i}]: openPopup "${e6.openPopup}" names no popup on this page (${[...popupIds.keys()].filter((k) => !k.startsWith("hl_main_popup-")).join(", ") || "it has none"})`);
-        const { openPopup, ...rest } = e6;
-        return { ...rest, extra: { ...e6.extra ?? {}, action: { value: "openPopup" }, popupId: { value: pid } } };
+      if (e7.op === "set" && e7.openPopup !== void 0) {
+        const pid = popupIds.get(e7.openPopup);
+        if (!pid) throw new Error(`edits[${i}]: openPopup "${e7.openPopup}" names no popup on this page (${[...popupIds.keys()].filter((k) => !k.startsWith("hl_main_popup-")).join(", ") || "it has none"})`);
+        const { openPopup, ...rest } = e7;
+        return { ...rest, extra: { ...e7.extra ?? {}, action: { value: "openPopup" }, popupId: { value: pid } } };
       }
-      if (e6.op === "append-section") {
-        if (!e6.section) throw new Error(`edits[${i}]: append-section needs \`section\` (the same shape as sections[i])`);
-        return { op: "append-section", section: composeSection(e6.section, i, salt), index: e6.index, after: e6.after, before: e6.before };
+      if (e7.op === "append-section") {
+        if (!e7.section) throw new Error(`edits[${i}]: append-section needs \`section\` (the same shape as sections[i])`);
+        return { op: "append-section", section: composeSection(e7.section, i, salt), index: e7.index, after: e7.after, before: e7.before };
       }
-      if (e6.op === "insert") {
-        if (!e6.element) throw new Error(`edits[${i}]: insert needs \`element\` (the same shape as an element of a column) and parentId (a column) or after / before (a sibling)`);
-        const { leaf, css } = composeLeaf(e6.element, `${salt}I${i}`);
-        return { op: "insert", leaf, css, parentId: e6.parentId, after: e6.after, before: e6.before, index: e6.index };
+      if (e7.op === "insert") {
+        if (!e7.element) throw new Error(`edits[${i}]: insert needs \`element\` (the same shape as an element of a column) and parentId (a column) or after / before (a sibling)`);
+        const { leaf, css } = composeLeaf(e7.element, `${salt}I${i}`);
+        return { op: "insert", leaf, css, parentId: e7.parentId, after: e7.after, before: e7.before, index: e7.index };
       }
-      if (e6.op === "move" || e6.op === "clone") {
-        if (!e6.nodeId) throw new Error(`edits[${i}]: ${e6.op} needs nodeId`);
-        return e6;
+      if (e7.op === "move" || e7.op === "clone") {
+        if (!e7.nodeId) throw new Error(`edits[${i}]: ${e7.op} needs nodeId`);
+        return e7;
       }
-      if (e6.op === "set-popup" || e6.op === "remove-popup") {
-        if (!e6.popupId) throw new Error(`edits[${i}]: ${e6.op} needs popupId (the popup's id or its name)`);
-        return e6;
+      if (e7.op === "set-popup" || e7.op === "remove-popup") {
+        if (!e7.popupId) throw new Error(`edits[${i}]: ${e7.op} needs popupId (the popup's id or its name)`);
+        return e7;
       }
-      if (e6.op === "order-popups") return e6;
-      if (e6.op === "page" || e6.op === "replace-text") return e6;
-      if (!e6.nodeId) throw new Error(`edits[${i}]: ${e6.op} needs nodeId`);
-      return e6;
+      if (e7.op === "order-popups") return e7;
+      if (e7.op === "page" || e7.op === "replace-text") return e7;
+      if (!e7.nodeId) throw new Error(`edits[${i}]: ${e7.op} needs nodeId`);
+      return e7;
     });
-  } catch (e6) {
-    return fail(CODES.VALIDATION_FAILED, e6.message, e6.remediation ?? "Fix the op named in the message.");
+  } catch (e7) {
+    return fail(CODES.VALIDATION_FAILED, e7.message, e7.remediation ?? "Fix the op named in the message.");
   }
   const { pageData: edited, report, errors } = applyPageEdits(current, ops, {
     compileSizes: elementSizeCss,
@@ -268599,8 +269051,8 @@ async function setConvaiOutbound(args, deps) {
   }
   let mode = null;
   try {
-    const e6 = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(agentId)}`);
-    const record2 = e6?.ok ? e6.json?.employee ?? e6.json : null;
+    const e7 = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(agentId)}`);
+    const record2 = e7?.ok ? e7.json?.employee ?? e7.json : null;
     const mine = record2 && String(record2.id ?? record2._id ?? "") === agentId;
     mode = mine && typeof record2.mode === "string" ? normalizeMode(record2.mode) : null;
   } catch {
@@ -268701,8 +269153,8 @@ async function setConvaiOutbound(args, deps) {
       } else {
         let modeAfter = null;
         try {
-          const e6 = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(agentId)}`);
-          const rec = e6?.ok ? e6.json?.employee ?? e6.json : null;
+          const e7 = await gw.call("GET", `/ai-employees/employees/${encodeURIComponent(agentId)}`);
+          const rec = e7?.ok ? e7.json?.employee ?? e7.json : null;
           if (rec && String(rec.id ?? rec._id ?? "") === agentId && typeof rec.mode === "string") modeAfter = normalizeMode(rec.mode);
         } catch {
           modeAfter = null;
@@ -269642,7 +270094,7 @@ var TOOLS2 = [
           packs: doctrine.rules ? ["platform", "hygiene", "doctrine"] : ["platform", "hygiene"]
         }
       );
-      for (const e6 of doctrine.errors) lints.notEvaluable.push(`doctrine pack: ${e6}`);
+      for (const e7 of doctrine.errors) lints.notEvaluable.push(`doctrine pack: ${e7}`);
       const schedulerTriggers = triggerList.filter((t) => t?.type === SCHEDULER_TRIGGER_TYPE);
       const schedulerPreview = [];
       for (const t of schedulerTriggers) {
@@ -269650,8 +270102,8 @@ var TOOLS2 = [
         let res;
         try {
           res = await gw.call("POST", `/workflow/${loc2}/scheduler-trigger/preview`, schedulerPreviewBody(t, zone));
-        } catch (e6) {
-          res = { ok: false, status: null, json: { error: e6.message } };
+        } catch (e7) {
+          res = { ok: false, status: null, json: { error: e7.message } };
         }
         schedulerPreview.push(interpretSchedulerPreview(t, zone, res));
       }
@@ -269722,12 +270174,12 @@ var TOOLS2 = [
             warnings: (v.warnings ?? []).map(describeFinding),
             note: "Does each referenced pipeline, stage, calendar, user, tag and custom field still EXIST on this location. Separate from errorCount on purpose: GHL's step validators do not check references, so a zero there says nothing about these."
           };
-        } catch (e6) {
+        } catch (e7) {
           return {
             ran: false,
             errors: [],
             warnings: [],
-            note: `asset reference check did NOT run (${String(e6?.message ?? e6).slice(0, 120)}) \u2014 this is "not checked", not "clean".`
+            note: `asset reference check did NOT run (${String(e7?.message ?? e7).slice(0, 120)}) \u2014 this is "not checked", not "clean".`
           };
         }
       })();
@@ -270400,8 +270852,8 @@ var TOOLS2 = [
           types: args.types,
           definition
         });
-      } catch (e6) {
-        return fail(CODES.VALIDATION_FAILED, e6.message, "Fix the named argument.");
+      } catch (e7) {
+        return fail(CODES.VALIDATION_FAILED, e7.message, "Fix the named argument.");
       }
       if (r.refused) {
         return fail(
@@ -270467,8 +270919,8 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       try {
         args = withCursor(args ?? {});
-      } catch (e6) {
-        return fail(CODES.VALIDATION_FAILED, e6.message, e6.advice ?? CURSOR_ADVICE);
+      } catch (e7) {
+        return fail(CODES.VALIDATION_FAILED, e7.message, e7.advice ?? CURSOR_ADVICE);
       }
       const forbidden = checkLocationBinding({ tool: TOOLS2.find((t) => t.name === "list_workflows"), args, allowed: deps?.state?.allowedLocations ?? null });
       if (forbidden) return forbidden;
@@ -270503,8 +270955,8 @@ var TOOLS2 = [
         if (args.details !== true) return ok(shortRoster(result, pageArgs));
         if (!Object.keys(searchArgs).length || result?.complete !== true || !Array.isArray(result?.workflows)) return ok(result);
         return ok({ ...result, ...searchWorkflowRoster(result.workflows, pageArgs), search: searchArgs });
-      } catch (e6) {
-        return fail(CODES.VALIDATION_FAILED, e6.message, "Fix the named search argument.");
+      } catch (e7) {
+        return fail(CODES.VALIDATION_FAILED, e7.message, "Fix the named search argument.");
       }
     }, args)
   },
@@ -271357,8 +271809,8 @@ var TOOLS2 = [
         let f;
         try {
           f = await gw.call("GET", `/agent-logs/feedback/states?${fq}`);
-        } catch (e6) {
-          f = { ok: false, status: null, thrown: String(e6?.message ?? e6).slice(0, 200) };
+        } catch (e7) {
+          f = { ok: false, status: null, thrown: String(e7?.message ?? e7).slice(0, 200) };
         }
         if (f.ok) {
           const fb = sessionFeedback(args.agentSessionId, interactions.length, f.json?.states);
@@ -272528,8 +272980,8 @@ var TOOLS2 = [
         if (marked) return marked;
         try {
           if (Array.isArray(args.ops)) args = { ...args, ops: expandInsertSteps(args.ops) };
-        } catch (e6) {
-          return fail(CODES.VALIDATION_FAILED, e6.message, "Fix the insertAfter op: one step, or a steps list whose only branching step is the last.");
+        } catch (e7) {
+          return fail(CODES.VALIDATION_FAILED, e7.message, "Fix the insertAfter op: one step, or a steps list whose only branching step is the last.");
         }
         if (!Array.isArray(args.ops) || args.ops.length === 0) {
           return fail(
@@ -272659,8 +273111,8 @@ var TOOLS2 = [
         let editOps;
         try {
           editOps = resolvePrefixAnchors(args.ops, beforeTemplates);
-        } catch (e6) {
-          return fail(CODES.VALIDATION_FAILED, e6.message, "Pass the full step id.");
+        } catch (e7) {
+          return fail(CODES.VALIDATION_FAILED, e7.message, "Pass the full step id.");
         }
         if (opsNeedResolution(editOps, beforeTemplates)) {
           await lists.readFor((rows3) => resolveOps(editOps, buildResolvers(rows3), beforeTemplates));
@@ -274686,8 +275138,8 @@ var TOOLS2 = [
       const section = async (path) => {
         const r = await gw.call("GET", path);
         if (!r.ok) {
-          const e6 = fromHttp(r.status, r.json);
-          return { present: null, error: e6.detail ?? `GHL answered ${r.status}`, status: r.status };
+          const e7 = fromHttp(r.status, r.json);
+          return { present: null, error: e7.detail ?? `GHL answered ${r.status}`, status: r.status };
         }
         return isEmpty9(r.json) ? { present: false, note: NO_RECORD, value: r.json ?? null } : { present: true, value: r.json };
       };
@@ -276103,9 +276555,9 @@ var TOOLS2 = [
       }
       const methods = String(args.method ?? "").toUpperCase().split(/[^A-Z]+/).filter((m) => m && m !== "ANY" && m !== "ALL");
       const wanted = methods.length ? methods.join(", ") : null;
-      if (wanted) pool = pool.filter((e6) => methods.includes(e6.method));
+      if (wanted) pool = pool.filter((e7) => methods.includes(e7.method));
       const verbs = intentVerbs(terms);
-      const ranked = pool.map((e6) => ({ e: e6, score: scoreEndpoint(e6, terms, verbs) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.e.path.length - b.e.path.length).slice(0, args.limit ?? 10);
+      const ranked = pool.map((e7) => ({ e: e7, score: scoreEndpoint(e7, terms, verbs) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.e.path.length - b.e.path.length).slice(0, args.limit ?? 10);
       if (!ranked.length) {
         return { ok: true, data: {
           results: [],
@@ -276118,7 +276570,7 @@ var TOOLS2 = [
         // Reach is per credential class. A result carries `reachForYou` only where the evidence
         // does NOT already cover this class: refused for it, or reached only by other classes.
         ...callerClass ? { yourCredentialClass: callerClass } : {},
-        total: pool.filter((e6) => scoreEndpoint(e6, terms, verbs) > 0).length,
+        total: pool.filter((e7) => scoreEndpoint(e7, terms, verbs) > 0).length,
         next: "describe_endpoint with the method and path you want"
       } };
     })
@@ -276135,11 +276587,11 @@ var TOOLS2 = [
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
       const pool = endpoints();
-      let hit = args.id ? pool.find((e6) => e6.id === args.id) : null;
+      let hit = args.id ? pool.find((e7) => e7.id === args.id) : null;
       if (!hit && args.method && args.path) {
         const want = String(args.method).toUpperCase();
         const norm = (p2) => String(p2).replace(/\{[A-Za-z0-9_]+\}/g, "{p}");
-        hit = pool.find((e6) => e6.method === want && e6.path === args.path) ?? pool.find((e6) => e6.method === want && norm(e6.path) === norm(args.path));
+        hit = pool.find((e7) => e7.method === want && e7.path === args.path) ?? pool.find((e7) => e7.method === want && norm(e7.path) === norm(args.path));
       }
       if (!hit) {
         return fail(
@@ -276725,9 +277177,9 @@ var TOOLS2 = [
           messageId: args.messageId,
           waitMs: (args.waitSeconds ?? 120) * 1e3
         });
-      } catch (e6) {
-        if (e6 instanceof TurnCancelled) return ok(cancelledTurn(args.messageId));
-        throw e6;
+      } catch (e7) {
+        if (e7 instanceof TurnCancelled) return ok(cancelledTurn(args.messageId));
+        throw e7;
       }
       if (turn.pending) return ok(turn);
       const a = turn.assistant ?? {};
@@ -279003,7 +279455,7 @@ var TOOLS2 = [
         }
         resetIds();
         const popupIds = /* @__PURE__ */ new Map();
-        const slots = [args.typography, ...(args.edits ?? []).filter((e6) => e6.op === "page").map((e6) => e6.typography)].filter(Boolean);
+        const slots = [args.typography, ...(args.edits ?? []).filter((e7) => e7.op === "page").map((e7) => e7.typography)].filter(Boolean);
         const ids3 = [...new Set(slots.flatMap((t) => [t.headlineFont, t.contentFont]).filter((f) => f && typeof f === "object").map((f) => f.customFontId))];
         if (ids3.length) {
           const gw0 = deps.makeGw({ loc: args.locationId, state: deps.state });
@@ -279017,8 +279469,8 @@ var TOOLS2 = [
           const swap = (t) => {
             for (const k of ["headlineFont", "contentFont"]) if (t[k] && typeof t[k] === "object") t[k] = byId.get(t[k].customFontId);
           };
-          args = { ...args, typography: args.typography ? { ...args.typography } : args.typography, edits: args.edits?.map((e6) => e6.op === "page" && e6.typography ? { ...e6, typography: { ...e6.typography } } : e6) };
-          for (const t of [args.typography, ...(args.edits ?? []).filter((e6) => e6.op === "page").map((e6) => e6.typography)].filter(Boolean)) swap(t);
+          args = { ...args, typography: args.typography ? { ...args.typography } : args.typography, edits: args.edits?.map((e7) => e7.op === "page" && e7.typography ? { ...e7, typography: { ...e7.typography } } : e7) };
+          for (const t of [args.typography, ...(args.edits ?? []).filter((e7) => e7.op === "page").map((e7) => e7.typography)].filter(Boolean)) swap(t);
         }
         const timerAssets = /* @__PURE__ */ new Map();
         {
@@ -279068,71 +279520,71 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
         const composeLeaf = (e0, salt) => {
           const keyProblem = elementSpecProblem(e0);
           if (keyProblem) throw Object.assign(new Error(keyProblem), { remediation: "Text goes in `html`; any other stored prop goes in `extra` as {<prop>: {value}}. Nothing was written." });
-          const e6 = { ...e0, ...e0.css?.font ? { css: { ...e0.css, font: fonts.reg.ref(e0.css.font) } } : {}, ...e0.styles ? { styles: normalizeStyles(viaVar(e0.styles), "styles") } : {} };
-          if (e6.font !== void 0 && !TYPOGRAPHY_SLOTS[e6.font]) throw new Error(`font must be 'headline' or 'content' (the page's typography fonts), not "${e6.font}"`);
-          if (e6.font && !fonts.typography[e6.font]) throw Object.assign(new Error(`font: '${e6.font}' names the page's ${e6.font} font, but this page has none set, so the element would reference an unset variable`), { remediation: `Set typography.${TYPOGRAPHY_SLOTS[e6.font][0]} (compose) or a \`page\` op with typography (edit) in the same call.` });
+          const e7 = { ...e0, ...e0.css?.font ? { css: { ...e0.css, font: fonts.reg.ref(e0.css.font) } } : {}, ...e0.styles ? { styles: normalizeStyles(viaVar(e0.styles), "styles") } : {} };
+          if (e7.font !== void 0 && !TYPOGRAPHY_SLOTS[e7.font]) throw new Error(`font must be 'headline' or 'content' (the page's typography fonts), not "${e7.font}"`);
+          if (e7.font && !fonts.typography[e7.font]) throw Object.assign(new Error(`font: '${e7.font}' names the page's ${e7.font} font, but this page has none set, so the element would reference an unset variable`), { remediation: `Set typography.${TYPOGRAPHY_SLOTS[e7.font][0]} (compose) or a \`page\` op with typography (edit) in the same call.` });
           let cls = {};
-          if (e6.entranceAnimation) {
-            if (!ENTRANCE_METAS.includes(e6.meta)) throw new Error(`entranceAnimation: the builder offers it on ${ENTRANCE_METAS.join(", ")} \u2014 not on ${e6.meta}`);
-            cls = { ...cls, ...entranceClass(e6.entranceAnimation, e6.meta) };
+          if (e7.entranceAnimation) {
+            if (!ENTRANCE_METAS.includes(e7.meta)) throw new Error(`entranceAnimation: the builder offers it on ${ENTRANCE_METAS.join(", ")} \u2014 not on ${e7.meta}`);
+            cls = { ...cls, ...entranceClass(e7.entranceAnimation, e7.meta) };
           }
-          if (e6.hoverAnimation) {
-            if (!HOVER_METAS.includes(e6.meta)) throw new Error(`hoverAnimation: the builder offers it on buttons only \u2014 not on ${e6.meta}`);
-            cls = { ...cls, ...hoverClass(e6.hoverAnimation) };
+          if (e7.hoverAnimation) {
+            if (!HOVER_METAS.includes(e7.meta)) throw new Error(`hoverAnimation: the builder offers it on buttons only \u2014 not on ${e7.meta}`);
+            cls = { ...cls, ...hoverClass(e7.hoverAnimation) };
           }
           let dtrExtra = {};
-          if (e6.dynamicText !== void 0) {
-            if (e6.html === void 0) throw new Error(`dynamicText needs html carrying the {{query_param.NAME}} placeholder(s)`);
-            const d = applyDynamicText(e6.html, e6.dynamicText);
+          if (e7.dynamicText !== void 0) {
+            if (e7.html === void 0) throw new Error(`dynamicText needs html carrying the {{query_param.NAME}} placeholder(s)`);
+            const d = applyDynamicText(e7.html, e7.dynamicText);
             dtrExtra = { text: val3(d.html), dtr: d.dtr };
           }
           let timerExtra = {};
-          if (e6.meta === "marketing-countdown") {
-            const v = e6.extra?.countdownTimerId;
+          if (e7.meta === "marketing-countdown") {
+            const v = e7.extra?.countdownTimerId;
             const tid = typeof v === "object" ? v?.value : v;
             const asset = tid ? timerAssets.get(tid) : null;
             if (asset) timerExtra = assetBindingExtra(asset, new Date(deps.nowMs?.() ?? Date.now()).toISOString());
           }
-          let extra = { ...e6.html !== void 0 ? { text: val3(e6.html) } : {}, ...timerExtra, ...e6.extra ?? {}, ...dtrExtra, ...e6.font ? { typography: val3(`var(--${TYPOGRAPHY_SLOTS[e6.font][1]})`) } : {} };
-          if (e6.openPopup !== void 0) {
-            const pid = popupIds.get(e6.openPopup) ?? ([...popupIds.values()].includes(e6.openPopup) ? e6.openPopup : null);
-            if (!pid) throw Object.assign(new Error(`openPopup "${e6.openPopup}" names no popup on this page (${[...popupIds.keys()].join(", ") || "it has none"})`), { remediation: "Name a popup from `popups` (or an append-popup in the same call) by its name." });
+          let extra = { ...e7.html !== void 0 ? { text: val3(e7.html) } : {}, ...timerExtra, ...e7.extra ?? {}, ...dtrExtra, ...e7.font ? { typography: val3(`var(--${TYPOGRAPHY_SLOTS[e7.font][1]})`) } : {} };
+          if (e7.openPopup !== void 0) {
+            const pid = popupIds.get(e7.openPopup) ?? ([...popupIds.values()].includes(e7.openPopup) ? e7.openPopup : null);
+            if (!pid) throw Object.assign(new Error(`openPopup "${e7.openPopup}" names no popup on this page (${[...popupIds.keys()].join(", ") || "it has none"})`), { remediation: "Name a popup from `popups` (or an append-popup in the same call) by its name." });
             extra = { ...extra, action: val3("openPopup"), popupId: val3(pid) };
           }
-          const ported = KIND_CSS_KINDS.includes(e6.meta);
-          const look = leafLook(e6, ported);
+          const ported = KIND_CSS_KINDS.includes(e7.meta);
+          const look = leafLook(e7, ported);
           const leaf = makeLeaf({
-            meta: e6.meta,
+            meta: e7.meta,
             // A `css` size goes on the NODE, where the builder reads it on every save; an authored extra key wins.
-            extra: look.css ? { ...nodeExtraFromCss(e6.meta, look.css), ...extra } : extra,
+            extra: look.css ? { ...nodeExtraFromCss(e7.meta, look.css), ...extra } : extra,
             ...look.maps,
             cls: { ...look.cls, ...cls },
-            tag: e6.tag ?? "",
+            tag: e7.tag ?? "",
             salt
           });
-          if (typeof e6.title === "string" && e6.title) leaf.title = e6.title;
+          if (typeof e7.title === "string" && e7.title) leaf.title = e7.title;
           const own2 = look.finish(leaf);
           let css = own2.css;
           styleNotes.push(...own2.notes, ...own2.isFramed ? [FRAMED] : []);
           css += ported ? "" : elementSizeCss(leaf);
           css += entranceCss(leaf.id, leaf.class) + hoverCss(leaf.id, leaf.class);
-          if (e6.font) css += typographyRule(leaf.id, e6.font);
+          if (e7.font) css += typographyRule(leaf.id, e7.font);
           return { leaf, css: nodeLayerCss(leaf) + kindLayerCss(leaf, paletteRef.colors) + css };
         };
         let globals;
         try {
-          globals = await globalSectionsFor([...args.sections ?? [], ...(args.edits ?? []).filter((e6) => e6.op === "append-section").map((e6) => e6.section)], { gw: deps.makeGw({ loc: args.locationId, state: deps.state }), args });
-        } catch (e6) {
-          if (!e6.remediation) throw e6;
-          return fail(CODES.VALIDATION_FAILED, e6.message, e6.remediation);
+          globals = await globalSectionsFor([...args.sections ?? [], ...(args.edits ?? []).filter((e7) => e7.op === "append-section").map((e7) => e7.section)], { gw: deps.makeGw({ loc: args.locationId, state: deps.state }), args });
+        } catch (e7) {
+          if (!e7.remediation) throw e7;
+          return fail(CODES.VALIDATION_FAILED, e7.message, e7.remediation);
         }
         const taken = (args.sections ?? []).filter(isReference).map((spec) => spec.globalSection.id);
         let letters;
         try {
           letters = lettersBeside(isEdit ? [] : globals.sections);
-        } catch (e6) {
-          if (!e6.remediation) throw e6;
-          return fail(CODES.VALIDATION_FAILED, e6.message, e6.remediation);
+        } catch (e7) {
+          if (!e7.remediation) throw e7;
+          return fail(CODES.VALIDATION_FAILED, e7.message, e7.remediation);
         }
         const composeSection = (spec, si, saltBase = "S") => {
           if (isReference(spec)) return globals.take(spec);
@@ -279157,8 +279609,8 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
               const badCol = Object.keys(c ?? {}).filter((k) => !COLUMN_SPEC_KEYS.includes(k));
               if (badCol.length) throw Object.assign(new Error(`column: unknown key(s) ${badCol.map((k) => `\`${k}\``).join(", ")} \u2014 a column takes ${COLUMN_SPEC_KEYS.join(", ")}; anything else used to be dropped silently`), { remediation: "Nothing was written." });
               const csalt = spec.rows !== void 0 ? `${saltBase}${si}R${ri}C${ci}` : `${saltBase}${si}C${ci}`;
-              const leaves2 = (c.elements ?? []).map((e6) => {
-                const { leaf, css: lc } = composeLeaf(e6, csalt);
+              const leaves2 = (c.elements ?? []).map((e7) => {
+                const { leaf, css: lc } = composeLeaf(e7, csalt);
                 if (lc) css.push(lc);
                 return leaf;
               });
@@ -279245,16 +279697,16 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
           if (refused2.length) throw Object.assign(new Error(refused2.map((r) => r.message).join("; ")), { remediation: refused2[0].remediation });
           const vids = videoSourceProblems(own);
           if (vids.length) throw Object.assign(new Error(vids.join("; ")), { remediation: 'Give each video a source: extra.videoProperties = {value: {url: "<YouTube | Vimeo | Wistia | .mp4 URL>"}} (the type is read off the URL), or {value: {type: "selfHosted", selfHostedVideo: {id, name, url}}} for a Media Storage file.' });
-        } catch (e6) {
+        } catch (e7) {
           return fail(
             CODES.VALIDATION_FAILED,
-            e6.message,
-            e6.remediation ?? `Element kinds are a closed set of ${ELEMENT_KINDS.length}; see the funnels corpus for the list.`
+            e7.message,
+            e7.remediation ?? `Element kinds are a closed set of ${ELEMENT_KINDS.length}; see the funnels corpus for the list.`
           );
         }
         let stepType, pageFunnel;
         const stepCtx = {};
-        const leavesOf = (pred) => pageData.sections.some((sec) => sec.elements.some((e6) => e6.type === "element" && pred(e6.meta)));
+        const leavesOf = (pred) => pageData.sections.some((sec) => sec.elements.some((e7) => e7.type === "element" && pred(e7.meta)));
         const typed = leavesOf((m) => NEEDS_STEP_TYPE[m]);
         const pdp = leavesOf(isPdpKind);
         if (typed || pdp) {
@@ -279264,7 +279716,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
           stepType = step?.type;
           if (pdp) stepCtx.stepKey = step?.key;
         }
-        const orderFormAnywhere = [...pageData.sections.flatMap((sec) => sec.elements), ...(pageData.popupsList ?? []).flatMap((p2) => p2?.elements ?? [])].some((e6) => e6?.type === "element" && e6.meta === "order-form");
+        const orderFormAnywhere = [...pageData.sections.flatMap((sec) => sec.elements), ...(pageData.popupsList ?? []).flatMap((p2) => p2?.elements ?? [])].some((e7) => e7?.type === "element" && e7.meta === "order-form");
         let stepProducts, formFunnel;
         if (orderFormAnywhere) {
           formFunnel = pageFunnel ?? await readFunnel(deps.makeGw({ loc: args.locationId, state: deps.state }), args.locationId, args.funnelId).then((r) => r.res.ok ? r.funnel ?? null : null, () => null);
@@ -279291,7 +279743,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
           sections: pageData.sections.length,
           nodes: nodeCount,
           compiledCssBytes: cssBytes,
-          kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e6) => e6.type === "element").map((e6) => e6.meta)))],
+          kinds: [...new Set(pageData.sections.flatMap((s) => s.elements.filter((e7) => e7.type === "element").map((e7) => e7.meta)))],
           audit: "clean",
           ...styleNotesOf(styleNotes),
           ...builderStylingWarning(own) ? { builderStyling: builderStylingWarning(own) } : {},
@@ -279509,7 +279961,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
         if (seen && stored2) attention.push(seen);
         let render = null;
         if (args.verifyUrl) {
-          const markers = pageData.sections.flatMap((s) => s.elements.filter((e6) => e6.type === "element").map((e6) => `c${e6.id}`));
+          const markers = pageData.sections.flatMap((s) => s.elements.filter((e7) => e7.type === "element").map((e7) => `c${e7.id}`));
           const codes = [];
           const nobodyCan = address.hidden === true;
           let found = false;
@@ -279521,8 +279973,8 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
                 const html = await res.text();
                 found = markers.every((m) => html.includes(m));
               } else if (nobodyCan) break;
-            } catch (e6) {
-              codes.push(String(e6.message ?? e6));
+            } catch (e7) {
+              codes.push(String(e7.message ?? e7));
             }
             if (!found) await new Promise((r) => setTimeout(r, 2e3));
           }
@@ -279977,7 +280429,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         const b = r.json ?? {};
         if (view2 === "security") return ok({ funnelId: args.funnelId, headers: b.securityHeaders ?? [], note: EXACT_CASE_NOTE });
-        if (view2 === "events") return ok({ funnelId: args.funnelId, events: (b.events ?? []).map((e6) => ({ id: e6._id, provider: e6.provider, level: e6.level, pixelId: e6.pixelId, events: e6.events, conversionEnabled: e6.conversionEnabled, pageIds: e6.pageIds })), totalCount: b.totalCount ?? null, ...b.totalCount > 20 ? { note: "Only the first 20 are listed (the route caps limit at 20)." } : {} });
+        if (view2 === "events") return ok({ funnelId: args.funnelId, events: (b.events ?? []).map((e7) => ({ id: e7._id, provider: e7.provider, level: e7.level, pixelId: e7.pixelId, events: e7.events, conversionEnabled: e7.conversionEnabled, pageIds: e7.pageIds })), totalCount: b.totalCount ?? null, ...b.totalCount > 20 ? { note: "Only the first 20 are listed (the route caps limit at 20)." } : {} });
         const { traceId, signature, ...consent } = b;
         return ok({ funnelId: args.funnelId, cookieConsent: consent, configured: true, note: "Cookie consent is FUNNEL-level (every page of the funnel), saved by the builder through POST /funnels/funnel/cookie-consent." });
       }
@@ -281389,14 +281841,14 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
             for (const f of judgeRendered({ html, url: `https://${host}${path}`, headline: sc.headline })) {
               findings.push({ ...f, pageId: sc.pageId, pageName: sc.pageName });
             }
-          } catch (e6) {
+          } catch (e7) {
             findings.push({
               severity: "unknown",
               check: "render",
               pageId: sc.pageId,
               pageName: sc.pageName,
               notChecked: true,
-              detail: `could not fetch the public URL: ${String(e6.message ?? e6).slice(0, 80)}`
+              detail: `could not fetch the public URL: ${String(e7.message ?? e7).slice(0, 80)}`
             });
           }
         }
@@ -281546,7 +281998,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { renameSync, writeFileSync as writeFileSync3, chmodSync, existsSync as existsSync5, readFileSync as readFileSync8 } from "node:fs";
 import { dirname as dirname5, join as join5 } from "node:path";
-var BACKEND16 = "https://backend.leadconnectorhq.com";
+var BACKEND17 = "https://backend.leadconnectorhq.com";
 var REFRESH_PATH = "/oauth/2/login/current";
 var EXCHANGE_PATH = "/oauth/2/login/token";
 var FIREBASE_KEY_ENV = "GHL_INTERNAL_FIREBASE_KEY";
@@ -281556,9 +282008,9 @@ var STD_HEADERS = { channel: "APP", source: "WEB_USER", version: "2021-07-28", a
 var looksJwt = (v) => typeof v === "string" && v.split(".").length === 3 && v.length > 80;
 var looksFirebaseKey = (v) => typeof v === "string" && /^AIza[0-9A-Za-z_-]{35}$/.test(v);
 var fail2 = (message) => {
-  const e6 = new Error(message);
-  e6.code = "RENEW_FAILED";
-  return e6;
+  const e7 = new Error(message);
+  e7.code = "RENEW_FAILED";
+  return e7;
 };
 var lineOf2 = (raw2, label3) => (raw2.match(new RegExp(`${label3}:\\s*([A-Za-z0-9._-]+)`, "i")) || [])[1] ?? null;
 function autoRenewEnabled(env = process.env) {
@@ -281590,14 +282042,14 @@ function formatTokenFile({ bearer, tokenId, firebaseKey, refreshToken }) {
   return `${lines.join("\n")}
 `;
 }
-async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND16 }) {
+async function fetchLoginCurrent({ jwt: jwt2, fetchImpl = fetch, base = BACKEND17 }) {
   const res = await fetchImpl(`${base}${REFRESH_PATH}`, { method: "GET", headers: { ...STD_HEADERS, authorization: `Bearer ${jwt2}` } });
   if (res.status !== 200) throw fail2(`refresh endpoint returned ${res.status}`);
   const body3 = await res.json().catch(() => null);
   if (!looksJwt(body3?.authToken)) throw fail2("refresh response carried no usable authToken");
   return body3;
 }
-async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND16 }) {
+async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = null, base = BACKEND17 }) {
   const body3 = await fetchLoginCurrent({ jwt: jwt2, fetchImpl, base });
   const warnings = [];
   let tokenId = null;
@@ -281619,8 +282071,8 @@ async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = nu
         if (looksJwt(j?.idToken)) tokenId = j.idToken;
         else warnings.push("firebase exchange returned no idToken; token-id not renewed");
       }
-    } catch (e6) {
-      warnings.push(`firebase exchange threw (${e6?.message ?? e6}); token-id not renewed`);
+    } catch (e7) {
+      warnings.push(`firebase exchange threw (${e7?.message ?? e7}); token-id not renewed`);
     }
   }
   return {
@@ -281631,7 +282083,7 @@ async function renewCredentials({ jwt: jwt2, fetchImpl = fetch, firebaseKey = nu
     warnings
   };
 }
-async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND16 }) {
+async function exchangeRefreshToken({ refreshToken, fetchImpl = fetch, base = BACKEND17 }) {
   const res = await fetchImpl(`${base}${EXCHANGE_PATH}`, {
     method: "POST",
     headers: { ...STD_HEADERS, "content-type": "application/json", "refresh-token": refreshToken },
@@ -281699,8 +282151,8 @@ function makeRenewer({
       for (const w of out.warnings) log(`[token-renewal] ${w}`);
       log(`[token-renewal] renewed ${out.tokenId ? "both credentials" : "the bearer only"} (had ${Math.round(creds.secondsRemaining / 60)}min left)`);
       return { renewed: true, coldStart: false, tokenIdRenewed: Boolean(out.tokenId) };
-    } catch (e6) {
-      log(`[token-renewal] renewal failed: ${e6?.code ? `${e6.code} ` : ""}${e6?.message ?? e6}`);
+    } catch (e7) {
+      log(`[token-renewal] renewal failed: ${e7?.code ? `${e7.code} ` : ""}${e7?.message ?? e7}`);
       return { renewed: false, reason: "failed" };
     }
   };
@@ -281709,8 +282161,8 @@ function makeRenewer({
     try {
       restored = await exchangeRefreshToken({ refreshToken, fetchImpl });
       writeTokenFile({ tokenFile, bearer: restored.jwt, tokenId: null, refreshToken: restored.refreshToken });
-    } catch (e6) {
-      log(`[token-renewal] cold start failed: ${e6?.code ? `${e6.code} ` : ""}${e6?.message ?? e6} \u2014 the browser capture is required`);
+    } catch (e7) {
+      log(`[token-renewal] cold start failed: ${e7?.code ? `${e7.code} ` : ""}${e7?.message ?? e7} \u2014 the browser capture is required`);
       return { renewed: false, reason: "failed" };
     }
     try {
@@ -281721,8 +282173,8 @@ function makeRenewer({
       for (const w of out.warnings) log(`[token-renewal] ${w}`);
       log(`[token-renewal] cold start: chain restarted from the 30-day token, ${out.tokenId ? "both credentials" : "bearer"} renewed`);
       return { renewed: true, coldStart: true, tokenIdRenewed: Boolean(out.tokenId) };
-    } catch (e6) {
-      log(`[token-renewal] cold start: bearer restored from the 30-day token, but the hourly step failed (${e6?.message ?? e6}); token-id not renewed`);
+    } catch (e7) {
+      log(`[token-renewal] cold start: bearer restored from the 30-day token, but the hourly step failed (${e7?.message ?? e7}); token-id not renewed`);
       return { renewed: true, coldStart: true, tokenIdRenewed: false };
     }
   };

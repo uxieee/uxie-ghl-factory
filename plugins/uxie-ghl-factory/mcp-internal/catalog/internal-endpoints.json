@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-25",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2026,
+  "count": 2034,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -10844,6 +10844,50 @@
       }
     },
     {
+      "id": "typed--upload_file_to_place--forms",
+      "aka": [
+        "/forms/{id}"
+      ],
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/forms/{setting}",
+      "path": "/forms/{setting}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "create_form",
+        "create_funnel",
+        "get_form",
+        "update_form_data",
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "setting"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (get_form, create_form, update_form_data, create_funnel, upload_file_to_place)"
+      ]
+    },
+    {
       "id": "funnels--categories-get-categories",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/forms/categories/get-categories",
@@ -11010,6 +11054,39 @@
         "body": "none-observed",
         "returns": "none-observed"
       }
+    },
+    {
+      "id": "typed--upload_file_to_place--forms-image",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/forms/image",
+      "path": "/forms/image",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
     },
     {
       "id": "forms--forms-submission",
@@ -30907,7 +30984,9 @@
       "kind": "read",
       "note": "Live-proven 2026-09-06: {survey:{…, formData:{form, slides[]}}}. Survey save is POST /surveys/{id} {name, formData} (source-derived from the builder SPA; not executed).",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -30933,6 +31012,39 @@
         "body": "none-observed",
         "returns": "none-observed"
       }
+    },
+    {
+      "id": "typed--upload_file_to_place--surveys-image",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/surveys/image",
+      "path": "/surveys/image",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
     },
     {
       "id": "funnels--templates-list",
@@ -62119,7 +62231,8 @@
         "create_form",
         "create_funnel",
         "get_form",
-        "update_form_data"
+        "update_form_data",
+        "upload_file_to_place"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -62780,7 +62893,9 @@
       "kind": "write",
       "proof": "observed",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
       "rawCallable": false,
       "transport": "multipart",
       "responseMode": "json",
@@ -75909,6 +76024,183 @@
       }
     },
     {
+      "id": "typed--upload_file_to_place--proposals-upload-pdf",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/proposals/{locationId}/upload-pdf",
+      "path": "/proposals/{locationId}/upload-pdf",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
+      "id": "typed--upload_file_to_place--proposals-check-pdf-status",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/proposals/check-pdf-status/{id}",
+      "path": "/proposals/check-pdf-status/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
+      "id": "typed--upload_file_to_place--proposals-document",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/proposals/document",
+      "path": "/proposals/document",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
+      "id": "typed--upload_file_to_place--proposals-document-2",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/proposals/document/{id}",
+      "path": "/proposals/document/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
+      "id": "typed--upload_file_to_place--proposals-process-pdf",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/proposals/process-pdf",
+      "path": "/proposals/process-pdf",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
       "id": "funnels--library-templates",
       "method": "GET",
       "url": "https://services.leadconnectorhq.com/public/library/templates",
@@ -76916,7 +77208,9 @@
       "note": "Live-proven 2026-09-06: {survey:{…, formData:{form, slides[]}}}. Survey save is POST /surveys/{id} {name, formData} (source-derived from the builder SPA; not executed).",
       "proof": "observed",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
