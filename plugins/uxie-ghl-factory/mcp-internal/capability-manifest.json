@@ -3786,6 +3786,66 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "attach_file_to_field",
+    "method": "GET",
+    "path": "/locations/{locationId}/customFields/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "GET",
+    "path": "/contacts/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "GET",
+    "path": "/opportunities/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "GET",
+    "path": "/objects/{key}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "GET",
+    "path": "/objects/{key}/records/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "POST",
+    "path": "/documents/upload",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "POST",
+    "path": "/locations/{locationId}/customFields/upload",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "PUT",
+    "path": "/contacts/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "PUT",
+    "path": "/opportunities/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "attach_file_to_field",
+    "method": "PUT",
+    "path": "/objects/{key}/records/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",

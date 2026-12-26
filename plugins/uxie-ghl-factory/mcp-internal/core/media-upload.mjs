@@ -3,6 +3,7 @@
 //   replace:  POST /medias/create-signed-url-for-replace {fileId, contentType, size} → {url, tempPath}   ·   PUT url   ·   POST /medias/confirm-file-replace {fileId, tempPath, name}
 // The address of a public file is open for everybody. So the file is named, with its folder, size and kind, before anything leaves this computer, and a file that looks like a secret never leaves it.
 import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { basename, extname, isAbsolute, sep } from 'node:path';
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
@@ -108,6 +109,47 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       if (wrong.length) return fail(CODES.VERIFY_FAILED, `HighLevel took the file (${id}), and the read after it shows another one: ${wrong.join('; ')}.`, 'Look at the file in the library.');
       const silent = facts.filter(([, got]) => got === undefined).map(([k]) => k); if (silent.length) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file (${id}), and the read after it does not say its ${silent.join(' and ')}, so nobody can say that ${args.replaceFileId ? 'the new file stands there' : 'all of it arrived'}.`, 'Look at the file in the library before you send it again.');
       return ok({ uploaded: true, ...about, fileId: id, url: o.url ?? inner(end.json).url ?? null, shown: { name: o.name, contentType: o.contentType ?? null, bytes: Number.isFinite(Number(o.size)) ? Number(o.size) : null }, note: args.replaceFileId ? 'The read after it shows the new file under the same id. A page can show the old one for some time, until its copy in between has ended.' : 'The read after it shows the file.' });
+    }, args),
+  }, {
+    name: 'attach_file_to_field',
+    description: describe('attach_file_to_field', 'Put a file of this computer (or a text that you write) into a field of the kind "file upload" of one contact, one opportunity or one record of a custom object: a contract at a person, a photo at a pet. Name fieldId, and one target: contactId, opportunityId, or objectKey with recordId. The files that stand in the field stay, and the new one is added; when the field takes no more files, nothing is sent. The save counts as a change of the contact, the opportunity or the record, so a workflow that waits for such a change starts. The address of the file can be opened by everybody who has it. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file.'),
+    inputSchema: schema({ locationId: z.string(), fieldId: z.string(), contactId: z.string().optional(), opportunityId: z.string().optional(), objectKey: z.string().optional(), recordId: z.string().optional(), filePath: z.string().optional(), text: z.string().optional(), name: z.string().optional(), confirm: z.boolean().default(false) }),
+    capabilities: [cap('GET', '/locations/{locationId}/customFields/{id}'), cap('GET', '/contacts/{id}'), cap('GET', '/opportunities/{id}'), cap('GET', '/objects/{key}'), cap('GET', '/objects/{key}/records/{id}'), cap('POST', '/documents/upload'), cap('POST', '/locations/{locationId}/customFields/upload'), cap('PUT', '/contacts/{id}'), cap('PUT', '/opportunities/{id}'), cap('PUT', '/objects/{key}/records/{id}')],
+    handler: async (args, h) => guard(async () => {
+      const loc = args.locationId, no = (why, next) => bad(why, next).failure, { fieldId, contactId, opportunityId, objectKey, recordId } = args, inner = (j) => j?.data ?? j ?? {};
+      for (const k of ['locationId', 'fieldId', 'contactId', 'opportunityId', 'recordId']) if (args[k] !== undefined && !SAFE_ID.test(args[k])) return no(`${k} must be a plain id`);
+      if (objectKey !== undefined && !/^custom_objects\.[a-z0-9_]{1,80}$/.test(objectKey)) return no('objectKey must be the key of a custom object, such as custom_objects.pet');
+      if ([contactId, opportunityId, recordId].filter((x) => x !== undefined).length !== 1 || (recordId === undefined) !== (objectKey === undefined)) return no('name one target: contactId, opportunityId, or objectKey with recordId');
+      const f = fileOf(args); if (f.failure) return f.failure;
+      const T = contactId ? { word: 'contact', id: contactId, path: `/contacts/${contactId}`, box: 'contact' } : opportunityId ? { word: 'opportunity', id: opportunityId, path: `/opportunities/${opportunityId}`, box: 'opportunity' } : { word: 'record', id: recordId, path: `/objects/${objectKey}/records/${recordId}?locationId=${e(loc)}`, box: 'record' };
+      const gw = h.makeGw({ loc, rail: 'jwt', state: h.state });
+      // The field first: a file in a field of another kind is lost, or it breaks the field.
+      const fr = await gw.call('GET', recordId ? `/objects/${objectKey}?locationId=${e(loc)}&fetchProperties=true` : `/locations/${loc}/customFields/${fieldId}`); if (!fr.ok) return fromHttp(fr.status, fr.json);
+      const field = recordId ? (inner(fr.json).fields ?? []).find((x) => (x.id ?? x._id) === fieldId) : inner(fr.json).customField ?? inner(fr.json); if (!field || (field.id ?? field._id) !== fieldId) return no('HighLevel does not show this field', 'Take the id from the list of the custom fields.');
+      if (field.dataType !== 'FILE_UPLOAD') return no(`the field is of the kind ${String(field.dataType)}, not a file upload`); if (!recordId && field.model !== undefined && field.model !== T.word) return no(`the field belongs to ${String(field.model)}, not to ${T.word}`);
+      const read = async () => { const a = await gw.call('GET', T.path); return a.ok ? { it: inner(a.json)[T.box] ?? inner(a.json) } : { failure: fromHttp(a.status, a.json) }; };
+      const tail = String(field.fieldKey ?? '').split('.').at(-1);
+      /** What stands in the field. HighLevel keeps the files of a contact as an object by id, and those of an opportunity or of a record as a list. */
+      const filesIn = (it) => { const row = recordId ? it.properties?.[tail] : (it.customFields ?? []).find((x) => x.id === fieldId), v = recordId ? row : row?.fieldValueFiles ?? row?.value ?? row?.fieldValue ?? row?.field_value; return v ?? null; };
+      const listOf = (v) => (v && typeof v === 'object' ? Object.values(v) : []).filter((x) => x && typeof x === 'object' && x.url && !x.deleted && !x.meta?.deleted);
+      const now = await read(); if (now.failure) return now.failure; if (now.it.locationId !== loc && !(recordId && now.it.locationId === undefined)) return no(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
+      const before = filesIn(now.it), standing = listOf(before), most = field.isMultipleFile === false || field.isMultiFileAllowed === false ? 1 : Number(field.maxFileLimit ?? field.maxNumberOfFiles ?? 0) || null;
+      if (most && standing.length >= most) return no(`the field holds ${standing.length} file${standing.length === 1 ? '' : 's'} already, and it takes ${most}`, 'Take a file out in HighLevel first, or raise the limit of the field.');
+      const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), field: field.name ?? fieldId, target: `${T.word} ${T.id}`, filesThereNow: standing.length };
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it. A workflow that waits for a change of this ${T.word} starts then.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ''}` });
+
+      const form = new FormData(), blob = new Blob([f.bytes], { type: f.contentType }), many = String(most ?? 1 + standing.length); let up, value, urls;
+      if (contactId) { form.append(`${fieldId}_${randomUUID()}`, blob, f.name); form.append('contact', JSON.stringify({ id: contactId, data: { location_id: loc } })); up = await gw.call('POST', `/documents/upload?locationId=${e(loc)}&contactId=${contactId}&customFieldId=${fieldId}&folderKey=CUSTOM_FIELDS`, form); }
+      else { form.append(f.name, blob, f.name); form.append('id', fieldId); form.append('maxFiles', many); up = await gw.call('POST', `/locations/${loc}/customFields/upload`, form); }
+      if (!up.ok) return fromHttp(up.status, up.json);
+      if (contactId) { const got = inner(up.json).customField?.[fieldId], fresh = Object.fromEntries(Object.entries(got && typeof got === 'object' ? got : {}).filter(([k, x]) => k !== 'id' && x && typeof x === 'object' && x.url)); urls = Object.values(fresh).map((x) => x.url); value = { ...(before && !Array.isArray(before) ? before : {}), ...fresh }; }
+      else { const got = inner(up.json).meta, fresh = Array.isArray(got) ? got.filter((x) => x?.url) : []; urls = fresh.map((x) => x.url); value = recordId ? { add: urls.map((url) => ({ url })) } : [...(Array.isArray(before) ? before : []), ...fresh.map((x) => ({ url: x.url, meta: { mimetype: x.mimetype, name: x.fieldname ?? f.name, size: x.size }, deleted: false }))]; }
+      if (urls.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file, and its answer names no address for it. The field of the ${T.word} was not changed.`, 'Look at the field in HighLevel before you send the file again.');
+      const put = await gw.call('PUT', T.path, recordId ? { properties: { [tail]: value } } : { customFields: [{ id: fieldId, field_value: value }] }); if (!put.ok) return fromHttp(put.status, put.json);
+      const after = await read(); if (after.failure) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file and the save, and the ${T.word} could not be read after it.`, 'Look at the field in HighLevel.');
+      const there = listOf(filesIn(after.it)), plain = (u) => String(u).split('?')[0]; if (!there.some((x) => plain(x.url) === plain(urls[0]))) return fail(CODES.VERIFY_FAILED, `HighLevel took the file and the save, and the read after it does not show the file in the field.`, 'Look at the field in HighLevel before you send the file again.');
+      const lost = standing.filter((x) => !there.some((y) => plain(y.url) === plain(x.url))).length; if (lost) return fail(CODES.VERIFY_FAILED, `The file stands in the field, but ${lost} file${lost === 1 ? '' : 's'} that stood there before cannot be seen any more.`, 'Look at the field in HighLevel.');
+      return ok({ attached: true, ...about, filesThereNow: there.length, url: urls[0], note: `The read after it shows the file in the field of the ${T.word}.` });
     }, args),
   }];
 }
