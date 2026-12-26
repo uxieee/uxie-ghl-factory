@@ -26,6 +26,7 @@ import { inFamilyOrder } from './style-place.mjs';
 import { kindCss, KIND_CSS_KINDS, kindCssUnverifiedKinds } from './kind-css.mjs';
 import { entranceClass } from './page-animation.mjs';
 import { KIND_BUILDER_EXTRA, KIND_BUILDER_STYLES } from './kind-builder-defaults.mjs';
+import { EVENT_ELEMENTS, EVENT_EXTRA, EVENT_STYLES } from './kind-event-defaults.mjs';
 
 // Embedded by esbuild into dist so the bundle stays self-contained (the bundle test asserts it
 // ships with NO sibling files); read from disk when running from source.
@@ -34,8 +35,9 @@ const CATALOG = typeof __HAS_FUNNEL_ELEMENTS__ !== 'undefined'
   ? __FUNNEL_ELEMENTS__
   : JSON.parse(readFileSync(resolve(HERE, '../catalog/funnel-elements.json'), 'utf8'));
 
-export const ELEMENTS = Object.freeze(CATALOG.elements);
-export const ELEMENT_KINDS = Object.freeze(Object.keys(CATALOG.elements));
+// The event elements are newer than the captured registry; a registry that knows them wins.
+export const ELEMENTS = Object.freeze({ ...EVENT_ELEMENTS, ...CATALOG.elements });
+export const ELEMENT_KINDS = Object.freeze(Object.keys(ELEMENTS));
 
 export const px = (value) => ({ value, unit: 'px' });
 export const val = (value) => ({ value });
@@ -306,6 +308,7 @@ const BUILDER_STYLED_ALL = [
   'store-pdp-v2-title', 'store-pdp-v2-price', 'store-pdp-v2-images', 'store-pdp-v2-variants', 'store-pdp-v2-quantity',
   'store-pdp-v2-add-to-cart', 'store-pdp-v2-buy-now', 'store-pdp-v2-review-stars', 'store-pdp-v2-description',
   'store-pdp-v2-related-products', 'store-pdp-v2-reviews',
+  'events-list', 'event-details', 'event-schedule',
 ];
 // A kind leaves the set when its per-kind rules are compiled here (core/kind-css.mjs): then the page a tool writes and the page
 // the builder saves carry the same CSS for it (measured: knowledge sniffs/funnels-wave30-kind-css-2026-09-29, learn/check.*).
@@ -419,7 +422,7 @@ export const completeExtra = (meta, given = {}) => {
   // a-defaults-diff.json). emptyFor is now only for a prop the builder declares no default for.
   // The builder's own element FACTORY (kind-factory-defaults.mjs, createNewElement run offline) wins over the older
   // registry table: the table missed shared factories (the product-page buttons) and inverted featured-product.
-  const factory = KIND_FACTORY_EXTRA[meta] ?? {};
+  const factory = KIND_FACTORY_EXTRA[meta] ?? EVENT_EXTRA[meta] ?? {};
   const builder = { ...(KIND_BUILDER_EXTRA[meta] ?? {}), ...factory };
   const out = {};
   for (const prop of declared) {
@@ -607,7 +610,7 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   // Lowest: every style key the builder's factory writes on a fresh node (its compilers read them unguarded) — except on
   // the kinds this tool compiles itself (TOOL_COMPILED_KINDS), where the builder's fresh values (textAlign center, colours)
   // would make a builder save restyle what the tool rendered: their node styles stay as proven (wave26 saved-bytes).
-  const factoryStyles = TOOL_COMPILED_KINDS.has(meta) ? {} : (KIND_FACTORY_STYLES[meta] ?? {});
+  const factoryStyles = TOOL_COMPILED_KINDS.has(meta) ? {} : (KIND_FACTORY_STYLES[meta] ?? EVENT_STYLES[meta] ?? {});
   const base = { ...factoryStyles, ...weights, ...(KIND_DEFAULT_STYLES[meta] ?? {}), ...(KIND_PDP_STYLES[meta] ?? {}), ...(STYLE_DEFAULTS[meta] ?? {}) };
   // Every default weight object gets `.mobile` = `.desktop`, whichever table it came from: the template-derived nav-menu
   // and image-feature weights lacked it too and a builder save compiled `font-weight:undefined` into their mobile rules

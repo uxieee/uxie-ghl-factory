@@ -179,10 +179,10 @@ test('photo-video-gallery is compiled: it leaves builderStyling', () => {
   assert.equal(w, null);
 });
 
-test('pricing-table and logo-showcase are compiled: no kind still waits for a builder save', () => {
+test('pricing-table and logo-showcase are compiled: only the new event elements still wait for a builder save', () => {
   assert.ok(KIND_CSS_KINDS.includes('pricing-table'));
   assert.ok(KIND_CSS_KINDS.includes('logo-showcase'));
-  assert.equal(BUILDER_STYLED_KINDS.size, 0);
+  assert.deepEqual([...BUILDER_STYLED_KINDS], ['events-list', 'event-details', 'event-schedule']);
   const w = builderStylingWarning({ sections: [{ id: 's1', elements: [{ ...makeLeaf({ meta: 'pricing-table' }), type: 'element' }, { ...makeLeaf({ meta: 'logo-showcase' }), type: 'element' }] }] });
   assert.equal(w, null);
 });
