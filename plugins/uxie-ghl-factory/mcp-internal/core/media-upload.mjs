@@ -137,7 +137,7 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       /** What stands in the field. HighLevel keeps the files of a contact as an object by id, and those of an opportunity or of a record as a list. */
       const filesIn = (it) => { const row = recordId ? it.properties?.[tail] : (it.customFields ?? []).find((x) => x.id === fieldId), v = recordId ? row : row?.fieldValueFiles ?? row?.value ?? row?.fieldValue ?? row?.field_value; return v ?? null; };
       const listOf = (v) => (v && typeof v === 'object' ? Object.values(v) : []).filter((x) => x && typeof x === 'object' && x.url && !x.deleted && !x.meta?.deleted);
-      const now = await read(); if (now.failure) return now.failure; if (now.it.locationId !== loc && !(recordId && now.it.locationId === undefined)) return no(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
+      const now = await read(); if (now.failure) return now.failure; if (now.it.locationId !== loc) return no(`HighLevel does not say that this ${T.word} belongs to the sub-account`);
       const before = filesIn(now.it), standing = listOf(before), most = field.isMultipleFile === false || field.isMultiFileAllowed === false ? 1 : Number(field.maxFileLimit ?? field.maxNumberOfFiles ?? 0) || null;
       if (most && standing.length >= most) return no(`the field holds ${standing.length} file${standing.length === 1 ? '' : 's'} already, and it takes ${most}`, 'Take a file out in HighLevel first, or raise the limit of the field.');
       const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), field: field.name ?? fieldId, target: `${T.word} ${T.id}`, filesThereNow: standing.length };
