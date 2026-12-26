@@ -113,10 +113,10 @@ test('blog posts: blogId belongs to blog posts, and only to them', async () => {
 // ── partners and reviews of the business (import-more.mjs) ──
 const PARTNERS = 'First Name,Last Name,Email\nAna,Reyes,ana@example.com\nLeo,Cruz,leo@example.com', REVIEWS = 'name,comment,rating,date\nAna,"Good bread, warm",5,2026-01-02\nLeo,Fine,4,';
 const said = (json, status = 200) => ({ ok: status < 300, status, json });
-const partnerWorld = ({ lost = false, noMail = false, noPlace = false, old = [] } = {}) => { let through = false; const calls = [], gw = { calls, call: async (method, path, body) => {
+const partnerWorld = ({ heads = {}, named = {}, asleep = false, lost = false, noMail = false, noPlace = false, old = [] } = {}) => { let through = false; const calls = [], gw = { calls, call: async (method, path, body) => {
   calls.push({ method, path, body }); if (path.endsWith('/upload')) return said(noPlace ? {} : { filePath: 'imports/p.csv', name: 'partners.csv' }, 201);
-  if (path.endsWith('/step-1')) return said({ headers: [{ fileColumn: 'First Name', column: 'first_name' }, { fileColumn: 'Last Name', column: 'last_name' }, { fileColumn: 'Email', column: noMail ? '' : 'email' }], properties: [] }, 201);
-  if (path.endsWith('/import')) { through = true; return said({ ok: true }, 201); } const q = new URL(`https://x.test${path}`).searchParams.get('query'); return said({ affiliates: lost || !(through || old.includes(q)) ? [{ email: 'another@example.com' }] : [{ email: q.toUpperCase() }] });
+  if (path.endsWith('/step-1')) return said({ headers: [{ fileColumn: 'First Name', column: heads.first ?? 'first_name' }, { fileColumn: 'Last Name', column: heads.last ?? 'last_name' }, { fileColumn: 'Email', column: noMail ? '' : 'email' }], properties: [] }, 201);
+  if (path.endsWith('/import')) { through = !asleep; return said({ ok: true }, 201); } const q = new URL(`https://x.test${path}`).searchParams.get('query'); return said({ affiliates: lost || !(through || old.includes(q)) ? [{ email: 'another@example.com' }] : [{ email: q.toUpperCase(), ...(!through && named[q] ? named[q] : q.startsWith('ana') ? { firstName: 'Ana', lastName: 'Reyes' } : { firstName: 'Leo', lastName: 'Cruz' }) }] });
 } }; return gw; };
 const reviewWorld = ({ state = 'completed', stats = { totalRows: 2, successfulRows: 2, failedRows: 0, skippedRows: 0 }, store = 200, place = 'https://storage.googleapis.com/b/reviews.csv?sig=x' } = {}) => { const calls = [], gw = { calls, call: async (method, path, body, o) => {
   calls.push({ method, path, body, o }); if (path.endsWith('/initiate')) return said({ data: { uploadUrl: place, uploadSessionId: 'FAKESESSION1' } }, 201); if (method === 'PUT') return said(null, store);
@@ -130,6 +130,17 @@ test('partners: a look first, then the file, the columns that HighLevel proposes
   assert.match(look.data.partnersWhoAreThere, /stays as they are/); assert.equal((await run({ kind: 'reviews', csv: 'name,rating\nAna,5', updateExisting: true }, partnerWorld())).ok, false);
   const late = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, partnerWorld({ lost: true })); assert.deepEqual([late.ok, late.data.imported, late.data.partnersInTheList], [true, null, 0]);
   for (const how of [{ noMail: true }, { noPlace: true }]) { const w = partnerWorld(how), a = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, w); assert.equal(a.ok, false); assert.ok(!w.calls.some((c) => c.path.endsWith('/affiliates/import')), JSON.stringify(how)); }
+});
+test('partners: what was there before is no success of the import', async () => {
+  const old = ['ana@example.com', 'leo@example.com'], other = { 'ana@example.com': { firstName: 'Anna', lastName: 'Reyes' } }, go = (how, more = {}) => run({ kind: 'partners', csv: PARTNERS, confirm: true, ...more }, partnerWorld({ old, ...how }));
+  assert.deepEqual([(await go({})).data.imported, (await go({}, { updateExisting: true })).data.imported], [false, null], 'they stood there, with the same names'); assert.equal((await go({ named: other, asleep: true }, { updateExisting: true })).data.imported, null, 'nothing happened'); assert.equal((await go({ named: other }, { updateExisting: true })).data.imported, true, 'the new name stands there');
+});
+test('partners: a column that HighLevel puts into the wrong field, or into none, stops the import before it starts', async () => {
+  for (const heads of [{ first: 'last_name' }, { first: '' }, { last: 'first_name' }]) { const w = partnerWorld({ heads }), a = await run({ kind: 'partners', csv: PARTNERS, confirm: true }, w); assert.equal(a.ok, false); assert.match(a.detail, /wrong field, or into none/); assert.ok(!w.calls.some((c) => c.path.endsWith('/affiliates/import')), JSON.stringify(heads)); }
+});
+test('reviews: fewer rows than the file has, another state, or no numbers are no success', async () => {
+  const go = (how) => run({ kind: 'reviews', csv: REVIEWS, confirm: true }, reviewWorld(how)); assert.equal((await go({ stats: { totalRows: 2, successfulRows: 1, failedRows: 0, skippedRows: 1 } })).ok, false); assert.equal((await go({ state: 'PARTIALLY_COMPLETED' })).ok, false);
+  for (const how of [{ stats: {} }, { state: 'INCOMPLETE' }]) { const a = await go(how); assert.deepEqual([a.ok, a.data.imported], [true, null], JSON.stringify(how)); } assert.equal((await go({ state: 'COMPLETED' })).data.imported, true);
 });
 test('partners and reviews: a row that says nothing useful stops the file before anything goes out', async () => {
   for (const [kind, csv, word] of [['partners', 'First Name,Email\nAna,ana', /row 2/], ['partners', 'First Name,Email\nAna,a@example.com\nLeo,A@example.com', /row 3/], ['partners', 'First Name,Phone Number\nAna,1', /Email/], ['reviews', 'name,rating\nAna,6', /row 2/], ['reviews', 'name,rating\n ,5', /no name/], ['reviews', 'name,rating,date\nAna,5,2099-01-01', /date/], ['reviews', 'name,rating,date\nAna,5,01/02/2026', /date/], ['reviews', 'name,comment\nAna,x', /rating/]]) { const gw = partnerWorld(), r = await run({ kind, csv, confirm: true }, gw); assert.equal(r.ok, false, csv); assert.match(r.detail ?? JSON.stringify(r), word); assert.equal(gw.calls.length, 0); }

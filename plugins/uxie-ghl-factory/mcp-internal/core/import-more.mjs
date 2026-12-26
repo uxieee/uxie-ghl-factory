@@ -12,6 +12,10 @@ export const MORE_KINDS = {
   partners: { more: 'partners', needs: ['First Name', 'Email'], columns: ['First Name', 'Last Name', 'Email', 'Phone Number', 'Industry', 'Website'] },
   reviews: { more: 'reviews', needs: ['name', 'rating'], columns: ['name', 'comment', 'rating', 'profile photo', 'images', 'date'] },
 };
+/** The field that a column belongs to. HighLevel proposes it from the head of the file, and a wrong proposal would put a first name into a last name. */
+const FIELD_OF = { 'first name': /first.?name/i, 'last name': /last.?name/i, email: /email/i, 'phone number': /phone/i, industry: /industry/i, website: /website/i };
+/** The two names of a partner as the list shows them. */
+const nameOf = (o) => [small(o?.firstName ?? o?.first_name), small(o?.lastName ?? o?.last_name)];
 /** What each row must hold, said before anything goes out. HighLevel would leave such a row out, or take it for another one. */
 export function faultInRows(kind, rows) {
   const row = (l, bad) => l.findIndex(bad) + 2;
@@ -35,28 +39,33 @@ export const beforehand = (kind, rows, { updateExisting = false } = {}) => (kind
 export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExisting = false }) {
   const A = `/affiliate-manager/${e(loc)}`, form = new FormData(); form.append('file', new Blob([csv], { type: 'text/csv' }), 'partners.csv');
   // Who of them is there before? Said in the answer, so that nobody takes an old partner for a new one.
-  const want = column(rows, 'Email').slice(0, 10), stands = async (m) => { const a = await gw.call('GET', `${A}/affiliates?limit=20&skip=0&query=${e(m)}`), l = a.ok ? inner(a.json).affiliates ?? [] : []; return Array.isArray(l) && l.some((o) => small(o.email) === small(m)); };
-  const before = []; for (const m of want) if (await stands(m)) before.push(m);
+  const want = column(rows, 'Email').slice(0, 10), find = async (m) => { const a = await gw.call('GET', `${A}/affiliates?limit=20&skip=0&query=${e(m)}`), l = a.ok ? inner(a.json).affiliates ?? [] : []; return Array.isArray(l) ? l.find((o) => small(o.email) === small(m)) : undefined; };
+  // A partner who was there before counts only when the names of the file stand there now. An empty cell says nothing.
+  const [firsts, lasts] = ['First Name', 'Last Name'].map((c) => column(rows, c)), asWanted = (m, o) => { const i = want.indexOf(m), [a, b] = nameOf(o); return (!firsts[i] || small(firsts[i]) === a) && (!lasts[i] || small(lasts[i]) === b); };
+  const before = [], same = []; for (const m of want) { const o = await find(m); if (o) { before.push(m); if (asWanted(m, o)) same.push(m); } }
   const up = await gw.call('POST', `${A}/affiliates/upload`, form); if (!up.ok) return fromHttp(up.status, up.json);
   const file = inner(up.json); if (typeof file.filePath !== 'string') return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and did not say where it lies. No partner was made.', 'Try again once. If it stays so, import the file in HighLevel.');
   const step = await gw.call('POST', `${A}/affiliates/import/step-1`, file); if (!step.ok) return fromHttp(step.status, step.json);
   const said = inner(step.json), heads = Array.isArray(said.headers) ? said.headers : [], keyMap = Object.fromEntries(heads.map((h) => [h.fileColumn, h.column || '']));
   const mailTo = keyMap[Object.keys(keyMap).find((k) => small(k) === 'email')]; if (!/email/i.test(mailTo ?? '')) return no('HighLevel did not find the column of the addresses in the file. No partner was made.', 'Name the columns as in the sample file: First Name, Last Name, Email, Phone Number, Industry, Website.');
-  const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn);
+  const loose = heads.filter((h) => !h.column).map((h) => h.fileColumn), astray = heads.filter((h) => h.column && FIELD_OF[small(h.fileColumn)] && !FIELD_OF[small(h.fileColumn)].test(h.column)).map((h) => `${h.fileColumn} → ${h.column}`), lost = loose.filter((c) => FIELD_OF[small(c)] && column(rows, c).some(Boolean));
+  if (astray.length || lost.length) return no(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} → nowhere`)].join('; ')}. No partner was made.`, 'Take the column out of the file, or import the file in HighLevel and set the fields by hand.');
   const go = await gw.call('POST', `${A}/affiliates/import`, { filePath: file.filePath, keyMap, importName: `import ${new Date().toISOString().slice(0, 16)}`, conflictOption: updateExisting ? 'BOTH' : 'CREATE', updatedEmptyField: false }); if (!go.ok) return fromHttp(go.status, go.json);
   // Nothing says how far such an import is. So the list of the partners is asked for the first addresses of the file.
   const there = new Set(), more = { wereThereBefore: before.length, ...(loose.length ? { columnsThatGoNowhere: loose } : {}) };
   for (let i = 0; i < TIMES; i += 1) {
-    for (const m of want) if (!there.has(m) && await stands(m)) there.add(m);
-    if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import. Put them into a campaign next.` });
+    for (const m of want) if (!there.has(m)) { const o = await find(m); if (o && (!updateExisting || !before.includes(m) || asWanted(m, o))) there.add(m); }
+    if (there.size === want.length && !updateExisting && before.length === want.length) return ok({ imported: want.length === rows.length - 1 ? false : null, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address of the file stood' : `The first ${want.length} addresses of the file stood`} in the list of the partners before the import, and these partners stay as they are. To give them the values of the file, pass updateExisting: true.` });
+    if (there.size === want.length && updateExisting && same.length === want.length) return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: `These partners stood in the list before, with the same first and last name. So nobody can say from the list whether HighLevel took over the other columns. Look at one of them in HighLevel. Do not send the file again.` });
+    if (there.size === want.length) return ok({ imported: true, finished: want.length === rows.length - 1, ...about, ...more, partnersInTheList: there.size, note: `${want.length === rows.length - 1 ? 'Each address' : `Each of the first ${want.length} addresses`} of the file stands in the list of the partners. ${before.length} of them stood there before the import${updateExisting && before.length ? ', and they have the first and last name of the file now; the other columns were not compared' : ''}. Put them into a campaign next.` });
     await wait(PAUSE);
   }
-  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet. Do not send the file again: read the list later.' });
+  return ok({ imported: null, finished: false, ...about, ...more, partnersInTheList: there.size, note: 'The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later.' });
 }
 
 /** The reviews of a file: the place, the bytes, the start, and then the numbers that HighLevel gives. */
-export async function bringReviews({ gw, loc, about, csv, wait }) {
-  const R = '/reputation/reviews/manual/csv-upload', bytes = Buffer.from(csv, 'utf8');
+export async function bringReviews({ gw, loc, about, csv, rows, wait }) {
+  const sentRows = rows.length - 1, R = '/reputation/reviews/manual/csv-upload', bytes = Buffer.from(csv, 'utf8');
   const first = await gw.call('POST', `${R}/initiate`, { fileName: 'reviews.csv', fileSize: bytes.length, mimeType: 'text/csv', locationId: loc, source: -1, encoding: 'utf-8' }); if (!first.ok) return fromHttp(first.status, first.json);
   const { uploadUrl, uploadSessionId: id } = inner(first.json); if (typeof uploadUrl !== 'string' || !SAFE_ID.test(String(id ?? ''))) return fail(CODES.ENGINE_ABORT, 'HighLevel gave no place for the file. No review was made.', 'Try again once. If it stays so, import the file in HighLevel.');
   const stop = () => gw.call('POST', `${R}/cancel`, { uploadSessionId: id, locationId: loc }).catch(() => null);
@@ -66,9 +75,10 @@ export async function bringReviews({ gw, loc, about, csv, wait }) {
   let now = {};
   for (let i = 0; i < TIMES; i += 1) {
     const a = await gw.call('GET', `${R}/sessions/${e(id)}?locationId=${e(loc)}`); now = a.ok ? inner(a.json) : {}; const s = now.stats ?? {}, numbers = { rowsInHighLevel: s.totalRows ?? null, came: s.successfulRows ?? null, failed: s.failedRows ?? 0, skipped: s.skippedRows ?? 0 };
-    if (/complete|fail|cancel/i.test(String(now.status ?? ''))) {
+    if (/^(completed?|completed_with_errors|partial|partially_completed|failed|failure|error|cancell?ed)$/i.test(String(now.status ?? '').trim())) {
       const rowsThatFailed = numbers.failed > 0 ? await gw.call('GET', `${R}/sessions/${e(id)}/failed-records?locationId=${e(loc)}`).then((x) => { const l = [inner(x.json), inner(x.json).records, inner(x.json).failedRecords, x.json?.data].find(Array.isArray) ?? []; return l.slice(0, 5).map((o) => String(o.errorMessage ?? o.error ?? o.reason ?? 'no reason').slice(0, 200)); }, () => []) : [];
-      if (!/complete/i.test(now.status) || numbers.failed > 0 || numbers.came === 0) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is "${now.status}", ${numbers.came ?? 'no word about'} rows came in, ${numbers.failed} failed, ${numbers.skipped} were left out${rowsThatFailed.length ? `. It says: ${rowsThatFailed.join(' | ')}` : now.errorMessage ? `. It says: ${now.errorMessage}` : ''}. (upload ${id})`, 'Do not send the whole file again: rows that came in would come in twice. Read the list of the reviews, and send only the rows that are missing.');
+      if (/^completed?$/i.test(now.status) && numbers.came === null && !numbers.failed) return ok({ imported: null, finished: true, ...about, uploadId: id, ...numbers, note: 'HighLevel says that the import is through, and it does not say how many rows came in. Read the list of the reviews before you say that it worked. Do not send the file again.' });
+      if (!/^completed?$/i.test(now.status) || numbers.failed > 0 || numbers.came !== sentRows) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is "${now.status}", ${numbers.came ?? 'no word about'} rows came in, ${numbers.failed} failed, ${numbers.skipped} were left out${rowsThatFailed.length ? `. It says: ${rowsThatFailed.join(' | ')}` : now.errorMessage ? `. It says: ${now.errorMessage}` : ''}. (upload ${id})`, 'Do not send the whole file again: rows that came in would come in twice. Read the list of the reviews, and send only the rows that are missing.');
       return ok({ imported: true, finished: true, ...about, uploadId: id, ...numbers, note: 'HighLevel says that the rows came in. Read the list of the reviews to see them.' });
     }
     await wait(PAUSE);
