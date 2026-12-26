@@ -18,7 +18,16 @@ export const FILE_KINDS = {
   docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', /^504b/], xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', /^504b/], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', /^504b/],
   txt: ['text/plain', true], csv: ['text/csv', true], md: ['text/markdown', true],
 };
-const SECRET_NAME = /(^|[._\s-])(env|secrets?|credentials?|passwords?|tokens?|id_rsa|id_ed25519|private[._\s-]?key)([._\s-]|$)/i;
+/** A name that sounds like keys or passwords, of a file or of a folder: also in one word (passwords2026, prodSecrets), and the exports of the programs that keep passwords. */
+const SECRET_NAME = /secrets?(?![a-z])|credentials?(?![a-z])|passw(or)?ds?|passphrase|(^|[^a-z])(env|pwd|tokens?|id_(rsa|ed25519|ecdsa|dsa))([^a-z]|$)|(api|private|access|service|ssh|signing|license|encryption)[._\s-]?keys?(?![a-z])|recovery[._\s-]?(codes?|keys?|phrase)|backup[._\s-]?codes?|seed[._\s-]?phrase|bitwarden|lastpass|dashlane|keepass|1p(ass|ux)|netrc|htpasswd/i;
+/** A line that gives a secret away: a word for it, then a value. A sentence about passwords has no value behind the word. */
+const SECRET_WORD = '(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*';
+const SECRET_LINE = new RegExp(`(?:^|[\\s,;{(\\["'|])${SECRET_WORD}["']?\\s*(?:[:=]|=>|\\|)\\s*["']?(?!\\{\\{|<|\\*{3}|\\.{3})[^\\s"',;|]{4,}`, 'im'), NETRC = /^\s*machine\s+\S+[\s\S]{0,200}?\bpassword\s+\S+/im, GOOGLE_KEY = /(?<![\w-])AIza[\w-]{30,}/;
+/** A table with a column of secrets, and at least one row. */
+const secretColumn = (t) => { const [head = '', ...more] = t.split(/\r?\n/).filter((l) => l.trim()); return more.length > 0 && /[,;\t|]/.test(head) && head.split(/[,;\t|]/).some((c) => new RegExp(`^${SECRET_WORD}$`, 'i').test(c.trim().replace(/^["']|["']$/g, ''))); };
+/** Codes to get back into an account: four or more lines that are each one code, or a row of 12 to 24 small words and nothing else (a seed phrase). */
+const backCodes = (t) => { const l = t.split(/\r?\n/).map((x) => x.trim().replace(/^\d{1,2}[.)]\s*/, '')).filter(Boolean); return l.filter((x) => /^(?=.*\d)[a-z0-9]{4,8}([ -][a-z0-9]{4,8}){1,7}$/i.test(x) || /^\d{6,10}$/.test(x) || /^(?=.*\d)(?=.*[a-z])[a-z0-9]{8,16}$/i.test(x)).length >= 4 || l.some((x) => { const w = x.split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((y) => /^[a-z]{3,8}$/.test(y)); }); };
+const secretText = (t) => Boolean(findCodeSecret(t)) || GOOGLE_KEY.test(t) || SECRET_LINE.test(t) || NETRC.test(t) || secretColumn(t) || backCodes(t);
 const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
@@ -34,7 +43,7 @@ export function fileOf({ filePath, text, name }) {
       // The real place counts: a harmless name can be a link to a secret.
       const parts = [filePath, real].flatMap((p) => p.split(sep)), hidden = (p) => p.length > 1 && p.startsWith('.') && p !== '..';
       if ([basename(filePath), basename(real)].some(hidden) || parts.some((p) => KEY_FOLDER.test(p)) || (TEXT_END.test(real) && parts.some(hidden))) return bad('the file is hidden, or it stands in a folder for settings and keys, or it is a text in a hidden folder', 'Copy the file to a plain folder when it may be public.');
-      if ([basename(filePath), basename(real)].some((n) => SECRET_NAME.test(n))) return bad('the name of the file sounds like a secret (keys, passwords, tokens)', 'Rename it when it may be public.');
+      if (parts.some((n) => SECRET_NAME.test(n))) return bad('the name of the file, or of a folder that it stands in, sounds like a secret (keys, passwords, tokens)', 'Copy it to a plain name in a plain folder when it may be public.');
       if (extname(filePath).toLowerCase() !== extname(real).toLowerCase()) return bad('filePath is a link to a file of another kind');
       if (s.size > MOST_BYTES) return bad(`the file has ${(s.size / 1e6).toFixed(1)} MB; this tool takes at most ${MOST_BYTES / 1e6} MB`, 'Load a larger file up in HighLevel: Media Storage, Upload.');
       bytes = readFileSync(real); called ??= basename(filePath); from = filePath;
@@ -48,9 +57,10 @@ export function fileOf({ filePath, text, name }) {
   if (kind[1] === true) {
     let said; try { said = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return bad(`the file is no text in UTF-8, and its name says ${end}`); }
     if (said.includes('\0')) return bad(`the file is no plain text, and its name says ${end}`);
-    if (findCodeSecret(said)) return bad('the text holds something that looks like a key or a token, and a file of the media library is open for everybody who has its address', 'Take it out, and send the file again.');
+    if (secretText(said)) return bad('the text holds something that looks like a key, a password or a token, and a file of the media library is open for everybody who has its address', 'Take it out, and send the file again.');
   } else if (text !== undefined || !kind[1].test(bytes.subarray(0, 16).toString('hex'))) return bad(text !== undefined ? 'text makes only txt, csv and md files' : `the file does not begin like a ${end} file`);
-  return { bytes, name: called, contentType: kind[0], from };
+  if (SECRET_NAME.test(called)) return bad('name sounds like a secret (keys, passwords, tokens)', 'Give the file a plain name when it may be public.');
+  return { bytes, name: called, contentType: kind[0], from, unread: kind[1] !== true };
 }
 
 export function makeMediaUploadTools({ describe, schema, guard }) {
@@ -67,16 +77,21 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       if (args.folderId !== undefined && args.replaceFileId !== undefined) return no('a file that takes the place of another one stays in its folder', 'Leave folderId out.');
       const f = fileOf(args); if (f.failure) return f.failure;
       const about = { name: f.name, contentType: f.contentType, bytes: f.bytes.length, ...(f.from ? { from: f.from } : {}), ...(args.replaceFileId ? { replaces: args.replaceFileId } : { folder: args.folderId ?? 'the top of the library' }) };
-      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${args.replaceFileId ? ' The file that stands there now is gone then; HighLevel keeps no older one.' : ''}` });
+      if (!args.confirm) return ok({ preview: true, ...about, note: `Nothing was sent. With confirm:true the file goes to HighLevel, and everybody who has its address can open it.${f.unread ? ' This tool did not look at what the file shows or says: make sure that it holds nothing private.' : ' This tool looked for keys and passwords in the text and found none; it cannot know what else is private.'}${args.replaceFileId ? ' The file that stands there now is gone then; HighLevel keeps no older one.' : ''}` });
 
       const gw = h.makeGw({ loc, rail: 'jwt', state: h.state }), here = { altId: loc, altType: 'location' }, inner = (j) => j?.data ?? j ?? {}, whose = `?altId=${e(loc)}&altType=location`;      // the app names only the file in a change; the account stands in the address here, so that the request says whose file it is
-      const look = async (id) => { const a = await gw.call('GET', `/medias/file/get-hierarchy?altId=${e(loc)}&altType=location&fileId=${e(id)}`); return a.ok ? { file: inner(a.json).file ?? null } : { failure: fromHttp(a.status, a.json) }; };
+      const look = async (id) => { const a = await gw.call('GET', `/medias/file/get-hierarchy?altId=${e(loc)}&altType=location&fileId=${e(id)}`); return a.ok ? { file: inner(a.json).file ?? null, above: inner(a.json).parentHierarchy } : { failure: fromHttp(a.status, a.json) }; };
       let before = null;
       if (args.replaceFileId) {
         const now = await look(args.replaceFileId); if (now.failure) return now.failure; before = now.file;
         if (!before || String(before.altId) !== loc) return no('HighLevel does not show this file in the sub-account', 'Take the id from the list of the media library.');
         if (before.type !== 'file') return no('replaceFileId names a folder, not a file');
         if (typeof before.contentType === 'string' && before.contentType.toLowerCase() !== f.contentType) return no(`the file that stands there is ${before.contentType}, and the new one is ${f.contentType}`, 'Send a file of the same kind, or load it up as a new one.');
+      }
+      let folder = null;
+      if (args.folderId !== undefined) {
+        const f_ = await look(args.folderId); if (f_.failure) return f_.failure; folder = f_.file;
+        if (!folder || String(folder.altId) !== loc || folder.type !== 'folder') return no('HighLevel does not show this folder in the sub-account', 'Take the id from the list of the folders of the media library.');
       }
       const asked = await gw.call('POST', args.replaceFileId ? `/medias/create-signed-url-for-replace${whose}` : '/medias/files/', args.replaceFileId ? { fileId: args.replaceFileId, contentType: f.contentType, size: f.bytes.length } : { name: f.name, contentType: f.contentType, parentId: args.folderId ?? '', ...here, size: f.bytes.length, mode: 'public' }); if (!asked.ok) return fromHttp(asked.status, asked.json);
       const { url, aknId, tempPath } = inner(asked.json), id = args.replaceFileId ?? aknId; if (typeof url !== 'string' || typeof id !== 'string' || !SAFE_ID.test(id) || (args.replaceFileId && typeof tempPath !== 'string')) return fail(CODES.ENGINE_ABORT, 'HighLevel gave no place for the file. Nothing was sent.', 'Try again once. If it stays so, load the file up in HighLevel.');
@@ -86,8 +101,12 @@ export function makeMediaUploadTools({ describe, schema, guard }) {
       const end = args.replaceFileId ? await gw.call('POST', `/medias/confirm-file-replace${whose}`, { fileId: id, tempPath, name: f.name }) : await gw.call('POST', '/medias/files/verify', { ...here, id, mode: 'public' }); if (!end.ok) return fromHttp(end.status, end.json);
       // A read of its own: the library shows the file with its name, its kind and its size.
       const now = await look(id), o = now.file; if (!o) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file (${id}), and the read after it does not show it.`, 'Look at the library before you send it again.');
-      const wrong = [['name', o.name, f.name], ['size', Number(o.size), f.bytes.length]].filter(([, got, want]) => got !== undefined && !Number.isNaN(got) && got !== want).map(([k, got, want]) => `${k} is ${got}, not ${want}`);
+      // What the read does not say is not proven. Of another account, in another folder, or of another size is wrong.
+      const inFolder = args.folderId === undefined ? null : o.parentId || (Array.isArray(now.above) ? now.above.at(-1)?._id ?? now.above.at(-1)?.id ?? '' : undefined);
+      const facts = [['sub-account', o.altId, loc], ['name', o.name, f.name], ['size', o.size === undefined || o.size === null ? undefined : Number(o.size), f.bytes.length], ...(args.folderId === undefined ? [] : [['folder', inFolder, args.folderId]])];
+      const wrong = facts.filter(([, got, want]) => got !== undefined && got !== want).map(([k, got, want]) => (k === 'sub-account' ? 'it belongs to another sub-account' : `${k} is ${got === '' ? 'the top of the library' : got}, not ${want}`));
       if (wrong.length) return fail(CODES.VERIFY_FAILED, `HighLevel took the file (${id}), and the read after it shows another one: ${wrong.join('; ')}.`, 'Look at the file in the library.');
+      const silent = facts.filter(([, got]) => got === undefined).map(([k]) => k); if (silent.length) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the file (${id}), and the read after it does not say its ${silent.join(' and ')}, so nobody can say that ${args.replaceFileId ? 'the new file stands there' : 'all of it arrived'}.`, 'Look at the file in the library before you send it again.');
       return ok({ uploaded: true, ...about, fileId: id, url: o.url ?? inner(end.json).url ?? null, shown: { name: o.name, contentType: o.contentType ?? null, bytes: Number.isFinite(Number(o.size)) ? Number(o.size) : null }, note: args.replaceFileId ? 'The read after it shows the new file under the same id. A page can show the old one for some time, until its copy in between has ended.' : 'The read after it shows the file.' });
     }, args),
   }];

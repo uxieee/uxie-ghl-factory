@@ -7,7 +7,7 @@ import { TOOLS } from './helpers/tools.mjs';
 import { fileOf, makeMediaUploadTools } from '../core/media-upload.mjs';
 
 // upload_media_file against a fake HighLevel. Every value is invented.
-const LOC = 'FAKELOC0001', FILE = 'FAKEFILE001', PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from('a picture')]);
+const LOC = 'FAKELOC0001', FILE = 'FAKEFILE001', SHELF = 'FAKEFOLDER1', PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from('a picture')]);
 const guard = async (go) => go(), tool = makeMediaUploadTools({ describe: (_, t) => t, schema: (x) => x, guard })[0];
 const inDir = async (go) => { const dir = mkdtempSync(join(tmpdir(), 'ghl-upload-')); try { return await go(dir, (name, bytes = PNG) => { const p = join(dir, name); writeFileSync(p, bytes); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
 const fake = (how = {}) => {
@@ -15,22 +15,23 @@ const fake = (how = {}) => {
   return { calls, call: async (method, path, body, options) => {
     calls.push({ method, path: path.split('?')[0], body, options }); const say = `${method} ${path}`; if (how.refuse?.test(say)) return { ok: false, status: 422, json: { message: 'no' } };
     if (method === 'PUT') { if (how.lost) throw new Error('fetch failed'); sent = body; return { ok: true, status: 200, json: null }; }
-    if (path === '/medias/files/') { file.name = body.name; file.contentType = body.contentType; return { ok: true, status: 201, json: how.noPlace ? {} : { aknId: FILE, url: 'https://storage.googleapis.com/b/x?sig=1' } }; }
+    if (path.endsWith(`fileId=${SHELF}`)) return { ok: true, status: 200, json: { file: { _id: SHELF, altId: LOC, type: 'folder', name: 'Shelf', ...(how.shelf ?? {}) }, parentHierarchy: [] } };
+    if (path === '/medias/files/') { file.name = body.name; file.parentId = body.parentId; file.contentType = body.contentType; return { ok: true, status: 201, json: how.noPlace ? {} : { aknId: FILE, url: 'https://storage.googleapis.com/b/x?sig=1' } }; }
     if (path === `/medias/create-signed-url-for-replace?altId=${LOC}&altType=location`) return { ok: true, status: 201, json: { url: 'https://storage.googleapis.com/b/y?sig=1', tempPath: 'tmp/y' } };
     if (path === '/medias/files/verify' || path === `/medias/confirm-file-replace?altId=${LOC}&altType=location`) { if (!how.still) { file.size = sent.length; if (body.name) file.name = body.name; } return { ok: true, status: 201, json: { url: file.url, name: file.name } }; }
-    return how.blind && sent ? { ok: true, status: 200, json: {} } : { ok: true, status: 200, json: { file: { ...file }, parentHierarchy: [] } };
+    return how.blind && sent ? { ok: true, status: 200, json: {} } : { ok: true, status: 200, json: { file: { ...file, ...(sent ? how.after ?? {} : {}) }, parentHierarchy: [] } };
   } };
 };
 const run = (args, gw = fake()) => tool.handler({ locationId: LOC, ...args }, { state: {}, makeGw: (o) => { assert.equal(o.rail, 'jwt'); return gw; } }), steps = (gw) => gw.calls.map((c) => `${c.method} ${c.path.replace(/^https:.*/, 'the store')}`);
 
 test('the tool stands in the list, and without confirm nothing leaves this computer', () => inDir(async (dir, put) => {
   assert.ok(TOOLS.some((t) => t.name === 'upload_media_file')); const gw = fake(), p = put('cup.png'), r = await run({ filePath: p, folderId: 'FAKEFOLDER1' }, gw);
-  assert.deepEqual([r.data.preview, r.data.name, r.data.contentType, r.data.bytes, r.data.from, r.data.folder], [true, 'cup.png', 'image/png', PNG.length, p, 'FAKEFOLDER1']); assert.match(r.data.note, /everybody who has its address/); assert.equal(gw.calls.length, 0);
+  assert.deepEqual([r.data.preview, r.data.name, r.data.contentType, r.data.bytes, r.data.from, r.data.folder], [true, 'cup.png', 'image/png', PNG.length, p, 'FAKEFOLDER1']); assert.match(r.data.note, /everybody who has its address/); assert.match(r.data.note, /did not look at what the file shows/); assert.match((await run({ text: 'Hello', name: 'a.md' }, gw)).data.note, /looked for keys and passwords/); assert.equal(gw.calls.length, 0);
 }));
 test('a new file: the place, the bytes without a sign-in, the check, and a read of its own', () => inDir(async (dir, put) => {
   const gw = fake(), r = await run({ filePath: put('cup.png'), folderId: 'FAKEFOLDER1', confirm: true }, gw); assert.deepEqual([r.ok, r.data.uploaded, r.data.fileId, r.data.url], [true, true, FILE, 'https://storage.example.com/a.png']);
-  assert.deepEqual(steps(gw), ['POST /medias/files/', 'PUT the store', 'POST /medias/files/verify', 'GET /medias/file/get-hierarchy']); assert.deepEqual(gw.calls[0].body, { name: 'cup.png', contentType: 'image/png', parentId: 'FAKEFOLDER1', altId: LOC, altType: 'location', size: PNG.length, mode: 'public' });
-  assert.ok(PNG.equals(gw.calls[1].body)); assert.deepEqual(gw.calls[1].options, { signedUpload: true, headers: { 'content-type': 'image/png' } }); assert.deepEqual(gw.calls[2].body, { altId: LOC, altType: 'location', id: FILE, mode: 'public' });
+  assert.deepEqual(steps(gw), ['GET /medias/file/get-hierarchy', 'POST /medias/files/', 'PUT the store', 'POST /medias/files/verify', 'GET /medias/file/get-hierarchy']); assert.deepEqual(gw.calls[1].body, { name: 'cup.png', contentType: 'image/png', parentId: 'FAKEFOLDER1', altId: LOC, altType: 'location', size: PNG.length, mode: 'public' });
+  assert.ok(PNG.equals(gw.calls[2].body)); assert.deepEqual(gw.calls[2].options, { signedUpload: true, headers: { 'content-type': 'image/png' } }); assert.deepEqual(gw.calls[3].body, { altId: LOC, altType: 'location', id: FILE, mode: 'public' });
 }));
 test('a text becomes a file, and a file takes the place of another one of the same kind', async () => {
   const gw = fake(), r = await run({ text: '# Hello', name: 'notes.md', confirm: true }, gw); assert.equal(r.data.contentType, 'text/markdown'); assert.equal(gw.calls[1].body.toString(), '# Hello');
@@ -41,6 +42,11 @@ test('a text becomes a file, and a file takes the place of another one of the sa
 test('what does not go well is said: no place, a lost upload, a refusal, a read that shows the old file or nothing', async () => {
   const go = (how) => run({ text: 'a new text', name: 'a.txt', confirm: true }, fake(how));
   assert.match((await go({ noPlace: true })).detail, /no place/); assert.match((await go({ lost: true })).detail, /did not go through/); assert.equal((await go({ refuse: /^PUT/ })).ok, false); assert.equal((await go({ refuse: /verify/ })).ok, false);
+  // The last read: another place, another account, or a size that it does not say.
+  const shelf = (how) => run({ text: 'a new text', name: 'a.txt', folderId: SHELF, confirm: true }, fake(how)); assert.equal((await shelf({})).data.uploaded, true);
+  for (const [after, code, why] of [[{ parentId: '' }, 'VERIFY_FAILED', /folder is the top of the library/], [{ parentId: 'FAKEFOLDER2' }, 'VERIFY_FAILED', /folder is/], [{ altId: 'SOMEBODY001' }, 'VERIFY_FAILED', /another sub-account/], [{ size: undefined }, 'VERIFY_UNCLEAR', /does not say its size/], [{ size: null }, 'VERIFY_UNCLEAR', /size/], [{ altId: undefined }, 'VERIFY_UNCLEAR', /sub-account/], [{ size: 'big' }, 'VERIFY_FAILED', /size/]]) { const r = await shelf({ after }); assert.deepEqual([r.ok, r.code], [false, code], JSON.stringify(after)); assert.match(r.detail, why); }
+  for (const how of [{ shelf: { altId: 'SOMEBODY001' } }, { shelf: { type: 'file' } }, { refuse: /FAKEFOLDER1/ }]) { const gw = fake(how), r = await run({ text: 'x', name: 'a.txt', folderId: SHELF, confirm: true }, gw); assert.equal(r.ok, false, JSON.stringify(how)); assert.equal(gw.calls.length, 1, 'only the look at the folder'); }
+  { const r = await run({ text: 'longer', name: 'notes.md', replaceFileId: FILE, confirm: true }, fake({ there: { name: 'notes.md', contentType: 'text/markdown' }, after: { size: undefined } })); assert.equal(r.code, 'VERIFY_UNCLEAR'); assert.match(r.detail, /new file stands there/); }
   assert.equal((await go({ still: true })).code, 'VERIFY_FAILED'); assert.equal((await go({ blind: true })).code, 'VERIFY_UNCLEAR');
 });
 test('a file that should not leave this computer stays here', () => inDir(async (dir, put) => {
@@ -50,5 +56,10 @@ test('a file that should not leave this computer stays here', () => inDir(async 
     'no picture inside': { filePath: put('no.png', 'hello') }, 'another ending in name': { filePath: put('b.png'), name: 'b.pdf' }, 'an empty file': { filePath: put('e.txt', '') }, 'bytes in a text file': { filePath: put('t.txt', Buffer.from([0xff, 0xfe, 0x00])) }, 'a short path': { filePath: 'cup.png' }, 'no such file': { filePath: join(dir, 'gone.png') }, 'a folder': { filePath: dir },
     'both': { filePath: put('c.png'), text: 'x' }, 'none of the two': {}, 'a text without a name': { text: 'x' }, 'a text as a picture': { text: 'x', name: 'x.png' }, 'a path as a name': { text: 'x', name: '../x.txt' }, 'a key in the text': { text: `aws_secret_access_key = "${'wJalrXUtnFEMI/K7MDENG/bPxRfiCY'}${'ABCDEFGHIJ'}"`, name: 'x.txt' },
   })) assert.ok(fileOf(args).failure, what);
+  const says = (text, name = 'x.txt') => Boolean(fileOf({ text, name }).failure);
+  for (const t of ['DB_PASSWORD=hunter2isweak', 'url,username,password\nshop.example,ana,blue-cup', 'machine shop.example login ana password bluecup', `AIza${'SyA1234567890abcdefghijklmnopqrstuv'}`, 'Password: blue cup', '"client_secret": "abcd1234"', '| Token | abcd1234 |', 'ab12-cd34\nef56-gh78\nij90-kl12\nmn34-op56', '123456\n234567\n345678\n456789', 'apple river stone cloud table green water light house paper chair bread', '1. a1b2c3d4\n2. e5f6g7h8\n3. i9j0k1l2\n4. m3n4o5p6', 'site;"Secret"\na;b']) assert.ok(says(t), t);
+  for (const t of ['We open at nine. Call us at 555 0100.', '# Prices\n\n- Rye: 6\n- Oat: 7', 'Forgot your password? Ask us at the desk.', 'name,price,colour\ncup,5,blue\njug,9,green', 'Key facts: the mill is old.', 'You need a password to see the course.', 'password: {{custom_values.wifi}}', 'Monday 9-17\nTuesday 9-17\nWednesday 9-17\nThursday 9-17']) assert.ok(!says(t), t);
+  for (const n of ['api-keys.csv', 'passwords2026.csv', '1PasswordExport.csv', 'bitwarden_export.csv', 'recovery-codes.txt', 'prodSecrets.txt', 'my.env.txt']) { assert.ok(fileOf({ filePath: put(n, 'a,b') }).failure, n); assert.ok(says('a,b', n), n); } for (const n of ['monkey.txt', 'environment.txt', 'secretary.txt', 'keyboard.csv', 'tokenism.md']) assert.ok(!fileOf({ filePath: put(n, 'a,b') }).failure, n);
+  mkdirSync(join(dir, 'secrets')); writeFileSync(join(dir, 'secrets', 'cup.png'), PNG); assert.ok(fileOf({ filePath: join(dir, 'secrets', 'cup.png') }).failure, 'a folder called secrets');
   for (const args of [{ text: 'x', name: 'x.txt', folderId: '../a' }, { text: 'x', name: 'x.txt', replaceFileId: 'a/b' }, { text: 'x', name: 'x.txt', folderId: 'A', replaceFileId: 'B' }, { text: 'x', name: 'x.txt', locationId: 'a/b' }]) { const gw = fake(), r = await run({ ...args, confirm: true }, gw); assert.equal(r.ok, false, JSON.stringify(args)); assert.equal(gw.calls.length, 0); }
 }));
