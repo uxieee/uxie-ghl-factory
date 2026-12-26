@@ -2652,9 +2652,10 @@ function migrateLegacyMarketplaceOperator(op, model) {
 }
 
 function checkMarketplaceFilters(triggers, ctx) {
-  const values = [];
+  // Only a "contains" row can fire twice, and only beside another start with a row of the same field (bl-1642).
+  const values = [], keep = (start, f, operator) => { if (operator === 'string-contains-any-of') for (const v of [].concat(f.value ?? [])) if (typeof v === 'string' && v) values.push({ start, field: f.field, v }); };
   const table = ctx?.catalog?.marketplaceFilterOperators ?? null;
-  for (const t of triggers) {
+  for (const [n, t] of triggers.entries()) {
     if (t.marketplace !== true) continue;
     const entry = ctx?.marketplace?.get?.(t.type, 'trigger') ?? null;
     for (const f of t.filters ?? []) {
@@ -2680,7 +2681,7 @@ function checkMarketplaceFilters(triggers, ctx) {
             + `drawer does not offer for a '${ftype}' filter. Its menu is [${menu.join(', ')}]. An `
             + `unsupported operator saves and never matches.`);
         }
-        for (const v of [].concat(f.value ?? [])) if (typeof v === 'string' && v) values.push(v);
+        keep(n, f, operator);
         continue;
       }
       // A marketplace trigger has no catalog filterRows, so expandFilter never runs to
@@ -2700,16 +2701,15 @@ function checkMarketplaceFilters(triggers, ctx) {
           `trigger '${t.name ?? t.type}' filters '${f.field}' with operator '${f.operator}', which GHL's `
           + `marketplace filter component does not offer. The only operators are `
           + `${[...MARKETPLACE_OPERATORS].join(' and ')}. An unsupported operator saves and never matches.`);
-      for (const v of [].concat(f.value ?? [])) if (typeof v === 'string' && v) values.push(v);
+      keep(n, f, f.operator);
     }
   }
-  // Every marketplace trigger match is a SUBSTRING match, so one label containing another
-  // double-fires. Warn — the author may have meant it.
+  // A "contains" row matches a SUBSTRING, so one label containing another fires both starts. Warn — the author may have meant it.
   for (const a of values) {
     for (const b of values) {
-      if (a !== b && b.includes(a))
-        ctx?.warn?.(`marketplace trigger filter values overlap: '${a}' is a substring of '${b}'. `
-          + `Marketplace filters match by substring only, so anything matching '${b}' also fires '${a}'.`);
+      if (a.start !== b.start && a.field === b.field && a.v !== b.v && b.v.includes(a.v))
+        ctx?.warn?.(`marketplace trigger filter values overlap: '${a.v}' is a substring of '${b.v}'. `
+          + `A "contains" filter matches by substring, so anything matching '${b.v}' also fires '${a.v}'.`);
     }
   }
 }

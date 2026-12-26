@@ -240,7 +240,8 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
       ? await gw.stream('POST', plan.create.path, plan.create.body, { base: AI_BASE, terminalEvents: STUDIO_TERMINAL_EVENTS })
       : await gw.call(plan.create.method, plan.create.path, plan.create.body, { base: AI_BASE });
   } catch (error) {
-    return failure(error?.code ?? 'AGENT_CREATE_FAILED', 'create', report);
+    // The reason goes along: without it the caller sends the same create again (bl-1621).
+    return failure(error?.code ?? 'AGENT_CREATE_FAILED', 'create', report, typeof error?.message === 'string' && error.message ? { serverMessage: error.message.slice(0, 300) } : {});
   }
   if (!created.ok) return failure(`HTTP_${created.status}`, 'create', report, { createStatus: created.status, serverMessage: serverMessage(created.json) });
   report.agentId = extractAgentId(kind, created);

@@ -314,3 +314,9 @@ test('a Voice AI action is labelled by its actionType in the report and in a par
   assert.ok(text.includes('"type":"SMS"'), text.slice(0, 600));
   assert.ok(/action 0 \(SMS "Send it"\) refused/.test(out.partialBuild.summary), out.partialBuild.summary);
 });
+
+test('a create that throws says why, so nobody sends the same one again (bl-1621)', async () => {
+  const plan = { create: { method: 'POST', path: '/ai-employees/employees', body: { locationId: 'L' } }, actions: [] };
+  const r = await executeAgentPlan({ gw: { call: async () => { throw Object.assign(new Error('autoPilotMaxMessages is over the limit'), { code: 'REFUSED' }); } }, plan });
+  assert.deepEqual([r.ok, r.code, r.serverMessage], [false, 'REFUSED', 'autoPilotMaxMessages is over the limit']);
+});

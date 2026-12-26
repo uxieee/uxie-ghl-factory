@@ -240668,9 +240668,13 @@ function migrateLegacyMarketplaceOperator(op, model) {
   return op;
 }
 function checkMarketplaceFilters(triggers, ctx) {
-  const values2 = [];
+  const values2 = [], keep2 = (start, f, operator) => {
+    if (operator === "string-contains-any-of") {
+      for (const v of [].concat(f.value ?? [])) if (typeof v === "string" && v) values2.push({ start, field: f.field, v });
+    }
+  };
   const table = ctx?.catalog?.marketplaceFilterOperators ?? null;
-  for (const t of triggers) {
+  for (const [n, t] of triggers.entries()) {
     if (t.marketplace !== true) continue;
     const entry = ctx?.marketplace?.get?.(t.type, "trigger") ?? null;
     for (const f of t.filters ?? []) {
@@ -240695,7 +240699,7 @@ function checkMarketplaceFilters(triggers, ctx) {
             `trigger '${t.name ?? t.type}' filters '${f.field}' with operator '${operator}', which the drawer does not offer for a '${ftype}' filter. Its menu is [${menu.join(", ")}]. An unsupported operator saves and never matches.`
           );
         }
-        for (const v of [].concat(f.value ?? [])) if (typeof v === "string" && v) values2.push(v);
+        keep2(n, f, operator);
         continue;
       }
       if (!f.operator)
@@ -240708,13 +240712,13 @@ function checkMarketplaceFilters(triggers, ctx) {
           "MARKETPLACE_FILTER_OPERATOR",
           `trigger '${t.name ?? t.type}' filters '${f.field}' with operator '${f.operator}', which GHL's marketplace filter component does not offer. The only operators are ${[...MARKETPLACE_OPERATORS].join(" and ")}. An unsupported operator saves and never matches.`
         );
-      for (const v of [].concat(f.value ?? [])) if (typeof v === "string" && v) values2.push(v);
+      keep2(n, f, f.operator);
     }
   }
   for (const a of values2) {
     for (const b of values2) {
-      if (a !== b && b.includes(a))
-        ctx?.warn?.(`marketplace trigger filter values overlap: '${a}' is a substring of '${b}'. Marketplace filters match by substring only, so anything matching '${b}' also fires '${a}'.`);
+      if (a.start !== b.start && a.field === b.field && a.v !== b.v && b.v.includes(a.v))
+        ctx?.warn?.(`marketplace trigger filter values overlap: '${a.v}' is a substring of '${b.v}'. A "contains" filter matches by substring, so anything matching '${b.v}' also fires '${a.v}'.`);
     }
   }
 }
@@ -265133,7 +265137,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   try {
     created2 = kind === "studio" && plan2.create.json !== true ? await gw.stream("POST", plan2.create.path, plan2.create.body, { base: AI_BASE2, terminalEvents: STUDIO_TERMINAL_EVENTS }) : await gw.call(plan2.create.method, plan2.create.path, plan2.create.body, { base: AI_BASE2 });
   } catch (error51) {
-    return failure(error51?.code ?? "AGENT_CREATE_FAILED", "create", report);
+    return failure(error51?.code ?? "AGENT_CREATE_FAILED", "create", report, typeof error51?.message === "string" && error51.message ? { serverMessage: error51.message.slice(0, 300) } : {});
   }
   if (!created2.ok) return failure(`HTTP_${created2.status}`, "create", report, { createStatus: created2.status, serverMessage: serverMessage(created2.json) });
   report.agentId = extractAgentId(kind, created2);
@@ -269696,7 +269700,7 @@ var TOOLS2 = [
       }
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code,
-        "Agent Studio creation did not complete and verify.",
+        `Agent Studio creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ""}.`,
         "This unproven SSE path may have partially created a canary. Inspect data.created and clean it up before retrying."
       ), data2);
     }, args)
@@ -275206,7 +275210,7 @@ var TOOLS2 = [
             )
           };
         }
-        return { isActive: r.json?.isActive === true, users: strings2 };
+        return { isActive: r.json === null || r.json === void 0 ? true : r.json.isActive === true, users: strings2, ...r.json === null || r.json === void 0 ? { neverSet: true } : {} };
       };
       const before = await read();
       if (before.failure) return before.failure;
@@ -275220,8 +275224,8 @@ var TOOLS2 = [
       const users = [...before.users.filter((id) => !remove.has(id)), ...add.filter((id) => !before.users.includes(id))];
       const after = { isActive: typeof args.isActive === "boolean" ? args.isActive : before.isActive, users };
       const usersChanged = JSON.stringify(users) !== JSON.stringify(before.users);
-      const activeChanged = after.isActive !== before.isActive;
-      if (!usersChanged && !activeChanged) return ok({ changed: false, before, after: before, verified: true, note: "The settings already say this. Nothing was written." });
+      const activeChanged = before.neverSet ? usersChanged || typeof args.isActive === "boolean" : after.isActive !== before.isActive;
+      if (!usersChanged && !activeChanged) return ok({ changed: false, before, after: before, verified: true, note: before.neverSet ? "Nobody has set this yet, and HighLevel mails the admins in that state, so the mails are on. Nothing was written." : "The settings already say this. Nothing was written." });
       if (args.confirm !== true) {
         return withFailureData2(
           fail(CODES.CONFIRM_REQUIRED, "Error-alert settings preview is ready; no write was sent.", "Repeat the request with confirm:true to write it. This is LOCATION-WIDE."),

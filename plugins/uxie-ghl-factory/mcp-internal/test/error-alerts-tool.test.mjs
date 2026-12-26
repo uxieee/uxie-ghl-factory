@@ -44,11 +44,16 @@ test('without confirm it previews before/after and writes NOTHING', async () => 
   assert.equal(puts(f).length, 0);
 });
 
-test('a never-configured account (GET answers null) reads as inactive with no users, and can be configured', async () => {
+test('a never-configured account (GET answers null) mails the admins: "off" is written and not called "already so" (bl-1620)', async () => {
+  const f = fake({ settings: null }), r = await tool().handler({ locationId: 'LOC', isActive: false, confirm: true }, f.deps);
+  assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(puts(f).map((c) => c.body), [{ isActive: false }]); assert.deepEqual([r.data.changed, r.data.verified, f.stored().isActive], [true, true, false]);
+  const g = fake({ settings: null }), s = await tool().handler({ locationId: 'LOC', addUsers: ['u2'], confirm: true }, g.deps); assert.deepEqual([s.data.verified, g.stored()], [true, { users: ['u2'], isActive: true }], 'a new list does not switch the mails off by the way');
+});
+test('a never-configured account reads as on with no users, and can be configured', async () => {
   const f = fake({ settings: null });
   const r = await tool().handler({ locationId: 'LOC', addUsers: ['u2'], isActive: true, confirm: true }, f.deps);
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.deepEqual(r.data.before, { isActive: false, users: [] });
+  assert.deepEqual(r.data.before, { isActive: true, users: [], neverSet: true });
   assert.deepEqual(r.data.after, { isActive: true, users: ['u2'] });
 });
 

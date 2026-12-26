@@ -206,6 +206,12 @@ test('a marketplace filter with no operator takes the DRAWER default for its typ
   assert.equal(cond.operator, 'string-contains-any-of', 'the string default, as the drawer pre-selects it');
 });
 
+test('no warning about an overlap inside one start, or between two different fields (bl-1642)', () => {
+  const row = (field, value) => ({ field, title: field, type: 'string', operator: 'string-contains-any-of', value }), warn = (triggers) => { const w = []; compile({ name: 'wf', graph: [], triggers: triggers.map((filters, i) => ({ marketplace: true, type: 'imessage_t', name: `T${i}`, filters })) }, ctx({ warn: (x) => w.push(x) })); return w.filter((x) => /overlap/.test(x)); };
+  assert.deepEqual(warn([[row('payload.message.text', ['Book', 'Book now'])]]), [], 'two words of one start fire it once');
+  assert.equal(warn([[row('payload.message.text', ['Book'])], [row('payload.message.text', ['Book now'])]]).length, 1);
+});
+
 test('substring-colliding filter values warn but still build', () => {
   n = 0;
   const warnings = [];

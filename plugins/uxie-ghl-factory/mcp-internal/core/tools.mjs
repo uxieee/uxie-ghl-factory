@@ -3761,7 +3761,7 @@ export const TOOLS = [
         if (!listed) return withFailureData(fail('AGENT_FOLDER_UNVERIFIED', `agent ${report.agentId} was created and verified, but the folder ${plan.folder.folderId} does not list it.`,
           'Check the folder id (GET /agent-studio/agents/folders?locationId=), then move the agent with POST /agent-studio/agents/folders/{folderId}/move-agents.'), data);
       }
-      return report.ok ? ok(data) : withFailureData(fail(report.code, 'Agent Studio creation did not complete and verify.',
+      return report.ok ? ok(data) : withFailureData(fail(report.code, `Agent Studio creation did not complete and verify${report.serverMessage ? `: ${report.serverMessage}` : ''}.`,
         'This unproven SSE path may have partially created a canary. Inspect data.created and clean it up before retrying.'), data);
     }, args),
   },
@@ -9781,7 +9781,8 @@ export const TOOLS = [
               'Inspect the list with get_account_workflow_overview (needsReview.errorEmailSettings), or repair it through the builder, before retrying.'),
           };
         }
-        return { isActive: r.json?.isActive === true, users: strings };
+        // Never set (a bare null) is ON: HighLevel mails the admins until somebody switches it off (seen live 2026-12-24; bl-1620).
+        return { isActive: r.json === null || r.json === undefined ? true : r.json.isActive === true, users: strings, ...(r.json === null || r.json === undefined ? { neverSet: true } : {}) };
       };
       const before = await read();
       if (before.failure) return before.failure;
@@ -9799,8 +9800,9 @@ export const TOOLS = [
       const users = [...before.users.filter((id) => !remove.has(id)), ...add.filter((id) => !before.users.includes(id))];
       const after = { isActive: typeof args.isActive === 'boolean' ? args.isActive : before.isActive, users };
       const usersChanged = JSON.stringify(users) !== JSON.stringify(before.users);
-      const activeChanged = after.isActive !== before.isActive;
-      if (!usersChanged && !activeChanged) return ok({ changed: false, before, after: before, verified: true, note: 'The settings already say this. Nothing was written.' });
+      // Never set: the first write of the list makes the record, and nobody knows its switch then. So the switch is written with it, and it stays on unless the caller says off.
+      const activeChanged = before.neverSet ? usersChanged || typeof args.isActive === 'boolean' : after.isActive !== before.isActive;
+      if (!usersChanged && !activeChanged) return ok({ changed: false, before, after: before, verified: true, note: before.neverSet ? 'Nobody has set this yet, and HighLevel mails the admins in that state, so the mails are on. Nothing was written.' : 'The settings already say this. Nothing was written.' });
       if (args.confirm !== true) {
         return withFailureData(
           fail(CODES.CONFIRM_REQUIRED, 'Error-alert settings preview is ready; no write was sent.', 'Repeat the request with confirm:true to write it. This is LOCATION-WIDE.'),
