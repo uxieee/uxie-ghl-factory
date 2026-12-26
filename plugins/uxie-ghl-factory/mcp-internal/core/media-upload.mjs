@@ -22,13 +22,18 @@ export const FILE_KINDS = {
 /** A name that sounds like keys or passwords, of a file or of a folder: also in one word (passwords2026, prodSecrets), and the exports of the programs that keep passwords. */
 const SECRET_NAME = /secrets?(?![a-z])|credentials?(?![a-z])|passw(or)?ds?|passphrase|(^|[^a-z])(env|pwd|tokens?|id_(rsa|ed25519|ecdsa|dsa))([^a-z]|$)|(api|private|access|service|ssh|signing|license|encryption)[._\s-]?keys?(?![a-z])|recovery[._\s-]?(codes?|keys?|phrase)|backup[._\s-]?codes?|seed[._\s-]?phrase|bitwarden|lastpass|dashlane|keepass|1p(ass|ux)|netrc|htpasswd/i;
 /** A line that gives a secret away: a word for it, then a value. A sentence about passwords has no value behind the word. */
+const secretName = (n) => SECRET_NAME.test(n) || SECRET_NAME.test(parted(n));
 const SECRET_WORD = '(?:[a-z0-9]+[_.-])*(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_ -]?key|(?:private|access|auth|service|signing|encryption|client|license)[_ -]?(?:key|secret))s?(?:[_.-][a-z0-9]+)*';
 const SECRET_LINE = new RegExp(`(?:^|[\\s,;{(\\["'|])${SECRET_WORD}["']?\\s*(?:[:=]|=>|\\|)\\s*["']?(?!\\{\\{|<|\\*{3}|\\.{3})[^\\s"',;|]{4,}`, 'im'), NETRC = /^\s*machine\s+\S+[\s\S]{0,200}?\bpassword\s+\S+/im, GOOGLE_KEY = /(?<![\w-])AIza[\w-]{30,}/;
 /** A table with a column of secrets, and at least one row. */
-const secretColumn = (t) => { const [head = '', ...more] = t.split(/\r?\n/).filter((l) => l.trim()); return more.length > 0 && /[,;\t|]/.test(head) && head.split(/[,;\t|]/).some((c) => new RegExp(`^${SECRET_WORD}$`, 'i').test(c.trim().replace(/^["']|["']$/g, ''))); };
+const COLUMN = new RegExp(`^${SECRET_WORD}$`, 'i'), parted = (v) => v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/([A-Z])([A-Z][a-z])/g, '$1_$2');
+/** The head of a table can stand under a title, so every line with a row after it is looked at. */
+const secretColumn = (t) => t.split(/\r?\n/).filter((l) => l.trim()).slice(0, -1).some((l) => /[,;\t|]/.test(l) && l.length < 5000 && l.split(/[,;\t|]/).some((c) => COLUMN.test(c.trim().replace(/^["']|["']$/g, ''))));
+/** The text as a person reads it: without the marks of Markdown, and with camelCase in its words. A secret in bold is a secret. */
+const readable = (t) => { const bare = t.replace(/\*{1,3}(?=\S)|(?<=\S)\*{1,3}|`+|(?<![A-Za-z0-9])_{1,3}(?=\S)|(?<=\S)_{1,3}(?![A-Za-z0-9])|~~/g, ''); return [t, bare, parted(bare)]; };
 /** Codes to get back into an account: four or more lines that are each one code, or a row of 12 to 24 small words and nothing else (a seed phrase). */
 const backCodes = (t) => { const l = t.split(/\r?\n/).map((x) => x.trim().replace(/^\d{1,2}[.)]\s*/, '')).filter(Boolean); return l.filter((x) => /^(?=.*\d)[a-z0-9]{4,8}([ -][a-z0-9]{4,8}){1,7}$/i.test(x) || /^\d{6,10}$/.test(x) || /^(?=.*\d)(?=.*[a-z])[a-z0-9]{8,16}$/i.test(x)).length >= 4 || l.some((x) => { const w = x.split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((y) => /^[a-z]{3,8}$/.test(y)); }); };
-const secretText = (t) => Boolean(findCodeSecret(t)) || GOOGLE_KEY.test(t) || SECRET_LINE.test(t) || NETRC.test(t) || secretColumn(t) || backCodes(t);
+const secretText = (t) => Boolean(findCodeSecret(t)) || GOOGLE_KEY.test(t) || readable(t).some((x) => SECRET_LINE.test(x) || secretColumn(x)) || NETRC.test(t) || backCodes(t);
 const KEY_FOLDER = /^\.(ssh|aws|gnupg|ghl|config|kube|docker|npm|azure|gcloud|password-store|mozilla|conductor)$|^Keychains$/i, TEXT_END = /\.(txt|csv|md)$/i;
 const bad = (why, next = 'Nothing was sent.') => ({ failure: fail(CODES.VALIDATION_FAILED, why, next) });
 
@@ -44,7 +49,7 @@ export function fileOf({ filePath, text, name }) {
       // The real place counts: a harmless name can be a link to a secret.
       const parts = [filePath, real].flatMap((p) => p.split(sep)), hidden = (p) => p.length > 1 && p.startsWith('.') && p !== '..';
       if ([basename(filePath), basename(real)].some(hidden) || parts.some((p) => KEY_FOLDER.test(p)) || (TEXT_END.test(real) && parts.some(hidden))) return bad('the file is hidden, or it stands in a folder for settings and keys, or it is a text in a hidden folder', 'Copy the file to a plain folder when it may be public.');
-      if (parts.some((n) => SECRET_NAME.test(n))) return bad('the name of the file, or of a folder that it stands in, sounds like a secret (keys, passwords, tokens)', 'Copy it to a plain name in a plain folder when it may be public.');
+      if (parts.some(secretName)) return bad('the name of the file, or of a folder that it stands in, sounds like a secret (keys, passwords, tokens)', 'Copy it to a plain name in a plain folder when it may be public.');
       if (extname(filePath).toLowerCase() !== extname(real).toLowerCase()) return bad('filePath is a link to a file of another kind');
       if (s.size > MOST_BYTES) return bad(`the file has ${(s.size / 1e6).toFixed(1)} MB; this tool takes at most ${MOST_BYTES / 1e6} MB`, 'Load a larger file up in HighLevel: Media Storage, Upload.');
       bytes = readFileSync(real); called ??= basename(filePath); from = filePath;
@@ -60,7 +65,7 @@ export function fileOf({ filePath, text, name }) {
     if (said.includes('\0')) return bad(`the file is no plain text, and its name says ${end}`);
     if (secretText(said)) return bad('the text holds something that looks like a key, a password or a token, and a file of the media library is open for everybody who has its address', 'Take it out, and send the file again.');
   } else if (text !== undefined || !kind[1].test(bytes.subarray(0, 16).toString('hex'))) return bad(text !== undefined ? 'text makes only txt, csv and md files' : `the file does not begin like a ${end} file`);
-  if (SECRET_NAME.test(called)) return bad('name sounds like a secret (keys, passwords, tokens)', 'Give the file a plain name when it may be public.');
+  if (secretName(called)) return bad('name sounds like a secret (keys, passwords, tokens)', 'Give the file a plain name when it may be public.');
   return { bytes, name: called, contentType: kind[0], from, unread: kind[1] !== true };
 }
 
