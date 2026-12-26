@@ -37,6 +37,10 @@ function checkIds(args, ...names) {
 }
 
 const APP_ROW = ['appId', 'name', 'tagline', 'companyName', 'logoUrl', 'isInstalled', 'averageRating', 'totalReviews', 'isPaidApp', 'isFreemium', 'hasFreeTrial', 'hasUsageBasedPrice', 'totalInstallations', 'private', 'isLCCertified', 'isWhiteLabelFriendly', 'userTypes', 'subcategory'];
+const INSTALLED_ROW = [...APP_ROW, 'installedAt', 'isUpdateAvailable'];
+// The store list that the app asks when a filter is on (GET /oauth/public/integration). The plain list answers 422 to a price filter.
+const PRICES = ['free', 'freemium', 'oneTime', 'monthly', 'yearly', 'usageBased'];
+const COLLECTIONS = ['topInstalledApps', 'newAndNoteworthyApps', 'topFreeApps', 'topPaidApps', 'conversationProviderApps', 'workflowAutomationApps', 'webWidgetApps'];
 const APP_DETAIL = [...APP_ROW, 'description', 'version', 'allowedScopes', 'hasExternalAuth', 'hasSubAccountProfile', 'totalLocationInstallations', 'totalCompanyInstallations', 'previewImageUrls', 'supportConfig', 'reviewSummary', 'securityReview', 'paymentPlans', 'businessNiche'];
 const rows = (json) => (Array.isArray(json?.integrations) ? json.integrations : null);
 
@@ -72,12 +76,13 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
   return [
     {
       name: 'search_marketplace_apps',
-      description: describe('search_marketplace_apps', 'Search the app store as the sub-account\'s Marketplace screen does (GET /oauth/integration on backend: limit, skip, optional query; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account\'s agency is refused. filters:true adds the category list and the business-type list (two more GETs). Rows carry name, tagline, vendor, rating, installs and price flags, not the full app: use get_marketplace_app for one. A read; nothing is installed — risk: read.'),
-      inputSchema: schema({ locationId: z.string(), companyId: companyIdSchema, query: z.string().max(200).optional(), limit: z.number().int().min(1).max(50).default(10), skip: z.number().int().min(0).default(0), filters: z.boolean().default(false) }),
+      description: describe('search_marketplace_apps', 'Search the app store as the sub-account\'s Marketplace screen does (GET /oauth/integration on backend: limit, skip, optional query; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account\'s agency is refused. filters:true adds the category list and the business-type list (two more GETs): their values are what category and businessTypes take. price, category, businessTypes and collection narrow the list as the filters of the store do (GET /oauth/public/integration instead). Rows carry name, tagline, vendor, rating, installs and price flags, not the full app: use get_marketplace_app for one. A read; nothing is installed — risk: read.'),
+      inputSchema: schema({ locationId: z.string(), companyId: companyIdSchema, query: z.string().max(200).optional(), limit: z.number().int().min(1).max(50).default(10), skip: z.number().int().min(0).default(0), filters: z.boolean().default(false), price: z.array(z.enum(PRICES)).min(1).max(6).optional(), category: z.string().min(1).max(100).optional(), businessTypes: z.array(z.string().min(1).max(100)).min(1).max(20).optional(), collection: z.enum(COLLECTIONS).optional() }),
       readOnly: true,
       capabilities: [
         { method: 'GET', path: '/locations/{loc}', origin: SERVICES },
         { method: 'GET', path: '/oauth/integration', origin: BACKEND },
+        { method: 'GET', path: '/oauth/public/integration', origin: BACKEND },
         { method: 'GET', path: '/marketplace/public/categories', origin: BACKEND },
         { method: 'GET', path: '/marketplace/app/businesses', origin: BACKEND },
       ],
@@ -86,7 +91,8 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
         const gw = be(args, h);
         const c = await companyOf(args, h); if (c.error) return c.error;
         const q = args.query ? `&query=${encodeURIComponent(args.query)}` : '';
-        const r = await get(gw, `/oauth/integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${q}`);
+        const narrow = [...(args.price ?? []).map((p) => `priceFilter[]=${p}`), ...(args.category ? [`subcategory=${encodeURIComponent(args.category)}`] : []), ...(args.businessTypes ?? []).map((b) => `businesses[]=${encodeURIComponent(b)}`), ...(args.collection ? [`collectionType=${args.collection}`] : [])];
+        const r = await get(gw, `/oauth/${narrow.length ? 'public/' : ''}integration?limit=${args.limit ?? 10}&skip=${args.skip ?? 0}&companyId=${c.id}&locationId=${args.locationId}&permissionType=approved&userTypes=Location${narrow.length ? `&distributionTypeFilter=All&removeWhiteLabelBreachingApps=false&${narrow.join('&')}` : ''}${q}`);
         if (!r.ok) return fromHttp(r.status, r.json);
         const list = rows(r.json);
         if (!list) return fail(CODES.ENGINE_ABORT, 'the app search answered with no integrations array.', 'Nothing was concluded; retry.');
@@ -157,7 +163,7 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
     },
     {
       name: 'list_installed_apps',
-      description: describe('list_installed_apps', 'List the app-store apps INSTALLED in a sub-account, as its Installed Apps tab asks (GET /oauth/v2/integration with onlyInstalled=true on backend; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account\'s agency is refused. Not list_marketplace_apps, which reads workflow triggers and actions. A read — risk: read.'),
+      description: describe('list_installed_apps', 'List the app-store apps INSTALLED in a sub-account, as its Installed Apps tab asks (GET /oauth/v2/integration with onlyInstalled=true on backend; the agency id is read once from GET /locations/{id} unless companyId is passed). On a bound registration a companyId that is not this sub-account\'s agency is refused. Each row says when the app was installed (installedAt) and whether a newer version waits (isUpdateAvailable), where HighLevel says so. Not list_marketplace_apps, which reads workflow triggers and actions. A read — risk: read.'),
       inputSchema: schema({ locationId: z.string(), companyId: companyIdSchema, query: z.string().max(200).default(''), limit: z.number().int().min(1).max(100).default(50), skip: z.number().int().min(0).default(0) }),
       readOnly: true,
       capabilities: [
@@ -172,7 +178,7 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
         if (!r.ok) return fromHttp(r.status, r.json);
         const list = rows(r.json);
         if (!list) return fail(CODES.ENGINE_ABORT, 'the installed-apps read answered with no integrations array.', 'Nothing was concluded; retry.');
-        return ok(scrub({ count: r.json.count ?? list.length, skip: args.skip ?? 0, apps: list.map((a) => pick(a, APP_ROW)) }));
+        return ok(scrub({ count: r.json.count ?? list.length, skip: args.skip ?? 0, apps: list.map((a) => pick(a, INSTALLED_ROW)) }));
       }, args),
     },
     {

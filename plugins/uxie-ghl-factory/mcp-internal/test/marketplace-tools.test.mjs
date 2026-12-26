@@ -344,3 +344,16 @@ test('get_agency_marketplace: no agency id means no marketplace call', async () 
   assert.equal(res.ok, false);
   assert.equal(marketCalls(calls).length, 0);
 });
+
+test('search_marketplace_apps: a filter asks the list of the store that takes filters, with each word of the app', async () => {
+  const { h, calls } = fakeGw((m, p) => (p.startsWith('/oauth/public/integration?') ? okJson({ integrations: [{ appId: 'A1', isPaidApp: true }], count: 1 }) : null));
+  const res = await byName('search_marketplace_apps').handler({ locationId: 'LOC', companyId: 'CMP1', price: ['monthly', 'yearly'], category: 'Sales & CRM', businessTypes: ['gym'], collection: 'topPaidApps', query: 'a b' }, h);
+  assert.equal(res.ok, true, JSON.stringify(res)); assert.equal(res.data.count, 1); assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, '/oauth/public/integration?limit=10&skip=0&companyId=CMP1&locationId=LOC&permissionType=approved&userTypes=Location&distributionTypeFilter=All&removeWhiteLabelBreachingApps=false&priceFilter[]=monthly&priceFilter[]=yearly&subcategory=Sales%20%26%20CRM&businesses[]=gym&collectionType=topPaidApps&query=a%20b');
+});
+
+test('list_installed_apps says when an app was installed and whether a newer version waits', async () => {
+  const { h } = fakeGw((m, p) => (p.startsWith('/oauth/v2/integration?') ? okJson({ integrations: [{ appId: 'A1', name: 'One', installedAt: '2026-01-02T03:04:05.000Z', isUpdateAvailable: true, activeToken: 'LEAK' }, { appId: 'A2' }], count: 2 }) : null));
+  const res = await byName('list_installed_apps').handler({ locationId: 'LOC', companyId: 'CMP1' }, h);
+  assert.deepEqual(res.data.apps, [{ appId: 'A1', name: 'One', installedAt: '2026-01-02T03:04:05.000Z', isUpdateAvailable: true }, { appId: 'A2' }]);
+});
