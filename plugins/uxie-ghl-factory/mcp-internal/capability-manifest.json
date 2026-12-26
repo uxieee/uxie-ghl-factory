@@ -3708,6 +3708,84 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/data-bridge/import-csv/upload",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "PATCH",
+    "path": "/data-bridge/import-csv/{importId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/data-bridge/import-csv/{importId}/start",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "DELETE",
+    "path": "/data-bridge/import-csv/{importId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/invoices/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
+    "path": "/blogs/site/import-csv",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/blogs/site/import/{importId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/blogs/posts/trigger/import",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_media_file",
+    "method": "POST",
+    "path": "/medias/files/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_media_file",
+    "method": "POST",
+    "path": "/medias/files/verify",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_media_file",
+    "method": "POST",
+    "path": "/medias/create-signed-url-for-replace",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_media_file",
+    "method": "POST",
+    "path": "/medias/confirm-file-replace",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_media_file",
+    "method": "GET",
+    "path": "/medias/file/get-hierarchy",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",
@@ -4239,6 +4317,60 @@
     "tool": "get_payment_mode",
     "method": "GET",
     "path": "/payment-links/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.DocumentTypeService/ListDocumentTypes",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/ListLayouts",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/GetLayout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/ListLayoutVersions",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/GetLayoutVersion",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/CreateLayout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/UpdateLayout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/PublishLayout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.LayoutService/DeleteLayout",
     "origin": "https://backend.leadconnectorhq.com"
   },
   {

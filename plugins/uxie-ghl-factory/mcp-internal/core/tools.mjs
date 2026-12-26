@@ -68,6 +68,7 @@ import { makeBrandKitTools } from './brand-kit-tools.mjs';
 import { makeEmailTemplateTools } from './email-template-tools.mjs';
 import { makeStoreTools } from './store-tools.mjs';
 import { makeImportTools } from './import-tools.mjs';
+import { makeMediaUploadTools } from './media-upload.mjs';
 import { makeBlogTools } from './blog-tools.mjs';
 import { makePlatformTools } from './platform-tools.mjs';
 import { makeMarketplaceTools } from './marketplace-tools.mjs';
@@ -16372,6 +16373,7 @@ export const TOOLS = [
   ...makeEmailTemplateTools({ describe, schema, guard }),
   ...makeStoreTools({ describe, schema, guard }),
   ...makeImportTools({ describe, schema, guard }),
+  ...makeMediaUploadTools({ describe, schema, guard }),
   ...makeBlogTools({ describe, schema, guard }),
   ...makePlatformTools({ describe, schema, guard }),
   ...makeMarketplaceTools({ describe, schema, guard }),
