@@ -21,6 +21,9 @@ commit bodies carry the detail.
 - `create_convai_agent`, `create_voiceai_agent` and the agents of Agent Studio: a create that is refused says why. (bl-1621)
 - `build_workflow`: no warning about filter words that overlap in one start or in different fields. (bl-1642)
 
+### Changed
+- The skills know what HighLevel does with a forwarded email, a cancelled planned email, an answer that is written down by hand, and the order of the booking page: half a `widgetConfig` breaks the public page. All seen live on 27 December.
+
 ## [1.57.0] — 2026-12-27
 
 **Files go in: into the media library, into a file field, to a dish, a blog comment and the brand kit. Bills, blog posts, partners and reviews come in from a file, and the page that a bill is printed on can be changed.**

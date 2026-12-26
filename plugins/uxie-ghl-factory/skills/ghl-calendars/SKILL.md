@@ -187,6 +187,9 @@ assistant's troubleshoot state sticks across turns: start a new chat per questio
 
 The booking-pages list and the View booking page tab are a rendered view. The calendar object and the public widget payload carry no page-view key, so there is no API setting to read back or set. Open it in the app at `app.gohighlevel.com/v2/location/{locationId}/settings/calendars` (the settings tab, then the booking pages list). Do not send a write for the view itself.
 
+## The days or the form first
+`widgetConfig.pageOrder` says what stands first on the public booking page: `[{position: 0, kind: "calendar"}, {position: 1, kind: "form"}]`, or the other way round. 🔴 **Always send `widgetConfig` whole:** `pageOrder`, `primarySettings` (`primaryColor`, `backgroundColor`, `buttonText`, `showCalendarTitle`, `showCalendarDescription`, `showCalendarDetails`) and `default`. With `pageOrder` alone HighLevel says ok, a read shows the order, and the public page breaks for every guest (seen live, twelve tries). Read the calendar first, change one part, send all, and open the page.
+
 ## Raw-route rows for calendar fields (proven by set and restore)
 
 Each row names a catalogued route, the body shape the proof sent, and what to read back. Every set is followed by a restore to the prior value and a separate read-back. Ids are left out.

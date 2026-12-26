@@ -89,10 +89,15 @@ All read with `read_conversation_settings`; a section that fails is `null` and n
 
 ## Not available or not proven
 
-- Refused the request shape we sent: e-mail forward, the channel filter inside a thread, linking a record to a message,
+- Refused the request shape we sent: the channel filter inside a thread, linking a record to a message,
   grammar check, the usage-limit save.
 - Not run: phone calls, recordings and voicemail, WhatsApp, social and review replies, live chat, custom channels,
   payment links, AI reply suggestions and feedback, marking a thread read or unread.
 - Message export was run on the public route only.
 
 Do the rest in the GoHighLevel app, and say that it was not done from here.
+
+## Three things about emails in the inbox (seen live, December 2026)
+- **A forward** goes over `POST /conversations/messages` with the login of the app. `contactId` is the person who **gets** it, and the block `forward` names the first one (`sourceContactId`, `sourceConversationId`, `messageId`, `emailMessageId`, `toEmail`, `recipientContactId`). With the first person as `contactId` HighLevel answers 400. It sends a real email: ask before you send it.
+- **A planned email that was cancelled still says `scheduled`** when you read it (look at `deleted: true` in the row). Do not tell the user that the cancel failed. A second cancel answers `No email found with id`: then the plan is gone.
+- **An answer that you write down by hand** (`add-an-inbound-message`) counts as an answer for a workflow only when `emailMessageId` names the email that it answers. Without it, "wait for a reply" and "stop on response" do not react.
