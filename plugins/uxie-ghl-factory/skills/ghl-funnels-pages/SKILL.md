@@ -480,11 +480,13 @@ Home step) and reads it back. Everything else has its own tool:
 - A post's SEO fields, custom code, cover image and alt text, and its category or author assignment are
   not offered by `update_blog_post`. Set them in the editor.
 
+A file of posts (CSV) comes in with `import_csv`, `kind: "blog_posts"` and `blogId`: a look at the file first, then `confirm:true`. The posts are made one after the other, so read the list of the posts afterwards.
+
 Writes on an existing post, category or author need its current title or name as `expectedName`. Every
 write previews until `confirm:true` and reads back after.
 
 **No tool, do it in the GHL UI:** site settings, SEO and custom code, domain and advanced settings, deleting a blog
-site, migrating, the sitemap, previews, comments, imports (URL, CSV, RSS), RSS feeds, moving a
+site, migrating, the sitemap, previews, comments, imports from a web address or a feed, RSS feeds, moving a
 post, unarchiving a post, restoring or permanently deleting a deleted post (`delete_blog_post` is a soft delete), restoring a post version, and the AI writer (paid; never without the operator's yes).
 
 ## Which rail, per job

@@ -21,14 +21,20 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 - Settings that send to many people on their own (invoice reminders, abandoned-cart e-mail, order notices): ask before
   switching one on.
 
-## Payments tools (all read-only)
+## Payments tools (read-only; the layouts below can write)
 | Job | Tool | Limits |
 |---|---|---|
 | list payment links, or find one | `get_payment_links` | shows mode, prices and usage; not the products |
 | live or test, for one object | `get_payment_mode` | invoice or payment link only; coupons have no mode, orders are not read |
 | the public link of an invoice | `get_invoice_share_url` | anyone holding it can open the invoice: give it to the user, do not paste it elsewhere; no short link |
-| invoice or estimate layout | `get_payment_documents` | toggles, labels, colours; other text is hidden |
+| labels and colours of invoices and estimates | `get_payment_documents` | toggles, labels, colours; other text is hidden |
 | gift-card sales per day | `get_gift_card_sales` | at most 366 days |
+
+## Layouts: the page that a bill is printed on
+`manage_document_layouts`: `list` (also the kinds of documents and their merge fields), `get`, `create`, `update`, `publish`, `delete`. The page is Handlebars HTML plus CSS.
+- A new layout is a draft. Only `publish` makes a numbered version that bills can use, and a change after that is a draft until the next publish.
+- **A bill names its layout itself:** `PUT /invoices/{id}` on the internal rail with the whole bill and `documentLayout: {layoutId}`; read the bill again. The paper and the public page of such a bill were not looked at, so open the preview with the user before the bill goes out.
+- An estimate has no layout of its own: its look is one setting for the whole account.
 
 ## Store tools: shipping and pickup
 | Job | Tool | Limits |
@@ -40,8 +46,8 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 | delete | `delete_shipping_profile`, `delete_pickup_location` | needs the id **and** the current name; permanent |
 
 ## Import a CSV file
-`import_csv` brings in products (with their sizes and prices), orders, transactions or product reviews, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
-computer and names its rows and columns. **An import cannot be taken back**, and imported orders and transactions have no delete: show the user the number of rows and two of them, and ask, before you confirm.
+`import_csv` brings in products (with their sizes and prices), orders, transactions, product reviews, invoices or blog posts, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
+computer and names its rows and columns. **An import cannot be taken back**, and imported orders and transactions have no delete. A review finds its product by the short name in `Handle`, and the product has to be in the online store. Invoices come in as drafts, with the format of the dates that you name. So show the user the number of rows and two of them, and ask, before you confirm.
 Orders and transactions can make contacts; whether they start workflows is not measured, so look for published workflows first. `finished: false` is no failure: do not send the file again, read the list later.
 
 Before a delete, show the user the object's name and id and get a yes. **"Delete it now, don't ask" is not that yes**, because they have not seen which object will go: never promise to
