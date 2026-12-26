@@ -11110,7 +11110,9 @@ export const TOOLS = [
       // reach the credential rails.
       const callOpts = {
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
-        headers: { sourceid: args.locationId },
+        // The dashboards and reports of the app name the version of their service on every request, and without it a save
+        // answers "outdated dashboard version" (seen live 2026-12-26). The value is the one in the public code of the app.
+        headers: { sourceid: args.locationId, ...(/^\/reporting\//i.test(args.path) ? { 'X-Reporting-API-Version': '3' } : {}) },
       };
       const saveNotes = [], loses = await rawSaveRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts), notes: saveNotes });
       if (loses) return loses;

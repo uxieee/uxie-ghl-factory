@@ -268,3 +268,9 @@ test('raw_request default host stays on the workflow backend and Bearer rail', a
   assert.equal(seen.callOpts?.base, undefined, 'default must not pass a base override');
   assert.equal(seen.callOpts?.headers?.sourceid, 'LOC', 'sourceid must carry the locationId');
 });
+
+test('raw_request names the version of the reports service on its own routes, and on no other route', async () => {
+  const seen = []; const deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: 'LOC', uid: 'U', call: async (_m, _p, _b, opts) => { seen.push(opts.headers); return { status: 200, ok: true, json: {} }; } }) };
+  for (const path of ['/reporting/dashboards?locationId=LOC', '/contacts/abc?next=/reporting/']) await rawRequestTool().handler({ locationId: 'LOC', method: 'GET', path, host: 'ai' }, deps);
+  assert.deepEqual(seen, [{ sourceid: 'LOC', 'X-Reporting-API-Version': '3' }, { sourceid: 'LOC' }]);
+});
