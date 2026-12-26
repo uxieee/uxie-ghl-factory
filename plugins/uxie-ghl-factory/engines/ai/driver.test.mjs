@@ -321,7 +321,7 @@ test('a create that throws says why, so nobody sends the same one again (bl-1621
   assert.deepEqual([r.ok, r.code, r.serverMessage], [false, 'REFUSED', 'autoPilotMaxMessages is over the limit']);
 });
 test('a refused build of Agent Studio says the words of HighLevel, not that the stream failed (bl-1621)', async () => {
-  const plan = { create: { method: 'POST', path: '/agent-studio/build', body: { locationId: 'L' } }, actions: [], kind: 'studio' };
+  const plan = { create: { method: 'POST', path: '/agent-studio/super-agents/build', body: { locationId: 'L' } }, actions: [] };
   const error = Object.assign(new Error('SSE endpoint returned an unsuccessful HTTP response'), { code: 'SSE_HTTP', gatewayResponse: { status: 422, json: { message: 'instructions must be longer than 10 characters' } } });
   const gw = { stream: async () => { throw error; }, call: async () => { throw error; } }, r = await executeAgentPlan({ gw, plan }); assert.match(String(r.serverMessage), /longer than 10 characters/);
 });
