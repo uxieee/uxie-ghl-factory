@@ -291,6 +291,8 @@ export const WRITE_RULES = {
         : rowsIn('customValues')(await ctx.get(`/locations/${ctx.args.locationId}/customValues`, ctx.options))) }),
     ...platform('customValues', 'customValue', 'custom value').slice(1, 2),
     changed({ on: 'DELETE /locations/{loc}/customValues/{id}', again: ['/locations/{loc}/customValues', '/locations/{loc}/customValues/search'] })] },
+  manage_document_layouts: { next: (a) => ({ tool: 'manage_document_layouts', args: { ...loc(a), action: 'list' } }), inTool: true,
+    reads: ['DocumentTypeService/ListDocumentTypes', 'LayoutService/ListLayouts', 'LayoutService/GetLayout', 'LayoutService/ListLayoutVersions', 'LayoutService/GetLayoutVersion'].map((x) => `POST /layout-management/layout_management.v1.${x}`) },
   manage_tag: { next: raw((a) => `/locations/${e(a.locationId)}/tags`), writes: platform('tags', 'tag', 'tag') },
   manage_snippets: { next: (a) => ({ tool: 'manage_snippets', args: { ...loc(a), action: 'list' } }),
     writes: [created({ on: 'POST /snippets/{loc}', kind: 'snippet', again: '/snippets/{loc}', rows: rowsIn('snippets'), inPlace: samePlace }),

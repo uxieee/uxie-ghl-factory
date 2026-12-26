@@ -72,6 +72,7 @@ import { makeBlogTools } from './blog-tools.mjs';
 import { makePlatformTools } from './platform-tools.mjs';
 import { makeMarketplaceTools } from './marketplace-tools.mjs';
 import { makePaymentsTools } from './payments-tools.mjs';
+import { makeLayoutTools } from './layout-tools.mjs';
 import { makeConversationTools } from './conversations-tools.mjs';
 import { normalizeStyles } from './style-values.mjs';
 import { fontRegistry, typographyValue, typographyFamily, setRootVars, typographyRule, TYPOGRAPHY_SLOTS, typographySlot, isCustomFont, upsertCustomFont, resolveCustomFont, setPageColors, fontsNamedIn, isWebFont } from './page-fonts.mjs';
@@ -16373,6 +16374,7 @@ export const TOOLS = [
   ...makePlatformTools({ describe, schema, guard }),
   ...makeMarketplaceTools({ describe, schema, guard }),
   ...makePaymentsTools({ describe, schema, guard }),
+  ...makeLayoutTools({ describe, schema, guard }),
   ...makeConversationTools({ describe, schema, guard }),
 ].map((tool) => {
   const rule = WRITE_RULES[tool.name];
