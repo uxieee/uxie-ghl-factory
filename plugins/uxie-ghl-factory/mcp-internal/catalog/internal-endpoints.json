@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-25",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 1989,
+  "count": 2026,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -331,7 +331,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "import_csv"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -399,6 +401,117 @@
       "publicEquivalent": [
         "affiliate-manager-v3__get-affiliate",
         "affiliate-manager__get-affiliate"
+      ]
+    },
+    {
+      "id": "typed--import_csv--affiliates-import",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliates/import",
+      "path": "/affiliate-manager/{locationId}/affiliates/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--import-step-1",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliates/import/step-1",
+      "path": "/affiliate-manager/{locationId}/affiliates/import/step-1",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--affiliates-upload",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliates/upload",
+      "path": "/affiliate-manager/{locationId}/affiliates/upload",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
       ]
     },
     {
@@ -2062,6 +2175,39 @@
       }
     },
     {
+      "id": "typed--upload_file_to_place--comments-attachments",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/blogs/comments/attachments",
+      "path": "/blogs/comments/attachments",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
       "id": "funnels--blogs-posts",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/blogs/posts",
@@ -2173,6 +2319,39 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--import_csv--trigger-import",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/blogs/posts/trigger/import",
+      "path": "/blogs/posts/trigger/import",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "funnels--blogs-site",
@@ -2294,6 +2473,76 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--import_csv--site-import-csv",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/blogs/site/import-csv",
+      "path": "/blogs/site/import-csv",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--site-import",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/blogs/site/import/{id}",
+      "path": "/blogs/site/import/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "typed--list_account_entities--businesses",
@@ -5263,7 +5512,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -5302,7 +5553,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -7783,6 +8036,183 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--import_csv--data-bridge-import-csv-2",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/data-bridge/import-csv/{importId}",
+      "path": "/data-bridge/import-csv/{importId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "importId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--data-bridge-import-csv",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/data-bridge/import-csv/{importId}",
+      "path": "/data-bridge/import-csv/{importId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "importId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--import-csv-start",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/data-bridge/import-csv/{importId}/start",
+      "path": "/data-bridge/import-csv/{importId}/start",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "importId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--import-csv-upload",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/data-bridge/import-csv/upload",
+      "path": "/data-bridge/import-csv/upload",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--attach_file_to_field--documents-upload",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/documents/upload",
+      "path": "/documents/upload",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "attach_file_to_field",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (attach_file_to_field)"
+      ]
     },
     {
       "id": "domain-connect--get-a-cname-record",
@@ -16569,7 +16999,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "import_csv"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -17151,6 +17583,303 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.DocumentTypeService-ListDocumentTypes",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.DocumentTypeService/ListDocumentTypes",
+      "path": "/layout-management/layout_management.v1.DocumentTypeService/ListDocumentTypes",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-CreateLayout",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/CreateLayout",
+      "path": "/layout-management/layout_management.v1.LayoutService/CreateLayout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-DeleteLayout",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/DeleteLayout",
+      "path": "/layout-management/layout_management.v1.LayoutService/DeleteLayout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayout",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/GetLayout",
+      "path": "/layout-management/layout_management.v1.LayoutService/GetLayout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayoutVersion",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/GetLayoutVersion",
+      "path": "/layout-management/layout_management.v1.LayoutService/GetLayoutVersion",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayouts",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/ListLayouts",
+      "path": "/layout-management/layout_management.v1.LayoutService/ListLayouts",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayoutVersions",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/ListLayoutVersions",
+      "path": "/layout-management/layout_management.v1.LayoutService/ListLayoutVersions",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-PublishLayout",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/PublishLayout",
+      "path": "/layout-management/layout_management.v1.LayoutService/PublishLayout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
+    },
+    {
+      "id": "typed--manage_document_layouts--layout_management.v1.LayoutService-UpdateLayout",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/layout-management/layout_management.v1.LayoutService/UpdateLayout",
+      "path": "/layout-management/layout_management.v1.LayoutService/UpdateLayout",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "manage_document_layouts"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "manage_document_layouts",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (manage_document_layouts)"
+      ]
     },
     {
       "id": "funnels--custom-field-billing-address",
@@ -18176,6 +18905,7 @@
       "note": "The read-back for filing (parentId) and for description — both stored and returned. dataType is IMMUTABLE after creation: a PUT changing it answers success and the read-back keeps the old type; retype = delete, then create (the old KEY blocks the name until deleted).",
       "reach": "proven",
       "coveredBy": [
+        "attach_file_to_field",
         "edit_workflow",
         "manage_custom_field"
       ],
@@ -18339,6 +19069,47 @@
         "body": "none-observed",
         "returns": "none-observed"
       }
+    },
+    {
+      "id": "typed--attach_file_to_field--customFields-upload",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/locations/{locationId}/customFields/upload",
+      "path": "/locations/{locationId}/customFields/upload",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "attach_file_to_field",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (attach_file_to_field)"
+      ],
+      "publicEquivalent": [
+        "locations-v3__upload-file-customFields",
+        "locations__upload-file-customFields"
+      ]
     },
     {
       "id": "backend--custom-values",
@@ -20024,6 +20795,72 @@
       }
     },
     {
+      "id": "typed--upload_media_file--medias-confirm-file-replace",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/medias/confirm-file-replace",
+      "path": "/medias/confirm-file-replace",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_media_file"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_media_file",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_media_file)"
+      ]
+    },
+    {
+      "id": "typed--upload_media_file--medias-create-signed-url-for-replace",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/medias/create-signed-url-for-replace",
+      "path": "/medias/create-signed-url-for-replace",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_media_file"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_media_file",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_media_file)"
+      ]
+    },
+    {
       "id": "ai-agents--medias-delete-files",
       "method": "PUT",
       "url": "https://backend.leadconnectorhq.com/medias/delete-files",
@@ -20053,6 +20890,39 @@
       "publicEquivalent": [
         "medias-v3__bulk-delete-media-objects",
         "medias__bulk-delete-media-objects"
+      ]
+    },
+    {
+      "id": "typed--upload_media_file--file-get-hierarchy",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/medias/file/get-hierarchy",
+      "path": "/medias/file/get-hierarchy",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_media_file"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_media_file",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_media_file)"
       ]
     },
     {
@@ -20165,6 +21035,72 @@
       "publicEquivalent": [
         "medias-v3__fetch-media-content",
         "medias__fetch-media-content"
+      ]
+    },
+    {
+      "id": "typed--upload_media_file--medias-files",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/medias/files/",
+      "path": "/medias/files/",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_media_file"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_media_file",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_media_file)"
+      ]
+    },
+    {
+      "id": "typed--upload_media_file--files-verify",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/medias/files/verify",
+      "path": "/medias/files/verify",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_media_file"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_media_file",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_media_file)"
       ]
     },
     {
@@ -22515,7 +23451,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "search_marketplace_apps"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -22732,6 +23670,50 @@
       ]
     },
     {
+      "id": "typed--attach_file_to_field--objects-records",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/objects/{key}/records/{id}",
+      "path": "/objects/{key}/records/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "attach_file_to_field",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "key"
+        },
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (attach_file_to_field)"
+      ],
+      "publicEquivalent": [
+        "objects-v3__update-object-record",
+        "objects__update-object-record"
+      ]
+    },
+    {
       "id": "custom-objects-service--fetch-custom-object-fields",
       "aka": [
         "/objects/{key}"
@@ -22748,6 +23730,7 @@
         "agency-admin-bearer"
       ],
       "coveredBy": [
+        "attach_file_to_field",
         "build_workflow",
         "check_workflow",
         "edit_workflow",
@@ -22810,6 +23793,7 @@
       "note": "MINED, refused to us — see corpus workflows/20-api/refused-but-mined.md. This is the spelling GHL's own client issues (CustomObjectsService pins its base URL to '…/objects/', so every real call carries the trailing slash) and it is the one our credential class does NOT reach. Its BARE twin, GET /objects/{objectKey}, is proven live from here and carries the same custom-object field schema — use that. Neither row is a phantom: this is a gateway/routing distinction between two real spellings, not one route recorded twice.",
       "reach": "refused",
       "coveredBy": [
+        "attach_file_to_field",
         "build_workflow",
         "check_workflow",
         "edit_workflow",
@@ -22857,7 +23841,9 @@
       "rail": "workflow",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -23114,6 +24100,103 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "typed--attach_file_to_field--opportunities-2",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/opportunities/{opportunityId}",
+      "path": "/opportunities/{opportunityId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "attach_file_to_field",
+        "edit_pipeline"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "attach_file_to_field",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "opportunityId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (edit_pipeline, attach_file_to_field)"
+      ],
+      "publicEquivalent": [
+        "opportunities-v3__get-opportunity",
+        "opportunities__get-opportunity"
+      ],
+      "railDecision": {
+        "product": "opportunities",
+        "job": "read",
+        "decision": "undecided"
+      }
+    },
+    {
+      "id": "typed--attach_file_to_field--opportunities",
+      "aka": [
+        "/opportunities/{id}"
+      ],
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/opportunities/{opportunityId}",
+      "path": "/opportunities/{opportunityId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "note": "A partial (diff) update. lost is accepted without a reason; lostReasonId survives a move to won; a backward stage move is allowed. The public update stores the same keys (source and forecast fields included, though its spec omits them). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+      "reach": "proven",
+      "coveredBy": [
+        "attach_file_to_field",
+        "edit_pipeline"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "attach_file_to_field",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "opportunityId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (edit_pipeline, attach_file_to_field)"
+      ],
+      "publicEquivalent": [
+        "opportunities-v3__update-opportunity"
+      ],
+      "railDecision": {
+        "product": "opportunities",
+        "job": "edit",
+        "decision": "undecided"
       }
     },
     {
@@ -26071,6 +27154,179 @@
       }
     },
     {
+      "id": "typed--import_csv--csv-upload-cancel",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews/manual/csv-upload/cancel",
+      "path": "/reputation/reviews/manual/csv-upload/cancel",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--csv-upload-complete",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews/manual/csv-upload/complete",
+      "path": "/reputation/reviews/manual/csv-upload/complete",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--csv-upload-initiate",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews/manual/csv-upload/initiate",
+      "path": "/reputation/reviews/manual/csv-upload/initiate",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--csv-upload-sessions",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews/manual/csv-upload/sessions/{id}",
+      "path": "/reputation/reviews/manual/csv-upload/sessions/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--sessions-failed-records",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews/manual/csv-upload/sessions/{id}/failed-records",
+      "path": "/reputation/reviews/manual/csv-upload/sessions/{id}/failed-records",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "workflows-reselling-service--get-company-reselling-config",
       "method": "GET",
       "url": "https://backend.leadconnectorhq.com/reselling/configuration/company/{companyId}/starter_plus_workflow_premium_actions_triggers",
@@ -26352,6 +27608,80 @@
         "body": "none-observed",
         "returns": "none-observed"
       }
+    },
+    {
+      "id": "typed--upload_file_to_place--menus-items",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/restaurants/menus/items/{id}",
+      "path": "/restaurants/menus/items/{id}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
+    },
+    {
+      "id": "typed--upload_file_to_place--items-photo",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/menus/items/{id}/photo",
+      "path": "/restaurants/menus/items/{id}/photo",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "upload_file_to_place",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (upload_file_to_place)"
+      ]
     },
     {
       "id": "saas-twilio-service--check-for-lcaccount",
@@ -53700,7 +55030,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "import_csv"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -53788,7 +55120,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "import_csv"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -54845,7 +56179,8 @@
       "coveredBy": [
         "delete_custom_font",
         "list_custom_fonts",
-        "set_custom_font_fallback"
+        "set_custom_font_fallback",
+        "upload_file_to_place"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -54878,7 +56213,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57694,7 +59031,9 @@
       "provenFor": [
         "agency-admin-bearer"
       ],
-      "coveredBy": [],
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -57730,7 +59069,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "attach_file_to_field"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -65233,6 +66574,7 @@
       "note": "The read-back for filing (parentId) and for description — both stored and returned. dataType is IMMUTABLE after creation: a PUT changing it answers success and the read-back keeps the old type; retype = delete, then create (the old KEY blocks the name until deleted).",
       "reach": "proven",
       "coveredBy": [
+        "attach_file_to_field",
         "edit_workflow",
         "manage_custom_field"
       ],
@@ -72383,6 +73725,7 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
+        "attach_file_to_field",
         "edit_pipeline"
       ],
       "rawCallable": true,
@@ -72433,6 +73776,7 @@
         "agency-admin-bearer"
       ],
       "coveredBy": [
+        "attach_file_to_field",
         "edit_pipeline"
       ],
       "rawCallable": true,

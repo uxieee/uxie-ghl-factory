@@ -3924,6 +3924,12 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/blogs/comments/attachments",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",
@@ -4305,6 +4311,12 @@
     "tool": "search_marketplace_apps",
     "method": "GET",
     "path": "/oauth/integration",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "search_marketplace_apps",
+    "method": "GET",
+    "path": "/oauth/public/integration",
     "origin": "https://backend.leadconnectorhq.com"
   },
   {

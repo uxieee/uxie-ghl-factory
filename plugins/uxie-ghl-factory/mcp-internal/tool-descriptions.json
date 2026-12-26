@@ -4535,5 +4535,201 @@
       "typed--import_csv--upload-import-2",
       "typed--import_csv--upload-preview-4"
     ]
+  },
+  "upload_media_file": {
+    "description": "Put a file of this computer, or a text, into the media library, or replace the content of a file there; reads the file back — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-26)",
+    "proofFloor": "source-derived",
+    "proofRows": [
+      "typed--upload_media_file--file-get-hierarchy",
+      "typed--upload_media_file--files-verify",
+      "typed--upload_media_file--medias-confirm-file-replace",
+      "typed--upload_media_file--medias-create-signed-url-for-replace",
+      "typed--upload_media_file--medias-files"
+    ],
+    "proofFloorRows": [
+      "typed--upload_media_file--file-get-hierarchy",
+      "typed--upload_media_file--files-verify",
+      "typed--upload_media_file--medias-confirm-file-replace",
+      "typed--upload_media_file--medias-create-signed-url-for-replace",
+      "typed--upload_media_file--medias-files"
+    ],
+    "riskRows": [
+      "typed--upload_media_file--file-get-hierarchy",
+      "typed--upload_media_file--files-verify",
+      "typed--upload_media_file--medias-confirm-file-replace",
+      "typed--upload_media_file--medias-create-signed-url-for-replace",
+      "typed--upload_media_file--medias-files"
+    ],
+    "rows": [
+      "typed--upload_media_file--file-get-hierarchy",
+      "typed--upload_media_file--files-verify",
+      "typed--upload_media_file--medias-confirm-file-replace",
+      "typed--upload_media_file--medias-create-signed-url-for-replace",
+      "typed--upload_media_file--medias-files"
+    ]
+  },
+  "attach_file_to_field": {
+    "description": "Put a file of this computer, or a text, into a file field of a contact, an opportunity or a record of a custom object; keeps the files that are there and reads the record back — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-26)",
+    "proofFloor": "source-derived",
+    "proofRows": [
+      "ai-agents--contacts",
+      "custom-objects-service--fetch-custom-object-fields",
+      "custom-objects-service--fetch-record-by-id",
+      "pipelines-opportunities--contacts",
+      "pipelines-opportunities--opportunities-get",
+      "pipelines-opportunities--opportunities-put-put",
+      "platform--locations-custom-fields-get-get",
+      "platform--locations-custom-fields-get-get-get",
+      "shared--contacts",
+      "typed--attach_file_to_field--customFields-upload",
+      "typed--attach_file_to_field--documents-upload",
+      "typed--attach_file_to_field--objects-records",
+      "typed--attach_file_to_field--opportunities",
+      "typed--attach_file_to_field--opportunities-2",
+      "workflows--contacts",
+      "workflows--objects-get-get"
+    ],
+    "proofFloorRows": [
+      "ai-agents--contacts",
+      "custom-objects-service--fetch-custom-object-fields",
+      "custom-objects-service--fetch-record-by-id",
+      "pipelines-opportunities--contacts",
+      "pipelines-opportunities--opportunities-get",
+      "pipelines-opportunities--opportunities-put-put",
+      "platform--locations-custom-fields-get-get",
+      "platform--locations-custom-fields-get-get-get",
+      "shared--contacts",
+      "typed--attach_file_to_field--customFields-upload",
+      "typed--attach_file_to_field--documents-upload",
+      "typed--attach_file_to_field--objects-records",
+      "typed--attach_file_to_field--opportunities",
+      "typed--attach_file_to_field--opportunities-2",
+      "workflows--contacts",
+      "workflows--objects-get-get"
+    ],
+    "riskRows": [
+      "ai-agents--contacts",
+      "custom-objects-service--fetch-custom-object-fields",
+      "custom-objects-service--fetch-record-by-id",
+      "pipelines-opportunities--contacts",
+      "pipelines-opportunities--opportunities-get",
+      "pipelines-opportunities--opportunities-put-put",
+      "platform--locations-custom-fields-get-get",
+      "platform--locations-custom-fields-get-get-get",
+      "shared--contacts",
+      "typed--attach_file_to_field--customFields-upload",
+      "typed--attach_file_to_field--documents-upload",
+      "typed--attach_file_to_field--objects-records",
+      "typed--attach_file_to_field--opportunities",
+      "typed--attach_file_to_field--opportunities-2",
+      "workflows--contacts",
+      "workflows--objects-get-get"
+    ],
+    "rows": [
+      "ai-agents--contacts",
+      "custom-objects-service--fetch-custom-object-fields",
+      "custom-objects-service--fetch-record-by-id",
+      "pipelines-opportunities--contacts",
+      "pipelines-opportunities--opportunities-get",
+      "pipelines-opportunities--opportunities-put-put",
+      "platform--locations-custom-fields-get-get",
+      "platform--locations-custom-fields-get-get-get",
+      "shared--contacts",
+      "typed--attach_file_to_field--customFields-upload",
+      "typed--attach_file_to_field--documents-upload",
+      "typed--attach_file_to_field--objects-records",
+      "typed--attach_file_to_field--opportunities",
+      "typed--attach_file_to_field--opportunities-2",
+      "workflows--contacts",
+      "workflows--objects-get-get"
+    ]
+  },
+  "upload_file_to_place": {
+    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment — proof: live-runtime (2026-12-26), floor: source-derived; risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-26)",
+    "proofFloor": "source-derived",
+    "proofRows": [
+      "brand-kit--brand-boards-custom-fonts",
+      "brand-kit--get-brand-boards-custom-fonts",
+      "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--items-photo",
+      "typed--upload_file_to_place--menus-items"
+    ],
+    "proofFloorRows": [
+      "brand-kit--brand-boards-custom-fonts",
+      "brand-kit--get-brand-boards-custom-fonts",
+      "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--items-photo",
+      "typed--upload_file_to_place--menus-items"
+    ],
+    "riskRows": [
+      "brand-kit--brand-boards-custom-fonts",
+      "brand-kit--get-brand-boards-custom-fonts",
+      "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--items-photo",
+      "typed--upload_file_to_place--menus-items"
+    ],
+    "rows": [
+      "brand-kit--brand-boards-custom-fonts",
+      "brand-kit--get-brand-boards-custom-fonts",
+      "typed--upload_file_to_place--comments-attachments",
+      "typed--upload_file_to_place--items-photo",
+      "typed--upload_file_to_place--menus-items"
+    ]
+  },
+  "manage_document_layouts": {
+    "description": "List, read, make, change, publish and delete the document layouts for invoices — proof: external-receipt-required; risk: destructive",
+    "risk": "destructive",
+    "proof": "external-receipt-required",
+    "proofFloor": "external-receipt-required",
+    "proofRows": [
+      "typed--manage_document_layouts--layout_management.v1.DocumentTypeService-ListDocumentTypes",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-CreateLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-DeleteLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayoutVersion",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayoutVersions",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayouts",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-PublishLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-UpdateLayout"
+    ],
+    "proofFloorRows": [
+      "typed--manage_document_layouts--layout_management.v1.DocumentTypeService-ListDocumentTypes",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-CreateLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-DeleteLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayoutVersion",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayoutVersions",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayouts",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-PublishLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-UpdateLayout"
+    ],
+    "riskRows": [
+      "typed--manage_document_layouts--layout_management.v1.DocumentTypeService-ListDocumentTypes",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-CreateLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-DeleteLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayoutVersion",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayoutVersions",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayouts",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-PublishLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-UpdateLayout"
+    ],
+    "rows": [
+      "typed--manage_document_layouts--layout_management.v1.DocumentTypeService-ListDocumentTypes",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-CreateLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-DeleteLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-GetLayoutVersion",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayoutVersions",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-ListLayouts",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-PublishLayout",
+      "typed--manage_document_layouts--layout_management.v1.LayoutService-UpdateLayout"
+    ]
   }
 }
