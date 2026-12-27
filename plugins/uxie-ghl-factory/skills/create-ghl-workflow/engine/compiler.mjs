@@ -3516,7 +3516,7 @@ function checkTriggerRules(norm, ctx) {
     if (!DEPRECATED_OPERATOR_TRIGGERS.has(t.type)) continue;
     for (const f of t.filters ?? []) {
       if (DEPRECATED_TRIGGER_OPERATORS.has(f.operator)) {
-        ctx?.warn?.(`TRIGGER_OPERATOR_DEPRECATED: '${t.name ?? t.type}' filter '${f.field ?? f.on}' uses '${f.operator}', which the builder no longer offers for ${t.type}: the row loads with an empty operator ("Select operator") and the stored value is kept on re-save. Use 'string-contains-any-of' or 'has_value'.`);
+        ctx?.warn?.(`TRIGGER_OPERATOR_DEPRECATED: '${t.name ?? t.type}' filter '${f.field ?? f.on}' uses '${f.operator}', which the builder no longer offers for ${t.type}: the row loads with an empty operator ("Select operator") and the stored value is kept on re-save. ${f.operator === 'matches_intent' ? 'In a live test with new deals a start with this row never ran, also not for exactly the same text. Use \'==\', \'string-contains-any-of\' or \'has_value\'.' : 'In a live test with new deals the stored row still worked. For a row that the builder can show, use \'string-contains-any-of\' or \'has_value\'.'}`);
       }
     }
   }
