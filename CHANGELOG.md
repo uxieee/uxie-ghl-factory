@@ -18,6 +18,8 @@ commit bodies carry the detail.
 - A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
 - `update_convai_agent` says that `knowledgeBaseTriggers` replaces the whole list, and its preview names each stored rule that would go.
 - The page about points programmes shows all rules for points and rewards, and how to change the points of a rule that stands there.
+- Workflows: the rows of "Create or update contact" get title, type and date by themselves; HighLevel refused them without (bl-1707). A workflow that starts by the clock holds no contact, so "Find contact" and "Create or update contact" get no wrong warning there (bl-1706). The settings of the steps for own objects are known (bl-1703). The text formatter, the date formatter and the A/B test are not marked as paid any more (bl-1708). `archive` at a chat step is refused with the way out (bl-1699).
+- Skills: a task can be tied to a deal with the login only (bl-1705), and the own offer of a course is read with the login only (bl-1704).
 
 ## [1.58.0] — 2026-12-28
 

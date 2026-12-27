@@ -391,6 +391,13 @@ export const CATALOG_CORRECTIONS = {
       + 'Inside a body: no nested loop, goto, goal or remove-from-workflow, no appointment, booking, reply or condition wait. '
       + 'The loop offers Loop on the accounts the builder enables it for; the engine writes the stored shape.',
   },
+  // Not paid: the app marks eight types as paid (utils/workflows.ts isPremiumAction, bundle of 26 November 2026), and these three are none of them (bl-1708).
+  text_formatter: { reason: 'the generated paid mark is wrong: no paid type in the app code of 2026-11-26', premium: false },
+  datetime_formatter: { reason: 'the generated paid mark is wrong: no paid type in the app code of 2026-11-26', premium: false },
+  workflow_ab_test: { reason: 'the generated paid mark is wrong: no paid type in the app code of 2026-11-26', premium: false },
+  // Stored and run live on 27 December 2026 with exactly these keys, and a separate read of the record showed the change (bl-1703).
+  create_custom_object: { reason: 'the card knew no key at all, so each right key was called an invented one', attrKeys: ['type', 'key', 'fields', 'makeAssociation', 'associations', 'followers', 'clearOwner', 'clearFollowers'] },
+  update_custom_object: { reason: 'the card knew no key at all, so each right key was called an invented one', attrKeys: ['type', 'key', 'fields', 'makeAssociation', 'associations', 'followers', 'clearOwner', 'clearFollowers'] },
 };
 
 // How "supplied" is decided per field. `presence` fields are satisfied by ANY value

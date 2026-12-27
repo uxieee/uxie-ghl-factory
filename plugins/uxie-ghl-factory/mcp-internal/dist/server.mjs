@@ -188420,7 +188420,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var CONTACT_LESS_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook"]);
+var CONTACT_LESS_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook", "scheduler_trigger"]);
 var STEPS = /* @__PURE__ */ new Set(["find_contact", "create_update_contact"]);
 function lintContactLessSteps(templates, triggers) {
   const T = Array.isArray(templates) ? templates.filter(Boolean) : [];
@@ -188434,7 +188434,7 @@ function lintContactLessSteps(templates, triggers) {
     code: "CONTACT_STEP_IN_CONTACT_RUN",
     severity: "warning",
     stepId: t.id,
-    msg: `${t.type} '${t.name ?? t.id}': ${why}. GHL skips this step in any run that holds a contact` + (t.type === "find_contact" ? ' and the run continues down FOUND \u2014 the find always "finds".' : " \u2014 nothing is created or updated.") + " It works on runs started by an inbound_webhook trigger."
+    msg: `${t.type} '${t.name ?? t.id}': ${why}. GHL skips this step in any run that holds a contact` + (t.type === "find_contact" ? ' and the run continues down FOUND \u2014 the find always "finds".' : " \u2014 nothing is created or updated.") + " It works on runs started by an inbound_webhook or a scheduler_trigger."
   }));
 }
 
@@ -253077,7 +253077,14 @@ var CATALOG_CORRECTIONS = {
   loop: {
     reason: "authored as kind loop (w6c-2): body steps tagged parentContainerId, continuation at attributes.exitNext; GHL's items, range and body rules refused offline",
     docNote: "Authored as a Loop: `loopOver` is `list` (with `items` as ONE {{expression}} that resolves to a list) or `range` (`startNumber`..`endNumber`, at most 500 numbers, `{{loopCounter}}` only in range). The steps to repeat go under `body`. Inside a body: no nested loop, goto, goal or remove-from-workflow, no appointment, booking, reply or condition wait. The loop offers Loop on the accounts the builder enables it for; the engine writes the stored shape."
-  }
+  },
+  // Not paid: the app marks eight types as paid (utils/workflows.ts isPremiumAction, bundle of 26 November 2026), and these three are none of them (bl-1708).
+  text_formatter: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  datetime_formatter: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  workflow_ab_test: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  // Stored and run live on 27 December 2026 with exactly these keys, and a separate read of the record showed the change (bl-1703).
+  create_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "clearOwner", "clearFollowers"] },
+  update_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "clearOwner", "clearFollowers"] }
 };
 var suppliedPresence = (attrs, key) => key in attrs && attrs[key] !== void 0;
 var suppliedNonEmpty = (attrs, key) => {
@@ -256009,7 +256016,7 @@ function attributesFor(node, ctx) {
   }
   const attrsIn = node.type === "create_update_contact" ? withContactRowTitles(node.attributes ?? {}) : node.attributes ?? {};
   const normalized = normalizeAttrs(node, attrsIn, ctx);
-  const out = node.type === "update_contact_field" && Array.isArray(normalized?.fields) ? { ...normalized, fields: normalizeContactRows(normalized.fields, { customFields: ctx?.customFields, warn: ctx?.warn, ref: node.ref ?? node.name ?? "?" }) } : normalized;
+  const out = ["update_contact_field", "create_update_contact"].includes(node.type) && Array.isArray(normalized?.fields) ? { ...normalized, fields: normalizeContactRows(normalized.fields, { customFields: ctx?.customFields, warn: ctx?.warn, ref: node.ref ?? node.name ?? "?" }) } : normalized;
   if (node.type === "update_contact_field")
     checkContactFieldShape(out, { ref: node.ref ?? node.name ?? "?", warn: ctx?.warn });
   if (node.type === "workflow_goal") return withGoalConditionIds(out, ctx);
@@ -256346,7 +256353,7 @@ function checkAttrKeys(node, out, meta3, ctx) {
   if (bad2.length)
     throw new IRError(
       "ATTR_KEY",
-      `unknown attribute key(s) [${bad2.join(", ")}] on '${node.ref}' (${node.type}) \u2014 known keys for this type: ${meta3.attrKeys.join(", ")}. An invented key saves but renders a blank step; check the corpus example (${meta3.example ?? "catalog"}) for the real shape.`
+      `unknown attribute key(s) [${bad2.join(", ")}] on '${node.ref}' (${node.type}) \u2014 known keys for this type: ${meta3.attrKeys.join(", ")}. ${node.type === "edit_conversation" && bad2.includes("archive") ? "HighLevel draws this step from its app list, and archive belongs to that form: write marketplace: true at the step. " : ""}An invented key saves but renders a blank step; check the corpus example (${meta3.example ?? "catalog"}) for the real shape.`
     );
 }
 function coerceOppValue(value, valueFieldType) {

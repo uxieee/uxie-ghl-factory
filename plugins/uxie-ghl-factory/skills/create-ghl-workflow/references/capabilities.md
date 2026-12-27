@@ -59,8 +59,8 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 
 ### customObjects
 - ◐ `clear_custom_object_fields`
-- ◐ `create_custom_object`
-- ◐ `update_custom_object`
+- ◐ `create_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `clearOwner`, `clearFollowers`
+- ◐ `update_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `clearOwner`, `clearFollowers`
 
 ### eliza
 - ◐ `add_appointment_booking_ai_bot` — attrs: `calendar_id`, `timeout_time`, `send_first_message`, `no_confirmation_message`, `send_success_message`, `success_message`, `success_message_template_id`, `first_message`, `template_id`
@@ -77,7 +77,7 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 - ✅ `add_to_workflow` — attrs: `input_trigger_params`, `type`, `workflow_id`
 - ◐ `array_functions` — attrs: `name`, `action`, `referenceObject`, `referenceMappings`, `referencePath`, `format_as_text`, `selectedArray`
 - ✅ `custom_code` — attrs: `code`, `language`, `inputData`, `output`; premium
-- ✅ `datetime_formatter` — attrs: `type`, `action`, `format`; premium
+- ✅ `datetime_formatter` — attrs: `type`, `action`, `format`
 - ✅ `drip` — attrs: `batchSize`, `interval`, `type`
 - ✅ `event_start_date` — attrs: `type`, `event_start_type`, `value`, `recurring_type`, `recurring_time`
 - ✅ `goto` — attrs: `targetNodeId`, `type`, `loopIdentified`
@@ -87,10 +87,10 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 - ◐ `number_formatter` — attrs: `action`
 - ✅ `remove_from_workflow` — attrs: `type`, `workflow_id`, `includeCurrent`, `allWorkflows`
 - ◐ `router`. Authored as a Router: give it `branches` (up to 10, one fallback at most, no always-run beside a fallback), each custom branch with one complete condition, and the steps of each branch under `then`. A goto or a goal cannot sit in a branch. Routers may nest up to 10 deep. The builder offers Router on the account it is enabled for; the engine writes the stored shape.
-- ✅ `text_formatter` — attrs: `type`, `extras`, `formatterType`, `field`; premium
+- ✅ `text_formatter` — attrs: `type`, `extras`, `formatterType`, `field`
 - ◐ `update_custom_value` — attrs: `name`, `custom_value_id`, `current_value`, `new_value`
 - ✅ `wait` — attrs: `type`, `startAfter`, `window`, `condition`, `appointmentStartAfter`, `appointmentCondition`, `appointmentSpecificStep`, `reply`, `replyLabel`, `emailEventSteps`, `emailEventStepsLabel`, `emailEventTypes` +45 more (see card)
-- ✅ `workflow_ab_test` — attrs: `name`, `cat`, `transitions`, `type`, `paths`, `extras`; container → IR kind `workflow_ab_test`; premium
+- ✅ `workflow_ab_test` — attrs: `name`, `cat`, `transitions`, `type`, `paths`, `extras`; container → IR kind `workflow_ab_test`
 - ✅ `workflow_goal` — attrs: `op`, `segments`, `type`, `action`
 - ✅ `workflow_split` — attrs: `name`, `cat`, `transitions`, `type`, `paths`, `condition`, `extras`, `distributionType`; container → IR kind `split`
 

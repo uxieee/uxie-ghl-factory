@@ -49,6 +49,7 @@ Tell the user GHL does these, and where. Do not say they are impossible.
 | Opportunity panels outside the Opportunities screen: the contact page's "Opportunities (N)" rail (+ Add, ⋮), the same side panel from a card's contact icon, and the opportunity activity in the contact's timeline | Contacts › contact page, right rail; the Conversations right panel | UI containers over the same records; an agent uses the public opportunity tools (search by `contact_id`) |
 | Full-page opportunity Record View | behind a lab flag (`opportunities.decoupling`); off on most accounts | UI container over the same record |
 | Nothing to author: the opportunity `sync` call (no screen uses it, no observable effect) and `filterType:"smartlist"` smart-filters (inert; saved views are `/lists/dynamic`) | — | no task needs them |
+| Tie a task to a card | the card's Tasks tab, or `raw_request` with the login: `POST /associations/relations/bulk` with `add: [{associationId: "TASK_OPPORTUNITY_ASSOCIATION", firstRecordId: <task>, secondRecordId: <card>}]`, `remove: []` | run live on 27 December 2026. The official command `create-relation` refuses it (400) |
 | Notes, tasks, appointments, invoices on a card | the card's edit form tabs | contact-level records; see the traps page before scripting them |
 
 ## Which rail, per job

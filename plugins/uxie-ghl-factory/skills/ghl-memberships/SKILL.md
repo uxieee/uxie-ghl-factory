@@ -121,6 +121,8 @@ Link to one course: `https://<portal address>/courses/products/<product id>`. Si
 6. **Theme needs TWO calls**: PUT the theme, then PUT `products/apply-theme` — saving alone does nothing.
 7. **`user-purchase/no-of-users` lies about enrollment** — it counts purchases, returns 0 for an
    admin-attached member. Verify with `products/user-progress`.
+7a. **The own offer of a course (`source: course_default_offer`) is unknown to the official commands**: they answer 404
+   and leave it out of their list (live 27 December 2026). Read and publish it with the login (`raw_request`).
 7b. **The grant's own 200 lies too.**
    `POST /membership/smart-list/attach-offer-user` answers
    `200 {ok:true, msg:"…successfully queued"}` for an **empty body**, for fabricated ids, and for

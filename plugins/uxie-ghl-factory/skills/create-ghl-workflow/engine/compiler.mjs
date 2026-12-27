@@ -81,7 +81,8 @@ function attributesFor(node, ctx) {
   const attrsIn = node.type === 'create_update_contact' ? withContactRowTitles(node.attributes ?? {}) : (node.attributes ?? {});
   const normalized = normalizeAttrs(node, attrsIn, ctx);
   // w6d-3 (bl-386): each contact-field row stores the builder's type, not the author's word (contact-row-types.mjs). Advisory.
-  const out = node.type === 'update_contact_field' && Array.isArray(normalized?.fields)
+  // create_update_contact stores the same rows, and HighLevel refuses one without type and date (live 27 December 2026, bl-1707).
+  const out = ['update_contact_field', 'create_update_contact'].includes(node.type) && Array.isArray(normalized?.fields)
     ? { ...normalized, fields: normalizeContactRows(normalized.fields, { customFields: ctx?.customFields, warn: ctx?.warn, ref: node.ref ?? node.name ?? '?' }) }
     : normalized;
   // Advisory only — see contact-field-shapes.mjs for why this warns rather than throws.
@@ -601,7 +602,7 @@ function checkAttrKeys(node, out, meta, ctx) {
   if (bad.length)
     throw new IRError('ATTR_KEY',
       `unknown attribute key(s) [${bad.join(', ')}] on '${node.ref}' (${node.type}) — ` +
-      `known keys for this type: ${meta.attrKeys.join(', ')}. An invented key saves but renders a blank step; ` +
+      `known keys for this type: ${meta.attrKeys.join(', ')}. ${node.type === 'edit_conversation' && bad.includes('archive') ? 'HighLevel draws this step from its app list, and archive belongs to that form: write marketplace: true at the step. ' : ''}An invented key saves but renders a blank step; ` +
       `check the corpus example (${meta.example ?? 'catalog'}) for the real shape.`);
 }
 
