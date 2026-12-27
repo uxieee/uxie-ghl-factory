@@ -108456,6 +108456,64 @@ var init_define_TOOL_CATALOG = __esm({
           "typed--upload_file_to_place--surveys-image"
         ]
       },
+      add_file_to_knowledge_base: {
+        description: "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base \u2014 proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
+        risk: "write",
+        proof: "live-runtime (2026-12-28)",
+        proofFloor: "source-derived",
+        proofRows: [
+          "ai-agents--files-status",
+          "ai-agents--kb-upload",
+          "ai-agents--knowledge-base-associated-entities",
+          "ai-agents--knowledge-base-files",
+          "ai-agents--knowledge-base-files-get",
+          "ai-agents--knowledge-base-get",
+          "typed--add_file_to_knowledge_base--files-all",
+          "typed--add_file_to_knowledge_base--kb-schema",
+          "typed--add_file_to_knowledge_base--kb-select-columns",
+          "typed--add_file_to_knowledge_base--location-kb",
+          "typed--add_file_to_knowledge_base--location-kb-2"
+        ],
+        proofFloorRows: [
+          "ai-agents--files-status",
+          "ai-agents--kb-upload",
+          "ai-agents--knowledge-base-associated-entities",
+          "ai-agents--knowledge-base-files",
+          "ai-agents--knowledge-base-files-get",
+          "ai-agents--knowledge-base-get",
+          "typed--add_file_to_knowledge_base--files-all",
+          "typed--add_file_to_knowledge_base--kb-schema",
+          "typed--add_file_to_knowledge_base--kb-select-columns",
+          "typed--add_file_to_knowledge_base--location-kb",
+          "typed--add_file_to_knowledge_base--location-kb-2"
+        ],
+        riskRows: [
+          "ai-agents--files-status",
+          "ai-agents--kb-upload",
+          "ai-agents--knowledge-base-associated-entities",
+          "ai-agents--knowledge-base-files",
+          "ai-agents--knowledge-base-files-get",
+          "ai-agents--knowledge-base-get",
+          "typed--add_file_to_knowledge_base--files-all",
+          "typed--add_file_to_knowledge_base--kb-schema",
+          "typed--add_file_to_knowledge_base--kb-select-columns",
+          "typed--add_file_to_knowledge_base--location-kb",
+          "typed--add_file_to_knowledge_base--location-kb-2"
+        ],
+        rows: [
+          "ai-agents--files-status",
+          "ai-agents--kb-upload",
+          "ai-agents--knowledge-base-associated-entities",
+          "ai-agents--knowledge-base-files",
+          "ai-agents--knowledge-base-files-get",
+          "ai-agents--knowledge-base-get",
+          "typed--add_file_to_knowledge_base--files-all",
+          "typed--add_file_to_knowledge_base--kb-schema",
+          "typed--add_file_to_knowledge_base--kb-select-columns",
+          "typed--add_file_to_knowledge_base--location-kb",
+          "typed--add_file_to_knowledge_base--location-kb-2"
+        ]
+      },
       manage_document_layouts: {
         description: "List, read, make, change, publish and delete the document layouts for invoices \u2014 proof: external-receipt-required; risk: destructive",
         risk: "destructive",
@@ -264254,7 +264312,7 @@ function makeKnowledgeFileTools({ describe: describe4, schema: schema2, guard: g
   const cap = (method, path) => ({ method, path, origin: SERVICES7 }), T = "/knowledge-base/table/location/{locationId}/kb/{id}";
   return [{
     name: "add_file_to_knowledge_base",
-    description: describe4("add_file_to_knowledge_base", 'Teach the chat or voice agent a document or a table: put a PDF, Word or Markdown file of this computer (filePath: pdf, doc, docx, md, up to 10 MB) or a table (csv, up to 50 MB: a price list, a list of dishes, opening hours) into a knowledge base. For words or a table that the user wrote in the chat, pass text with name ("prices.md" or "prices.csv") in the place of filePath. Use it when the user says "train my bot on this file", "the bot must know our prices" or "upload this to the knowledge base". It waits until HighLevel has read the file, and says how many pieces or rows it holds. Without confirm:true it sends nothing and says which agents use the base (they can answer from the file at once) and whether a file with this name stands there already: HighLevel keeps both, and the agent can then answer with the old prices, so delete the old one first. For a table, columns names the columns that the agent may use; without it all are used. Never put a list of customers, passwords or staff data in: the agent can say to anybody what stands in the file. The base must exist (raw_request GET /knowledge-base/all). For questions with fixed answers take FAQs, for a website the crawler.'),
+    description: describe4("add_file_to_knowledge_base", 'Teach the chat or voice agent a document or a table: put a PDF, Word or Markdown file of this computer (filePath: pdf, doc, docx, md, up to 10 MB) or a table (csv, up to 50 MB: a price list, a list of dishes, opening hours) into a knowledge base. For words or a table that the user wrote in the chat, pass text with name ("prices.md" or "prices.csv") in the place of filePath. Use it when the user says "train my bot on this file", "the bot must know our prices" or "upload this to the knowledge base". It waits until HighLevel has read the file, and says how many pieces or rows it holds. Without confirm:true it sends nothing and says which agents use the base (they can answer from the file at once) and whether a file with this name stands there already: HighLevel keeps both, and the agent can then answer with the old prices, so delete the old one first. For a table, columns names the columns that the agent may use; without it all are used. Never put a list of customers, passwords or staff data in: the agent can say to anybody what stands in the file. The base must exist (raw_request GET /knowledge-base/all). For questions with fixed answers take FAQs, for a website the crawler. (Seen live, December 2026: a Markdown text and a csv table from the chat. A file by its path, a PDF and a Word file go the same way, and nobody has seen them live yet.)'),
     inputSchema: schema2({ locationId: external_exports.string(), knowledgeBaseId: external_exports.string(), filePath: external_exports.string().optional(), text: external_exports.string().optional(), name: external_exports.string().optional(), tableName: external_exports.string().optional(), columns: external_exports.array(external_exports.string()).min(1).max(200).optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("GET", "/knowledge-base/{id}"),

@@ -4730,6 +4730,64 @@
       "typed--upload_file_to_place--surveys-image"
     ]
   },
+  "add_file_to_knowledge_base": {
+    "description": "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base — proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
+    "risk": "write",
+    "proof": "live-runtime (2026-12-28)",
+    "proofFloor": "source-derived",
+    "proofRows": [
+      "ai-agents--files-status",
+      "ai-agents--kb-upload",
+      "ai-agents--knowledge-base-associated-entities",
+      "ai-agents--knowledge-base-files",
+      "ai-agents--knowledge-base-files-get",
+      "ai-agents--knowledge-base-get",
+      "typed--add_file_to_knowledge_base--files-all",
+      "typed--add_file_to_knowledge_base--kb-schema",
+      "typed--add_file_to_knowledge_base--kb-select-columns",
+      "typed--add_file_to_knowledge_base--location-kb",
+      "typed--add_file_to_knowledge_base--location-kb-2"
+    ],
+    "proofFloorRows": [
+      "ai-agents--files-status",
+      "ai-agents--kb-upload",
+      "ai-agents--knowledge-base-associated-entities",
+      "ai-agents--knowledge-base-files",
+      "ai-agents--knowledge-base-files-get",
+      "ai-agents--knowledge-base-get",
+      "typed--add_file_to_knowledge_base--files-all",
+      "typed--add_file_to_knowledge_base--kb-schema",
+      "typed--add_file_to_knowledge_base--kb-select-columns",
+      "typed--add_file_to_knowledge_base--location-kb",
+      "typed--add_file_to_knowledge_base--location-kb-2"
+    ],
+    "riskRows": [
+      "ai-agents--files-status",
+      "ai-agents--kb-upload",
+      "ai-agents--knowledge-base-associated-entities",
+      "ai-agents--knowledge-base-files",
+      "ai-agents--knowledge-base-files-get",
+      "ai-agents--knowledge-base-get",
+      "typed--add_file_to_knowledge_base--files-all",
+      "typed--add_file_to_knowledge_base--kb-schema",
+      "typed--add_file_to_knowledge_base--kb-select-columns",
+      "typed--add_file_to_knowledge_base--location-kb",
+      "typed--add_file_to_knowledge_base--location-kb-2"
+    ],
+    "rows": [
+      "ai-agents--files-status",
+      "ai-agents--kb-upload",
+      "ai-agents--knowledge-base-associated-entities",
+      "ai-agents--knowledge-base-files",
+      "ai-agents--knowledge-base-files-get",
+      "ai-agents--knowledge-base-get",
+      "typed--add_file_to_knowledge_base--files-all",
+      "typed--add_file_to_knowledge_base--kb-schema",
+      "typed--add_file_to_knowledge_base--kb-select-columns",
+      "typed--add_file_to_knowledge_base--location-kb",
+      "typed--add_file_to_knowledge_base--location-kb-2"
+    ]
+  },
   "manage_document_layouts": {
     "description": "List, read, make, change, publish and delete the document layouts for invoices — proof: external-receipt-required; risk: destructive",
     "risk": "destructive",
