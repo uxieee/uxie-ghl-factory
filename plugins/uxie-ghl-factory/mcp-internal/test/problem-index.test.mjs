@@ -98,6 +98,6 @@ test('the second page goes on with row 22: each row complete, with a status, a b
 });
 test('the page about partners, codes, objects and dashboards names only official commands that exist, and keeps its warnings', () => {
   for (const [, id] of how.matchAll(/`([a-z-]+-v3__[a-z-]+)`/g)) { assert.ok(ops.has(id), id); assert.equal(ops.get(id).deprecated, false, id); }
-  for (const f of [/the sale, not the share/, /Never send a delete or a move of several codes without ids/, /person is always the first side/, /a merge cannot be taken back/, /It mails people: ask first/, /ownerUnknown: 'checked'/]) assert.match(how, f);
+  for (const f of [/the sale, not the share/, /Never send a delete or a move of several codes without ids/, /person is always the first side/, /a merge cannot be taken back/, /It mails people: ask first/, /Read the opt-out of both first/, /sendWelcomeEmail`: send `false`/, /wants the whole body/, /scan a print before and after a change/, /ownerUnknown: 'checked'/]) assert.match(how, f);
   const skill = readFileSync(join(SKILLS, 'ghl-orientation/SKILL.md'), 'utf8'); for (const f of ['problem-index-more.md', 'partners-codes-objects-dashboards.md']) assert.ok(skill.includes(`references/${f}`), f);
 });

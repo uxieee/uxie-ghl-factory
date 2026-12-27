@@ -5,7 +5,7 @@ The second part of `problem-index.md`. **Read that page first:** its rules (exam
 | # | When the user says | What helps | It needs | Build it with | Status |
 |---|---|---|---|---|---|
 | 22 | Happy customers send us friends, and we never thank them | an affiliate campaign: each partner gets a link, sign-ups over it are counted, and the partner's share is written down | what a partner earns; who pays it out | `ghl-orientation` (partners) | proven |
-| 23 | We print flyers and do not know which one works | a QR code for each place, with its own count; the address behind it can change after the print | one page for each offer | `ghl-orientation` (QR codes) | proven |
+| 23 | We print flyers and do not know which one works | a QR code for each place, with its own count of scans | one page for each offer | `ghl-orientation` (QR codes) | proven |
 | 24 | Regulars stop coming | a points programme: points for joining and birthdays, a discount for points | what the reward may cost | `ghl-payments-stores` | proven |
 | 25 | Guests call to ask for the menu or a table | a menu with prices and "sold out", a QR code for it, a floor plan with tables | dishes and prices; the restaurant module | `ghl-payments-stores` | proven |
 | 26 | We sell seats for a class or an evening and keep the list on paper | an event page with tickets and extras, a guest list, a confirmation | a payment provider for paid tickets | `ghl-events` | proven |
@@ -20,16 +20,16 @@ The second part of `problem-index.md`. **Read that page first:** its rules (exam
 
 ## When to choose something else, and what we have not seen
 
-22. A thank-you by hand is enough for a few friends a year. Seen: a visit over the link, and the sign-up after it, on one test page. Not seen: a payout, the portal of a partner, and a sale that was counted by itself.
-23. Not when a link in an email does the job: row 30. Not seen: a real scan in the numbers.
-24. If they left because of the service, points do not bring them back: ask first (row 17). HighLevel skipped the loyalty steps of workflows on our plan. Not seen: a customer who joins, or a reward that somebody uses.
-25. If you use another ordering system, keep its menu and link to it. Not seen: an order or a reservation by a guest.
+22. A thank-you by hand is enough for a few friends a year. The website needs HighLevel's script, or nothing is counted there. Seen: the two requests of that script, a visit and a sign-up, sent by us. New partners can get an email: ask first. Not seen: the script on a real page, a payout, the portal of a partner, and a sale that was counted by itself.
+23. Not when a link in an email does the job: row 30. Not seen: a real scan, in the numbers or after the address behind the code changed. Scan one print before you print many.
+24. If they left because of the service, points do not bring them back: ask first (row 17). HighLevel skipped the loyalty steps of workflows on our plan. Not seen: a programme that is switched on, a customer who joins, or a reward that somebody uses.
+25. If you use another ordering system, keep its menu and link to it. Not seen: the public page of the menu, to which the QR code leads, its publishing, and an order or a reservation by a guest.
 26. For one person at a time use a calendar (row 10). Not seen: a guest who pays, and the check-in with the code at the door.
 27. Not seen: a card that a customer bought, or used at the checkout. Issuing cards to several people writes to them: ask first.
-28. The check reads the letter only. A list of people who never agreed is the usual cause, and no check repairs that. Not seen: where a letter lands. The separate yes-or-no check for texts called a loud text clean: do not rely on it.
+28. The check looks at the letter, the sender and the reputation; in our run it found signs in the letter only. A list of people who never agreed is a common cause, and no check repairs that. Not seen: where a letter lands. The separate yes-or-no check for texts called a loud text clean: do not rely on it.
 29. For one or two facts about a person, custom fields are simpler. A kind of object cannot be a person's second address book: use contacts and companies for people.
-30. Clicks of programs do not count, so the number can be lower than the visits. An email that is opened or a plain link that is clicked starting a workflow: not proven by us.
-31. A merge cannot be taken back: show both records and ask before each one. Do not merge families who share a phone number.
+30. The number is not exact: mail scanners click too, and HighLevel counts one that looks like a browser. Do not treat one click as a yes. An email that is opened or a plain link that is clicked starting a workflow: not proven by us.
+31. A merge cannot be taken back: show both records and ask before each one. Do not merge families who share a phone number, or a person who opted out of messages.
 32. If nobody keeps the records, the dashboard shows guesses: row 21. Not seen: the email of the report in an inbox.
 33. Show reviews as they are: leaving out the bad ones misleads people. The stars in the search results are the choice of the search engine.
 34. A blog helps slowly. If you need customers this month, use rows 13 and 4. Not seen: the monthly email going out (it waited as planned, then we called it off).
