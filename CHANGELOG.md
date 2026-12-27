@@ -22,13 +22,18 @@ What ran in a live test account on 27 and 28 December, with a separate read:
 - a text and a table in a knowledge base, and a question that finds them;
 - a PDF of two pages as a new document, and a picture between the questions of a form;
 - QR codes from a file of one row;
-- a step that merges a contact, when no other contact has the same email.
+- a whole course with one command (`build_course`): two chapters, a text, a video, a sound, a PDF and a picture;
+- the step that merges doubles in a workflow: it found no second contact, and took the way "not found".
 
 Not seen live:
 - a PDF, a Word file or any file by its path in a knowledge base;
 - the header and the background of a form, and QR codes from a longer file;
+- a video or a sound of a course that plays (HighLevel was still working on both), a Word or Excel file in a lesson, a quiz, an offer, and what a student sees;
 - a merge of two contacts, and a merge by the phone number;
 - the second yes of `raw_request`: our tests show it, and nobody has sent such a request to real people.
+
+Take care:
+- In one live test `unpublish_workflows` left one of three workflows on. It said so. Read its answer, and send it again for that one.
 
 ### Added
 - `add_file_to_knowledge_base`: a PDF, a Word or Markdown file, or a table (csv) of this computer, or words that the user wrote in the chat, goes into a knowledge base, so that the chat or voice agent can answer from it. It waits until HighLevel has read the file, says how many pieces or rows it holds, names the agents that use the base, and warns when a file with this name stands there already.
@@ -43,7 +48,7 @@ Not seen live:
 ### Fixed
 - `build_course`: each file of a lesson goes up with its own kind. Before, a Word file, a sheet or a picture was sent as a PDF, so a student could not open it. A file that is missing, empty or of a kind that no lesson takes is refused before anything is made; before, half a course stayed in the account. A lesson takes pdf, doc, docx, xls, xlsx and pictures, as in the app; pptx, txt, csv and zip are refused now. A video has to be an mp4 (the only kind that the app offers there), and a sound an mp3, wav or m4a. After the build the command also counts the files of each lesson.
 - `build_workflow`: the step `lc_merge_contact` takes `match_by` from `attributes` too. Before, `attributes: {match_by: "phone_number"}` became a merge by email without a word. An unknown or misspelled one is refused, in a new workflow and in an edit. (bl-1710)
-- `edit_funnel`: `set-cookie-consent` saved nothing when a banner stood there already, because the number of the read went back with it (bl-1698). `restore-page` said "failed" on a funnel without a domain, and the page was back (bl-1697).
+- `edit_funnel`: `set-cookie-consent` saved nothing when a banner stood there already, because the number of the read went back with it (bl-1698). `restore-page` said "failed" and the page was back: HighLevel answers with an error there, and a funnel without a domain has no public path to wait for. Now a separate read decides (bl-1697).
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)
 - `create_convai_agent`, `create_voiceai_agent` and the agents of Agent Studio: a create that is refused says why. (bl-1621)
 - `build_workflow`: no warning about filter words that overlap in one start or in different fields. (bl-1642)

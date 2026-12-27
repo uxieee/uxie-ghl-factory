@@ -92,7 +92,7 @@ export async function readBack({ read, saved, before, delays = READ_BACK_DELAYS_
  */
 export function isUncertainWrite(write) {
   if (write.threw) return !(write.error?.code && write.error?.remediation) && !write.error?.gatewayResponse;
-  return !write.value?.ok && Number(write.value?.status) >= 500;
+  return !write.value?.ok && (Number(write.value?.status) >= 500 || write.unsure === true);      // unsure: a refusal that this route is known to give although it did the work
 }
 
 // The answers and errors of the uncertain writes that a read-back has judged. core/honest-writes.mjs asks it.

@@ -142004,7 +142004,7 @@ async function readBack({ read, saved, before, delays = READ_BACK_DELAYS_MS, sle
 }
 function isUncertainWrite(write2) {
   if (write2.threw) return !(write2.error?.code && write2.error?.remediation) && !write2.error?.gatewayResponse;
-  return !write2.value?.ok && Number(write2.value?.status) >= 500;
+  return !write2.value?.ok && (Number(write2.value?.status) >= 500 || write2.unsure === true);
 }
 var judged = /* @__PURE__ */ new WeakSet();
 var outcomeOf = (write2) => write2.value ?? write2.error;
@@ -290230,7 +290230,7 @@ var TOOLS2 = [
   },
   {
     name: "build_course",
-    description: `${describe3("build_course", "Build and verify a GHL Memberships course (proof: documented).")} The course's certificate/badge template goes under spec.award {title, type: certificate|badge} ("credential" is refused by the secret guard). The proof label describes underlying engine routes; this MCP tool has not completed its human-gated live proof. Confirmation-gated: preview performs no account call. Paid offers are supported by the engine (onetime or subscription, with an explicit amount and currency); creating one needs a connected payment integration (bl-877: 400 'Integrations not found' on a sandbox with none). Checkout is unproven. An embed is not a content_type: use lesson.embed, which creates a video post then persists embedJson via PUT. Local video/audio/material upload is exposed because this MCP is a local Node/stdio server; every media path must be absolute and the runtime needs filesystem access (ffprobe is optional).`,
+    description: `${describe3("build_course", "Build and verify a GHL Memberships course (proof: documented).")} The course's certificate/badge template goes under spec.award {title, type: certificate|badge} ("credential" is refused by the secret guard). Ran live on 28 December 2026 with a text, a video, a sound, a PDF and a picture; nobody has seen the video or the sound play, and a Word or Excel file, a quiz and an offer by this tool were not seen live. Confirmation-gated: preview performs no account call. Paid offers are supported by the engine (onetime or subscription, with an explicit amount and currency); creating one needs a connected payment integration (bl-877: 400 'Integrations not found' on a sandbox with none). Checkout is unproven. An embed is not a content_type: use lesson.embed, which creates a video post then persists embedJson via PUT. Local video/audio/material upload is exposed because this MCP is a local Node/stdio server; every media path must be absolute and the runtime needs filesystem access (ffprobe is optional).`,
     inputSchema: schema({
       locationId: external_exports.string(),
       spec: external_exports.object({}).passthrough(),
@@ -299125,6 +299125,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
         } else {
           await back.before();
           const write2 = await safeGatewayCall(() => gw.call(plan2.method, plan2.path, plan2.body, ...plan2.copyOf ? [{ copyOf: plan2.copyOf }] : []));
+          if (args.op === "restore-page" && write2.value?.status === 400 && /error occurred while restoring/i.test(JSON.stringify(write2.value.json ?? ""))) write2.unsure = true;
           const accepted = !write2.threw && write2.value.ok;
           w.status = write2.value?.status ?? "no answer";
           w.accepted = accepted;

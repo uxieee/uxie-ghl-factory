@@ -6859,7 +6859,7 @@ export const TOOLS = [
   },
   {
     name: 'build_course',
-    description: `${describe('build_course', 'Build and verify a GHL Memberships course (proof: documented).')} The course's certificate/badge template goes under spec.award {title, type: certificate|badge} ("credential" is refused by the secret guard). The proof label describes underlying engine routes; this MCP tool has not completed its human-gated live proof. Confirmation-gated: preview performs no account call. Paid offers are supported by the engine (onetime or subscription, with an explicit amount and currency); creating one needs a connected payment integration (bl-877: 400 'Integrations not found' on a sandbox with none). Checkout is unproven. An embed is not a content_type: use lesson.embed, which creates a video post then persists embedJson via PUT. Local video/audio/material upload is exposed because this MCP is a local Node/stdio server; every media path must be absolute and the runtime needs filesystem access (ffprobe is optional).`,
+    description: `${describe('build_course', 'Build and verify a GHL Memberships course (proof: documented).')} The course's certificate/badge template goes under spec.award {title, type: certificate|badge} ("credential" is refused by the secret guard). Ran live on 28 December 2026 with a text, a video, a sound, a PDF and a picture; nobody has seen the video or the sound play, and a Word or Excel file, a quiz and an offer by this tool were not seen live. Confirmation-gated: preview performs no account call. Paid offers are supported by the engine (onetime or subscription, with an explicit amount and currency); creating one needs a connected payment integration (bl-877: 400 'Integrations not found' on a sandbox with none). Checkout is unproven. An embed is not a content_type: use lesson.embed, which creates a video post then persists embedJson via PUT. Local video/audio/material upload is exposed because this MCP is a local Node/stdio server; every media path must be absolute and the runtime needs filesystem access (ffprobe is optional).`,
     inputSchema: schema({
       locationId: z.string(),
       spec: z.object({}).passthrough(),
@@ -15974,6 +15974,8 @@ export const TOOLS = [
         } else {
           await back.before();
           const write = await safeGatewayCall(() => gw.call(plan.method, plan.path, plan.body, ...(plan.copyOf ? [{ copyOf: plan.copyOf }] : [])));
+          // bl-1697: HighLevel answered 400 "Error occurred while restoring archive page" in two live runs, and a separate read showed the page at its step again. So a read decides, not this answer.
+          if (args.op === 'restore-page' && write.value?.status === 400 && /error occurred while restoring/i.test(JSON.stringify(write.value.json ?? ''))) write.unsure = true;
           const accepted = !write.threw && write.value.ok;
           w.status = write.value?.status ?? 'no answer';
           w.accepted = accepted;
