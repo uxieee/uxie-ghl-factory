@@ -261291,6 +261291,7 @@ var importName = (d = /* @__PURE__ */ new Date()) => {
 };
 var MORE_KINDS = {
   partners: { more: "partners", needs: ["First Name", "Email"], columns: ["First Name", "Last Name", "Email", "Phone Number", "Industry", "Website"] },
+  qr_codes: { more: "qr_codes", needs: ["url", "name"], columns: ["url", "name"], exact: true },
   reviews: { more: "reviews", needs: ["name", "rating"], columns: ["name", "comment", "rating", "profile photo", "images", "date"] }
 };
 var FIELD_OF = { "first name": /first.?name/i, "last name": /last.?name/i, email: /email/i, "phone number": /phone/i, industry: /industry/i, website: /website/i };
@@ -261303,6 +261304,12 @@ function faultInRows(kind, rows3) {
     const twice = row2(mails, (m, i) => mails.findIndex((x) => small(x) === small(m)) !== i);
     if (twice > 1) return `row ${twice} has the same address as a row above it`;
   }
+  if (kind === "qr_codes") {
+    const odd = row2(column(rows3, "url"), (v) => !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v));
+    if (odd > 1) return `row ${odd} has no web address under url (it begins with https://)`;
+    const nameless = row2(column(rows3, "name"), (v) => !v);
+    if (nameless > 1) return `row ${nameless} has no name`;
+  }
   if (kind === "reviews") {
     const odd = row2(column(rows3, "rating"), (v) => !/^[1-5]$/.test(v));
     if (odd > 1) return `row ${odd} has no whole number from 1 to 5 under rating`;
@@ -261313,7 +261320,7 @@ function faultInRows(kind, rows3) {
   }
   return null;
 }
-var beforehand = (kind, rows3, { updateExisting = false } = {}) => kind === "partners" ? { partners: rows3.length - 1, partnersWhoAreThere: updateExisting ? "A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing." : "A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.", whatHappens: "HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured." } : { reviews: rows3.length - 1, pictures: ["profile photo", "images"].flatMap((c) => column(rows3, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' };
+var beforehand = (kind, rows3, { updateExisting = false } = {}) => kind === "qr_codes" ? { qrCodes: rows3.length - 1, addresses: [...new Set(column(rows3, "url"))].slice(0, 10), whatHappens: "Each row becomes a QR code that opens its web address. The codes work at once, for everybody who scans them." } : kind === "partners" ? { partners: rows3.length - 1, partnersWhoAreThere: updateExisting ? "A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing." : "A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.", whatHappens: "HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured." } : { reviews: rows3.length - 1, pictures: ["profile photo", "images"].flatMap((c) => column(rows3, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' };
 async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, wait, updateExisting = false }) {
   const A = `/affiliate-manager/${e2(loc2)}`, form2 = new FormData();
   form2.append("file", new Blob([csv], { type: "text/csv" }), "partners.csv");
@@ -261358,6 +261365,32 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
     await wait(PAUSE);
   }
   return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one." });
+}
+async function bringQrCodes({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
+  const form2 = new FormData(), Q2 = `locationId=${e2(loc2)}`;
+  form2.append("file", new Blob([csv], { type: "text/csv" }), "qr_codes.csv");
+  form2.append("locationId", loc2);
+  form2.append("type", "URL");
+  const up = await gw.call("POST", `/qr-code/bulk-upload?${Q2}`, form2);
+  if (!up.ok) return fromHttp(up.status, up.json);
+  const id = inner(up.json).jobId;
+  if (typeof id !== "string" || !SAFE_ID6.test(id)) return fail(CODES.ENGINE_ABORT, "HighLevel took the file and gave no id for the import. Nobody can say if codes were made.", "Look at the list of the QR codes before you send the file again.");
+  let s = {};
+  for (let i = 0; i < TIMES; i += 1) {
+    const a = await gw.call("GET", `/qr-code/bulk-upload/jobs/${e2(id)}?${Q2}`);
+    if (a.ok) s = inner(a.json);
+    if (/^(COMPLETED|FAILED|CANCELLED)$/.test(String(s.status))) break;
+    await wait(PAUSE);
+  }
+  const names5 = [...new Set(column(rows3, "name"))].slice(0, 20), there = [];
+  for (const n of names5) {
+    const a = await gw.call("GET", `/qr-code/?${Q2}&skip=0&limit=20&flattenDirs=true&name=${e2(n)}`), l = a.ok ? inner(a.json).records ?? a.json?.records ?? [] : [];
+    if (Array.isArray(l) && l.some((o) => small(o.name) === small(n))) there.push(n);
+  }
+  const said5 = { jobId: id, state: s.status ?? null, ...typeof s.processedRecords === "number" ? { processedRows: s.processedRecords } : {}, codesInTheList: there.length }, faults = [s.uploadErrors ?? []].flat().map((x) => typeof x === "string" ? x : JSON.stringify(x)), failed = Number(s.failedRecords) || 0;
+  if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${rows3.length - 1} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (job ${id}, ${there.length} of the names stand in the list)`, "Do not send the whole file again. Read the list, and send only the rows that are missing.");
+  if (s.status !== "COMPLETED") return ok({ imported: null, finished: false, ...about2, ...said5, note: "The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list of the QR codes later." });
+  return ok({ imported: there.length === names5.length ? true : null, finished: there.length === names5.length, ...about2, ...said5, note: there.length === names5.length ? "HighLevel says that it is through, and each name (the first 20) stands in the list of the QR codes. A code with the same name that was there before counts too." : `HighLevel says that it is through, but ${names5.length - there.length} of the names do not stand in the list. Read the list again before you send anything.` });
 }
 async function bringReviews({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
   const sentRows = rows3.length - 1, R = "/reputation/reviews/manual/csv-upload", bytes = Buffer.from(csv, "utf8");
@@ -261605,8 +261638,8 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), or reviews of the business. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but one. A file of partners: HighLevel said ok in three tests, and no partner came)."),
-    inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, or QR codes (columns url and name). kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but one. A file of partners: HighLevel said ok in three tests, and no partner came)."),
+    inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews", "qr_codes"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),
       cap("POST", "/products/upload/preview"),
@@ -261634,6 +261667,9 @@ function makeImportTools(deps) {
       cap("POST", "/affiliate-manager/{locationId}/affiliates/import/step-1"),
       cap("POST", "/affiliate-manager/{locationId}/affiliates/import"),
       cap("GET", "/affiliate-manager/{locationId}/affiliates"),
+      cap("POST", "/qr-code/bulk-upload"),
+      cap("GET", "/qr-code/bulk-upload/jobs/{jobId}"),
+      cap("GET", "/qr-code/"),
       cap("POST", "/reputation/reviews/manual/csv-upload/initiate"),
       cap("POST", "/reputation/reviews/manual/csv-upload/complete"),
       cap("POST", "/reputation/reviews/manual/csv-upload/cancel"),
@@ -261659,7 +261695,7 @@ function makeImportTools(deps) {
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state });
       if (k.bridge) return bringInvoices({ gw, loc: loc2, args, about: about2, csv: args.csv, wait });
       if (k.blog) return bringPosts({ gw, loc: loc2, args, about: about2, csv: args.csv, wait });
-      if (k.more) return (k.more === "partners" ? bringPartners : bringReviews)({ gw, loc: loc2, about: about2, csv: args.csv, rows: all, wait, updateExisting: args.updateExisting === true });
+      if (k.more) return { partners: bringPartners, reviews: bringReviews, qr_codes: bringQrCodes }[k.more]({ gw, loc: loc2, about: about2, csv: seen.file ?? args.csv, rows: all, wait, updateExisting: args.updateExisting === true });
       const form2 = new FormData();
       form2.append("file", new Blob([seen.file ?? args.csv], { type: "text/csv" }), `${args.kind}.csv`);
       const up = await gw.call("POST", k.upload(loc2), form2);

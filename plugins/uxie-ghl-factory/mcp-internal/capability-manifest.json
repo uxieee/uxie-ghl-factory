@@ -3782,6 +3782,24 @@
   {
     "tool": "import_csv",
     "method": "POST",
+    "path": "/qr-code/bulk-upload",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/qr-code/bulk-upload/jobs/{jobId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "GET",
+    "path": "/qr-code/",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "import_csv",
+    "method": "POST",
     "path": "/reputation/reviews/manual/csv-upload/initiate",
     "origin": "https://backend.leadconnectorhq.com"
   },

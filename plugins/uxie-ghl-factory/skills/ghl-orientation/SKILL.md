@@ -166,7 +166,7 @@ AI auto-replies.
 | a picture, a video, a PDF or a text for pages, emails or products | `upload_media_file` (with `replaceFileId` it changes a file that stands there, and its id stays) |
 | a contract, a photo or a paper for one contact, one deal or one record | `attach_file_to_field`: a field of the kind "file upload" |
 | the photo of a dish, a font for the brand kit, a picture for a blog comment or a form, a PDF that becomes a draft document | `upload_file_to_place` |
-| a CSV with products, orders, payments, invoices, blog posts, partners or reviews | `import_csv` |
+| a CSV with products, orders, payments, invoices, blog posts, partners, reviews or QR codes | `import_csv` |
 
 Each one says first what would go out, and sends only with `confirm:true`. The address of a file is open for everybody who has it.
 Never load up a file with passwords, keys or data of a person who did not agree.
