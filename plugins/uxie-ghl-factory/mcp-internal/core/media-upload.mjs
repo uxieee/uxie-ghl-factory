@@ -84,7 +84,7 @@ export function fileOf({ filePath, text, name }, kinds = FILE_KINDS) {
   if (kind[1] === true) {
     let said; try { said = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return bad(`the file is no text in UTF-8, and its name says ${end}`); }
     if (said.includes('\0')) return bad(`the file is no plain text, and its name says ${end}`);
-    if (secretText(said)) return bad('the text holds something that looks like a key, a password or a token, and a file of the media library is open for everybody who has its address', 'Take it out, and send the file again.');
+    if (secretText(said)) return bad(`the text holds something that looks like a key, a password or a token, and ${kinds === FILE_KINDS ? 'a file of the media library is open for everybody who has its address' : 'others can read it there'}`, 'Take it out, and send the file again.');
   } else if (text !== undefined || !kind[1].test(bytes.subarray(0, 16).toString('hex'))) return bad(text !== undefined ? 'text makes only txt, csv and md files' : `the file does not begin like a ${end} file`);
   if (secretName(called)) return bad('name sounds like a secret (keys, passwords, tokens)', 'Give the file a plain name when it may be public.');
   return { bytes, name: called, contentType: kind[0], from, unread: kind[1] !== true };

@@ -263850,7 +263850,7 @@ function fileOf({ filePath, text: text4, name }, kinds = FILE_KINDS) {
       return bad(`the file is no text in UTF-8, and its name says ${end}`);
     }
     if (said5.includes("\0")) return bad(`the file is no plain text, and its name says ${end}`);
-    if (secretText(said5)) return bad("the text holds something that looks like a key, a password or a token, and a file of the media library is open for everybody who has its address", "Take it out, and send the file again.");
+    if (secretText(said5)) return bad(`the text holds something that looks like a key, a password or a token, and ${kinds === FILE_KINDS ? "a file of the media library is open for everybody who has its address" : "others can read it there"}`, "Take it out, and send the file again.");
   } else if (text4 !== void 0 || !kind[1].test(bytes.subarray(0, 16).toString("hex"))) return bad(text4 !== void 0 ? "text makes only txt, csv and md files" : `the file does not begin like a ${end} file`);
   if (secretName(called)) return bad("name sounds like a secret (keys, passwords, tokens)", "Give the file a plain name when it may be public.");
   return { bytes, name: called, contentType: kind[0], from, unread: kind[1] !== true };
@@ -264237,11 +264237,26 @@ function makeKnowledgeFileTools({ describe: describe4, schema: schema2, guard: g
       if (!seen.ok) return fromHttp(seen.status, seen.json);
       const it = inner5(seen.json).knowledgeBase ?? inner5(seen.json), owners = accountsOfRecord(it);
       if (![it.id, it._id].includes(base) || owners.length !== 1 || owners[0] !== loc2) return no5("HighLevel does not say that this knowledge base belongs to the sub-account");
-      const used = await get3(`/knowledge-base/associated-entities?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}`), users = used.ok ? inner5(used.json).entities ?? used.json?.entities : null;
-      const list8 = await get3(table ? `${at4}?limit=100` : `/knowledge-base/files/all?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}&limit=100`), rows3 = list8.ok && Array.isArray(inner5(list8.json).files) ? inner5(list8.json).files : null, twins = rows3?.filter((x) => same5(x.name, name)).map((x) => x.id ?? x._id) ?? null;
-      const about2 = { knowledgeBase: it.name ?? base, kind: table ? "table" : "file", name, contentType: f.contentType, bytes: f.bytes.length, from: f.from, agentsThatUseIt: Array.isArray(users) ? users.map((x) => x.name ?? x.id ?? "an agent") : "nobody could read it", sameNameInTheBase: twins ?? "nobody could read it" };
-      const old = twins?.length ? ` The base holds ${twins.length === 1 ? "a" : twins.length} ${table ? "table" : "file"}${twins.length === 1 ? "" : "s"} with this name already. HighLevel keeps both, and an agent can answer from the old one: delete it (DELETE ${table ? at4 : "/knowledge-base/files"}/{id}).` : "";
-      if (!confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true HighLevel reads the ${about2.kind}, and each agent that uses this base can tell its content to anybody who asks.${old} This tool did not look at what the file says.` });
+      const used = await get3(`/knowledge-base/associated-entities?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}`), u = { ...used.json, ...inner5(used.json) }, users = used.ok && Array.isArray(u.entities) ? u.entities : null, someUsers = users !== null && u.partial !== false;
+      const rows3 = [];
+      let whole2 = false;
+      for (let i = 0; i < 20; i += 1) {
+        const last = rows3.at(-1)?.id, a = await get3(table ? `${at4}?limit=100&offset=${i * 100}` : `/knowledge-base/files/all?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}&limit=100${last ? `&lastFileId=${e7(last)}` : ""}`), l = a.ok ? inner5(a.json).files : null;
+        if (!Array.isArray(l)) break;
+        const fresh = l.filter((x) => !rows3.some((y) => (y.id ?? y._id) === (x.id ?? x._id)));
+        rows3.push(...fresh);
+        if (l.length < 100) {
+          whole2 = true;
+          break;
+        }
+        if (!fresh.length) break;
+      }
+      const twins = rows3.filter((x) => same5(x.name, name)).map((x) => x.id ?? x._id), unsure = whole2 ? "" : ` Nobody could read the whole list of the ${table ? "tables" : "files"}, so an older one with this name may stand there too: look in HighLevel.`;
+      const head = table ? (/^\uFEFF?([^\r\n]*)/.exec(f.bytes.toString("utf8"))?.[1] ?? "").split(",").map((x) => x.trim().replace(/^"([^"]*)"$/, "$1")) : [], plainHead = table && head.every((x) => x && !x.includes('"')), lost = plainHead ? (args.columns ?? []).filter((c) => !head.includes(c)) : [];
+      if (lost.length) return no5(`The table has no column ${lost.map((x) => JSON.stringify(x)).join(", ")}. It has: ${head.join(", ")}`);
+      const about2 = { knowledgeBase: it.name ?? base, kind: table ? "table" : "file", name, contentType: f.contentType, bytes: f.bytes.length, from: f.from, agentsThatUseIt: users === null ? "nobody could read it" : users.map((x) => x.name ?? x.id ?? "an agent"), ...someUsers ? { moreAgentsMayUseIt: true } : {}, sameNameInTheBase: whole2 || twins.length ? twins : "nobody could read it", ...plainHead ? { columnsThatAgentsSee: args.columns ?? head } : {} };
+      const old = (twins.length ? ` The base holds ${twins.length === 1 ? "a" : twins.length} ${table ? "table" : "file"}${twins.length === 1 ? "" : "s"} with this name already. HighLevel keeps both, and an agent can answer from the old one: delete it (DELETE ${table ? at4 : "/knowledge-base/files"}/{id}).` : "") + unsure, team = users === null ? " Nobody could read which agents use the base." : someUsers ? " HighLevel did not look at every agent, so more of them may use the base." : "";
+      if (!confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true HighLevel reads the ${about2.kind}, and each agent that uses this base can tell its content to anybody who asks.${team}${old} ${f.unread ? "This tool did not look at what the file says." : "This tool looked for passwords and keys in it, and for nothing else."}` });
       const form2 = new FormData(), part = new Blob([f.bytes], { type: f.contentType });
       if (table) {
         form2.append("file", part, f.name);
@@ -264290,7 +264305,7 @@ function makeKnowledgeFileTools({ describe: describe4, schema: schema2, guard: g
       if (!now || ![now.id, now._id].includes(id) || now.knowledgeBaseId !== void 0 && now.knowledgeBaseId !== base) return half(CODES.VERIFY_UNCLEAR, `HighLevel took the ${about2.kind}, and the read after it does not show it in this base.`);
       const done = /^(ready|trained)$/i.test(String(end ?? "")), pieces = now.embeddedChunks ?? null, held = now.stats?.rowCount ?? null, bad2 = now.validationSummary?.invalidRows ?? 0;
       if (done && (table ? held === 0 : pieces === 0)) return half(CODES.VERIFY_FAILED, `HighLevel says that it is done, and the ${about2.kind} gave ${table ? "no rows" : "no text (a scan or a picture has none)"}. An agent finds nothing in it.`);
-      return ok({ uploaded: true, ready: done, ...about2, fileId: id, ...table ? { rows: held, rowsWithFaults: bad2, columnsLeftOut: left } : { pieces }, note: `${done ? `The read after it shows the ${about2.kind}, read to the end.` : `HighLevel took the ${about2.kind} and is still reading it. No agent can answer from it before GET ${where}/status${more} says "trained".`}${bad2 ? ` ${bad2} rows have faults and are not in it.` : ""}${old} Ask the base one question about it (POST /knowledge-base/chunks) before you tell the user that the agent knows it.` });
+      return ok({ uploaded: true, ready: done, ...about2, fileId: id, ...table ? { rows: held, rowsWithFaults: bad2, columnsLeftOut: left } : { pieces }, note: `${done ? `The read after it shows the ${about2.kind}, read to the end.` : `HighLevel took the ${about2.kind} and is still reading it. No agent can answer from it before GET ${where}${table ? ' says status "READY"' : `/status${more} says "trained"`}.`}${done && (table ? held : pieces) === null ? ` HighLevel does not say how many ${table ? "rows" : "pieces"} it holds.` : ""}${bad2 ? ` ${bad2} rows have faults and are not in it.` : ""}${old} Ask the base one question about it (POST /knowledge-base/chunks) before you tell the user that the agent knows it.` });
     }, args)
   }];
 }

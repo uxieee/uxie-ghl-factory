@@ -24,6 +24,7 @@ commit bodies carry the detail.
 - A new page of the skill `ghl-payments-stores`: loyalty programmes and restaurants, with what HighLevel refuses and what is not proven.
 
 ### Fixed
+- `edit_funnel`: `set-cookie-consent` saved nothing when a banner stood there already, because the number of the read went back with it (bl-1698). `restore-page` said "failed" on a funnel without a domain, and the page was back (bl-1697).
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)
 - `create_convai_agent`, `create_voiceai_agent` and the agents of Agent Studio: a create that is refused says why. (bl-1621)
 - `build_workflow`: no warning about filter words that overlap in one start or in different fields. (bl-1642)
