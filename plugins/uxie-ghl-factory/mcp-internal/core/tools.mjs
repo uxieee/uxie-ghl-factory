@@ -11777,8 +11777,10 @@ export const TOOLS = [
           sessionSpendUsd: deps.state.studioSpendUsd });
       }
       const a = turn.assistant ?? {};
-      const diffs = await history(DIFFS, args.projectId, null, 300);
+      // The list of changes is one more look at a turn that is done and paid: when it fails, the turn and its version still go back.
+      let diffsUnread = null; const diffs = await history(DIFFS, args.projectId, null, 300).catch((e) => { diffsUnread = String(e?.message ?? e).slice(0, 200); return []; });
       return ok({
+        ...(diffsUnread ? { diffsUnread, diffsNote: 'The build is done, and only its list of changes could not be read. Do NOT send the prompt again. Ask get_studio_site_diffs later, or read the files.' } : {}),
         messageId: a.id ?? messageId, versionId: a.versionId ?? null, buildStatus: a.buildStatus,
         summary: a.completionSummary ?? null, toolsUsed: a.completionToolsCount ?? null,
         thinkingSeconds: a.thinkingDurationSec ?? null, totalSeconds: a.totalDurationSec ?? null,

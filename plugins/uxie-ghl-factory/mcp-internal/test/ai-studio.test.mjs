@@ -778,6 +778,24 @@ test('generate_studio_site gives the name of the turn when its state cannot be r
   assert.equal(result.code, 'VERIFY_UNCLEAR'); assert.match(result.remediation, /Do not send the write again/); assert.deepEqual([result.data.pending, result.data.messageId, chats], [true, 'M-STARTED', 1]); assert.match(result.data.note, /Do NOT send the prompt again/); assert.ok(result.data.stateUnread);
 });
 
+test('generate_studio_site gives the turn and its version also when only the list of changes cannot be read', async () => {
+  const tool = TOOLS.find((t) => t.name === 'generate_studio_site'); let chats = 0; const wire = (o) => ({ document: { fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? { integerValue: String(v) } : { stringValue: v }])) } });
+  const gw = { call: async (method, path) => {
+    if (method === 'GET' && /\/projects\/P1(\?|$)/.test(path)) return { status: 200, ok: true, json: { id: 'P1', alt_id: 'LOC' } };
+    if (path.includes('/usage/policy')) return { status: 200, ok: true, json: { allowed: true } };
+    if (path.includes('/ai-wrapper/usage')) return { status: 200, ok: true, json: { snapshots: [] } };
+    if (path.includes('/chat')) { chats++; return { status: 202, ok: true, json: { message_id: 'M1' } }; }
+    return { status: 500, ok: false, json: {} };
+  } };
+  const fb = { call: async (method, path, body) => (body.structuredQuery.from[0].collectionId === 'vibe-messages' ? { status: 200, ok: true, json: [wire({ id: 'M1', role: 'assistant', order: 1, buildStatus: 'ready', versionId: 'V1' })] } : { status: 500, ok: false, json: {} }) };
+  const deps = { state: { firebaseTokens: undefined }, makeGw: (o) => (o.rail === 'firebase' ? fb : gw) }; const real = globalThis.fetch; gw.call = ((old) => async (m, p, b) => (p.includes('/signin/refresh') ? { status: 200, ok: true, json: { token: 'custom' } } : old(m, p, b)))(gw.call);
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ idToken: 'id', expiresIn: '3600' }) });
+  try {
+    const r = await tool.handler({ locationId: 'LOC', projectId: 'P1', prompt: 'build', waitSeconds: 5 }, deps);
+    assert.deepEqual([r.ok, r.data.messageId, r.data.versionId, r.data.buildStatus, r.data.diffs, chats], [true, 'M1', 'V1', 'ready', [], 1], JSON.stringify(r)); assert.match(r.data.diffsNote, /Do NOT send the prompt again/);
+  } finally { globalThis.fetch = real; }
+});
+
 // FIX 4 — a chat 202 with no message_id used to fall through into awaitTurn, poll to the full
 // ~120s ceiling for nothing (nothing could ever match a null messageId), and return
 // `{ pending: true, messageId: null, note: 'nothing was lost' }` — a lie, because
