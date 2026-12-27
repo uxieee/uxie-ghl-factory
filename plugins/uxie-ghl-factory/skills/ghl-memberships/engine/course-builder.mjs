@@ -1,6 +1,6 @@
-import { statSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
-import { GhlMembershipsApi, MATERIAL_ENDINGS, materialKind } from './api.mjs';
+import { accessSync, constants, statSync } from 'node:fs';
+import { extname, isAbsolute, resolve } from 'node:path';
+import { GhlMembershipsApi, MATERIAL_ENDINGS, SOUNDS, VIDEO_ENDINGS, materialKind } from './api.mjs';
 import { Assessments } from './assessments.mjs';
 import { Credentials } from './credentials.mjs';
 import { Members, grantMail } from './members.mjs';
@@ -114,6 +114,13 @@ export function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } =
       }
       if (lesson.video && lesson.audio) errors.push(`${at} cannot have both video and audio`);
 
+      // One path is a text, several files are a list. Anything else went through the look and stopped the build in the middle.
+      if (lesson.files !== undefined && lesson.files !== null && !Array.isArray(lesson.files)) errors.push(`${at}.files must be a list of paths`);
+      for (const [key, endings] of [['video', VIDEO_ENDINGS], ['audio', Object.keys(SOUNDS)]]) {
+        const path = lesson[key]; if (path === undefined || path === null) continue;
+        if (typeof path !== 'string' || !path) errors.push(`${at}.${key} must be the path of one file, as a text`);
+        else if (!endings.includes(extname(path).toLowerCase())) errors.push(`${at}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(', ')}`);
+      }
       for (const file of Array.isArray(lesson.files) ? lesson.files : []) {
         if (typeof file !== 'string' || !materialKind(file)) errors.push(`${at}.files: a lesson takes no file like ${JSON.stringify(file)}; it takes ${MATERIAL_ENDINGS.join(', ')}. Put another file in a media library and link it in the text`);
       }
@@ -127,8 +134,8 @@ export function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } =
           }
           // Looked at before anything is made: a missing file would stop the build in the middle, with half a course in the account.
           let bytes = -1;
-          try { const s = statSync(mediaPath); bytes = s.isFile() ? s.size : -1; } catch { /* not there */ }
-          if (bytes < 0) errors.push(`${at} local file "${mediaPath}" is not there, or it is no file`);
+          try { const s = statSync(mediaPath); accessSync(mediaPath, constants.R_OK); bytes = s.isFile() ? s.size : -1; } catch { /* not there, or nobody may read it */ }
+          if (bytes < 0) errors.push(`${at} local file "${mediaPath}" is not there, it is no file, or this program may not read it`);
           else if (bytes === 0) errors.push(`${at} local file "${mediaPath}" is empty`);
         }
       }
@@ -394,7 +401,7 @@ export async function buildCourse({
           visibility: itemVisibility(chapter, lesson),
           embed,
         });
-        const output = { type, postId: post.id, title: lesson.title, embed: !!embed, hasText: !!lesson.text };   // bl-1402: verification checks text only when the spec wrote it
+        const output = { type, postId: post.id, title: lesson.title, embed: !!embed, hasText: !!lesson.text, fileCount: (lesson.files || []).length };   // bl-1402: verification checks text only when the spec wrote it
         chapterOutput.lessons.push(output);
         log(`    + lesson "${lesson.title}" -> ${post.id} (${embed ? 'embed' : (contentType || 'text')})`);
 
@@ -561,6 +568,7 @@ export async function buildCourse({
           media: lesson.licenseId ? !!boundMedia?.id : true,
           playback: lesson.licenseId ? (!!full.asset_urls?.url || playbackPending) : true,
           embed: lesson.embed ? !!full.embedJson?.src : true,
+          files: lesson.fileCount ? (full.post_materials ?? []).length >= lesson.fileCount : true,
         };
         const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
         verification.checks.push({ type: 'lesson', id: lesson.postId, title: lesson.title, passed: failed.length === 0, failed, ...(lesson.licenseId && !full.asset_urls?.url && playbackPending ? { playbackPending: true, transcodingStatus: transcoding } : {}) });

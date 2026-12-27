@@ -108905,11 +108905,11 @@ var require_codegen = __commonJS({
         const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
         return `${varKind} ${this.name}${rhs};` + _n;
       }
-      optimizeNames(names5, constants) {
+      optimizeNames(names5, constants2) {
         if (!names5[this.name.str])
           return;
         if (this.rhs)
-          this.rhs = optimizeExpr(this.rhs, names5, constants);
+          this.rhs = optimizeExpr(this.rhs, names5, constants2);
         return this;
       }
       get names() {
@@ -108926,10 +108926,10 @@ var require_codegen = __commonJS({
       render({ _n }) {
         return `${this.lhs} = ${this.rhs};` + _n;
       }
-      optimizeNames(names5, constants) {
+      optimizeNames(names5, constants2) {
         if (this.lhs instanceof code_1.Name && !names5[this.lhs.str] && !this.sideEffects)
           return;
-        this.rhs = optimizeExpr(this.rhs, names5, constants);
+        this.rhs = optimizeExpr(this.rhs, names5, constants2);
         return this;
       }
       get names() {
@@ -108990,8 +108990,8 @@ var require_codegen = __commonJS({
       optimizeNodes() {
         return `${this.code}` ? this : void 0;
       }
-      optimizeNames(names5, constants) {
-        this.code = optimizeExpr(this.code, names5, constants);
+      optimizeNames(names5, constants2) {
+        this.code = optimizeExpr(this.code, names5, constants2);
         return this;
       }
       get names() {
@@ -109020,12 +109020,12 @@ var require_codegen = __commonJS({
         }
         return nodes.length > 0 ? this : void 0;
       }
-      optimizeNames(names5, constants) {
+      optimizeNames(names5, constants2) {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
           const n = nodes[i];
-          if (n.optimizeNames(names5, constants))
+          if (n.optimizeNames(names5, constants2))
             continue;
           subtractNames(names5, n.names);
           nodes.splice(i, 1);
@@ -109078,12 +109078,12 @@ var require_codegen = __commonJS({
           return void 0;
         return this;
       }
-      optimizeNames(names5, constants) {
+      optimizeNames(names5, constants2) {
         var _a3;
-        this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants);
-        if (!(super.optimizeNames(names5, constants) || this.else))
+        this.else = (_a3 = this.else) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants2);
+        if (!(super.optimizeNames(names5, constants2) || this.else))
           return;
-        this.condition = optimizeExpr(this.condition, names5, constants);
+        this.condition = optimizeExpr(this.condition, names5, constants2);
         return this;
       }
       get names() {
@@ -109106,10 +109106,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.iteration})` + super.render(opts);
       }
-      optimizeNames(names5, constants) {
-        if (!super.optimizeNames(names5, constants))
+      optimizeNames(names5, constants2) {
+        if (!super.optimizeNames(names5, constants2))
           return;
-        this.iteration = optimizeExpr(this.iteration, names5, constants);
+        this.iteration = optimizeExpr(this.iteration, names5, constants2);
         return this;
       }
       get names() {
@@ -109145,10 +109145,10 @@ var require_codegen = __commonJS({
       render(opts) {
         return `for(${this.varKind} ${this.name} ${this.loop} ${this.iterable})` + super.render(opts);
       }
-      optimizeNames(names5, constants) {
-        if (!super.optimizeNames(names5, constants))
+      optimizeNames(names5, constants2) {
+        if (!super.optimizeNames(names5, constants2))
           return;
-        this.iterable = optimizeExpr(this.iterable, names5, constants);
+        this.iterable = optimizeExpr(this.iterable, names5, constants2);
         return this;
       }
       get names() {
@@ -109190,11 +109190,11 @@ var require_codegen = __commonJS({
         (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNodes();
         return this;
       }
-      optimizeNames(names5, constants) {
+      optimizeNames(names5, constants2) {
         var _a3, _b;
-        super.optimizeNames(names5, constants);
-        (_a3 = this.catch) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants);
-        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names5, constants);
+        super.optimizeNames(names5, constants2);
+        (_a3 = this.catch) === null || _a3 === void 0 ? void 0 : _a3.optimizeNames(names5, constants2);
+        (_b = this.finally) === null || _b === void 0 ? void 0 : _b.optimizeNames(names5, constants2);
         return this;
       }
       get names() {
@@ -109495,7 +109495,7 @@ var require_codegen = __commonJS({
     function addExprNames(names5, from) {
       return from instanceof code_1._CodeOrName ? addNames(names5, from.names) : names5;
     }
-    function optimizeExpr(expr, names5, constants) {
+    function optimizeExpr(expr, names5, constants2) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
       if (!canOptimize(expr))
@@ -109510,14 +109510,14 @@ var require_codegen = __commonJS({
         return items;
       }, []));
       function replaceName(n) {
-        const c = constants[n.str];
+        const c = constants2[n.str];
         if (c === void 0 || names5[n.str] !== 1)
           return n;
         delete names5[n.str];
         return c;
       }
       function canOptimize(e8) {
-        return e8 instanceof code_1._Code && e8._items.some((c) => c instanceof code_1.Name && names5[c.str] === 1 && constants[c.str] !== void 0);
+        return e8 instanceof code_1._Code && e8._items.some((c) => c instanceof code_1.Name && names5[c.str] === 1 && constants2[c.str] !== void 0);
       }
     }
     function subtractNames(names5, from) {
@@ -260782,9 +260782,16 @@ var MATERIALS = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
-  ".webp": "image/webp"
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".heic": "image/heic",
+  ".bmp": "image/bmp",
+  ".tif": "image/tiff",
+  ".tiff": "image/tiff",
+  ".avif": "image/avif"
 };
 var SOUNDS = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4" };
+var VIDEO_ENDINGS = [".mp4", ".m4v", ".mov", ".webm"];
 var MATERIAL_ENDINGS = Object.keys(MATERIALS);
 function materialKind(filePath) {
   const mimeType = MATERIALS[extname(String(filePath)).toLowerCase()];
@@ -278916,8 +278923,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-import { statSync as statSync3 } from "node:fs";
-import { isAbsolute as isAbsolute4, resolve as resolve2 } from "node:path";
+import { accessSync, constants, statSync as statSync3 } from "node:fs";
+import { extname as extname3, isAbsolute as isAbsolute4, resolve as resolve2 } from "node:path";
 
 // ../skills/ghl-memberships/engine/credentials.mjs
 init_define_BUILDER_VALIDATORS();
@@ -279187,6 +279194,13 @@ function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } = {}) {
         errors.push(`${at4} cannot combine embed with video or audio`);
       }
       if (lesson.video && lesson.audio) errors.push(`${at4} cannot have both video and audio`);
+      if (lesson.files !== void 0 && lesson.files !== null && !Array.isArray(lesson.files)) errors.push(`${at4}.files must be a list of paths`);
+      for (const [key, endings] of [["video", VIDEO_ENDINGS], ["audio", Object.keys(SOUNDS)]]) {
+        const path = lesson[key];
+        if (path === void 0 || path === null) continue;
+        if (typeof path !== "string" || !path) errors.push(`${at4}.${key} must be the path of one file, as a text`);
+        else if (!endings.includes(extname3(path).toLowerCase())) errors.push(`${at4}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(", ")}`);
+      }
       for (const file2 of Array.isArray(lesson.files) ? lesson.files : []) {
         if (typeof file2 !== "string" || !materialKind(file2)) errors.push(`${at4}.files: a lesson takes no file like ${JSON.stringify(file2)}; it takes ${MATERIAL_ENDINGS.join(", ")}. Put another file in a media library and link it in the text`);
       }
@@ -279200,10 +279214,11 @@ function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } = {}) {
           let bytes = -1;
           try {
             const s = statSync3(mediaPath);
+            accessSync(mediaPath, constants.R_OK);
             bytes = s.isFile() ? s.size : -1;
           } catch {
           }
-          if (bytes < 0) errors.push(`${at4} local file "${mediaPath}" is not there, or it is no file`);
+          if (bytes < 0) errors.push(`${at4} local file "${mediaPath}" is not there, it is no file, or this program may not read it`);
           else if (bytes === 0) errors.push(`${at4} local file "${mediaPath}" is empty`);
         }
       }
@@ -279439,7 +279454,7 @@ async function buildCourse({
           visibility: itemVisibility(chapter, lesson),
           embed
         });
-        const output = { type, postId: post.id, title: lesson.title, embed: !!embed, hasText: !!lesson.text };
+        const output = { type, postId: post.id, title: lesson.title, embed: !!embed, hasText: !!lesson.text, fileCount: (lesson.files || []).length };
         chapterOutput.lessons.push(output);
         log(`    + lesson "${lesson.title}" -> ${post.id} (${embed ? "embed" : contentType || "text"})`);
         if (embed) {
@@ -279586,7 +279601,8 @@ async function buildCourse({
           // bl-1398: an audio lesson binds post.audio, not post.video (live 2026-11-27: every audio lesson failed 'media').
           media: lesson.licenseId ? !!boundMedia?.id : true,
           playback: lesson.licenseId ? !!full.asset_urls?.url || playbackPending : true,
-          embed: lesson.embed ? !!full.embedJson?.src : true
+          embed: lesson.embed ? !!full.embedJson?.src : true,
+          files: lesson.fileCount ? (full.post_materials ?? []).length >= lesson.fileCount : true
         };
         const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
         verification.checks.push({ type: "lesson", id: lesson.postId, title: lesson.title, passed: failed.length === 0, failed, ...lesson.licenseId && !full.asset_urls?.url && playbackPending ? { playbackPending: true, transcodingStatus: transcoding } : {} });

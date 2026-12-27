@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { previewCourseSpec, validateCourseSpec } from './course-builder.mjs';
-import { GhlMembershipsApi } from './api.mjs';
+import { GhlMembershipsApi, materialKind } from './api.mjs';
 
 test('course preview reports every object class without performing account access', () => {
   const preview = previewCourseSpec({
@@ -318,5 +318,9 @@ test('the look finds a missing or empty file, and a file that no lesson takes, b
     const good = join(dir, 'a.pdf'), empty = join(dir, 'b.pdf'), zip = join(dir, 'c.zip'); writeFileSync(good, 'x'); writeFileSync(empty, ''); writeFileSync(zip, 'x');
     const look = (lesson) => validateCourseSpec({ course: { title: 'C' }, chapters: [{ title: 'S', lessons: [{ title: 'L', ...lesson }] }] }, { requireAbsoluteMediaPaths: true }).join('\n');
     assert.equal(look({ files: [good] }), ''); assert.match(look({ files: [empty] }), /is empty/); assert.match(look({ files: [join(dir, 'gone.pdf')] }), /is not there/); assert.match(look({ video: join(dir, 'gone.mp4') }), /is not there/); assert.match(look({ audio: dir }), /is no file/); assert.match(look({ files: [zip] }), /takes no file like/);
+    const shut = join(dir, 'd.pdf'), song = join(dir, 'e.flac'); writeFileSync(shut, 'x', { mode: 0o000 }); writeFileSync(song, 'x');
+    if (process.getuid?.() !== 0) assert.match(look({ files: [shut] }), /may not read it/);
+    for (const [bad, why] of [[{ files: good }, /files must be a list/], [{ files: { path: good } }, /files must be a list/], [{ video: { path: good } }, /video must be the path/], [{ video: good }, /no video file/], [{ audio: song }, /no audio file/], [{ audio: '' }, /audio must be the path/]]) assert.match(look(bad), why, JSON.stringify(bad));
+    assert.notEqual(materialKind('photo.HEIC'), null);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

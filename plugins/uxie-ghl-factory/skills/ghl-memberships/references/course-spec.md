@@ -53,7 +53,7 @@ Always `--dry-run` first — validation runs before anything touches the account
         { "title": "Hosted video",
           "embed": { "src": "https://player.vimeo.com/video/123", "width": 640, "height": 360, "allowFullScreen": true } },
 
-        // DOWNLOADABLE FILES — attach to any lesson, N per lesson: pdf, doc, docx, xls, xlsx or a picture (png, jpg, gif, webp).
+        // DOWNLOADABLE FILES — attach to any lesson, N per lesson: pdf, doc, docx, xls, xlsx or a picture (png, jpg, gif, webp, svg, heic and more).
         // Each file is looked at before the build: one that is missing, empty or of another kind stops it, and nothing is made.
         { "title": "Standards", "text": "<p>Read first.</p>", "files": ["./media/standards.pdf"] },
 
