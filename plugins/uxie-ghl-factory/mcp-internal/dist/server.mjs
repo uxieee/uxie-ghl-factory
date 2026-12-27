@@ -264159,7 +264159,7 @@ async function pdfDocument(args, { loc: loc2, file: file2, about: about2, gw, sl
   if (!made.ok) return fromHttp(made.status, made.json);
   const doc = inner3(made.json).document ?? inner3(made.json), id = doc._id ?? doc.id;
   if (!SAFE_ID9.test(String(id ?? ""))) return fail(CODES.VERIFY_UNCLEAR, "HighLevel made a document, and its answer names no id for it. The PDF was not sent.", `Look for "${name}" in the list of documents.`);
-  const half = (code, why) => ({ ...fail(code, `${why} The draft "${name}" (${id}) stands in the account without the pages.`, `Read the document first. Then delete the draft or use it, and send the PDF again.`), data: { documentId: id, documentName: name } });
+  const half = (code, why) => ({ ...fail(code, `${why} The draft "${name}" (${id}) stands in the account, maybe without the pages: HighLevel can be slow.`, `Read the document first. The pages can still come. Only when they do not: delete the draft or use it, and send the PDF again.`), data: { documentId: id, documentName: name } });
   const look = async () => {
     const a = await gw.call("GET", `/proposals/document/${e5(id)}?locationId=${e5(loc2)}`, void 0, host);
     return a.ok ? inner3(a.json).document ?? inner3(a.json) : null;
@@ -298907,8 +298907,8 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
             }
             case "restore-page": {
               const got = await reread(
-                async () => ({ f: await fresh(), l: (await readLookups(gw2, args.locationId, fid)).rows }),
-                (x) => (x.f?.steps ?? []).some((s2) => (s2.pages ?? []).includes(args.pageId)) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)),
+                async () => ({ f: await fresh(), l: (await readLookups(gw2, args.locationId, fid)).rows, p: (await readFunnelPages(gw2, args.locationId, fid)).pages }),
+                (x) => (x.f?.steps ?? []).some((s2) => (s2.pages ?? []).includes(args.pageId)) && x.p.some((p2) => p2._id === args.pageId && p2.deleted !== true) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)),
                 once
               );
               const s = (got.value.f?.steps ?? []).find((x) => x.id === plan2.target.step.id);
@@ -298920,7 +298920,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
                 newPath: row2 ? lookupView(row2) : null,
                 note: funnel.domainId ? "The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404." : "The page stands at its step again. This funnel has no domain, so the page has no public path yet."
               };
-              if (!got.settled) return withFailureData2(fail(CODES.VERIFY_FAILED, `the page did not read back on its step${funnel.domainId ? " with a public path" : ""}`, "Compare data.step / data.newPath."), out);
+              if (!got.settled) return withFailureData2(fail(CODES.VERIFY_FAILED, `the page did not read back on its step, or the page list still calls it deleted${funnel.domainId ? ", or it has no public path" : ""}`, "Compare data.step / data.newPath, and get_funnel view archived-pages."), out);
               return ok(out);
             }
             case "import-page": {

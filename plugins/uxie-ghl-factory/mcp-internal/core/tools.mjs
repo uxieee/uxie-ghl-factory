@@ -15821,14 +15821,15 @@ export const TOOLS = [
               return ok(out);
             }
             case 'restore-page': {
-              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)), once);
+              // The step alone is no proof: the page list has to say too that the page is not deleted any more.
+              const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows, p: (await readFunnelPages(gw, args.locationId, fid)).pages }),
+                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.p.some((p) => p._id === args.pageId && p.deleted !== true) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)), once);
               const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
               const row = got.value.l.find((r) => r.typeId === args.pageId);
               const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
                 note: funnel.domainId ? 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.'
                   : 'The page stands at its step again. This funnel has no domain, so the page has no public path yet.' };      // bl-1697
-              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `the page did not read back on its step${funnel.domainId ? ' with a public path' : ''}`, 'Compare data.step / data.newPath.'), out);
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `the page did not read back on its step, or the page list still calls it deleted${funnel.domainId ? ', or it has no public path' : ''}`, 'Compare data.step / data.newPath, and get_funnel view archived-pages.'), out);
               return ok(out);
             }
             case 'import-page': {

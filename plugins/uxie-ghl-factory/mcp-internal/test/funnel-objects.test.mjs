@@ -52,7 +52,7 @@ function fakeDeps({ docs = [{ _id: 'F1', name: 'TEST-CONF-FUN-SRC' }], taken = [
             db.pages.find((p) => p._id === body.archivePageId).deleted = true;
             db.lookups = db.lookups.filter((r) => r.typeId !== body.archivePageId);
           } else if (body.restoreArchivePageId) {
-            const no = () => j({ status: 400, message: db.says400 === 'other' ? 'Page not found' : 'Error occurred while restoring archive page', name: 'HttpException' }, 400); if (db.says400 && db.says400 !== 'works') return no();
+            const no = () => j({ status: 400, message: db.says400 === 'other' ? 'Page not found' : 'Error occurred while restoring archive page', name: 'HttpException' }, 400); if (db.says400 === 'half') db.funnel.steps.find((s) => s.id === 'S1').pages.push(body.restoreArchivePageId); if (db.says400 && db.says400 !== 'works') return no();
             const rec = db.pages.find((p) => p._id === body.restoreArchivePageId);
             rec.deleted = false; db.funnel.steps.find((s) => s.id === rec.stepId).pages.push(rec._id);
             if (db.funnel.domainId) db.lookups.push({ _id: 'LN', type: 'page', typeId: rec._id, path: '/optin-b' });
@@ -132,6 +132,7 @@ test('restore-page: only an archived page, only onto a single-page non-split ste
   const refusing = async (says400) => { const x = fakeDeps(); x.db.funnel.domainId = ''; await run('edit_funnel', { op: 'archive-page', pageId: 'P9', expectName: 'Optin B', confirm: true }, x); x.db.says400 = says400; const n = x.calls.length, answer = await run('edit_funnel', { op: 'restore-page', pageId: 'P9', confirm: true }, x); return { answer, writes: x.calls.slice(n).filter((c) => /update-funnel-and-page/.test(JSON.stringify(c))).length }; };
   const works = await refusing('works'); assert.equal(works.answer.ok, true, JSON.stringify(works.answer)); assert.equal(works.writes, 1); assert.match(JSON.stringify(works.answer), /separate read shows the change/);
   const lost = await refusing('lost'); assert.equal(lost.answer.ok, false); assert.equal(lost.writes, 1); assert.notEqual(lost.answer.code, 'HTTP_400', JSON.stringify(lost.answer));
+  const half = await refusing('half'); assert.equal(half.answer.ok, false, 'the step lists it, and the page list still calls it deleted'); assert.equal(half.writes, 1);
   const other = await refusing('other'); assert.equal(other.answer.ok, false); assert.equal(other.answer.code, 'HTTP_400', JSON.stringify(other.answer));
   const two = FUNNEL();
   assert.match(planRestorePage({ funnel: two, pageId: 'P9', pages: [{ _id: 'P9', stepId: 'S1', deleted: true }] }).refuse, /already has a variation/);

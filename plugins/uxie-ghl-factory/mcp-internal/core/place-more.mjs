@@ -34,7 +34,7 @@ export async function pdfDocument(args, { loc, file, about, gw, sleep = (ms) => 
   const made = await gw.call('POST', '/proposals/document', { name, type: 'proposal', locale: 'en-US', locationId: loc }, host); if (!made.ok) return fromHttp(made.status, made.json);
   const doc = inner(made.json).document ?? inner(made.json), id = doc._id ?? doc.id; if (!SAFE_ID.test(String(id ?? ''))) return fail(CODES.VERIFY_UNCLEAR, 'HighLevel made a document, and its answer names no id for it. The PDF was not sent.', `Look for "${name}" in the list of documents.`);
   // From here on an empty draft stands in the account. Each answer says so.
-  const half = (code, why) => ({ ...fail(code, `${why} The draft "${name}" (${id}) stands in the account without the pages.`, `Read the document first. Then delete the draft or use it, and send the PDF again.`), data: { documentId: id, documentName: name } });
+  const half = (code, why) => ({ ...fail(code, `${why} The draft "${name}" (${id}) stands in the account, maybe without the pages: HighLevel can be slow.`, `Read the document first. The pages can still come. Only when they do not: delete the draft or use it, and send the PDF again.`), data: { documentId: id, documentName: name } });
   // What the draft holds before the PDF comes: a page that stands there already is no page of the PDF.
   const look = async () => { const a = await gw.call('GET', `/proposals/document/${e(id)}?locationId=${e(loc)}`, undefined, host); return a.ok ? inner(a.json).document ?? inner(a.json) : null; }, count = (d) => (Array.isArray(d?.pages) ? d.pages.length : 0);
   const before = await look(); if (!before) return half(CODES.VERIFY_UNCLEAR, 'Nobody can read the new draft, so the PDF was not sent.');
