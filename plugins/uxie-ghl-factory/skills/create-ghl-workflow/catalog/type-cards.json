@@ -23345,7 +23345,7 @@
    "family": "triggers",
    "title": "mailgun_email_event",
    "status": "source-derived",
-   "lastVerified": "2026-10-30",
+   "lastVerified": "2026-12-27",
    "summary": "Fires on an email event (opened, clicked, unsubscribed, complained, bounced) on emails sent by the chosen workflow.",
    "meta": {
     "Trigger value": "`mailgun_email_event`",
@@ -29419,7 +29419,7 @@
    "family": "triggers",
    "title": "trigger_link",
    "status": "source-derived",
-   "lastVerified": "2026-08-22",
+   "lastVerified": "2026-12-27",
    "summary": "Fires when a contact clicks a configured trigger link.",
    "meta": {
     "Trigger value": "`trigger_link`",
