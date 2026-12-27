@@ -141658,8 +141658,8 @@ var CODES = Object.freeze({
   // so a short answer can never be mistaken for a complete one.
   ES_SEARCH_RECONCILIATION_SHORT: "ES_SEARCH_RECONCILIATION_SHORT"
 });
-var TOKENISH = /\bey[A-Za-z0-9._-]{20,}/g;
-var TOKENISH_SCAN = /\bey[A-Za-z0-9._-]{20,}/;
+var TOKENISH = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/g;
+var TOKENISH_SCAN = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/;
 var SECRET_LABEL = "(?:token(?:[-_ ]?id)?|(?:access|refresh|auth|id|oauth|csrf|xsrf)[-_ ]?token|authorization|proxy[-_ ]?authorization|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|secret[-_ ]?access[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|password|credentials?|cookies?|set[-_ ]?cookie|session[-_ ]?(?:id|token|key|secret|cookie|credentials?)|session(?=\\s*[:=/]\\s*(?:Bearer\\s+)?[^\\s,;&#/]{16,}))";
 var NOT_DATA_ATTR = "(?<!\\bdata-[\\w-]*)";
 var LABELED_SECRET = new RegExp(`${NOT_DATA_ATTR}\\b(${SECRET_LABEL})\\s*([:=/])\\s*(?:Bearer\\s+)?([^\\s,;&#/]+)`, "gi");
@@ -274327,7 +274327,7 @@ function firedEnforcement(step, catalog) {
   return rules.filter((r) => fires(r, attrs)).map((r) => ({ field: r.field, guard: r.guard, support: r.support }));
 }
 var UPSTREAM_SECRET_KEY = /(?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session)/i;
-var UPSTREAM_TOKENISH = /\bey[A-Za-z0-9._-]{20,}/g;
+var UPSTREAM_TOKENISH = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/g;
 var UPSTREAM_BEARER = /\bBearer\s+[A-Za-z0-9._-]{8,}/gi;
 var UPSTREAM_LABELED_SECRET = /\b((?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session))\s*([:=])\s*(?:Bearer\s+)?([^\s,;&#/]+)/gi;
 function scrubUpstream(value, key = "") {

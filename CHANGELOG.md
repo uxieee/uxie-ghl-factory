@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
+
 ## [1.58.0] — 2026-12-28
 
 **Teach your bot from a file, make a document from a PDF, find help for 13 more business problems, and say yes twice before a request writes to people.**
