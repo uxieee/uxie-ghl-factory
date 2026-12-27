@@ -775,7 +775,7 @@ test('generate_studio_site gives the name of the turn when its state cannot be r
     return { status: 500, ok: false, json: {} };
   } };
   const deps = { state: {}, makeGw: () => gw }, result = await tool.handler({ locationId: 'LOC', projectId: 'P1', prompt: 'build me a site', waitSeconds: 5 }, deps);
-  assert.equal(result.ok, true, JSON.stringify(result)); assert.deepEqual([result.data.pending, result.data.messageId, chats], [true, 'M-STARTED', 1]); assert.match(result.data.note, /Do NOT send the prompt again/); assert.ok(result.data.stateUnread);
+  assert.equal(result.code, 'VERIFY_UNCLEAR'); assert.match(result.remediation, /Do not send the write again/); assert.deepEqual([result.data.pending, result.data.messageId, chats], [true, 'M-STARTED', 1]); assert.match(result.data.note, /Do NOT send the prompt again/); assert.ok(result.data.stateUnread);
 });
 
 // FIX 4 — a chat 202 with no message_id used to fall through into awaitTurn, poll to the full
