@@ -27,6 +27,7 @@ commit bodies carry the detail.
 - `build_workflow`: no warning about filter words that overlap in one start or in different fields. (bl-1642)
 
 ### Changed
+- The skill `ghl-forms` says how a form comes onto a page in the page, as a popup, as a slide-in or as a bar at the side. Seen live on 27 December.
 - The skills know what HighLevel does with a forwarded email, a cancelled planned email, an answer that is written down by hand, and the order of the booking page: half a `widgetConfig` breaks the public page. All seen live on 27 December.
 
 ## [1.57.0] — 2026-12-27
