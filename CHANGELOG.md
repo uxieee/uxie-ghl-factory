@@ -18,11 +18,18 @@ The release text names what nobody has seen in a live account. Say it to the cli
 
 What ran in a live test account on 28 December, with a separate read:
 - the assistant of the workflow builder, asked with `raw_request`: a sentence became a drawing with a start, a wait and a tag; an unclear sentence got a question back; it described a workflow, renamed one, turned words into a wait, explained a step and a mistake. HighLevel's meter for AI did not move in these nine questions;
+- a bot with a flow: a greeting, a choice by what the person wants, a town that goes into a field, a sentence of the AI, over to another bot; and a workflow that switches the bot of one person off, and another bot on;
+- a course from one of HighLevel's own course templates, with one command;
 - a QR code that leads to a new page and ends after one use;
 - a smart tag with the same name and colour as another one: HighLevel refuses it.
 
 Not seen live:
+- in a bot with a flow: the free talk and the end with fixed words;
 - a drawing of the assistant that was saved: it saves nothing by itself, and a drawing needs a look before you save it.
+
+### Added
+- A page that shows how to ask HighLevel's workflow assistant, with the bodies that ran (`create-ghl-workflow`, `references/ask-the-assistant.md`).
+- Bots with a flow: how such a bot talks. Fixed words end the turn, an answer that stands in the message already is taken, and another bot answers in the same turn.
 
 ### Fixed
 - `raw_request`: the name of a talk with the workflow assistant looked like a password, so the request was refused. Now it goes out, and the command names the workflow in the header, as HighLevel wants it. Without that header the assistant answers "workflowId is required". (bl-1716)

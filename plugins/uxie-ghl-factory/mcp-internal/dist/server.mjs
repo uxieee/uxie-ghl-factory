@@ -141703,6 +141703,9 @@ var SECRET_KEYS = /* @__PURE__ */ new Set([
   "sessioncredentials"
 ]);
 var isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/g, "").toLowerCase());
+var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
+var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
+var workflowOfTalk = (value) => typeof value === "string" ? TALK.exec(value)?.[1] : void 0;
 var isNoAuthObject = (key, value) => String(key).toLowerCase() === "authorization" && value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((k) => k === "type" || k === "data") && value.type === "NONE" && (value.data === null || value.data === void 0);
 var partitionStorageUrls = (text4, outside, inUrl) => {
   let out = "";
@@ -141748,6 +141751,7 @@ function containsSecrets(value, key = "", depth = 0) {
   if (value === REDACTED) return false;
   if (isNoAuthObject(key, value)) return false;
   if (value === "" && isSecretKey(key)) return false;
+  if (nameOfTalk(key, value)) return false;
   if (isSecretKey(key)) return true;
   if (value == null) return false;
   if (typeof value === "string") return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
@@ -282642,6 +282646,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+var listWithRuleBases = (expected, after) => expected?.knowledgeBaseTriggers !== void 0 && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length && isBaseOfRule(expected.knowledgeBaseTriggers)("knowledgeBaseIds", expected.knowledgeBaseIds, after.knowledgeBaseIds) ? after.knowledgeBaseIds : null;
 var AI_BASE2 = "https://services.leadconnectorhq.com";
 var kindFor = (create) => {
   if (create?.path === "/ai-employees/employees") return "convai";
@@ -282873,7 +282878,9 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   const attachedActions = Array.isArray(baseExpected?.actions) && (plan2.actions ?? []).length > 0;
   const expected = attachedActions ? { ...baseExpected } : baseExpected;
   if (attachedActions) delete expected.actions;
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, expected);
+  const longer = listWithRuleBases(expected, actual);
+  if (longer) report.known = ["knowledgeBaseIds"];
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, longer ? { ...expected, knowledgeBaseIds: longer } : expected);
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions) ? new Set(actual.actions.map((a) => a && typeof a === "object" ? a.id ?? a._id : a)) : null;
     if (!onAgent) unverified.push("actions");
@@ -282927,10 +282934,10 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   }
   const readShape = (o) => o && typeof o === "object" && !("employeeName" in o) && "name" in o ? { ...o, employeeName: o.name } : o ?? {};
   const after = readShape(reread2.json?.employee ?? reread2.json);
-  const { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, expected), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, longer ? { ...expected, knowledgeBaseIds: longer } : expected), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at4(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
   const changed2 = [];
-  const known = [];
+  const known = longer ? ["knowledgeBaseIds"] : [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
@@ -284290,6 +284297,7 @@ function readServerValidation(json3) {
     note: "One layer per call: fix what this names and call again. Other layers may still fail."
   };
 }
+var ruleNote = (report) => (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
 var describe3 = (tool, fallback) => {
   const meta3 = CATALOG2[tool];
   if (!meta3?.description) return fallback;
@@ -286964,7 +286972,7 @@ var TOOLS2 = [
         "Review data.preview, then repeat the same locationId and spec with confirm:true to create."
       ), { preview: preview2 });
       const report = await executeAgentPlan({ plan: plan2, gw: deps.makeGw({ loc: args.locationId, rail: "ai", state: deps.state }) });
-      const data2 = { preview: preview2, ...look.notes.length ? { notChecked: look.notes } : {}, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      const data2 = { preview: preview2, ...look.notes.length ? { notChecked: look.notes } : {}, created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification, ...ruleNote(report) };
       if (report.partialBuild) data2.partialBuild = report.partialBuild;
       if (report.serverMessage) data2.serverMessage = report.serverMessage;
       if (report.ok) return ok(data2);
@@ -287092,7 +287100,7 @@ var TOOLS2 = [
         },
         gw: save.gw
       });
-      const filled2 = (report.known ?? []).filter((key) => key !== "knowledgeBaseIds"), byRule = (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
+      const filled2 = (report.known ?? []).filter((key) => key !== "knowledgeBaseIds"), byRule = ruleNote(report);
       const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...filled2.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled2.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
@@ -294154,7 +294162,12 @@ var TOOLS2 = [
         ...onAi ? { base: "https://services.leadconnectorhq.com" } : {},
         // The dashboards and reports of the app name the version of their service on every request, and without it a save
         // answers "outdated dashboard version" (seen live 2026-12-26). The value is the one in the public code of the app.
-        headers: { sourceid: args.locationId, .../^\/reporting\//i.test(args.path) ? { "X-Reporting-API-Version": "3" } : {} }
+        headers: {
+          sourceid: args.locationId,
+          .../^\/reporting\//i.test(args.path) ? { "X-Reporting-API-Version": "3" } : {},
+          // The assistant of the workflow builder reads the workflow from this header, not from the body: without it "workflowId is required" (400) or "Not found" (404), live 2026-12-28 (bl-1716).
+          .../^\/workflow\/[^/?]+\/v3\/ai\//i.test(args.path) && workflowOfTalk(body3?.sessionId) ? { "x-workflow-id": workflowOfTalk(body3.sessionId) } : {}
+        }
       };
       const saveNotes = [], loses = await rawSaveRefusal({ method, path: args.path, body: body3, read: (path) => gw.call("GET", path, void 0, callOpts), notes: saveNotes });
       if (loses) return loses;

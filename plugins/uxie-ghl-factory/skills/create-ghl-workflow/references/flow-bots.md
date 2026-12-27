@@ -57,7 +57,16 @@ went on saying "published".
 - A trigger that is off keeps people out too, but not for long: opening the flow in the builder switches it on.
 - `unpublish_workflows` leaves such a flow out and lists it under `cannotBeDraft`.
 - An edit of an older flow that still reads "draft" publishes it.
-- HighLevel does not delete a flow while its bot exists. Do not build it a second time.
+- HighLevel does not delete a flow while its bot exists. Do not build it a second time. Delete the bot, and the flow goes with it.
+
+## How such a bot talks (seen live, last on 28 December 2026)
+
+- **Fixed words end the turn.** After `conversationai_custom_message` the bot waits for the next message of the person, also with `waitForReply: false`.
+  So a greeting and the first question need one message each. Tell the user, or put both into one text.
+- A question of `conversationai_objective` is skipped when the message of the person holds the answer already ("I live in Cebu"): the field is filled, and the
+  bot goes on.
+- `conversationai_transfer_bot` answers in the same turn, in the words of the other bot. That bot has to be on.
+- To test, write one message at a time and read the chat after each.
 
 ## Minimal flow
 
