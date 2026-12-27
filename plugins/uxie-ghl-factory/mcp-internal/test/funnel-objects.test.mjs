@@ -54,7 +54,7 @@ function fakeDeps({ docs = [{ _id: 'F1', name: 'TEST-CONF-FUN-SRC' }], taken = [
           } else if (body.restoreArchivePageId) {
             const rec = db.pages.find((p) => p._id === body.restoreArchivePageId);
             rec.deleted = false; db.funnel.steps.find((s) => s.id === rec.stepId).pages.push(rec._id);
-            db.lookups.push({ _id: 'LN', type: 'page', typeId: rec._id, path: '/optin-b' });
+            if (db.funnel.domainId) db.lookups.push({ _id: 'LN', type: 'page', typeId: rec._id, path: '/optin-b' });
           }
           return j({ ok: true }, 201);
         }
@@ -123,6 +123,9 @@ test('restore-page: only an archived page, only onto a single-page non-split ste
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.deepEqual(r.data.step.pages, ['P1', 'P9']);
   assert.equal(r.data.newPath.path, '/optin-b');
+  // Without a domain there is no public path to wait for (bl-1697).
+  const bare = fakeDeps(); bare.db.funnel.domainId = ''; await run('edit_funnel', { op: 'archive-page', pageId: 'P9', expectName: 'Optin B', confirm: true }, bare);
+  const back = await run('edit_funnel', { op: 'restore-page', pageId: 'P9', confirm: true }, bare); assert.equal(back.ok, true, JSON.stringify(back)); assert.equal(back.data.newPath, null); assert.match(back.data.note, /no domain/);
   const two = FUNNEL();
   assert.match(planRestorePage({ funnel: two, pageId: 'P9', pages: [{ _id: 'P9', stepId: 'S1', deleted: true }] }).refuse, /already has a variation/);
 });

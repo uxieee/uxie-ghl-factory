@@ -95,3 +95,8 @@ test('bl-1587: linkText says that visitors see it only with an own policy link',
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.match(`${r.data?.note ?? ''} ${r.detail ?? ''}`, /own policy link/i);
 });
+
+test('a save made from the banner that was read leaves the number of that read out (bl-1698)', () => {
+  const stored = { ...CC_DEFAULTS, isCookieEnabled: true, msgDescription: 'We bake with cookies', traceId: '11111111-aaaa-4aaa-8aaa-111111111111' }, p = plan({ enabled: false }, stored);
+  assert.equal('traceId' in p.body, false); assert.equal(p.body.isCookieEnabled, false); assert.equal(p.body.msgDescription, 'We bake with cookies');
+});

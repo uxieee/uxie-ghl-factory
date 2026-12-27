@@ -39,3 +39,7 @@ In a workflow that belongs to a custom object, the picker offers only two famili
 ## Voice AI tags
 
 `{{voice_ai.duration}}`, `{{voice_ai.summary}}`, `{{voice_ai.transcript}}` and `{{voice_ai.formattedTranscript}}` store as written and render EMPTY in a run that no Voice AI call started. What they hold when a call starts the run, and the format of the formatted transcript, was not measured.
+
+## Names of a person
+
+`{{contact.first_name}}` and `{{contact.last_name}}` come out with capital letters: a last name stored as `smith-p155-ab` was written as `Smith-P155-Ab`. So never compare a rendered name with the stored one letter by letter, and use another field for a code or a key.

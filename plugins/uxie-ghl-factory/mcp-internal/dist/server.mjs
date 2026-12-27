@@ -186274,7 +186274,8 @@ function planCookieConsent({ funnel, locationId, pageId, stored: stored2, cc }) 
   if (bad2.length) return { refuse: `cookieConsent takes ${known.join(", ")} \u2014 not ${bad2.join(", ")}. Fonts, the address of the policy link, the cookie list and the regions are edited on the builder's Cookie Consent panel.` };
   const pid = pageId ?? (funnel.steps ?? []).flatMap((s) => s.pages ?? [])[0];
   if (!pid) return { refuse: "the funnel has no page to save the banner from (the builder saves it with the page id); create a step first, or name pageId" };
-  const body3 = { ...CC_DEFAULTS, isCookieEnabled: false, ...stored2 ?? {}, locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
+  const { traceId: _traceId, ...kept } = stored2 ?? {};
+  const body3 = { ...CC_DEFAULTS, isCookieEnabled: false, ...kept, locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
   const changes = [];
   const set2 = (key, value, label3) => {
     if (JSON.stringify(body3[key]) !== JSON.stringify(value)) {
@@ -298437,7 +298438,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
             case "restore-page": {
               const got = await reread(
                 async () => ({ f: await fresh(), l: (await readLookups(gw2, args.locationId, fid)).rows }),
-                (x) => (x.f?.steps ?? []).some((s2) => (s2.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId),
+                (x) => (x.f?.steps ?? []).some((s2) => (s2.pages ?? []).includes(args.pageId)) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)),
                 once
               );
               const s = (got.value.f?.steps ?? []).find((x) => x.id === plan2.target.step.id);
@@ -298447,9 +298448,9 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
                 restored: plan2.target,
                 step: s ? stepView(s, 0) : null,
                 newPath: row2 ? lookupView(row2) : null,
-                note: "The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404."
+                note: funnel.domainId ? "The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404." : "The page stands at its step again. This funnel has no domain, so the page has no public path yet."
               };
-              if (!got.settled) return withFailureData2(fail(CODES.VERIFY_FAILED, "the page did not read back on its step with a public path", "Compare data.step / data.newPath."), out);
+              if (!got.settled) return withFailureData2(fail(CODES.VERIFY_FAILED, `the page did not read back on its step${funnel.domainId ? " with a public path" : ""}`, "Compare data.step / data.newPath."), out);
               return ok(out);
             }
             case "import-page": {

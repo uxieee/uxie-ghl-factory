@@ -15821,12 +15821,13 @@ export const TOOLS = [
             }
             case 'restore-page': {
               const got = await reread(async () => ({ f: await fresh(), l: (await readLookups(gw, args.locationId, fid)).rows }),
-                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && x.l.some((r) => r.typeId === args.pageId), once);
+                (x) => (x.f?.steps ?? []).some((s) => (s.pages ?? []).includes(args.pageId)) && (!funnel.domainId || x.l.some((r) => r.typeId === args.pageId)), once);
               const s = (got.value.f?.steps ?? []).find((x) => x.id === plan.target.step.id);
               const row = got.value.l.find((r) => r.typeId === args.pageId);
               const out = { op: 'restore-page', restored: plan.target, step: s ? stepView(s, 0) : null, newPath: row ? lookupView(row) : null,
-                note: 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.' };
-              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, 'the page did not read back on its step with a public path', 'Compare data.step / data.newPath.'), out);
+                note: funnel.domainId ? 'The restored page serves on newPath (minted from the page NAME); its path from before the archive stays 404.'
+                  : 'The page stands at its step again. This funnel has no domain, so the page has no public path yet.' };      // bl-1697
+              if (!got.settled) return withFailureData(fail(CODES.VERIFY_FAILED, `the page did not read back on its step${funnel.domainId ? ' with a public path' : ''}`, 'Compare data.step / data.newPath.'), out);
               return ok(out);
             }
             case 'import-page': {

@@ -72,6 +72,7 @@ send-class.** There is no second acknowledgement: `confirm:true` is the only gat
 
 - **Writes show up late.** After `create_folder`, `list` until the folder appears before creating inside it.
 - `delete` refuses a name that is listed twice.
+- A folder of snippets can be made, and snippets move into it. The tool cannot rename or delete a folder: do that on the Snippets page.
 - **Using a snippet in a message:** there is no insert tool. Read it with `manage_snippets` `list` and put its text in the
   message body.
 - **Custom values and trigger links** are likewise just text placed in the message body; there is no insert tool.

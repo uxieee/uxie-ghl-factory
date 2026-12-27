@@ -136,7 +136,8 @@ export function planCookieConsent({ funnel, locationId, pageId, stored, cc }) {
   if (bad.length) return { refuse: `cookieConsent takes ${known.join(', ')} — not ${bad.join(', ')}. Fonts, the address of the policy link, the cookie list and the regions are edited on the builder's Cookie Consent panel.` };
   const pid = pageId ?? (funnel.steps ?? []).flatMap((s) => s.pages ?? [])[0];
   if (!pid) return { refuse: 'the funnel has no page to save the banner from (the builder saves it with the page id); create a step first, or name pageId' };
-  const body = { ...CC_DEFAULTS, isCookieEnabled: false, ...(stored ?? {}), locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
+  const { traceId: _traceId, ...kept } = stored ?? {};      // the number of the read itself is no part of the banner (bl-1698)
+  const body = { ...CC_DEFAULTS, isCookieEnabled: false, ...kept, locationId, funnelId: funnel._id ?? funnel.id, pageId: pid };
   const changes = [];
   const set = (key, value, label) => { if (JSON.stringify(body[key]) !== JSON.stringify(value)) { changes.push({ key: label ?? key, from: body[key], to: value }); body[key] = value; } };
   const was = stored?.isCookieEnabled === true;
