@@ -28,8 +28,9 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 |---|---|
 | list | `GET /qr-code/?locationId=&skip=0&limit=30` (the slash before the question mark matters) |
 | make | `POST /qr-code/` with `name`, `product: "qr"`, `type: "URL"`, `url`, `unique: false`, `published: true`, `generateImage: true`, `dynamic: {enabled: false}` |
-| another address behind the same code | `PATCH /qr-code/{id}` with `name`, `url`, `unique: false`, `published: true`. The printed picture stays right: it holds a short link, and that link leads to the new page (opened live on 28 December 2026, before and after a change). A camera was not tried: scan one print first |
+| another address behind the same code | `PATCH /qr-code/{id}` with `locationId` in the body too, and `name`, `url`, `unique: false`, `published: true`. The printed picture stays right: it holds a short link, and that link leads to the new page (opened live on 28 December 2026, before and after a change). A camera was not tried: scan one print first |
 | scans | `GET /qr-code/stats/count?locationId=&eventType=qr_scan&qrCodeId=&fromDate=&toDate=&includeLastScan=true` |
+| pictures for the printer | `POST /qr-code/bulk-download` with `locationId`, `format: "PNG"` and `qrCodeIds: ["…"]` gives `jobs[0]._id`. Then `GET /qr-code/bulk-download/jobs/{id}?locationId=` until it says `COMPLETED`: `zipUrl` holds the pictures |
 | many from a file | `import_csv` with `kind: "qr_codes"` |
 
 - One code for each place (door, flyer, table), or the numbers cannot tell them apart. **Send `unique: false`:** with `unique: true` HighLevel gives the OLD code back when one with the same address stands there. Three flyers would be one code with one count. Compare the ids of the answers.

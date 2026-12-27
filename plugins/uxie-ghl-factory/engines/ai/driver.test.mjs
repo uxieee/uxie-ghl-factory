@@ -325,3 +325,13 @@ test('a refused build of Agent Studio says the words of HighLevel, not that the 
   const error = Object.assign(new Error('SSE endpoint returned an unsuccessful HTTP response'), { code: 'SSE_HTTP', gatewayResponse: { status: 422, json: { message: 'instructions must be longer than 10 characters' } } });
   const gw = { stream: async () => { throw error; }, call: async () => { throw error; } }, r = await executeAgentPlan({ gw, plan }); assert.match(String(r.serverMessage), /longer than 10 characters/);
 });
+
+test('a new bot with a knowledge rule: HighLevel puts the base of the rule on the list of the bot, and that is no fault; another base is one (bl-1715)', async () => {
+  const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, make = async (named, after) => executeAgentPlan({
+    gw: { call: async (method) => callResponse(method === 'POST' ? { id: 'conv-1' } : { employeeName: 'Agent', knowledgeBaseIds: after, knowledgeBaseTriggers: [rule] }, method === 'POST' ? 201 : 200) },
+    plan: { create: { method: 'POST', path: '/ai-employees/employees', body: { employeeName: 'Agent', knowledgeBaseIds: named, knowledgeBaseTriggers: [rule] } }, actions: [] },
+  });
+  for (const [named, after] of [[[], ['kb1']], [['kb0'], ['kb0', 'kb1']]]) { const r = await make(named, after); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 500)); assert.deepEqual(r.known, ['knowledgeBaseIds']); }
+  const same = await make(['kb0'], ['kb0']); assert.equal(same.ok, true); assert.equal(same.known, undefined);
+  for (const [named, after] of [[[], ['kb9']], [['kb0'], ['kb1']], [['kb0'], ['kb0', 'kb1', 'kb9']]]) assert.equal((await make(named, after)).code, 'AGENT_VERIFICATION_FAILED', JSON.stringify([named, after]));
+});

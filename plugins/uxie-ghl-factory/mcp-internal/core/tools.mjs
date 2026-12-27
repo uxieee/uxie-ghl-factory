@@ -294,6 +294,8 @@ function readServerValidation(json) {
   };
 }
 
+/** HighLevel put the base of a knowledge rule on the list of the bot by itself: say it, for nobody asked for it. */
+const ruleNote = (report) => ((report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {});
 const describe = (tool, fallback) => {
   const meta = CATALOG[tool];
   if (!meta?.description) return fallback;
@@ -3343,7 +3345,7 @@ export const TOOLS = [
         'Review data.preview, then repeat the same locationId and spec with confirm:true to create.',
       ), { preview });
       const report = await executeAgentPlan({ plan, gw: deps.makeGw({ loc: args.locationId, rail: 'ai', state: deps.state }) });
-      const data = { preview, ...(look.notes.length ? { notChecked: look.notes } : {}), created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification };
+      const data = { preview, ...(look.notes.length ? { notChecked: look.notes } : {}), created: { agentId: report.agentId, actionIds: report.actionIds }, followUps: report.followUps, actions: report.actions, verification: report.verification, ...ruleNote(report) };
       if (report.partialBuild) data.partialBuild = report.partialBuild;
       if (report.serverMessage) data.serverMessage = report.serverMessage;
       if (report.ok) return ok(data);
@@ -3475,7 +3477,7 @@ export const TOOLS = [
           isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (args.spec.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
         gw: save.gw,
       });
-      const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = (report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {};
+      const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = ruleNote(report);
       const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...(filled.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
       return report.ok
         ? ok(data)

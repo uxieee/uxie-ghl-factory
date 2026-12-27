@@ -40,6 +40,12 @@ test('a new knowledge rule: HighLevel puts its base on the list of the bot too, 
   for (const [after, before] of [[['kb1', 'kb9'], []], [['kb1'], ['kb0']], [['kb9'], []]]) { const bad = await go(after, before); assert.equal(bad.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify([after, before])); assert.deepEqual(bad.data.collateral.changed.map((c) => c.key), ['knowledgeBaseIds']); }
   const other = await world(BOT({ knowledgeBaseIds: [], knowledgeBaseTriggers: [{ ...rule, id: 'kbt_1_old', priority: 1 }] }), { meanwhile: { knowledgeBaseIds: ['kb1'] } }).run({ name: 'New' }); assert.equal(other.code, 'AGENT_COLLATERAL_CHANGED');
 });
+test('the list of bases and a new rule in one request: the base of the rule comes to the list, and that is no fault (bl-1715)', async () => {
+  const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, go = (named, after) => world(BOT({ knowledgeBaseIds: [] }), { meanwhile: { knowledgeBaseIds: after } }).run({ knowledgeBaseIds: named, knowledgeBaseTriggers: [rule] });
+  for (const [named, after] of [[['kb0'], ['kb0', 'kb1']], [[], ['kb1']], [['kb0'], ['kb1', 'kb0']]]) { const r = await go(named, after); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule/); }
+  const same = await go(['kb0'], ['kb0']); assert.equal(same.ok, true); assert.equal('knowledgeNote' in same.data, false);
+  for (const [named, after] of [[['kb0'], ['kb1']], [['kb0'], ['kb0', 'kb9']], [['kb0'], ['kb0', 'kb1', 'kb9']]]) assert.equal((await go(named, after)).code, 'AGENT_VERIFY_MISMATCH', JSON.stringify([named, after]));
+});
 test('what stands there already sends nothing, in the preview and after the yes', async () => {
   for (const confirm of [false, true]) { const w = world(BOT()), r = await w.run({ fullPrompt: '## Goal\n\nold' }, confirm); assert.equal(r.ok, true); assert.deepEqual(r.data, { unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' }); assert.equal(w.puts.length, 0); }
 });

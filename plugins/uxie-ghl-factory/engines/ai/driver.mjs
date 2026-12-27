@@ -2,6 +2,11 @@
 // never owns credentials or fetches directly: every request is gw.call/gw.stream.
 
 import { mergeTemplateConfig } from './studio-compiler.mjs';
+import { isBaseOfRule } from './convai-compiler.mjs';
+
+/** HighLevel puts the base of a knowledge rule on the list of the bot by itself, also when the save names that list (bl-1715). Then the longer list is what we expect. → the list, or null: nothing of that kind happened. */
+const listWithRuleBases = (expected, after) => (expected?.knowledgeBaseTriggers !== undefined && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length
+  && isBaseOfRule(expected.knowledgeBaseTriggers)('knowledgeBaseIds', expected.knowledgeBaseIds, after.knowledgeBaseIds) ? after.knowledgeBaseIds : null);
 
 export const AI_BASE = 'https://services.leadconnectorhq.com';
 
@@ -338,7 +343,8 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
   const attachedActions = Array.isArray(baseExpected?.actions) && (plan.actions ?? []).length > 0;
   const expected = attachedActions ? { ...baseExpected } : baseExpected;
   if (attachedActions) delete expected.actions;
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, expected);
+  const longer = listWithRuleBases(expected, actual); if (longer) report.known = ['knowledgeBaseIds'];
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, longer ? { ...expected, knowledgeBaseIds: longer } : expected);
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions)
       ? new Set(actual.actions.map((a) => (a && typeof a === 'object' ? a.id ?? a._id : a)))
@@ -410,10 +416,10 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   // 2026-09-25). Both sides are read through the same alias so the collateral check stays even.
   const readShape = (o) => (o && typeof o === 'object' && !('employeeName' in o) && 'name' in o ? { ...o, employeeName: o.name } : (o ?? {}));
   const after = readShape(reread.json?.employee ?? reread.json);
-  const { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, expected), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, longer ? { ...expected, knowledgeBaseIds: longer } : expected), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
 
-  const changed = []; const known = [];
+  const changed = []; const known = longer ? ['knowledgeBaseIds'] : [];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
