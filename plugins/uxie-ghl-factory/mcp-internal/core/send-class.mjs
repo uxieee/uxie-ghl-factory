@@ -138,6 +138,8 @@ const CONSEQUENCE = {
   'event-guest-mail': 'HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.',
   'report-mail': 'This mails a report to the people on its list, now or on each planned day.',
   'gift-card-issue': 'This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.',
+  'email-numbers-mail': 'This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.',
+  'partners-from-contacts': 'This makes a partner out of every contact that is named here, and HighLevel can write to them.',
 };
 
 /** Requests that write to people as soon as they are taken (bl-1695). One method, one exact path. */
@@ -148,6 +150,8 @@ const WRITES_TO_PEOPLE = [
   ['PUT', /^\/reporting\/reports\/[^/]+\/schedule$/, 'report-mail'],
   ['POST', /^\/reporting\/reports\/[^/]+\/schedule\/test$/, 'report-mail'],
   ['POST', /^\/products\/gift-cards\/bulk$/, 'gift-card-issue'],
+  ['POST', /^\/emails\/stats\/export$/, 'email-numbers-mail'],
+  ['POST', /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, 'partners-from-contacts'],
 ];
 
 /**

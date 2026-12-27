@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2364,
+      count: 2397,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -500,6 +500,49 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ]
         },
         {
+          id: "live--post-affiliate-manager-affiliate-crm-import",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliate/crm-import",
+          path: "/affiliate-manager/{locationId}/affiliate/crm-import",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make contacts to partners (affiliates). HighLevel may write to them.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliate-manager",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "contactIds",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "workflows--affiliate-manager-affiliates",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliates",
@@ -579,6 +622,54 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "affiliate-manager-v3__get-affiliate",
             "affiliate-manager__get-affiliate"
           ]
+        },
+        {
+          id: "live--put-affiliate-manager-affiliates-bulk-status",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/affiliates/bulk-status",
+          path: "/affiliate-manager/{locationId}/affiliates/bulk-status",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Switch several partners (affiliates) on or off at once.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliate-manager",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "ids",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "status",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
         },
         {
           id: "typed--import_csv--affiliates-import",
@@ -917,6 +1008,105 @@ var init_define_ENDPOINT_CATALOG = __esm({
                 name: "isLiveProduct",
                 type: "any",
                 optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-affiliate-manager-campaigns-duplicate",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/campaigns/{campaignId}/duplicate",
+          path: "/affiliate-manager/{locationId}/campaigns/{campaignId}/duplicate",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Copy an affiliate campaign, with or without its partners.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliate-manager",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "campaignId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "campaignName",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "duplicateAffiliate",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-affiliate-manager-commission-bulk-status",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/commission/bulk-status",
+          path: "/affiliate-manager/{locationId}/commission/bulk-status",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Approve or deny several commissions at once (action: approved or denied).",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliate-manager",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "commissionIds",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "action",
+                type: "any",
+                optional: false
               }
             ],
             confidence: "proven-live"
@@ -2977,6 +3167,55 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--put-blogs-posts-reassign-category",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/blogs/posts/reassign/category",
+          path: "/blogs/posts/reassign/category",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Move all blog posts of one category to another category.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "blogs",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "fromCategoryId",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "toCategoryId",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "typed--import_csv--trigger-import",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/blogs/posts/trigger/import",
@@ -4756,6 +4995,39 @@ var init_define_ENDPOINT_CATALOG = __esm({
             path: "documented",
             query: "none-observed",
             body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-cdp-reports-trigger-link-count",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/cdp/reports/{locationId}/trigger-link-count",
+          path: "/cdp/reports/{locationId}/trigger-link-count",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: how often each trigger link was clicked, one row for each link and day.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "cdp",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
             returns: "none-observed"
           }
         },
@@ -7721,6 +7993,50 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-conversations-messages-spam-v2",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/conversations/messages/spam/v2",
+          path: "/conversations/messages/spam/v2",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Ask whether a text looks like spam. The answer is yes or no, and nothing goes out.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "text",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "email-service--get-preference-sub-types",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/conversations/preferences/custom-subtypes",
@@ -7995,6 +8311,138 @@ var init_define_ENDPOINT_CATALOG = __esm({
             path: "resolved",
             query: "resolved",
             body: "resolved",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-conversations-sla-reporting-channels",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-reporting/{locationId}/channels",
+          path: "/conversations/sla-reporting/{locationId}/channels",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: how fast the team answers in each channel of the inbox.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-conversations-sla-reporting-overview",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-reporting/{locationId}/overview",
+          path: "/conversations/sla-reporting/{locationId}/overview",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: how fast the team answers in the inbox, all in all.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-conversations-sla-reporting-trend",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-reporting/{locationId}/trend",
+          path: "/conversations/sla-reporting/{locationId}/trend",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: how fast the team answers in the inbox, day by day.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-conversations-sla-reporting-users",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/conversations/sla-reporting/{locationId}/users",
+          path: "/conversations/sla-reporting/{locationId}/users",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: how fast each user answers in the inbox.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
             returns: "none-observed"
           }
         },
@@ -9800,6 +10248,98 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-email-location-spam-analyzer-analyses",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/email/location/{locationId}/spam-analyzer/analyses",
+          path: "/email/location/{locationId}/spam-analyzer/analyses",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Check an email for signs of spam before it goes out. bodyUrl is the previewUrl of a template.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "email",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "fromName",
+                type: "any",
+                optional: true
+              },
+              {
+                name: "fromEmail",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "subject",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "bodyUrl",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "contentType",
+                type: "any",
+                optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-emails-attribution",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/emails/attribution",
+          path: "/emails/attribution",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Report: which orders came from an email.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "template-service--get-email-builder-templates-paginated",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/emails/builder",
@@ -11429,6 +11969,94 @@ var init_define_ENDPOINT_CATALOG = __esm({
               },
               {
                 name: "sequenceId",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-emails-stats-export",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/emails/stats/export",
+          path: "/emails/stats/export",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "List the files with email numbers that somebody asked for, with their download address.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-emails-stats-export",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/stats/export",
+          path: "/emails/stats/export",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Export the numbers of the emails to a file. HighLevel writes to the addresses in emails when it is ready.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "startDate",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "endDate",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "source",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "emails",
                 type: "any",
                 optional: false
               }
@@ -20858,6 +21486,35 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-knowledge-base-crawler-automation-latest",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/knowledge-base/crawler/automation/latest",
+          path: "/knowledge-base/crawler/automation/latest",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The plan that reads a website again for a knowledge base.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "knowledge-base",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "pipelines-opportunities--feature-flags-location",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/labs/feature-flags/location/{locationId}",
@@ -22269,6 +22926,52 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--put-locations-customfields-position",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/locations/{locationId}/customFields/{customFieldId}/position",
+          path: "/locations/{locationId}/customFields/{customFieldId}/position",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Give a custom field another place in the order.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "locations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "customFieldId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "newPosition",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-locations-customFields-restore",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/locations/{locationId}/customFields/{customFieldId}/restore",
@@ -22407,6 +23110,54 @@ var init_define_ENDPOINT_CATALOG = __esm({
             product: "custom-fields",
             job: "edit",
             decision: "undecided"
+          }
+        },
+        {
+          id: "live--put-locations-customfields-bulk-parent",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/locations/{locationId}/customFields/bulk/parent",
+          path: "/locations/{locationId}/customFields/bulk/parent",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Put several custom fields into a folder at once.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "locations",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "parentId",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "fieldIds",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -28458,6 +29209,82 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-opportunities-stage-history",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/opportunities/{opportunityId}/stage-history",
+          path: "/opportunities/{opportunityId}/stage-history",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The way of a deal through its stages: when it moved, from where to where, and who moved it.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "opportunities",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "opportunityId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-opportunities-stage-history-stages",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/opportunities/{opportunityId}/stage-history/stages",
+          path: "/opportunities/{opportunityId}/stage-history/stages",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "How long a deal stood in each stage.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "opportunities",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "opportunityId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "fields",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "opportunity-custom-field-service--get-lost-reason-custom-field-options",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/opportunities/lost-reason",
@@ -31779,6 +32606,42 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ]
         },
         {
+          id: "live--get-proposals-document-export-details-csv",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/proposals/document/export-details-csv/{locationId}/{documentId}",
+          path: "/proposals/document/export-details-csv/{locationId}/{documentId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The filled text and date fields of a document as a CSV table. It needs at least one such field.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "proposals",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "documentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "workflows--proposals-templates",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/proposals/templates",
@@ -32052,6 +32915,180 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--patch-qr-code-rename",
+          method: "PATCH",
+          url: "https://backend.leadconnectorhq.com/qr-code/{qrCodeId}/rename",
+          path: "/qr-code/{qrCodeId}/rename",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Rename a QR code.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "qrCodeId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "name",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-qr-code-bulk-delete",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/qr-code/bulk-delete",
+          path: "/qr-code/bulk-delete",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          summary: "Delete several QR codes at once.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "ids",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-qr-code-bulk-download",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/qr-code/bulk-download",
+          path: "/qr-code/bulk-download",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a file with several QR codes as pictures. It answers with a job.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "format",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "qrCodeIds",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-qr-code-bulk-download-jobs",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/qr-code/bulk-download/jobs/{jobId}",
+          path: "/qr-code/bulk-download/jobs/{jobId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The state of the job that makes a file with several QR codes.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "jobId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "typed--import_csv--qr-code-bulk-upload",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/qr-code/bulk-upload",
@@ -32120,6 +33157,181 @@ var init_define_ENDPOINT_CATALOG = __esm({
           sources: [
             "capability-manifest.json (import_csv)"
           ]
+        },
+        {
+          id: "live--post-qr-code-folder",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/qr-code/folder",
+          path: "/qr-code/folder",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a folder of QR codes.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "name",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--patch-qr-code-folder",
+          method: "PATCH",
+          url: "https://backend.leadconnectorhq.com/qr-code/folder/{folderId}",
+          path: "/qr-code/folder/{folderId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Rename a folder of QR codes.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "folderId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "name",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-qr-code-move-to-folder",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/qr-code/move-to-folder",
+          path: "/qr-code/move-to-folder",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Put QR codes into a folder.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "ids",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "parentId",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "sourceParentId",
+                type: "any",
+                optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-qr-code-stats-count",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/qr-code/stats/count",
+          path: "/qr-code/stats/count",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "How many QR codes and scans the account has.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "qr-code",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
         },
         {
           id: "brand-kit--qr-code-update-image",
@@ -32980,6 +34192,54 @@ var init_define_ENDPOINT_CATALOG = __esm({
                 name: "layout",
                 type: "any",
                 optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-reporting-dashboards-timezone",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/reporting/dashboards/{dashboardId}/timezone",
+          path: "/reporting/dashboards/{dashboardId}/timezone",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Choose the clock of a dashboard: location_timezone or user_timezone.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "reporting",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "dashboardId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "timezone",
+                type: "any",
+                optional: false
               }
             ],
             confidence: "proven-live"
@@ -39829,6 +41089,90 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-social-media-posting-media-document-to-image",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/social-media-posting/media/{locationId}/document-to-image",
+          path: "/social-media-posting/media/{locationId}/document-to-image",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Turn a PDF into pictures for a social post, one for each page. It answers with a job.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "social-media-posting",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "fileUrl",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "mimeType",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-social-media-posting-media-document-to-image",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/social-media-posting/media/{locationId}/document-to-image/{fileId}",
+          path: "/social-media-posting/media/{locationId}/document-to-image/{fileId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The state of the job that turns a PDF into pictures, and the address of each picture.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "social-media-posting",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "fileId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-social-media-posting-shortened-links",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/social-media-posting/shortened-links",
@@ -43935,6 +45279,35 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--get-videos-gif",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/videos/gif",
+          path: "/videos/gif",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "A moving preview picture (GIF) of a video. The answer is a plain text: the address of the picture.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "videos",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -100377,6 +101750,142 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /reputation/settings/review-request/sms/templates": {
           summary: "List: text message templates of review requests.",
+          reach: "proven"
+        },
+        "POST /affiliate-manager/{locationId}/affiliate/crm-import": {
+          summary: "Make contacts to partners (affiliates). HighLevel may write to them.",
+          reach: "proven"
+        },
+        "POST /affiliate-manager/{locationId}/campaigns/{campaignId}/duplicate": {
+          summary: "Copy an affiliate campaign, with or without its partners.",
+          reach: "proven"
+        },
+        "PUT /affiliate-manager/{locationId}/affiliates/bulk-status": {
+          summary: "Switch several partners (affiliates) on or off at once.",
+          reach: "proven"
+        },
+        "POST /affiliate-manager/{locationId}/commission/bulk-status": {
+          summary: "Approve or deny several commissions at once (action: approved or denied).",
+          reach: "proven"
+        },
+        "GET /cdp/reports/{locationId}/trigger-link-count": {
+          summary: "Report: how often each trigger link was clicked, one row for each link and day.",
+          reach: "proven"
+        },
+        "POST /conversations/messages/spam/v2": {
+          summary: "Ask whether a text looks like spam. The answer is yes or no, and nothing goes out.",
+          reach: "proven",
+          kind: "read"
+        },
+        "GET /conversations/sla-reporting/{locationId}/overview": {
+          summary: "Report: how fast the team answers in the inbox, all in all.",
+          reach: "proven"
+        },
+        "GET /conversations/sla-reporting/{locationId}/users": {
+          summary: "Report: how fast each user answers in the inbox.",
+          reach: "proven"
+        },
+        "GET /conversations/sla-reporting/{locationId}/channels": {
+          summary: "Report: how fast the team answers in each channel of the inbox.",
+          reach: "proven"
+        },
+        "GET /conversations/sla-reporting/{locationId}/trend": {
+          summary: "Report: how fast the team answers in the inbox, day by day.",
+          reach: "proven"
+        },
+        "POST /email/location/{locationId}/spam-analyzer/analyses": {
+          summary: "Check an email for signs of spam before it goes out. bodyUrl is the previewUrl of a template.",
+          reach: "proven",
+          kind: "read"
+        },
+        "GET /emails/attribution": {
+          summary: "Report: which orders came from an email.",
+          reach: "proven"
+        },
+        "GET /emails/stats/export": {
+          summary: "List the files with email numbers that somebody asked for, with their download address.",
+          reach: "proven"
+        },
+        "POST /emails/stats/export": {
+          summary: "Export the numbers of the emails to a file. HighLevel writes to the addresses in emails when it is ready.",
+          reach: "proven"
+        },
+        "PUT /locations/{locationId}/customFields/bulk/parent": {
+          summary: "Put several custom fields into a folder at once.",
+          reach: "proven"
+        },
+        "PUT /locations/{locationId}/customFields/{customFieldId}/position": {
+          summary: "Give a custom field another place in the order.",
+          reach: "proven"
+        },
+        "GET /opportunities/{opportunityId}/stage-history": {
+          summary: "The way of a deal through its stages: when it moved, from where to where, and who moved it.",
+          reach: "proven"
+        },
+        "POST /opportunities/{opportunityId}/stage-history/stages": {
+          summary: "How long a deal stood in each stage.",
+          reach: "proven",
+          kind: "read"
+        },
+        "GET /proposals/document/export-details-csv/{locationId}/{documentId}": {
+          summary: "The filled text and date fields of a document as a CSV table. It needs at least one such field.",
+          reach: "proven"
+        },
+        "PUT /blogs/posts/reassign/category": {
+          summary: "Move all blog posts of one category to another category.",
+          reach: "proven"
+        },
+        "PUT /reporting/dashboards/{dashboardId}/timezone": {
+          summary: "Choose the clock of a dashboard: location_timezone or user_timezone.",
+          reach: "proven"
+        },
+        "POST /social-media-posting/media/{locationId}/document-to-image": {
+          summary: "Turn a PDF into pictures for a social post, one for each page. It answers with a job.",
+          reach: "proven"
+        },
+        "GET /social-media-posting/media/{locationId}/document-to-image/{fileId}": {
+          summary: "The state of the job that turns a PDF into pictures, and the address of each picture.",
+          reach: "proven"
+        },
+        "GET /videos/gif": {
+          summary: "A moving preview picture (GIF) of a video. The answer is a plain text: the address of the picture.",
+          reach: "proven"
+        },
+        "GET /knowledge-base/crawler/automation/latest": {
+          summary: "The plan that reads a website again for a knowledge base.",
+          reach: "proven"
+        },
+        "POST /qr-code/bulk-delete": {
+          summary: "Delete several QR codes at once.",
+          reach: "proven",
+          kind: "destructive"
+        },
+        "POST /qr-code/bulk-download": {
+          summary: "Make a file with several QR codes as pictures. It answers with a job.",
+          reach: "proven"
+        },
+        "GET /qr-code/bulk-download/jobs/{jobId}": {
+          summary: "The state of the job that makes a file with several QR codes.",
+          reach: "proven"
+        },
+        "POST /qr-code/folder": {
+          summary: "Make a folder of QR codes.",
+          reach: "proven"
+        },
+        "PATCH /qr-code/folder/{folderId}": {
+          summary: "Rename a folder of QR codes.",
+          reach: "proven"
+        },
+        "POST /qr-code/move-to-folder": {
+          summary: "Put QR codes into a folder.",
+          reach: "proven"
+        },
+        "GET /qr-code/stats/count": {
+          summary: "How many QR codes and scans the account has.",
+          reach: "proven"
+        },
+        "PATCH /qr-code/{qrCodeId}/rename": {
+          summary: "Rename a QR code.",
           reach: "proven"
         }
       }
@@ -177855,7 +179364,9 @@ var CONSEQUENCE = {
   "payment-link-send": "This sends the payment link by email or text to every contact that is named here, at once.",
   "event-guest-mail": "HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.",
   "report-mail": "This mails a report to the people on its list, now or on each planned day.",
-  "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them."
+  "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
+  "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
+  "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them."
 };
 var WRITES_TO_PEOPLE = [
   ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
@@ -177863,7 +179374,9 @@ var WRITES_TO_PEOPLE = [
   ["POST", /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, "event-guest-mail"],
   ["PUT", /^\/reporting\/reports\/[^/]+\/schedule$/, "report-mail"],
   ["POST", /^\/reporting\/reports\/[^/]+\/schedule\/test$/, "report-mail"],
-  ["POST", /^\/products\/gift-cards\/bulk$/, "gift-card-issue"]
+  ["POST", /^\/products\/gift-cards\/bulk$/, "gift-card-issue"],
+  ["POST", /^\/emails\/stats\/export$/, "email-numbers-mail"],
+  ["POST", /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, "partners-from-contacts"]
 ];
 function sendClassFor(method, path, wireBody) {
   const m = normMethod(method);

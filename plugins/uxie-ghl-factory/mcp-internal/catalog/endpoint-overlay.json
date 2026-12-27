@@ -3619,6 +3619,142 @@
     "GET /reputation/settings/review-request/sms/templates": {
       "summary": "List: text message templates of review requests.",
       "reach": "proven"
+    },
+    "POST /affiliate-manager/{locationId}/affiliate/crm-import": {
+      "summary": "Make contacts to partners (affiliates). HighLevel may write to them.",
+      "reach": "proven"
+    },
+    "POST /affiliate-manager/{locationId}/campaigns/{campaignId}/duplicate": {
+      "summary": "Copy an affiliate campaign, with or without its partners.",
+      "reach": "proven"
+    },
+    "PUT /affiliate-manager/{locationId}/affiliates/bulk-status": {
+      "summary": "Switch several partners (affiliates) on or off at once.",
+      "reach": "proven"
+    },
+    "POST /affiliate-manager/{locationId}/commission/bulk-status": {
+      "summary": "Approve or deny several commissions at once (action: approved or denied).",
+      "reach": "proven"
+    },
+    "GET /cdp/reports/{locationId}/trigger-link-count": {
+      "summary": "Report: how often each trigger link was clicked, one row for each link and day.",
+      "reach": "proven"
+    },
+    "POST /conversations/messages/spam/v2": {
+      "summary": "Ask whether a text looks like spam. The answer is yes or no, and nothing goes out.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "GET /conversations/sla-reporting/{locationId}/overview": {
+      "summary": "Report: how fast the team answers in the inbox, all in all.",
+      "reach": "proven"
+    },
+    "GET /conversations/sla-reporting/{locationId}/users": {
+      "summary": "Report: how fast each user answers in the inbox.",
+      "reach": "proven"
+    },
+    "GET /conversations/sla-reporting/{locationId}/channels": {
+      "summary": "Report: how fast the team answers in each channel of the inbox.",
+      "reach": "proven"
+    },
+    "GET /conversations/sla-reporting/{locationId}/trend": {
+      "summary": "Report: how fast the team answers in the inbox, day by day.",
+      "reach": "proven"
+    },
+    "POST /email/location/{locationId}/spam-analyzer/analyses": {
+      "summary": "Check an email for signs of spam before it goes out. bodyUrl is the previewUrl of a template.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "GET /emails/attribution": {
+      "summary": "Report: which orders came from an email.",
+      "reach": "proven"
+    },
+    "GET /emails/stats/export": {
+      "summary": "List the files with email numbers that somebody asked for, with their download address.",
+      "reach": "proven"
+    },
+    "POST /emails/stats/export": {
+      "summary": "Export the numbers of the emails to a file. HighLevel writes to the addresses in emails when it is ready.",
+      "reach": "proven"
+    },
+    "PUT /locations/{locationId}/customFields/bulk/parent": {
+      "summary": "Put several custom fields into a folder at once.",
+      "reach": "proven"
+    },
+    "PUT /locations/{locationId}/customFields/{customFieldId}/position": {
+      "summary": "Give a custom field another place in the order.",
+      "reach": "proven"
+    },
+    "GET /opportunities/{opportunityId}/stage-history": {
+      "summary": "The way of a deal through its stages: when it moved, from where to where, and who moved it.",
+      "reach": "proven"
+    },
+    "POST /opportunities/{opportunityId}/stage-history/stages": {
+      "summary": "How long a deal stood in each stage.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "GET /proposals/document/export-details-csv/{locationId}/{documentId}": {
+      "summary": "The filled text and date fields of a document as a CSV table. It needs at least one such field.",
+      "reach": "proven"
+    },
+    "PUT /blogs/posts/reassign/category": {
+      "summary": "Move all blog posts of one category to another category.",
+      "reach": "proven"
+    },
+    "PUT /reporting/dashboards/{dashboardId}/timezone": {
+      "summary": "Choose the clock of a dashboard: location_timezone or user_timezone.",
+      "reach": "proven"
+    },
+    "POST /social-media-posting/media/{locationId}/document-to-image": {
+      "summary": "Turn a PDF into pictures for a social post, one for each page. It answers with a job.",
+      "reach": "proven"
+    },
+    "GET /social-media-posting/media/{locationId}/document-to-image/{fileId}": {
+      "summary": "The state of the job that turns a PDF into pictures, and the address of each picture.",
+      "reach": "proven"
+    },
+    "GET /videos/gif": {
+      "summary": "A moving preview picture (GIF) of a video. The answer is a plain text: the address of the picture.",
+      "reach": "proven"
+    },
+    "GET /knowledge-base/crawler/automation/latest": {
+      "summary": "The plan that reads a website again for a knowledge base.",
+      "reach": "proven"
+    },
+    "POST /qr-code/bulk-delete": {
+      "summary": "Delete several QR codes at once.",
+      "reach": "proven",
+      "kind": "destructive"
+    },
+    "POST /qr-code/bulk-download": {
+      "summary": "Make a file with several QR codes as pictures. It answers with a job.",
+      "reach": "proven"
+    },
+    "GET /qr-code/bulk-download/jobs/{jobId}": {
+      "summary": "The state of the job that makes a file with several QR codes.",
+      "reach": "proven"
+    },
+    "POST /qr-code/folder": {
+      "summary": "Make a folder of QR codes.",
+      "reach": "proven"
+    },
+    "PATCH /qr-code/folder/{folderId}": {
+      "summary": "Rename a folder of QR codes.",
+      "reach": "proven"
+    },
+    "POST /qr-code/move-to-folder": {
+      "summary": "Put QR codes into a folder.",
+      "reach": "proven"
+    },
+    "GET /qr-code/stats/count": {
+      "summary": "How many QR codes and scans the account has.",
+      "reach": "proven"
+    },
+    "PATCH /qr-code/{qrCodeId}/rename": {
+      "summary": "Rename a QR code.",
+      "reach": "proven"
     }
   }
 }
