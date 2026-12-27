@@ -261493,11 +261493,15 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
   return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one." });
 }
 async function bringQrCodes({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
-  const Q2 = `locationId=${e2(loc2)}`, sent = rows3.length - 1, want = /* @__PURE__ */ new Map();
-  for (const n of column(rows3, "name")) want.set(small(n), { name: n, rows: (want.get(small(n))?.rows ?? 0) + 1 });
-  const names5 = [...want.values()].slice(0, LOOKED), many = async ({ name }) => {
+  const Q2 = `locationId=${e2(loc2)}`, sent = rows3.length - 1, want = /* @__PURE__ */ new Map(), links2 = column(rows3, "url"), bare4 = (v) => String(v ?? "").trim().replace(/\/$/, ""), key = (name, url2) => `${small(name)}
+${bare4(url2)}`;
+  column(rows3, "name").forEach((name, i) => {
+    const k = key(name, links2[i]);
+    want.set(k, { name, url: links2[i], rows: (want.get(k)?.rows ?? 0) + 1 });
+  });
+  const names5 = [...want.values()].slice(0, LOOKED), many = async ({ name, url: url2 }) => {
     const a = await gw.call("GET", `/qr-code/?${Q2}&skip=0&limit=100&flattenDirs=true&name=${e2(name)}`), l = a.ok ? inner(a.json).records ?? a.json?.records : null;
-    return Array.isArray(l) ? l.filter((o) => small(o?.name) === small(name)).length : null;
+    return Array.isArray(l) ? l.filter((o) => o?.deleted !== true && small(o?.name) === small(name) && (o.url === void 0 || bare4(o.url) === bare4(url2))).length : null;
   };
   const before = [];
   for (const n of names5) before.push(await many(n));
@@ -261524,12 +261528,12 @@ async function bringQrCodes({ gw, loc: loc2, about: about2, csv, rows: rows3, wa
       if (now !== null && before[k] !== null && now - before[k] >= n.rows) came.add(k);
     }
   }
-  const done = typeof s.processedRecords === "number" ? s.processedRecords : null, old = before.filter((x) => x > 0).length, said5 = { jobId: id, state: s.status ?? null, ...done === null ? {} : { processedRows: done }, codesInTheList: came.size, ...old ? { namesThatWereThereBefore: old } : {} };
+  const told = s.processedRecords, done = told === void 0 || told === null || told === "" || Number.isNaN(Number(told)) ? null : Number(told), old = before.filter((x) => x > 0).length, said5 = { jobId: id, state: s.status ?? null, ...done === null ? {} : { processedRows: done }, codesInTheList: came.size, ...old ? { namesThatWereThereBefore: old } : {} };
   const faults = [s.uploadErrors ?? []].flat().map((x) => typeof x === "string" ? x : JSON.stringify(x)), failed = Number(s.failedRecords) || 0;
   if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${sent} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (job ${id}, new codes stand in the list for ${came.size} of ${names5.length} names)`, "Do not send the whole file again. Read the list, and send only the rows that are missing.");
   if (s.status !== "COMPLETED") return ok({ imported: null, finished: false, ...about2, ...said5, note: "The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list of the QR codes later." });
   if (done === 0 && !came.size) return ok({ imported: false, finished: true, ...about2, ...said5, note: "HighLevel says that it is through, and that it took no row. The list shows no new code. Look at the file before you send it again." });
-  const lacks = [...done !== null && done !== sent ? [`HighLevel speaks of ${done} rows, and the file has ${sent}`] : [], ...came.size < names5.length ? [`for ${names5.length - came.size} of the names the list does not show a new code for each row`] : [], ...want.size > names5.length ? [`only the first ${names5.length} of ${want.size} names were looked for`] : []];
+  const lacks = [...faults.length ? [`it names faults: ${faults.slice(0, 10).join(" | ")}`] : [], ...done !== null && done !== sent ? [`HighLevel speaks of ${done} rows, and the file has ${sent}`] : [], ...came.size < names5.length ? [`for ${names5.length - came.size} of the rows the list does not show a new code with this name and this address`] : [], ...want.size > names5.length ? [`only the first ${names5.length} of ${want.size} codes were looked for`] : []];
   if (lacks.length) return ok({ imported: null, finished: false, ...about2, ...said5, note: `HighLevel says that it is through, but ${lacks.join("; ")}. Read the list of the QR codes before you send anything again.` });
   return ok({ imported: true, finished: true, ...about2, ...said5, note: "HighLevel says that it is through, and the list of the QR codes shows a new code for each row of the file." });
 }
