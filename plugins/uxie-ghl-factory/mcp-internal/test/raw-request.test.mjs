@@ -274,3 +274,9 @@ test('raw_request names the version of the reports service on its own routes, an
   for (const path of ['/reporting/dashboards?locationId=LOC', '/contacts/abc?next=/reporting/']) await rawRequestTool().handler({ locationId: 'LOC', method: 'GET', path, host: 'ai' }, deps);
   assert.deepEqual(seen, [{ sourceid: 'LOC', 'X-Reporting-API-Version': '3' }, { sourceid: 'LOC' }]);
 });
+
+test('raw_request names the workflow of a talk with the assistant in the header, as the builder does, and on no other route (bl-1716)', async () => {
+  const seen = [], W = '6b2ec1ff-6cdc-4e2f-81f6-000000000001', L = 'TestAccount000000001', S = `v3-${W}-${L}`, deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, _p, _b, opts) => { seen.push(opts.headers['x-workflow-id']); return { status: 200, ok: true, json: {} }; } }) };
+  const go = (path, body) => rawRequestTool().handler({ locationId: L, method: 'POST', path, body, confirm: true, ownerUnknown: 'checked' }, deps);
+  await go(`/workflow/${L}/v3/ai/message`, { sessionId: S, messages: [] }); await go(`/workflow/${L}/v3/ai/message`, { messages: [] }); await go(`/workflow/${L}/${W}/x`, { sessionId: S }); assert.deepEqual(seen, [W, undefined, undefined]);
+});

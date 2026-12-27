@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, workflowOfTalk, REDACTED } from './errors.mjs';
 import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
 import { writeExportFile } from './export-file.mjs';
 import { rawSaveNote, rawSaveRefusal } from './raw-saves.mjs';
@@ -11126,7 +11126,9 @@ export const TOOLS = [
         ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
         // The dashboards and reports of the app name the version of their service on every request, and without it a save
         // answers "outdated dashboard version" (seen live 2026-12-26). The value is the one in the public code of the app.
-        headers: { sourceid: args.locationId, ...(/^\/reporting\//i.test(args.path) ? { 'X-Reporting-API-Version': '3' } : {}) },
+        headers: { sourceid: args.locationId, ...(/^\/reporting\//i.test(args.path) ? { 'X-Reporting-API-Version': '3' } : {}),
+          // The assistant of the workflow builder reads the workflow from this header, not from the body: without it "workflowId is required" (400) or "Not found" (404), live 2026-12-28 (bl-1716).
+          ...(/^\/workflow\/[^/?]+\/v3\/ai\//i.test(args.path) && workflowOfTalk(body?.sessionId) ? { 'x-workflow-id': workflowOfTalk(body.sessionId) } : {}) },
       };
       const saveNotes = [], loses = await rawSaveRefusal({ method, path: args.path, body, read: (path) => gw.call('GET', path, undefined, callOpts), notes: saveNotes });
       if (loses) return loses;

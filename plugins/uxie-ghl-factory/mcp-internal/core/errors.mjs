@@ -195,7 +195,10 @@ const SECRET_KEYS = new Set([
 export const isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/g, '').toLowerCase());
 /** The name of a talk with HighLevel's own assistant for workflows: v3-<the id of the workflow>-<the id of the account>. Both ids stand in every address, so it opens nothing.
  *  Its route (POST /workflow/{loc}/v3/ai/…) wants it under the key sessionId (bl-1716). Only this exact form; any other session stays refused. */
-const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && /^v3-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-[A-Za-z0-9]{20}$/.test(value);
+const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
+const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
+/** The workflow that such a talk is about, or undefined. */
+export const workflowOfTalk = (value) => (typeof value === 'string' ? TALK.exec(value)?.[1] : undefined);
 const isNoAuthObject = (key, value) => String(key).toLowerCase() === 'authorization'
   && value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).every((k) => k === 'type' || k === 'data')
