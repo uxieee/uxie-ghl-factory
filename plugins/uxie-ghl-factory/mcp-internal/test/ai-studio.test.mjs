@@ -764,6 +764,20 @@ test('generate_studio_site returns the chat-started message id when the turn tim
     'the pending path must fall back to the chat-started message id, never null');
 });
 
+// 28 December 2026: the prompt was taken and paid, and then the look at its state failed. The answer said "unclear" and no name of the turn, so nobody could stop it, and a second try would pay twice.
+test('generate_studio_site gives the name of the turn when its state cannot be read', async () => {
+  const tool = TOOLS.find((t) => t.name === 'generate_studio_site'); let chats = 0;
+  const gw = { call: async (method, path) => {
+    if (method === 'GET' && /\/projects\/P1(\?|$)/.test(path)) return { status: 200, ok: true, json: { id: 'P1', alt_id: 'LOC' } };
+    if (path.includes('/usage/policy')) return { status: 200, ok: true, json: { allowed: true } };
+    if (path.includes('/ai-wrapper/usage')) return { status: 200, ok: true, json: { snapshots: [] } };
+    if (method === 'POST' && path.includes('/chat')) { chats++; return { status: 202, ok: true, json: { message_id: 'M-STARTED' } }; }
+    return { status: 500, ok: false, json: {} };
+  } };
+  const deps = { state: {}, makeGw: () => gw }, result = await tool.handler({ locationId: 'LOC', projectId: 'P1', prompt: 'build me a site', waitSeconds: 5 }, deps);
+  assert.equal(result.ok, true, JSON.stringify(result)); assert.deepEqual([result.data.pending, result.data.messageId, chats], [true, 'M-STARTED', 1]); assert.match(result.data.note, /Do NOT send the prompt again/); assert.ok(result.data.stateUnread);
+});
+
 // FIX 4 — a chat 202 with no message_id used to fall through into awaitTurn, poll to the full
 // ~120s ceiling for nothing (nothing could ever match a null messageId), and return
 // `{ pending: true, messageId: null, note: 'nothing was lost' }` — a lie, because

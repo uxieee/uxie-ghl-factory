@@ -11750,10 +11750,18 @@ export const TOOLS = [
           'There is no messageId to pass get_studio_generation_status — do not poll for one. Check '
           + 'the project\'s history directly with get_studio_site_history to see whether the turn landed.');
       }
-      const turn = await awaitTurn({
-        firestore: { messages: (pid) => history(MESSAGES, pid, 'order', 300) },
-        projectId: args.projectId, messageId, waitMs: (args.waitSeconds ?? 120) * 1000,
-      });
+      // The turn is under way and costs money, whatever happens to our look at it. So a look that fails still gives the name of the turn: without it nobody could stop the turn or ask for its state.
+      let turn; try {
+        turn = await awaitTurn({
+          firestore: { messages: (pid) => history(MESSAGES, pid, 'order', 300) },
+          projectId: args.projectId, messageId, waitMs: (args.waitSeconds ?? 120) * 1000,
+        });
+      } catch (e) {
+        deps.state.studioSpendIncomplete = true;
+        return ok({ pending: true, messageId, stateUnread: String(e?.message ?? e).slice(0, 200), sessionSpendIncomplete: true,
+          note: 'HighLevel took the prompt, and the build runs. Its state could not be read just now. Do NOT send the prompt again: that would pay for a second build. Ask get_studio_generation_status with this messageId, '
+            + 'or read the files (read_studio_site_content); cancel_studio_generation stops it.' });
+      }
       // The turn has already spent money: a failing meter read must never lose its messageId/versionId.
       const after = await api.usageSnapshotUsd().catch(() => null);
       const policyAfter = await api.usagePolicy(args.projectId).then((r) => r.json ?? {}, () => ({}));

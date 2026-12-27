@@ -294759,12 +294759,24 @@ var TOOLS2 = [
           "There is no messageId to pass get_studio_generation_status \u2014 do not poll for one. Check the project's history directly with get_studio_site_history to see whether the turn landed."
         );
       }
-      const turn = await awaitTurn({
-        firestore: { messages: (pid) => history(MESSAGES2, pid, "order", 300) },
-        projectId: args.projectId,
-        messageId,
-        waitMs: (args.waitSeconds ?? 120) * 1e3
-      });
+      let turn;
+      try {
+        turn = await awaitTurn({
+          firestore: { messages: (pid) => history(MESSAGES2, pid, "order", 300) },
+          projectId: args.projectId,
+          messageId,
+          waitMs: (args.waitSeconds ?? 120) * 1e3
+        });
+      } catch (e8) {
+        deps.state.studioSpendIncomplete = true;
+        return ok({
+          pending: true,
+          messageId,
+          stateUnread: String(e8?.message ?? e8).slice(0, 200),
+          sessionSpendIncomplete: true,
+          note: "HighLevel took the prompt, and the build runs. Its state could not be read just now. Do NOT send the prompt again: that would pay for a second build. Ask get_studio_generation_status with this messageId, or read the files (read_studio_site_content); cancel_studio_generation stops it."
+        });
+      }
       const after = await api.usageSnapshotUsd().catch(() => null);
       const policyAfter = await api.usagePolicy(args.projectId).then((r) => r.json ?? {}, () => ({}));
       const spend = turnSpend({ snapBefore: before, snapAfter: after, policyBefore: policy, policyAfter });
