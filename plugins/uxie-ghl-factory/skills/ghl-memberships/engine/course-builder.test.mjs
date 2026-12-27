@@ -320,7 +320,8 @@ test('the look finds a missing or empty file, and a file that no lesson takes, b
     assert.equal(look({ files: [good] }), ''); assert.match(look({ files: [empty] }), /is empty/); assert.match(look({ files: [join(dir, 'gone.pdf')] }), /is not there/); assert.match(look({ video: join(dir, 'gone.mp4') }), /is not there/); assert.match(look({ audio: dir }), /is no file/); assert.match(look({ files: [zip] }), /takes no file like/);
     const shut = join(dir, 'd.pdf'), song = join(dir, 'e.flac'); writeFileSync(shut, 'x', { mode: 0o000 }); writeFileSync(song, 'x');
     if (process.getuid?.() !== 0) assert.match(look({ files: [shut] }), /may not read it/);
-    for (const [bad, why] of [[{ files: good }, /files must be a list/], [{ files: { path: good } }, /files must be a list/], [{ video: { path: good } }, /video must be the path/], [{ video: good }, /no video file/], [{ audio: song }, /no audio file/], [{ audio: '' }, /audio must be the path/]]) assert.match(look(bad), why, JSON.stringify(bad));
+    for (const [bad, why] of [[{ files: good }, /files must be a list/], [{ files: { path: good } }, /files must be a list/], [{ video: { path: good } }, /video must be the path/], [{ video: good }, /no video file/], [{ audio: song }, /no audio file/], [{ video: join(dir, 'f.mov') }, /takes \.mp4$/m]]) assert.match(look(bad), why, JSON.stringify(bad));
+    for (const none of [{ audio: '' }, { video: '' }, { audio: null }]) assert.equal(look(none), '', JSON.stringify(none));      // an empty field is no file
     assert.notEqual(materialKind('photo.HEIC'), null);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

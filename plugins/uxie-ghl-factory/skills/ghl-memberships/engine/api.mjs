@@ -20,7 +20,7 @@ const MATERIALS = {
   '.svg': 'image/svg+xml', '.heic': 'image/heic', '.bmp': 'image/bmp', '.tif': 'image/tiff', '.tiff': 'image/tiff', '.avif': 'image/avif',
 };
 export const SOUNDS = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
-export const VIDEO_ENDINGS = ['.mp4', '.m4v', '.mov', '.webm'];
+export const VIDEO_ENDINGS = ['.mp4'];      // the app offers only video/mp4 for a lesson, and uploadVideo says so to the server
 export const MATERIAL_ENDINGS = Object.keys(MATERIALS);
 /** The kind of a file by its ending: {mimeType, type} for the material of a lesson, or null when the app takes no such file. */
 export function materialKind(filePath) {

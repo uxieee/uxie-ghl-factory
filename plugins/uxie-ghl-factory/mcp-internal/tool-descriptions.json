@@ -4731,7 +4731,7 @@
     ]
   },
   "add_file_to_knowledge_base": {
-    "description": "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base — proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
+    "description": "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base (seen live: a text and a table) — proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-12-28)",
     "proofFloor": "source-derived",

@@ -108457,7 +108457,7 @@ var init_define_TOOL_CATALOG = __esm({
         ]
       },
       add_file_to_knowledge_base: {
-        description: "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base \u2014 proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
+        description: "Teach a chat or voice agent a document or a table: a PDF, Word or Markdown file, or a csv, or words of the chat, into a knowledge base (seen live: a text and a table) \u2014 proof: live-runtime (2026-12-28), floor: source-derived; risk: write",
         risk: "write",
         proof: "live-runtime (2026-12-28)",
         proofFloor: "source-derived",
@@ -260849,7 +260849,7 @@ var MATERIALS = {
   ".avif": "image/avif"
 };
 var SOUNDS = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4" };
-var VIDEO_ENDINGS = [".mp4", ".m4v", ".mov", ".webm"];
+var VIDEO_ENDINGS = [".mp4"];
 var MATERIAL_ENDINGS = Object.keys(MATERIALS);
 function materialKind(filePath) {
   const mimeType = MATERIALS[extname(String(filePath)).toLowerCase()];
@@ -279255,7 +279255,7 @@ function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } = {}) {
       if (lesson.files !== void 0 && lesson.files !== null && !Array.isArray(lesson.files)) errors.push(`${at4}.files must be a list of paths`);
       for (const [key, endings] of [["video", VIDEO_ENDINGS], ["audio", Object.keys(SOUNDS)]]) {
         const path = lesson[key];
-        if (path === void 0 || path === null) continue;
+        if (path === void 0 || path === null || path === "") continue;
         if (typeof path !== "string" || !path) errors.push(`${at4}.${key} must be the path of one file, as a text`);
         else if (!endings.includes(extname3(path).toLowerCase())) errors.push(`${at4}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(", ")}`);
       }

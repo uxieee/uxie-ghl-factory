@@ -117,7 +117,7 @@ export function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } =
       // One path is a text, several files are a list. Anything else went through the look and stopped the build in the middle.
       if (lesson.files !== undefined && lesson.files !== null && !Array.isArray(lesson.files)) errors.push(`${at}.files must be a list of paths`);
       for (const [key, endings] of [['video', VIDEO_ENDINGS], ['audio', Object.keys(SOUNDS)]]) {
-        const path = lesson[key]; if (path === undefined || path === null) continue;
+        const path = lesson[key]; if (path === undefined || path === null || path === '') continue;
         if (typeof path !== 'string' || !path) errors.push(`${at}.${key} must be the path of one file, as a text`);
         else if (!endings.includes(extname(path).toLowerCase())) errors.push(`${at}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(', ')}`);
       }
