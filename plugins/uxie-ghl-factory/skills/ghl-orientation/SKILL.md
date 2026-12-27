@@ -9,6 +9,10 @@ Read the reference that matches your gap; don't load them all by default:
 - references/problem-index.md — read the whole file first, do not only search it, when the user describes a business problem ("nobody answers at night") and
   names no feature: which features help, what they need, their limits, and what builds them. Examples, not the menu: look
   further and combine features when that helps more
+- references/problem-index-more.md — the second part of that page (friends who bring customers, flyers, regulars, vouchers, spam folder,
+  spreadsheets of cars or pets, who clicked, doubles, dashboards, reviews on the website, blog): read it too when no row fits
+- references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
+  widgets and dashboards, which have no skill of their own
 - references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
   how to count in the account's time zone, and what the number leaves out. No tool reads a dashboard
 - references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account
@@ -121,6 +125,7 @@ cannot reach, and for the workflow builder.
 | memberships & courses | `ghl-memberships` |
 | **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
 | **loyalty programmes, restaurant menus and floor plans, field services** | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
+| **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |

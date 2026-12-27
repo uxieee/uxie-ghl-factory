@@ -86,3 +86,18 @@ test('it does not promise that a text message arrives', () => {
 });
 
 test('it stays small', () => assert.ok(text.length < 9000, `${text.length}`));
+
+// The second page: the same form and the same duties for the rows 22 and up.
+const more = readFileSync(join(SKILLS, 'ghl-orientation/references/problem-index-more.md'), 'utf8'), how = readFileSync(join(SKILLS, 'ghl-orientation/references/partners-codes-objects-dashboards.md'), 'utf8');
+const moreRows = more.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+const moreLimits = new Map([...more.slice(more.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
+test('the second page goes on with row 22: each row complete, with a status, a builder that exists and a line about what was not seen', () => {
+  assert.ok(more.includes(HEADER)); assert.match(more, /\*\*Read that page first:\*\*/); assert.ok(more.length < 9000 && how.length < 9000, `${more.length} ${how.length}`);
+  assert.deepEqual(moreRows.map((c) => Number(c[0])), Array.from({ length: moreRows.length }, (_, i) => 22 + i)); assert.ok(moreRows.length >= 13); assert.deepEqual([...moreLimits.keys()], moreRows.map((c) => Number(c[0])));
+  for (const c of moreRows) { assert.equal(c.length, 6, c[1]); assert.ok(['proven', 'not proven by us'].includes(c[5]) && c.every(Boolean), c[1]); const names = [...c[4].matchAll(/`([^`]+)`/g)].map((m) => m[1]); assert.ok(names.length, c[1]); for (const n of names) assert.ok(existsSync(join(SKILLS, n, 'SKILL.md')), `${c[1]}: no skill ${n}`); }
+});
+test('the page about partners, codes, objects and dashboards names only official commands that exist, and keeps its warnings', () => {
+  for (const [, id] of how.matchAll(/`([a-z-]+-v3__[a-z-]+)`/g)) { assert.ok(ops.has(id), id); assert.equal(ops.get(id).deprecated, false, id); }
+  for (const f of [/the sale, not the share/, /Never send a delete or a move of several codes without ids/, /person is always the first side/, /a merge cannot be taken back/, /It mails people: ask first/, /ownerUnknown: 'checked'/]) assert.match(how, f);
+  const skill = readFileSync(join(SKILLS, 'ghl-orientation/SKILL.md'), 'utf8'); for (const f of ['problem-index-more.md', 'partners-codes-objects-dashboards.md']) assert.ok(skill.includes(`references/${f}`), f);
+});

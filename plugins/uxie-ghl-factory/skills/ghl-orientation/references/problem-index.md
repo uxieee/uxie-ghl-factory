@@ -1,6 +1,6 @@
 # From a business problem to the features that help
 
-These rows are examples, not the menu. Find the best answer for this business, also when it is not here.
+These rows are examples, not the menu. Find the best answer for this business, also when it is not here. Rows 22 to 34: `problem-index-more.md`.
 
 - **Start with the problem and its cause.** Read the account and ask what happens today. The same complaint can have different causes.
 - **Use a row when it fits,** and read the line with its number under the table: limits, and when to choose something else.
@@ -36,7 +36,7 @@ These rows are examples, not the menu. Find the best answer for this business, a
 | 15 | We never post on social media | Social Planner: write and schedule posts | social accounts connected by the owner | `ghl-social-email` | not proven by us |
 | 16 | Which adverts bring buyers? | ad reports and attribution, read only | the ad account connected by the owner | `ghl-orientation` (ads) | not proven by us |
 | 17 | Past customers do not come back | a birthday workflow; a "we miss you" workflow that starts on a date stored on the contact | birthdays, or a "next contact" date on contacts | `ghl-workflow-specialist` | proven |
-| 18 | I want to send news to all customers | an email campaign | a sending domain; people who agreed to email | `ghl-social-email` | not proven by us |
+| 18 | I want to send news to all customers | an email campaign | a sending domain; people who agreed to email | `ghl-social-email` | proven |
 | 19 | A second branch needs the same setup | a snapshot of the first account, loaded in the second | agency access; a check for conflicts first | `ghl-snapshots` | proven |
 | 20 | Shoppers leave without paying | the store's abandoned-cart email, or an abandoned-checkout workflow | a HighLevel store or checkout | `ghl-payments-stores`; `create-ghl-workflow` | not proven by us |
 | 21 | How did we do last month? | a short report counted from the records, beside the month before | staff who mark won deals and no-shows | `ghl-orientation` (numbers) | not proven by us |
@@ -52,15 +52,15 @@ These rows are examples, not the menu. Find the best answer for this business, a
 7. If clients change the text, send it by hand. A template with no content logs success and sends nothing. Not seen: "signed" starting a workflow.
 8. If each price needs a visit, book the visit (row 10). Not seen: the workflow sending the estimate itself, or "accepted" starting a workflow. Not seen: whether the follow-up survives the client opening the estimate; line 6 shows the safe way.
 9. For a few fixed questions, a FAQ on the page is enough. The agent, its knowledge and the test chat are proven; an answer to a real visitor is not.
-10. If you must judge the job before you book it, use a form (row 13). Open the public page and check that the calendar shows.
+10. If you must judge the job before you book it, use a form (row 13). Check that the calendar shows on the public page.
 11. If nobody owns the deals, tasks only pile up: assign owners first.
 12. If values and stages are guesses, the forecast is too: do row 11 first.
-13. A page does not bring visitors. If the offer is not clear, settle it first.
+13. A page brings no visitors. Settle an unclear offer first.
 14. The workflow step that gives access to a course is proven; paid checkout is not.
-15. Not if nobody will write or approve the posts.
-16. Official commands that publish and pause adverts exist. Use it to read only.
+15. Not if nobody approves the posts.
+16. Official commands can publish and pause adverts: use it to read only.
 17. The date trigger was proven on the stored day itself, so store the day to write, not the last visit. To write once to all old customers: row 18.
-18. For a few people, use a workflow. Not for bought lists.
+18. For a few people, use a workflow. No bought lists. Seen with two test people only.
 19. Published workflows arrive published and start at once: load draft copies (`duplicate_workflow`), or turn each one off as it arrives. Do not switch off the first branch to get drafts. Steps that assign a person still name the first branch's staff, and webhook steps still point to the first account: fix both. Custom values can arrive blank. The conflict check does not see items built by hand. Contacts, staff, phone numbers, domains and connections do not travel. A workflow can arrive 15 minutes after the rest.
 20. The store email goes to every shopper who leaves: ask before you switch it on. Not seen: either one sent.
-21. If nobody marks them, start there: a rate over empty fields is worse than none. Bank payments are not in it. Not seen: calls, payments and reviews counted this way.
+21. If nobody marks them, start there: a rate over empty fields is worse than none. Bank payments are not in it. Not seen: calls, payments or reviews counted so.
