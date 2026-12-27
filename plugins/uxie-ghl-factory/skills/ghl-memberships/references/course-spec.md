@@ -41,7 +41,7 @@ Always `--dry-run` first — validation runs before anything touches the account
         // TEXT lesson — a video-typed post whose body is the text (GHL has no text type)
         { "title": "Welcome", "text": "<h2>Hi</h2><p>Rich <strong>HTML</strong> works.</p>" },
 
-        // VIDEO (uploaded) — path relative to the spec file
+        // VIDEO (uploaded, an mp4) — path relative to the spec file
         { "title": "Walkthrough", "text": "<p>…</p>", "video": "./media/intro.mp4" },
 
         // AUDIO — mp3, wav or m4a

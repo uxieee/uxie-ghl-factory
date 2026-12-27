@@ -13,6 +13,23 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.58.0] — 2026-12-28
+
+**Teach your bot from a file, make a document from a PDF, find help for 13 more business problems, and say yes twice before a request writes to people.**
+This release also brings everything of 1.57.0, which was never released alone. The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 27 and 28 December, with a separate read:
+- a text and a table in a knowledge base, and a question that finds them;
+- a PDF of two pages as a new document, and a picture between the questions of a form;
+- QR codes from a file of one row;
+- a step that merges a contact, when no other contact has the same email.
+
+Not seen live:
+- a PDF, a Word file or any file by its path in a knowledge base;
+- the header and the background of a form, and QR codes from a longer file;
+- a merge of two contacts, and a merge by the phone number;
+- the second yes of `raw_request`: our tests show it, and nobody has sent such a request to real people.
+
 ### Added
 - `add_file_to_knowledge_base`: a PDF, a Word or Markdown file, or a table (csv) of this computer, or words that the user wrote in the chat, goes into a knowledge base, so that the chat or voice agent can answer from it. It waits until HighLevel has read the file, says how many pieces or rows it holds, names the agents that use the base, and warns when a file with this name stands there already.
 - `upload_file_to_place` knows two more places. `pdf_document`: a PDF of this computer becomes a new draft under Documents & Contracts, one page for each page of the PDF; nobody gets it. `form_picture`: a picture for a form, a survey or a quiz; the answer gives the address that the form has to name. Both ran in a live test account on 27 December with a separate read: a PDF of two pages, and a picture between the questions of a form, which stands on the public page. Not seen live: the header and the background of a form, a survey and a quiz.
@@ -24,7 +41,7 @@ commit bodies carry the detail.
 - A new page of the skill `ghl-payments-stores`: loyalty programmes and restaurants, with what HighLevel refuses and what is not proven.
 
 ### Fixed
-- `build_course`: each file of a lesson goes up with its own kind. Before, a Word file, a sheet or a picture was sent as a PDF, so a student could not open it. A file that is missing, empty or of a kind that no lesson takes is refused before anything is made; before, half a course stayed in the account. A lesson takes pdf, doc, docx, xls, xlsx and pictures, as in the app; pptx, txt, csv and zip are refused now. A video has to be an mp4 (the only kind that the app offers there), and a sound one of the kinds that the command names when it refuses. After the build the command also counts the files of each lesson.
+- `build_course`: each file of a lesson goes up with its own kind. Before, a Word file, a sheet or a picture was sent as a PDF, so a student could not open it. A file that is missing, empty or of a kind that no lesson takes is refused before anything is made; before, half a course stayed in the account. A lesson takes pdf, doc, docx, xls, xlsx and pictures, as in the app; pptx, txt, csv and zip are refused now. A video has to be an mp4 (the only kind that the app offers there), and a sound an mp3, wav or m4a. After the build the command also counts the files of each lesson.
 - `build_workflow`: the step `lc_merge_contact` takes `match_by` from `attributes` too. Before, `attributes: {match_by: "phone_number"}` became a merge by email without a word. An unknown or misspelled one is refused, in a new workflow and in an edit. (bl-1710)
 - `edit_funnel`: `set-cookie-consent` saved nothing when a banner stood there already, because the number of the read went back with it (bl-1698). `restore-page` said "failed" on a funnel without a domain, and the page was back (bl-1697).
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)
@@ -37,6 +54,8 @@ commit bodies carry the detail.
 - The skills know what HighLevel does with a forwarded email, a cancelled planned email, an answer that is written down by hand, and the order of the booking page: half a `widgetConfig` breaks the public page. All seen live on 27 December.
 
 ## [1.57.0] — 2026-12-27
+
+This version was not released alone. All of it came out with 1.58.0.
 
 **Files go in: into the media library, into a file field, to a dish, a blog comment and the brand kit. Bills, blog posts, partners and reviews come in from a file, and the page that a bill is printed on can be changed.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
