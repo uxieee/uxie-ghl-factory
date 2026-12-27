@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2397,
+      count: 2399,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -8322,7 +8322,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live without any data only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8355,7 +8355,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, all in all. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, all in all. Seen live without any data only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8388,7 +8388,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, day by day. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, day by day. Seen live without any data only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8421,7 +8421,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, for each user. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, for each user. Seen live without any data only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8680,6 +8680,106 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--put-countdown-timer-archive",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/countdown-timer/{locationId}/archive/{timerId}",
+          path: "/countdown-timer/{locationId}/archive/{timerId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Put a countdown timer into the archive.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "countdown-timer",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "timerId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "updatedBy",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-countdown-timer-clone",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/countdown-timer/clone",
+          path: "/countdown-timer/clone",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Copy a countdown timer. The answer names no id: read the list of the timers.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "countdown-timer",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "name",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "timerId",
+                type: "any",
+                optional: false
+              },
+              {
+                name: "userId",
+                type: "any",
+                optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -101778,19 +101878,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read"
         },
         "GET /conversations/sla-reporting/{locationId}/overview": {
-          summary: "Report: how fast the team answers in the inbox, all in all. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, all in all. Seen live without any data only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/users": {
-          summary: "Report: how fast the team answers in the inbox, for each user. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, for each user. Seen live without any data only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/channels": {
-          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live without any data only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/trend": {
-          summary: "Report: how fast the team answers in the inbox, day by day. Seen live with zeros only.",
+          summary: "Report: how fast the team answers in the inbox, day by day. Seen live without any data only.",
           reach: "proven"
         },
         "POST /email/location/{locationId}/spam-analyzer/analyses": {
@@ -101885,6 +101985,14 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "PATCH /qr-code/{qrCodeId}/rename": {
           summary: "Rename a QR code.",
+          reach: "proven"
+        },
+        "POST /countdown-timer/clone": {
+          summary: "Copy a countdown timer. The answer names no id: read the list of the timers.",
+          reach: "proven"
+        },
+        "PUT /countdown-timer/{locationId}/archive/{timerId}": {
+          summary: "Put a countdown timer into the archive.",
           reach: "proven"
         }
       }

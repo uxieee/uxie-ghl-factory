@@ -9,7 +9,7 @@ const rows = JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json
 const READS = ['POST /calendars/events/get-appointments', 'POST /conversations/messages/spam/v2', 'POST /domains/reselling/domain/suggestions', 'POST /email/location/{locationId}/spam-analyzer/analyses', 'POST /events-management/settings/{eventId}/validate-slug', 'POST /reporting/custom-metrics/preview', 'POST /reporting/dashboards/automations/appointments', 'POST /reporting/dashboards/crm/opportunities',
   'POST /reporting/opportunities/sales-velocity', 'POST /restaurants/reservations/search'];
 test('each has a sentence, counts as proven, and names no file of ours', () => {
-  assert.ok(rows.length >= 360, String(rows.length)); for (const r of rows) { assert.match(r.summary ?? '', /^[A-Z].{9,140}[.?]$/, `${r.method} ${r.path}: ${r.summary}`); assert.equal(r.reach, 'proven', r.path); } assert.doesNotMatch(JSON.stringify(rows), /sniffs\/|corpus\/|TESTPN/);
+  assert.ok(rows.length >= 362, String(rows.length)); for (const r of rows) { assert.match(r.summary ?? '', /^[A-Z].{9,140}[.?]$/, `${r.method} ${r.path}: ${r.summary}`); assert.equal(r.reach, 'proven', r.path); } assert.doesNotMatch(JSON.stringify(rows), /sniffs\/|corpus\/|TESTPN/);
 });
 test('only these nine count as reads although they are no GET; a delete that goes out as a POST is destructive', () => {
   assert.deepEqual(rows.filter((r) => r.method !== 'GET' && r.kind === 'read').map((r) => `${r.method} ${r.path}`).sort(), READS);

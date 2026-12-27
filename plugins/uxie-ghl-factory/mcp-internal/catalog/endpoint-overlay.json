@@ -3646,19 +3646,19 @@
       "kind": "read"
     },
     "GET /conversations/sla-reporting/{locationId}/overview": {
-      "summary": "Report: how fast the team answers in the inbox, all in all. Seen live with zeros only.",
+      "summary": "Report: how fast the team answers in the inbox, all in all. Seen live without any data only.",
       "reach": "proven"
     },
     "GET /conversations/sla-reporting/{locationId}/users": {
-      "summary": "Report: how fast the team answers in the inbox, for each user. Seen live with zeros only.",
+      "summary": "Report: how fast the team answers in the inbox, for each user. Seen live without any data only.",
       "reach": "proven"
     },
     "GET /conversations/sla-reporting/{locationId}/channels": {
-      "summary": "Report: how fast the team answers in the inbox, for each channel. Seen live with zeros only.",
+      "summary": "Report: how fast the team answers in the inbox, for each channel. Seen live without any data only.",
       "reach": "proven"
     },
     "GET /conversations/sla-reporting/{locationId}/trend": {
-      "summary": "Report: how fast the team answers in the inbox, day by day. Seen live with zeros only.",
+      "summary": "Report: how fast the team answers in the inbox, day by day. Seen live without any data only.",
       "reach": "proven"
     },
     "POST /email/location/{locationId}/spam-analyzer/analyses": {
@@ -3753,6 +3753,14 @@
     },
     "PATCH /qr-code/{qrCodeId}/rename": {
       "summary": "Rename a QR code.",
+      "reach": "proven"
+    },
+    "POST /countdown-timer/clone": {
+      "summary": "Copy a countdown timer. The answer names no id: read the list of the timers.",
+      "reach": "proven"
+    },
+    "PUT /countdown-timer/{locationId}/archive/{timerId}": {
+      "summary": "Put a countdown timer into the archive.",
       "reach": "proven"
     }
   }
