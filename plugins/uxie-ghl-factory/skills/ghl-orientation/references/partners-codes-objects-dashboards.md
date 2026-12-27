@@ -8,7 +8,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 
 | Job | How |
 |---|---|
-| a campaign: make, change, delete | login: `POST /affiliate-manager/{loc}/campaigns` (`name`, `trackType: "external_source"`, `referralPermalink: {value, copyText}` with `?am_id={affiliate_id}` at the end, `commissionV2`, `liveMode: false`), `DELETE …/campaigns/{id}`. `PUT …/campaigns/{id}` wants the whole body: read it first and send all of it back |
+| a campaign: make, change, delete | login: `POST /affiliate-manager/{loc}/campaigns` (`name`, `trackType: "external_source"`, `referralPermalink: {value, copyText}` with `?am_id={affiliate_id}` at the end, `commissionV2`, `liveMode: false`), `DELETE …/campaigns/{id}`. `PUT …/campaigns/{id}` wants the whole body: read it first and send all of it back. Switch it on (`liveMode: true` in the whole body) only after a yes |
 | copy a campaign | login: `POST …/campaigns/{id}/duplicate` `{campaignName, duplicateAffiliate: false}` |
 | a partner: make, change, on and off, move | commands `affiliate-manager-v3__create-affiliate`, `update-affiliate`, `update-affiliate-status`, `move-affiliate-campaign` |
 | contacts become partners | login: `POST …/affiliate/crm-import` `{contactIds}` |
@@ -17,7 +17,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 
 - **`amount` of a commission is the sale, not the share.** With 10 percent, 20 gives 2. Say both numbers.
 - **Partners get emails. Ask before you make or move one.** A new partner got an email in our test. `defaultEmailNotification: true` is the switch for it; if `false` keeps every email back is not measured. `move-affiliate-campaign` has `sendWelcomeEmail`: send `false`. `crm-import` can write to each person, so our server asks twice.
-- The page of the business needs the script of HighLevel (`am.js`, from the campaign in the app). Without it no visit and no sign-up is counted there.
+- The page of the business needs HighLevel's script (`am.js`). Without it no visit and no sign-up is counted there.
 - HighLevel finds a partner by the email address: look for the address first.
 - Partners from a file: HighLevel said ok and none came in. Make them one by one.
 - Not proven: payouts, tax forms, the portal of a partner.
@@ -56,7 +56,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 Look before you create: `contacts-v3__get-duplicate-contact`. Existing doubles: login, `POST /bulk-actions/duplicates` `{locationId, searchType: "name" | "email" | "phone", page: 0, refreshList: true, searchValue: null}`. Merge one pair at a time after a yes, because a merge cannot be taken back: login, `POST /contacts/merge` `{locationId, masterRecord, recordIds, records: [{field, columns, selected_value}], dnd: false}`.
 
 - `masterRecord` is the person who stays, `recordIds` names both. In `records`, `columns` holds the value of each person and `selected_value` the one to keep: a wrong one loses data, so show the list and ask.
-- **Read the opt-out of both first.** Nobody measured what `dnd: false` does to a person who opted out. If one of them did, do not merge by request: do it in the app, and read the opt-out again after it.
+- **Read the opt-out of both first.** Nobody measured what `dnd: false` does to a person who opted out. If one of them did, do not merge by request: leave them apart, or let the owner merge them in the app, and read the opt-out again after it.
 - Measured with name, email, phone and city only. Not measured: tags, notes, deals and other fields.
 - Then read both ids again: the first person stands there, the second one does not.
 

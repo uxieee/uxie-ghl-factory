@@ -29,7 +29,7 @@ The second part of `problem-index.md`. **Read that page first:** its rules (exam
 28. The check looks at the letter, the sender and the reputation; in our run it found signs in the letter only. A list of people who never agreed is a common cause, and no check repairs that. Not seen: where a letter lands. The separate yes-or-no check for texts called a loud text clean: do not rely on it.
 29. For one or two facts about a person, custom fields are simpler. A kind of object cannot be a person's second address book: use contacts and companies for people.
 30. The number is not exact: mail scanners click too, and HighLevel counts one that looks like a browser. Do not treat one click as a yes. An email that is opened or a plain link that is clicked starting a workflow: not proven by us.
-31. A merge cannot be taken back: show both records and ask before each one. Do not merge families who share a phone number, or a person who opted out of messages.
+31. A merge cannot be taken back: show both records and ask before each one. Do not merge families who share a phone number. If one of the two opted out of messages, leave them apart, or let the owner merge them in the app, and read the opt-out again after it.
 32. If nobody keeps the records, the dashboard shows guesses: row 21. Not seen: the email of the report in an inbox.
 33. Show reviews as they are: leaving out the bad ones misleads people. The stars in the search results are the choice of the search engine.
 34. A blog helps slowly. If you need customers this month, use rows 13 and 4. Not seen: the monthly email going out (it waited as planned, then we called it off).
