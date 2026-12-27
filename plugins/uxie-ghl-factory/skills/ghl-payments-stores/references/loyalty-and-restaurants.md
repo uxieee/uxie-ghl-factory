@@ -12,7 +12,11 @@ What stands here was run in a test account in December 2026 and read back, unles
 | make | `POST /loyalty/{locationId}/campaigns` with `name`, `storeType: "physical_store"`. It starts as a draft: nobody can join |
 | read, new name, delete | `GET`, `PUT` (`name`), `DELETE /loyalty/{locationId}/campaigns/{id}` |
 | points for joining | `POST /loyalty/{locationId}/earning-rules` with `campaignId`, `type: "create_account"`, `isActive`, `createAccountConfig: {pointCount, allotPointsAfter: "immediately", limits: {setExpiry: false}}` |
+| points for a birthday | the same, with `type: "birthday"` and `birthdayConfig` in place of `createAccountConfig` |
+| points for bringing a friend | the same, with `type: "referral"`, `referralConfig: {pointCount, referralsRequired: 1, joinerPoints, maxReferrals, grantTiming: "on_join", limits: {setExpiry: false}}` |
+| other points in a rule that stands there | `PUT /loyalty/{locationId}/earning-rules/{ruleId}` with `type`, `isActive` and its whole config. Do not make a second rule |
 | a discount for points | `POST /loyalty/{locationId}/redemption-rules` with `type: "amount_discount"`, `amountDiscountConfig: {pointsCount, discountValue}` |
+| a percent off, a free product | the same, with `type: "percentage_off"`, `percentageOffConfig: {pointsCount, discountValue}`; or `type: "free_product"`, `freeProductConfig: {products: [{productName, pointsAwarded}]}` (here `pointsAwarded` is the price) |
 | read the rules | `GET /loyalty/{locationId}/earning-rules/{campaignId}`, `GET /loyalty/{locationId}/redemption-rules/{campaignId}` |
 | a rule on or off | `PATCH /loyalty/{locationId}/earning-rules/toggle-active/{campaignId}/create_account` with `isActive` (the last word is the type of the rule) |
 | customers, numbers | `GET /loyalty/{locationId}/campaign/{id}/customer` (here the word is `campaign`), `GET /loyalty/{locationId}/campaigns/{id}/statistics` |

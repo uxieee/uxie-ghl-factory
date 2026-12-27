@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - `update_convai_agent`: a new rule about knowledge (`knowledgeBaseTriggers`) was refused by HighLevel, because the command did not make its id and its place in the row. And `create_convai_agent` leaves the model out for a bot of steps, and says so: HighLevel refuses it there. (bl-1713)
 - A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
 - `update_convai_agent` says that `knowledgeBaseTriggers` replaces the whole list, and its preview names each stored rule that would go.
+- The page about points programmes shows all rules for points and rewards, and how to change the points of a rule that stands there.
 
 ## [1.58.0] — 2026-12-28
 
