@@ -46,6 +46,12 @@ test('kind:find_opportunity is accepted as an alias and keeps its onFound subtre
   assert.equal(byType.filter((x) => x === 'transition').length, 2, 'Found/Not-Found transitions');
 });
 
+test('lc_merge_contact: the match key counts in both places, and an unknown one or two different ones are refused (bl-1710)', () => {
+  const by = (more) => templatesOf([{ ref: 'm', kind: 'action', type: 'lc_merge_contact', name: 'M', ...more, onFound: [], onNotFound: [] }]).find((x) => x.type === 'lc_merge_contact').attributes.match_by;
+  assert.deepEqual([by({}), by({ match_by: 'phone_number' }), by({ attributes: { match_by: 'phone_number' } }), by({ match_by: 'email', attributes: { match_by: 'email' } })], ['email', 'phone_number', 'phone_number', 'email']);
+  for (const more of [{ match_by: 'phone' }, { attributes: { match_by: 'name' } }, { match_by: 'email', attributes: { match_by: 'phone_number' } }]) assert.throws(() => by(more), (e) => e.code === 'MERGE_MATCH_BY', JSON.stringify(more));
+});
+
 test('kind:find_contact and kind:lc_merge_contact are accepted as aliases too', () => {
   for (const kind of ['find_contact', 'lc_merge_contact']) {
     const t = templatesOf([{

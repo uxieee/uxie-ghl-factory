@@ -2442,6 +2442,11 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     if (n.type === 'find_contact' || n.type === 'lc_merge_contact') {
       const t1 = mint(ctx, id, 'transition:0'), t2 = mint(ctx, id, 'transition:1');
       const isFC = n.type === 'find_contact';
+      // The match key may stand beside `attributes` or in it (the key GHL stores). It was read from the first place only, so an author who
+      // wrote attributes.match_by "phone_number" got a merge by email without a word (bl-1710).
+      const mergeBy = isFC ? null : n.match_by ?? n.attributes?.match_by ?? 'email';
+      if (!isFC && (!['email', 'phone_number', 'email_phone_number'].includes(mergeBy) || (n.match_by !== undefined && n.attributes?.match_by !== undefined && n.match_by !== n.attributes.match_by)))
+        throw new IRError('MERGE_MATCH_BY', `lc_merge_contact '${n.name ?? n.ref}': match_by must be one of email, phone_number, email_phone_number, and say the same in both places. It is ${JSON.stringify(n.match_by ?? null)} beside attributes and ${JSON.stringify(n.attributes?.match_by ?? null)} in them.`);
       const container = {
         id, type: n.type, name: n.name ?? (isFC ? 'Find Contact' : 'Merge Contact'), order: i, parentKey, cat: 'multi-path', next: [t1, t2],
         attributes: isFC ? {
@@ -2453,12 +2458,12 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
             { id: t2, name: 'Contact Not Found', condition: 'contact_not_found', conditionType: 'user-defined', isPrimaryBranch: false, description: '', attributes: { type: 'contact_not_found', description: 'Contact Not Found' } },
           ],
         } : {
-          match_by: n.match_by ?? 'email', type: 'lc_merge_contact', __customInputs__: {}, cat: 'multi-path', convertToMultipath: true,
+          match_by: mergeBy, type: 'lc_merge_contact', __customInputs__: {}, cat: 'multi-path', convertToMultipath: true,
           transitions: [
             { id: t1, name: 'Duplicate Contact Found', fields: {}, meta: { __branchKey__: mint(ctx, t1, 'branchKey') }, conditionType: 'pre-defined' },
             { id: t2, name: 'Duplicate Contact Not Found', fields: {}, meta: { __branchKey__: mint(ctx, t2, 'branchKey') }, conditionType: 'pre-defined' },
           ],
-          __name__: n.name ?? `Merge Contact by ${n.match_by ?? 'email'}`,
+          __name__: n.name ?? `Merge Contact by ${mergeBy}`,
         },
       };
       if (!isFC) container.workflowsActionType = 'INTERNAL';

@@ -257796,6 +257796,9 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     if (n.type === "find_contact" || n.type === "lc_merge_contact") {
       const t1 = mint(ctx, id, "transition:0"), t2 = mint(ctx, id, "transition:1");
       const isFC = n.type === "find_contact";
+      const mergeBy = isFC ? null : n.match_by ?? n.attributes?.match_by ?? "email";
+      if (!isFC && (!["email", "phone_number", "email_phone_number"].includes(mergeBy) || n.match_by !== void 0 && n.attributes?.match_by !== void 0 && n.match_by !== n.attributes.match_by))
+        throw new IRError("MERGE_MATCH_BY", `lc_merge_contact '${n.name ?? n.ref}': match_by must be one of email, phone_number, email_phone_number, and say the same in both places. It is ${JSON.stringify(n.match_by ?? null)} beside attributes and ${JSON.stringify(n.attributes?.match_by ?? null)} in them.`);
       const container = {
         id,
         type: n.type,
@@ -257818,7 +257821,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
             { id: t2, name: "Contact Not Found", condition: "contact_not_found", conditionType: "user-defined", isPrimaryBranch: false, description: "", attributes: { type: "contact_not_found", description: "Contact Not Found" } }
           ]
         } : {
-          match_by: n.match_by ?? "email",
+          match_by: mergeBy,
           type: "lc_merge_contact",
           __customInputs__: {},
           cat: "multi-path",
@@ -257827,7 +257830,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
             { id: t1, name: "Duplicate Contact Found", fields: {}, meta: { __branchKey__: mint(ctx, t1, "branchKey") }, conditionType: "pre-defined" },
             { id: t2, name: "Duplicate Contact Not Found", fields: {}, meta: { __branchKey__: mint(ctx, t2, "branchKey") }, conditionType: "pre-defined" }
           ],
-          __name__: n.name ?? `Merge Contact by ${n.match_by ?? "email"}`
+          __name__: n.name ?? `Merge Contact by ${mergeBy}`
         }
       };
       if (!isFC) container.workflowsActionType = "INTERNAL";
@@ -264240,21 +264243,21 @@ function makeKnowledgeFileTools({ describe: describe4, schema: schema2, guard: g
       const used = await get3(`/knowledge-base/associated-entities?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}`), u = { ...used.json, ...inner5(used.json) }, users = used.ok && Array.isArray(u.entities) ? u.entities : null, someUsers = users !== null && u.partial !== false;
       const rows3 = [];
       let whole2 = false;
-      for (let i = 0; i < 20; i += 1) {
-        const last = rows3.at(-1)?.id, a = await get3(table ? `${at4}?limit=100&offset=${i * 100}` : `/knowledge-base/files/all?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}&limit=100${last ? `&lastFileId=${e7(last)}` : ""}`), l = a.ok ? inner5(a.json).files : null;
+      for (let i = 0; i < 40; i += 1) {
+        const last = rows3.at(-1)?.id, a = await get3(table ? `${at4}?limit=100&offset=${rows3.length}` : `/knowledge-base/files/all?locationId=${e7(loc2)}&knowledgeBaseId=${e7(base)}&limit=100${last ? `&lastFileId=${e7(last)}` : ""}`), d = a.ok ? inner5(a.json) : null, l = d?.files;
         if (!Array.isArray(l)) break;
-        const fresh = l.filter((x) => !rows3.some((y) => (y.id ?? y._id) === (x.id ?? x._id)));
+        const fresh = l.filter((x) => !rows3.some((y) => (y.id ?? y._id) === (x.id ?? x._id))), all = Number.isInteger(d.totalCount) ? d.totalCount : null;
         rows3.push(...fresh);
-        if (l.length < 100) {
+        if (!l.length || d.hasMore === false && all !== null && rows3.length >= all) {
           whole2 = true;
           break;
         }
         if (!fresh.length) break;
       }
-      const twins = rows3.filter((x) => same5(x.name, name)).map((x) => x.id ?? x._id), unsure = whole2 ? "" : ` Nobody could read the whole list of the ${table ? "tables" : "files"}, so an older one with this name may stand there too: look in HighLevel.`;
+      const twins = rows3.filter((x) => x.deleted !== true && same5(x.name, name)).map((x) => x.id ?? x._id), unsure = whole2 ? "" : ` Nobody could read the whole list of the ${table ? "tables" : "files"}, so an older one with this name may stand there too: look in HighLevel.`;
       const head = table ? (/^\uFEFF?([^\r\n]*)/.exec(f.bytes.toString("utf8"))?.[1] ?? "").split(",").map((x) => x.trim().replace(/^"([^"]*)"$/, "$1")) : [], plainHead = table && head.every((x) => x && !x.includes('"')), lost = plainHead ? (args.columns ?? []).filter((c) => !head.includes(c)) : [];
-      if (lost.length) return no5(`The table has no column ${lost.map((x) => JSON.stringify(x)).join(", ")}. It has: ${head.join(", ")}`);
-      const about2 = { knowledgeBase: it.name ?? base, kind: table ? "table" : "file", name, contentType: f.contentType, bytes: f.bytes.length, from: f.from, agentsThatUseIt: users === null ? "nobody could read it" : users.map((x) => x.name ?? x.id ?? "an agent"), ...someUsers ? { moreAgentsMayUseIt: true } : {}, sameNameInTheBase: whole2 || twins.length ? twins : "nobody could read it", ...plainHead ? { columnsThatAgentsSee: args.columns ?? head } : {} };
+      if (lost.length) return no5(`The table has no column ${lost.map((x) => JSON.stringify(x)).join(", ")}. It has: ${head.join(", ")}${head.length === 1 && /[;\t]/.test(head[0]) ? ". The words of a row have to stand between commas, not between semicolons or tabs" : ""}`);
+      const about2 = { knowledgeBase: it.name ?? base, kind: table ? "table" : "file", name, contentType: f.contentType, bytes: f.bytes.length, from: f.from, agentsThatUseIt: users === null ? "nobody could read it" : users.map((x) => x.name ?? x.id ?? "an agent"), ...someUsers ? { moreAgentsMayUseIt: true } : {}, sameNameInTheBase: whole2 || twins.length ? twins : "nobody could read it", ...plainHead ? args.columns ? { columnsThatAgentsSee: args.columns } : { columnsOfTheFile: head } : {} };
       const old = (twins.length ? ` The base holds ${twins.length === 1 ? "a" : twins.length} ${table ? "table" : "file"}${twins.length === 1 ? "" : "s"} with this name already. HighLevel keeps both, and an agent can answer from the old one: delete it (DELETE ${table ? at4 : "/knowledge-base/files"}/{id}).` : "") + unsure, team = users === null ? " Nobody could read which agents use the base." : someUsers ? " HighLevel did not look at every agent, so more of them may use the base." : "";
       if (!confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. With confirm:true HighLevel reads the ${about2.kind}, and each agent that uses this base can tell its content to anybody who asks.${team}${old} ${f.unread ? "This tool did not look at what the file says." : "This tool looked for passwords and keys in it, and for nothing else."}` });
       const form2 = new FormData(), part = new Blob([f.bytes], { type: f.contentType });
