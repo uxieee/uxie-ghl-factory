@@ -15,6 +15,9 @@ const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
 const GHL_DEFAULT_PROMPTS = { goal: '7546163ddfa25008', personality: 'a13b179188ca1b29', instructions: 'a9e52c17f84b0158' };
 const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 /** Has HighLevel filled this field, which was empty before, with its own old text? */
+/** HighLevel puts the bases of a new knowledge rule on the bot's own list by itself (seen live on 28 December 2026: knowledgeBaseIds [] became the base of the rule).
+ *  Only that: nothing goes from the list, and each new base stands in one of the rules that this save sent. */
+export const isBaseOfRule = (rules) => { const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []))); return (key, before, after) => key === 'knowledgeBaseIds' && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id)); };
 export const isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === 'string' && digest(after) === GHL_DEFAULT_PROMPTS[key];
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 
@@ -109,10 +112,24 @@ const needsModel = (ir) => ir.fullPrompt !== undefined && !ir.llm?.primary;
 
 // The builder renumbers priority 1..n on every save (AB/853927@544724) and mints each trigger's id client-side
 // (`kbt_<ms>_<7 chars>`, as stored). A caller's id is kept.
-function normalizeKbTriggers(list) {
+// A change makes the id out of the rule itself: the preview and the write have to send the same body, because a yes can belong to exactly one body. A rule that stands there already keeps its id.
+const sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? '') === (b?.triggerCondition ?? '') && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
+function ruleId(t, i, stored, used) {
+  const kept = stored.find((s) => typeof s?.id === 'string' && !used.has(s.id) && sameRule(s, t)); if (kept) { used.add(kept.id); return kept.id; }
+  const hash = createHash('sha256').update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ''])).digest('hex');
+  return `kbt_${String(BigInt(`0x${hash.slice(0, 16)}`)).padStart(13, '1').slice(0, 13)}_${BigInt(`0x${hash.slice(16, 32)}`).toString(36).padStart(7, '0').slice(0, 7)}`;
+}
+const newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, '0')}`;
+/** The list of a change replaces the stored one. These stored rules are not in it, so they go. */
+export function rulesThatGo(stored, sent) {
+  const stay = new Set((sent ?? []).map((t) => t.id));
+  return (Array.isArray(stored) ? stored : []).filter((s) => s && !stay.has(s.id)).map((s) => ({ id: s.id ?? null, mode: s.mode ?? null, triggerCondition: s.triggerCondition ?? '', knowledgeBaseIds: s.knowledgeBaseIds ?? [] }));
+}
+function normalizeKbTriggers(list, stored) {
   if (!Array.isArray(list)) return [];
+  const used = new Set(list.map((t) => t.id).filter(Boolean));      // each stored id goes to one rule only
   return list.map((t, i) => ({
-    id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, '0')}`,
+    id: t.id ?? (stored ? ruleId(t, i, stored, used) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? '',
@@ -536,7 +553,8 @@ export function uiSaveViolations(body, botType) {
       push(f, 'notEmpty', 'Personality, Instructions, and Goal should not be empty.');
     }
   }
-  if (!Array.isArray(body.tones) || !body.tones.length) {
+  // A prompt bot has no tones: HighLevel refuses them there (applyBotTypeCleanup takes them out), so their absence is no fault of it.
+  if (botType !== 'PROMPT_BASED_BOT' && (!Array.isArray(body.tones) || !body.tones.length)) {
     push('tones', 'toneEmpty', 'Personality, Instructions, Goal, and Tone should not be empty.');
   }
   if (Array.isArray(body.tones) && body.tones.length > 3) push('tones', 'errorMaxTones', 'You can select maximum of 3 tones.');
@@ -598,12 +616,14 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, de
   // fills defaults for the full field set, so the filter has to run after it, exactly as on update.
   const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body = applyBotTypeCleanup(rawBody);
+  // The other way round: a bot of steps takes no model. Live 28 December 2026: 422 "llm is only allowed when bot type is PROMPT_BASED_BOT", for the whole create (bl-1713).
+  if (body.botType === 'FLOW_BUILDER_BOT') delete body.llm;
   // Dropped keys are NAMED, never silently removed — the same doctrine the edit ops follow. A
   // caller who authored tones on a prompt bot asked for something this bot type cannot carry.
   for (const k of Object.keys(rawBody)) {
     if (k in body || norm[k] === undefined) continue;
     warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body.botType}' and was dropped — `
-      + `the server refuses the whole create otherwise ("${k} is only allowed when bot type is FLOW_BUILDER_BOT").`);
+      + `the server refuses the whole create otherwise ("${k} is only allowed when bot type is ${k === 'llm' ? 'PROMPT_BASED_BOT"); the steps of a flow bot choose their own models' : 'FLOW_BUILDER_BOT")'}.`);
   }
   // A prompt bot created with NO goal, personality or instructions cannot be updated afterwards:
   // every PUT answers 500 "Something went wrong", even one that adds a goal, and some of its fields
@@ -842,6 +862,8 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   for (const [irKey, wireKey] of Object.entries(UPDATE_FIELD_MAP)) {
     if (norm[irKey] !== undefined) { body[wireKey] = norm[irKey]; setKeys.add(wireKey); }
   }
+  // HighLevel answers 422 to a rule without an id or a place in the row (live 28 December 2026, bl-1713).
+  if (norm.knowledgeBaseTriggers !== undefined) body.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, Array.isArray(current.knowledgeBaseTriggers) ? current.knowledgeBaseTriggers : []);
   // Laid over the STORED summary, never sent partial (see mergeSummary). An unconfigured agent stores
   // `summary: {}`, which is no base at all, so the create default stands in for it.
   if (norm.summary !== undefined) {
@@ -1002,6 +1024,7 @@ export function compileConvaiUpdate(partialIr, { agentId, locationId } = {}) {
   for (const [irKey, wireKey] of Object.entries(UPDATE_FIELD_MAP)) {
     if (norm[irKey] !== undefined) body[wireKey] = norm[irKey];
   }
+  if (norm.knowledgeBaseTriggers !== undefined) body.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, []);
   if (norm.wait !== undefined) {
     if (norm.wait.value !== undefined) body.waitTime = norm.wait.value;
     if (norm.wait.unit !== undefined) body.waitTimeUnit = norm.wait.unit;

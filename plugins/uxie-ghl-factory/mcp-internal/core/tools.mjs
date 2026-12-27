@@ -217,7 +217,7 @@ import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRI
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
-import { compileConvaiUpdateFromRecord, isFilledByHighLevel } from '../../engines/ai/convai-compiler.mjs';
+import { compileConvaiUpdateFromRecord, isBaseOfRule, isFilledByHighLevel, rulesThatGo } from '../../engines/ai/convai-compiler.mjs';
 import { accountStates, checkBundle, actionRefusal, publishLook, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
@@ -683,10 +683,11 @@ function aiPlanOrRefusal(kind, args, more) {
 
 export function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === 'convai') {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
+    // What the compiler leaves out or doubts about stands in the preview and in the answer. Until 28 December 2026 nobody handed it on.
+    const warnings = [], compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel, warn: (x) => { if (!warnings.includes(x)) warnings.push(x); } });
     // The create wire calls the name employeeName; the read representation calls it name.
     const { employeeName, ...rest } = compiled.create.body;
-    return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
+    return { ...compiled, ...(warnings.length ? { warnings } : {}), verifyExpected: { ...rest, name: employeeName } };
   }
   if (kind === 'voiceai') {
     const compiled = compileVoiceAiAgent(args.spec, { locationId: args.locationId });
@@ -810,6 +811,7 @@ const aiPlanPreview = (plan) => ({
   followUps: (plan.followUps ?? []).map(descriptorPreview),
   actions: (plan.actions ?? []).map(descriptorPreview),
   verification: { method: 'GET', path: 'provider-specific agent read by created id' },
+  ...(plan.warnings?.length ? { warnings: plan.warnings } : {}),
 });
 
 // A container compiles to MORE templates than the nodes authored: find_contact/find_opportunity
@@ -3375,6 +3377,7 @@ export const TOOLS = [
       + 'agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with '
       + 'FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. '
       + 'cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). '
+      + 'knowledgeBaseTriggers replaces ALL stored rules (order = priority). '
       + 'SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent\'s outbound configs and triggers; if a trigger or '
       + 'config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs '
       + 'acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). '
@@ -3438,6 +3441,8 @@ export const TOOLS = [
       const changingKeys = Object.keys(plan.body).filter((k) => !plan.collateralKeys.includes(k));
       const modelNote = (now) => { const text = [goneModelNote(models.gone, record.llm, now, llm), ...models.retiring, ...models.notes].filter(Boolean).join(' '); return text ? { modelNote: text } : {}; };
       const preview = { body: plan.body, changingKeys, collateralKeys: plan.collateralKeys };
+      const go = args.spec.knowledgeBaseTriggers === undefined ? [] : rulesThatGo(record.knowledgeBaseTriggers, plan.body.knowledgeBaseTriggers);
+      if (go.length) preview.rulesRemoved = { rules: go, note: `knowledgeBaseTriggers replaces the whole list. ${go.length === 1 ? 'This stored rule is not in yours and goes' : `These ${go.length} stored rules are not in yours and go`}. To keep a rule, send it back in the list.` };
       // ARMING: computed on every call (preview and write) from fresh reads, and bound to this exact PUT body.
       const arming = await outboundArming({ gw, record, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan.body });
       if (arming) {
@@ -3448,6 +3453,7 @@ export const TOOLS = [
         return withFailureData(fail(CODES.CONFIRM_REQUIRED,
           'Agent update preview is ready; no write was made.',
           'Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true.'
+            + (preview.rulesRemoved ? ' Stored knowledge rules go with this change: see data.preview.rulesRemoved.' : '')
             + (preview.sendClass
               ? ' This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what '
                 + 'data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to '
@@ -3466,10 +3472,11 @@ export const TOOLS = [
       const report = await executeAgentUpdate({
         plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, mustShow: plan.mustShow, mustBeGone: plan.mustBeGone, isAlone: plan.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          ...(plan.promptOwner === 'fullPrompt' ? { isKnown: isFilledByHighLevel } : {}) },
+          isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (args.spec.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
         gw: save.gw,
       });
-      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
+      const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = (report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {};
+      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...(filled.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,
@@ -11746,10 +11753,18 @@ export const TOOLS = [
           'There is no messageId to pass get_studio_generation_status — do not poll for one. Check '
           + 'the project\'s history directly with get_studio_site_history to see whether the turn landed.');
       }
-      const turn = await awaitTurn({
-        firestore: { messages: (pid) => history(MESSAGES, pid, 'order', 300) },
-        projectId: args.projectId, messageId, waitMs: (args.waitSeconds ?? 120) * 1000,
-      });
+      // The turn is under way and costs money, whatever happens to our look at it. So a look that fails still gives the name of the turn: without it nobody could stop the turn or ask for its state.
+      let turn; try {
+        turn = await awaitTurn({
+          firestore: { messages: (pid) => history(MESSAGES, pid, 'order', 300) },
+          projectId: args.projectId, messageId, waitMs: (args.waitSeconds ?? 120) * 1000,
+        });
+      } catch (e) {
+        deps.state.studioSpendIncomplete = true;
+        return ok({ pending: true, messageId, stateUnread: String(e?.message ?? e).slice(0, 200), sessionSpendIncomplete: true,
+          note: 'HighLevel took the prompt, and the build runs. Its state could not be read just now. Do NOT send the prompt again: that would pay for a second build. Ask get_studio_generation_status with this messageId, '
+            + 'or read the files (read_studio_site_content); cancel_studio_generation stops it.' });
+      }
       // The turn has already spent money: a failing meter read must never lose its messageId/versionId.
       const after = await api.usageSnapshotUsd().catch(() => null);
       const policyAfter = await api.usagePolicy(args.projectId).then((r) => r.json ?? {}, () => ({}));
@@ -11765,8 +11780,10 @@ export const TOOLS = [
           sessionSpendUsd: deps.state.studioSpendUsd });
       }
       const a = turn.assistant ?? {};
-      const diffs = await history(DIFFS, args.projectId, null, 300);
+      // The list of changes is one more look at a turn that is done and paid: when it fails, the turn and its version still go back.
+      let diffsUnread = null; const diffs = await history(DIFFS, args.projectId, null, 300).catch((e) => { diffsUnread = String(e?.message ?? e).slice(0, 200); return []; });
       return ok({
+        ...(diffsUnread ? { diffsUnread, diffsNote: 'The build is done, and only its list of changes could not be read. Do NOT send the prompt again. Ask get_studio_site_diffs later, or read the files.' } : {}),
         messageId: a.id ?? messageId, versionId: a.versionId ?? null, buildStatus: a.buildStatus,
         summary: a.completionSummary ?? null, toolsUsed: a.completionToolsCount ?? null,
         thinkingSeconds: a.thinkingDurationSec ?? null, totalSeconds: a.totalDurationSec ?? null,

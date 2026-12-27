@@ -27,12 +27,12 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 | Job | How |
 |---|---|
 | list | `GET /qr-code/?locationId=&skip=0&limit=30` (the slash before the question mark matters) |
-| make | `POST /qr-code/` with `name`, `product: "qr"`, `type: "URL"`, `url`, `unique: true`, `published: true`, `generateImage: true`, `dynamic: {enabled: false}` |
-| another address behind the same code | `PATCH /qr-code/{id}` with `name`, `url`, `unique`, `published`. Nobody has scanned one: scan a print before and after a change, and only then print many |
+| make | `POST /qr-code/` with `name`, `product: "qr"`, `type: "URL"`, `url`, `unique: false`, `published: true`, `generateImage: true`, `dynamic: {enabled: false}` |
+| another address behind the same code | `PATCH /qr-code/{id}` with `name`, `url`, `unique: false`, `published: true`. The printed picture stays right: it holds a short link, and that link leads to the new page (opened live on 28 December 2026, before and after a change). A camera was not tried: scan one print first |
 | scans | `GET /qr-code/stats/count?locationId=&eventType=qr_scan&qrCodeId=&fromDate=&toDate=&includeLastScan=true` |
 | many from a file | `import_csv` with `kind: "qr_codes"` |
 
-- One code for each place (door, flyer, table), or the numbers cannot tell them apart.
+- One code for each place (door, flyer, table), or the numbers cannot tell them apart. **Send `unique: false`:** with `unique: true` HighLevel gives the OLD code back when one with the same address stands there. Three flyers would be one code with one count. Compare the ids of the answers.
 - **Never send a delete or a move of several codes without ids:** HighLevel reads an empty list as "all". Our server refuses it.
 
 ## Own kinds of objects

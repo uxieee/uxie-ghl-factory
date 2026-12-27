@@ -80,3 +80,10 @@ test('an empty text beside a fullPrompt is refused before the write, and the ans
 test('no answer advises a text that nobody has tried', async () => {
   const w = live({ ...BARE, ...FILLS }), p = await w.run({ name: 'Other' }, false), r = await w.run({ name: 'Other' }); assert.equal('promptNote' in p.data.preview, false); assert.equal('promptNote' in r.data, false); assert.deepEqual(THREE.map((k) => w.now()[k]), THREE.map((k) => FILLS[k]));
 });
+
+test('knowledge rules: the preview names each stored rule that the new list drops, and says nothing when none goes', async () => {
+  const rule = (n) => ({ id: `kbt_${n}_old`, mode: 'custom', knowledgeBaseIds: ['k1'], triggerCondition: `rule ${n}`, priority: n }), { d, calls } = deps({ ...RECORD, knowledgeBaseTriggers: [rule(1), rule(2)] });
+  const ask = (knowledgeBaseTriggers) => tool.handler({ locationId: 'L', agentId: 'A1', spec: { knowledgeBaseTriggers } }, d), added = { mode: 'custom', knowledgeBaseIds: ['k2'], triggerCondition: 'new' };
+  const out = await ask([added]); assert.equal(out.code, 'CONFIRM_REQUIRED'); assert.deepEqual(out.data.preview.rulesRemoved.rules.map((r) => r.triggerCondition), ['rule 1', 'rule 2']); assert.match(JSON.stringify(out), /Stored knowledge rules go with this change/);
+  assert.equal((await ask([rule(1), rule(2), added])).data.preview.rulesRemoved, undefined); assert.ok(calls.every((c) => c.method === 'GET')); assert.match(tool.description, /replaces ALL stored rules/);
+});

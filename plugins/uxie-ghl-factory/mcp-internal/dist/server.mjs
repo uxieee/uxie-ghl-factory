@@ -176,7 +176,7 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-27",
+      generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
       count: 2404,
       endpoints: [
@@ -141658,8 +141658,8 @@ var CODES = Object.freeze({
   // so a short answer can never be mistaken for a complete one.
   ES_SEARCH_RECONCILIATION_SHORT: "ES_SEARCH_RECONCILIATION_SHORT"
 });
-var TOKENISH = /\bey[A-Za-z0-9._-]{20,}/g;
-var TOKENISH_SCAN = /\bey[A-Za-z0-9._-]{20,}/;
+var TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;
+var TOKENISH_SCAN = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/;
 var SECRET_LABEL = "(?:token(?:[-_ ]?id)?|(?:access|refresh|auth|id|oauth|csrf|xsrf)[-_ ]?token|authorization|proxy[-_ ]?authorization|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|secret[-_ ]?access[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|password|credentials?|cookies?|set[-_ ]?cookie|session[-_ ]?(?:id|token|key|secret|cookie|credentials?)|session(?=\\s*[:=/]\\s*(?:Bearer\\s+)?[^\\s,;&#/]{16,}))";
 var NOT_DATA_ATTR = "(?<!\\bdata-[\\w-]*)";
 var LABELED_SECRET = new RegExp(`${NOT_DATA_ATTR}\\b(${SECRET_LABEL})\\s*([:=/])\\s*(?:Bearer\\s+)?([^\\s,;&#/]+)`, "gi");
@@ -188420,7 +188420,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var CONTACT_LESS_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook"]);
+var CONTACT_LESS_TRIGGERS = /* @__PURE__ */ new Set(["inbound_webhook", "scheduler_trigger"]);
 var STEPS = /* @__PURE__ */ new Set(["find_contact", "create_update_contact"]);
 function lintContactLessSteps(templates, triggers) {
   const T = Array.isArray(templates) ? templates.filter(Boolean) : [];
@@ -188434,7 +188434,7 @@ function lintContactLessSteps(templates, triggers) {
     code: "CONTACT_STEP_IN_CONTACT_RUN",
     severity: "warning",
     stepId: t.id,
-    msg: `${t.type} '${t.name ?? t.id}': ${why}. GHL skips this step in any run that holds a contact` + (t.type === "find_contact" ? ' and the run continues down FOUND \u2014 the find always "finds".' : " \u2014 nothing is created or updated.") + " It works on runs started by an inbound_webhook trigger."
+    msg: `${t.type} '${t.name ?? t.id}': ${why}. GHL skips this step in any run that holds a contact` + (t.type === "find_contact" ? ' and the run continues down FOUND \u2014 the find always "finds".' : " \u2014 nothing is created or updated.") + " It works on runs started by an inbound_webhook or a scheduler_trigger."
   }));
 }
 
@@ -253077,7 +253077,14 @@ var CATALOG_CORRECTIONS = {
   loop: {
     reason: "authored as kind loop (w6c-2): body steps tagged parentContainerId, continuation at attributes.exitNext; GHL's items, range and body rules refused offline",
     docNote: "Authored as a Loop: `loopOver` is `list` (with `items` as ONE {{expression}} that resolves to a list) or `range` (`startNumber`..`endNumber`, at most 500 numbers, `{{loopCounter}}` only in range). The steps to repeat go under `body`. Inside a body: no nested loop, goto, goal or remove-from-workflow, no appointment, booking, reply or condition wait. The loop offers Loop on the accounts the builder enables it for; the engine writes the stored shape."
-  }
+  },
+  // Not paid: the app marks eight types as paid (utils/workflows.ts isPremiumAction, bundle of 26 November 2026), and these three are none of them (bl-1708).
+  text_formatter: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  datetime_formatter: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  workflow_ab_test: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
+  // Stored and run live on 27 December 2026 with exactly these keys, and a separate read of the record showed the change (bl-1703).
+  create_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "owner", "clearOwner", "clearFollowers"] },
+  update_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "owner", "clearOwner", "clearFollowers"] }
 };
 var suppliedPresence = (attrs, key) => key in attrs && attrs[key] !== void 0;
 var suppliedNonEmpty = (attrs, key) => {
@@ -256009,7 +256016,7 @@ function attributesFor(node, ctx) {
   }
   const attrsIn = node.type === "create_update_contact" ? withContactRowTitles(node.attributes ?? {}) : node.attributes ?? {};
   const normalized = normalizeAttrs(node, attrsIn, ctx);
-  const out = node.type === "update_contact_field" && Array.isArray(normalized?.fields) ? { ...normalized, fields: normalizeContactRows(normalized.fields, { customFields: ctx?.customFields, warn: ctx?.warn, ref: node.ref ?? node.name ?? "?" }) } : normalized;
+  const out = ["update_contact_field", "create_update_contact"].includes(node.type) && Array.isArray(normalized?.fields) ? { ...normalized, fields: normalizeContactRows(normalized.fields, { customFields: ctx?.customFields, warn: ctx?.warn, ref: node.ref ?? node.name ?? "?" }) } : normalized;
   if (node.type === "update_contact_field")
     checkContactFieldShape(out, { ref: node.ref ?? node.name ?? "?", warn: ctx?.warn });
   if (node.type === "workflow_goal") return withGoalConditionIds(out, ctx);
@@ -256346,7 +256353,7 @@ function checkAttrKeys(node, out, meta3, ctx) {
   if (bad2.length)
     throw new IRError(
       "ATTR_KEY",
-      `unknown attribute key(s) [${bad2.join(", ")}] on '${node.ref}' (${node.type}) \u2014 known keys for this type: ${meta3.attrKeys.join(", ")}. An invented key saves but renders a blank step; check the corpus example (${meta3.example ?? "catalog"}) for the real shape.`
+      `unknown attribute key(s) [${bad2.join(", ")}] on '${node.ref}' (${node.type}) \u2014 known keys for this type: ${meta3.attrKeys.join(", ")}. ${node.type === "edit_conversation" && bad2.includes("archive") ? "HighLevel draws this step from its app list, and archive belongs to that form: write marketplace: true at the step. " : ""}An invented key saves but renders a blank step; check the corpus example (${meta3.example ?? "catalog"}) for the real shape.`
     );
 }
 function coerceOppValue(value, valueFieldType) {
@@ -274327,7 +274334,7 @@ function firedEnforcement(step, catalog) {
   return rules.filter((r) => fires(r, attrs)).map((r) => ({ field: r.field, guard: r.guard, support: r.support }));
 }
 var UPSTREAM_SECRET_KEY = /(?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session)/i;
-var UPSTREAM_TOKENISH = /\bey[A-Za-z0-9._-]{20,}/g;
+var UPSTREAM_TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;
 var UPSTREAM_BEARER = /\bBearer\s+[A-Za-z0-9._-]{8,}/gi;
 var UPSTREAM_LABELED_SECRET = /\b((?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session))\s*([:=])\s*(?:Bearer\s+)?([^\s,;&#/]+)/gi;
 function scrubUpstream(value, key = "") {
@@ -276482,7 +276489,7 @@ init_define_TOOL_CATALOG();
 import { existsSync as existsSync3, mkdirSync as mkdirSync2, mkdtempSync, readFileSync as readFileSync5, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { dirname as dirname3, join as join3 } from "node:path";
 import { homedir as homedir3, tmpdir } from "node:os";
-var JWT = /\b(?:Bearer\s+)?ey[A-Za-z0-9._-]{20,}/g;
+var JWT = /\b(?:Bearer\s+ey[A-Za-z0-9._-]{20,}|ey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,})/g;
 function scrubUpstream2(value) {
   if (typeof value === "string") return value.replace(JWT, "<redacted>");
   if (Array.isArray(value)) return value.map(scrubUpstream2);
@@ -279976,6 +279983,10 @@ function parseConvaiPartialIR(ir) {
 var PROMPT_KEYS = ["goal", "personality", "instructions"];
 var GHL_DEFAULT_PROMPTS = { goal: "7546163ddfa25008", personality: "a13b179188ca1b29", instructions: "a9e52c17f84b0158" };
 var digest = (text4) => createHash12("sha256").update(text4).digest("hex").slice(0, 16);
+var isBaseOfRule = (rules) => {
+  const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
+  return (key, before, after) => key === "knowledgeBaseIds" && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id));
+};
 var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
@@ -280055,10 +280066,26 @@ function buildCreateBody(ir, { locationId, defaultModel }) {
   };
 }
 var needsModel = (ir) => ir.fullPrompt !== void 0 && !ir.llm?.primary;
-function normalizeKbTriggers(list8) {
+var sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? "") === (b?.triggerCondition ?? "") && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
+function ruleId(t, i, stored2, used) {
+  const kept = stored2.find((s) => typeof s?.id === "string" && !used.has(s.id) && sameRule(s, t));
+  if (kept) {
+    used.add(kept.id);
+    return kept.id;
+  }
+  const hash2 = createHash12("sha256").update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ""])).digest("hex");
+  return `kbt_${String(BigInt(`0x${hash2.slice(0, 16)}`)).padStart(13, "1").slice(0, 13)}_${BigInt(`0x${hash2.slice(16, 32)}`).toString(36).padStart(7, "0").slice(0, 7)}`;
+}
+var newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`;
+function rulesThatGo(stored2, sent) {
+  const stay = new Set((sent ?? []).map((t) => t.id));
+  return (Array.isArray(stored2) ? stored2 : []).filter((s) => s && !stay.has(s.id)).map((s) => ({ id: s.id ?? null, mode: s.mode ?? null, triggerCondition: s.triggerCondition ?? "", knowledgeBaseIds: s.knowledgeBaseIds ?? [] }));
+}
+function normalizeKbTriggers(list8, stored2) {
   if (!Array.isArray(list8)) return [];
+  const used = new Set(list8.map((t) => t.id).filter(Boolean));
   return list8.map((t, i) => ({
-    id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`,
+    id: t.id ?? (stored2 ? ruleId(t, i, stored2, used) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? "",
@@ -280388,7 +280415,7 @@ function uiSaveViolations(body3, botType) {
       push(f, "notEmpty", "Personality, Instructions, and Goal should not be empty.");
     }
   }
-  if (!Array.isArray(body3.tones) || !body3.tones.length) {
+  if (botType !== "PROMPT_BASED_BOT" && (!Array.isArray(body3.tones) || !body3.tones.length)) {
     push("tones", "toneEmpty", "Personality, Instructions, Goal, and Tone should not be empty.");
   }
   if (Array.isArray(body3.tones) && body3.tones.length > 3) push("tones", "errorMaxTones", "You can select maximum of 3 tones.");
@@ -280436,9 +280463,10 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultMo
   }
   const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body3 = applyBotTypeCleanup(rawBody);
+  if (body3.botType === "FLOW_BUILDER_BOT") delete body3.llm;
   for (const k of Object.keys(rawBody)) {
     if (k in body3 || norm[k] === void 0) continue;
-    warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body3.botType}' and was dropped \u2014 the server refuses the whole create otherwise ("${k} is only allowed when bot type is FLOW_BUILDER_BOT").`);
+    warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body3.botType}' and was dropped \u2014 the server refuses the whole create otherwise ("${k} is only allowed when bot type is ${k === "llm" ? 'PROMPT_BASED_BOT"); the steps of a flow bot choose their own models' : 'FLOW_BUILDER_BOT")'}.`);
   }
   if (body3.botType !== "FLOW_BUILDER_BOT" && !nonEmpty(body3.fullPrompt) && !PROMPT_KEYS.some((k) => nonEmpty(body3[k]))) {
     throw new IRError2(
@@ -280607,6 +280635,7 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
       setKeys.add(wireKey);
     }
   }
+  if (norm.knowledgeBaseTriggers !== void 0) body3.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, Array.isArray(current.knowledgeBaseTriggers) ? current.knowledgeBaseTriggers : []);
   if (norm.summary !== void 0) {
     const stored2 = current.summary && typeof current.summary === "object" && Object.keys(current.summary).length ? current.summary : defaultSummary();
     body3.summary = mergeSummary(stored2, norm.summary);
@@ -284552,9 +284581,11 @@ function aiPlanOrRefusal(kind, args, more) {
 }
 function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === "convai") {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
+    const warnings = [], compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel, warn: (x) => {
+      if (!warnings.includes(x)) warnings.push(x);
+    } });
     const { employeeName, ...rest } = compiled.create.body;
-    return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
+    return { ...compiled, ...warnings.length ? { warnings } : {}, verifyExpected: { ...rest, name: employeeName } };
   }
   if (kind === "voiceai") {
     const compiled = compileVoiceAiAgent(args.spec, { locationId: args.locationId });
@@ -284674,7 +284705,8 @@ var aiPlanPreview = (plan2) => ({
   create: descriptorPreview(plan2.create),
   followUps: (plan2.followUps ?? []).map(descriptorPreview),
   actions: (plan2.actions ?? []).map(descriptorPreview),
-  verification: { method: "GET", path: "provider-specific agent read by created id" }
+  verification: { method: "GET", path: "provider-specific agent read by created id" },
+  ...plan2.warnings?.length ? { warnings: plan2.warnings } : {}
 });
 function stepCountIntegrity({ authored, compiled, steps }) {
   const dropped = Number.isInteger(authored) && Number.isInteger(compiled) && compiled < authored;
@@ -286953,7 +286985,7 @@ var TOOLS2 = [
     name: "update_convai_agent",
     description: describe3(
       "update_convai_agent",
-      `Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a prompt bot, else the WHOLE record with your spec laid over it, re-reads, and diffs every field the update did not set. Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
+      `Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a prompt bot, else the WHOLE record with your spec laid over it, re-reads, and diffs every field the update did not set. Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). knowledgeBaseTriggers replaces ALL stored rules (order = priority). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -287026,6 +287058,8 @@ var TOOLS2 = [
         return text4 ? { modelNote: text4 } : {};
       };
       const preview2 = { body: plan2.body, changingKeys, collateralKeys: plan2.collateralKeys };
+      const go = args.spec.knowledgeBaseTriggers === void 0 ? [] : rulesThatGo(record2.knowledgeBaseTriggers, plan2.body.knowledgeBaseTriggers);
+      if (go.length) preview2.rulesRemoved = { rules: go, note: `knowledgeBaseTriggers replaces the whole list. ${go.length === 1 ? "This stored rule is not in yours and goes" : `These ${go.length} stored rules are not in yours and go`}. To keep a rule, send it back in the list.` };
       const arming = await outboundArming({ gw, record: record2, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan2.body });
       if (arming) {
         preview2.arms = arming.arms;
@@ -287035,7 +287069,7 @@ var TOOLS2 = [
         return withFailureData2(fail(
           CODES.CONFIRM_REQUIRED,
           "Agent update preview is ready; no write was made.",
-          "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
+          "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.rulesRemoved ? " Stored knowledge rules go with this change: see data.preview.rulesRemoved." : "") + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
         ), { preview: { ...preview2, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: "PUT", path, wireBody: plan2.body });
@@ -287054,11 +287088,12 @@ var TOOLS2 = [
           mustBeGone: plan2.mustBeGone,
           isAlone: plan2.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          ...plan2.promptOwner === "fullPrompt" ? { isKnown: isFilledByHighLevel } : {}
+          isKnown: (...change2) => plan2.promptOwner === "fullPrompt" && isFilledByHighLevel(...change2) || args.spec.knowledgeBaseTriggers !== void 0 && isBaseOfRule(plan2.body.knowledgeBaseTriggers)(...change2)
         },
         gw: save.gw
       });
-      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
+      const filled2 = (report.known ?? []).filter((key) => key !== "knowledgeBaseIds"), byRule = (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
+      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...filled2.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled2.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",
@@ -294732,12 +294767,24 @@ var TOOLS2 = [
           "There is no messageId to pass get_studio_generation_status \u2014 do not poll for one. Check the project's history directly with get_studio_site_history to see whether the turn landed."
         );
       }
-      const turn = await awaitTurn({
-        firestore: { messages: (pid) => history(MESSAGES2, pid, "order", 300) },
-        projectId: args.projectId,
-        messageId,
-        waitMs: (args.waitSeconds ?? 120) * 1e3
-      });
+      let turn;
+      try {
+        turn = await awaitTurn({
+          firestore: { messages: (pid) => history(MESSAGES2, pid, "order", 300) },
+          projectId: args.projectId,
+          messageId,
+          waitMs: (args.waitSeconds ?? 120) * 1e3
+        });
+      } catch (e8) {
+        deps.state.studioSpendIncomplete = true;
+        return ok({
+          pending: true,
+          messageId,
+          stateUnread: String(e8?.message ?? e8).slice(0, 200),
+          sessionSpendIncomplete: true,
+          note: "HighLevel took the prompt, and the build runs. Its state could not be read just now. Do NOT send the prompt again: that would pay for a second build. Ask get_studio_generation_status with this messageId, or read the files (read_studio_site_content); cancel_studio_generation stops it."
+        });
+      }
       const after = await api.usageSnapshotUsd().catch(() => null);
       const policyAfter = await api.usagePolicy(args.projectId).then((r) => r.json ?? {}, () => ({}));
       const spend = turnSpend({ snapBefore: before, snapAfter: after, policyBefore: policy, policyAfter });
@@ -294760,8 +294807,13 @@ var TOOLS2 = [
         });
       }
       const a = turn.assistant ?? {};
-      const diffs = await history(DIFFS, args.projectId, null, 300);
+      let diffsUnread = null;
+      const diffs = await history(DIFFS, args.projectId, null, 300).catch((e8) => {
+        diffsUnread = String(e8?.message ?? e8).slice(0, 200);
+        return [];
+      });
       return ok({
+        ...diffsUnread ? { diffsUnread, diffsNote: "The build is done, and only its list of changes could not be read. Do NOT send the prompt again. Ask get_studio_site_diffs later, or read the files." } : {},
         messageId: a.id ?? messageId,
         versionId: a.versionId ?? null,
         buildStatus: a.buildStatus,

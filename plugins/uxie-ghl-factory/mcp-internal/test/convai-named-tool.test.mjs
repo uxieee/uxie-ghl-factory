@@ -33,6 +33,13 @@ test('a new fullPrompt lets HighLevel fill, and the answer says so', async () =>
 test("on a bot that answers from the three, HighLevel's old text in an empty one is a change that nobody asked for", async () => {
   const { fullPrompt, ...old } = BOT({ personality: 'p' }), r = await world(old, { fillsAlways: true }).run({ name: 'New' }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['goal']); assert.equal('promptNote' in r.data, false);
 });
+test('a new knowledge rule: HighLevel puts its base on the list of the bot too, and that is no fault (seen live on 28 December 2026)', async () => {
+  const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, go = (after, before = []) => world(BOT({ knowledgeBaseIds: before }), { meanwhile: { knowledgeBaseIds: after } }).run({ knowledgeBaseTriggers: [rule] });
+  const r = await go(['kb1']); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule on the list of the bot too/); assert.equal('promptNote' in r.data, false); assert.equal((await go(['kb0', 'kb1'], ['kb0'])).ok, true); const same = await go([]); assert.equal(same.ok, true); assert.equal('knowledgeNote' in same.data, false);
+  // Another base, or one that is gone, is a change that nobody asked for. And without a rule in the request a new base is one too.
+  for (const [after, before] of [[['kb1', 'kb9'], []], [['kb1'], ['kb0']], [['kb9'], []]]) { const bad = await go(after, before); assert.equal(bad.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify([after, before])); assert.deepEqual(bad.data.collateral.changed.map((c) => c.key), ['knowledgeBaseIds']); }
+  const other = await world(BOT({ knowledgeBaseIds: [], knowledgeBaseTriggers: [{ ...rule, id: 'kbt_1_old', priority: 1 }] }), { meanwhile: { knowledgeBaseIds: ['kb1'] } }).run({ name: 'New' }); assert.equal(other.code, 'AGENT_COLLATERAL_CHANGED');
+});
 test('what stands there already sends nothing, in the preview and after the yes', async () => {
   for (const confirm of [false, true]) { const w = world(BOT()), r = await w.run({ fullPrompt: '## Goal\n\nold' }, confirm); assert.equal(r.ok, true); assert.deepEqual(r.data, { unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' }); assert.equal(w.puts.length, 0); }
 });
@@ -89,4 +96,12 @@ test('a prompt that is lost or changed by a save of the whole record is told by 
     const w = world(BOT(), { meanwhile: { fullPrompt } }), r = await w.run({ channels: ['IG'] }); assert.equal('fullPrompt' in w.puts[0], false, 'it does not go out');
     assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify(r).slice(0, 300)); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['fullPrompt']); assert.match(r.detail, /fullPrompt/);
   }
+});
+
+// 28 December 2026 (proof p207): the compiler said what it left out, and create_convai_agent kept that to itself.
+test('create_convai_agent says what it leaves out: the model of a bot of steps, in the preview and in the refusal to write', async () => {
+  const create = TOOLS.find((t) => t.name === 'create_convai_agent'), call = async (method, path) => (path.includes('/employees/models') ? { ok: true, status: 200, json: { models: MODELS.map((value, i) => ({ value, default: i === 0 })) } } : { ok: false, status: 404, json: {} });
+  const base = { name: 'Bot', mode: 'off', channels: ['SMS'], personality: 'Kind', goal: 'Say the hours', instructions: 'Be short' }, ask = (spec) => create.handler({ locationId: 'L', spec: { ...base, ...spec } }, { makeGw: () => ({ loc: 'L', call }), state: {} });
+  const flow = await ask({ botType: 'FLOW_BUILDER_BOT', tones: ['friendly'], llm: { primary: 'moon-1' } }); assert.equal(flow.code, 'CONFIRM_REQUIRED', JSON.stringify(flow).slice(0, 600)); assert.match(flow.data.preview.warnings.join(), /BOT_TYPE_KEY: 'llm'.*PROMPT_BASED_BOT/); assert.equal(flow.data.preview.create.body?.llm, undefined);
+  const plain = await ask({ llm: { primary: 'moon-1' } }); assert.equal(plain.data.preview.warnings, undefined, 'nothing is left out, so nothing is said');
 });

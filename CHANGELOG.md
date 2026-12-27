@@ -13,6 +13,35 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**Repairs of faults that our own live tests found: knowledge rules of a chat bot, tags that look like a password, contact rows of a workflow, QR codes that shared one count, and warnings that nobody saw.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account from 26 to 28 December, with a separate read:
+- a knowledge rule without an id, two rules in their order, and the preview that names the rule that would go;
+- a bot of steps where a model was named: HighLevel takes it, and the answer says that the model was left out;
+- the rows of "Create or update contact" with their title, type and date, in a workflow that starts by the clock;
+- points for joining, for a birthday and for a friend, other points in a rule that stands there, a discount in money or in percent, and a free product for points;
+- a task at a deal, the own offer of a course, and QR codes whose address was changed.
+
+Not seen live:
+- the tags that begin with "ey": only our tests show the repair;
+- both repairs of `generate_studio_site`: we could not make HighLevel fail on purpose;
+- the setting `owner` in the steps for own objects (the other settings ran);
+- the warnings of `create_convai_agent` other than the one about the model;
+- that the text formatter, the date formatter and the A/B test cost nothing: HighLevel's own app says so, and we saw no bill;
+- a programme that is switched on, a customer who joins, points for a purchase, and a reward that somebody uses.
+
+### Fixed
+- `update_convai_agent`: a new rule about knowledge (`knowledgeBaseTriggers`) was refused by HighLevel, because the command did not make its id and its place in the row. HighLevel also puts the knowledge base of the rule on the bot's own list; the command took that for a mistake, and says now that it belongs to the rule. And `create_convai_agent` leaves the model out for a bot of steps, and says so: HighLevel refuses it there. (bl-1713)
+- A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
+- `update_convai_agent` says that `knowledgeBaseTriggers` replaces the whole list, and its preview names each stored rule that would go.
+- The page about points programmes shows how to send the rules that we ran (points for joining, points for a birthday, a discount for points), and how to change the points of a rule that stands there. Points for a purchase are not proven, and the page says so.
+- Workflows: the rows of "Create or update contact" get title, type and date by themselves; HighLevel refused them without (bl-1707). A row for the birthday, or for an own field that the list of the account does not show, still needs its type from you. A workflow that starts by the clock holds no contact, so "Find contact" and "Create or update contact" get no wrong warning there (bl-1706). The settings of the steps for own objects are known (bl-1703). The text formatter, the date formatter and the A/B test are not marked as paid any more, because HighLevel's own app does not count them as paid (bl-1708). `archive` at a chat step is refused with the way out (bl-1699).
+- Skills: a task can be tied to a deal with the login only (bl-1705), and the own offer of a course is read with the login only (bl-1704).
+- `generate_studio_site` gives the name of the turn also when its state or the list of changes cannot be read, and warns not to send the prompt again: that would pay for a second build.
+- QR codes: the page told the agent to send `unique: true`. Then HighLevel gives an old code with the same address back, and three flyers share one code and one count. The page says `unique: false` now, and why. New: a printed code leads to the new page after its address was changed (seen live).
+- `create_convai_agent` hands its warnings on: what it leaves out and what the editor of HighLevel will refuse stand in the preview and in the answer (`data.preview.warnings`). Until now nobody saw them. And it does not ask for a tone at a bot that cannot have one.
+
 ## [1.58.0] — 2026-12-28
 
 **Teach your bot from a file, make a document from a PDF, find help for 13 more business problems, and say yes twice before a request writes to people.**

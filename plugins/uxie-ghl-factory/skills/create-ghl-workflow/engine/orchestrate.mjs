@@ -84,7 +84,7 @@ export function firedEnforcement(step, catalog) {
 }
 
 const UPSTREAM_SECRET_KEY = /(?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session)/i;
-const UPSTREAM_TOKENISH = /\bey[A-Za-z0-9._-]{20,}/g;
+const UPSTREAM_TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;      // a real token holds a capital letter; a tag such as eyelash-extensions-new-lead does not (bl-1712)
 const UPSTREAM_BEARER = /\bBearer\s+[A-Za-z0-9._-]{8,}/gi;
 const UPSTREAM_LABELED_SECRET = /\b((?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session))\s*([:=])\s*(?:Bearer\s+)?([^\s,;&#/]+)/gi;
 function scrubUpstream(value, key = '') {

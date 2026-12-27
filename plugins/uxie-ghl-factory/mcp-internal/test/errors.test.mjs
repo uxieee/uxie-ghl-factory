@@ -163,7 +163,7 @@ test('an HTML data-* attribute whose name ends in a secret label is not scrubbed
   assert.match(scrubSecrets({ s: `x-api-key: ${['sk', 'live', 'abcdef'].join('_')}` }).s, /<redacted>/);
   assert.equal(containsSecrets({ s: `x-api-key: ${['sk', 'live', 'abcdef'].join('_')}` }), true);
   // and a JWT inside a data attribute is still caught by the token-shape rule
-  assert.match(scrubSecrets({ s: `<a data-token="ey${'a'.repeat(30)}">` }).s, /<redacted>/);
+  assert.match(scrubSecrets({ s: `<a data-token="eyJ${'a'.repeat(30)}">` }).s, /<redacted>/);
 });
 
 // A 401 whose BODY is a validation error is not an auth failure, and reporting it as one sends
