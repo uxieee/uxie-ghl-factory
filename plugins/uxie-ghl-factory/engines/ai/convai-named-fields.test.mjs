@@ -115,3 +115,10 @@ test('when only the named fields went out, another change came from somebody els
   const actions = await save({ name: 'New' }, { name: 'New', actions: [] }); assert.equal(actions.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(actions.collateral.changed.map((c) => c.key), ['actions']);
   const both = await save({ name: 'New' }, { name: 'Old', channels: [] }); assert.doesNotMatch(both.detail, /is stored/); const whole = await save({ respondToAudio: true }, { respondToAudio: true, channels: [] }); assert.match(whole.detail, /it was not asked to touch/);
 });
+
+test('a new rule about knowledge gets its id and its place in the row by itself; a rule that stands there keeps its id (bl-1713)', () => {
+  const rule = { mode: 'custom', knowledgeBaseIds: ['k1'], triggerCondition: 'When they ask for a price' }, two = { mode: 'custom', knowledgeBaseIds: ['k2'], triggerCondition: 'When they ask for the way' }, of = (spec, stored = []) => plan({ knowledgeBaseTriggers: spec }, BOT({ knowledgeBaseTriggers: stored })).body.knowledgeBaseTriggers;
+  const [a, b] = of([rule, two]); for (const x of [a, b]) assert.match(x.id, /^kbt_\d{13}_[a-z0-9]{7}$/); assert.notEqual(a.id, b.id); assert.deepEqual([a.priority, b.priority], [1, 2]); assert.deepEqual({ ...a, id: 0, priority: 0 }, { ...rule, id: 0, priority: 0 });
+  assert.deepEqual(of([rule, two]), [a, b], 'the preview and the write send the same body'); assert.deepEqual(of([two, rule], [{ ...rule, id: 'kbt_1_old', priority: 1 }]).map((x) => [x.id === 'kbt_1_old', x.priority]), [[false, 1], [true, 2]]); assert.equal(of([{ ...rule, id: 'kbt_mine' }])[0].id, 'kbt_mine'); assert.deepEqual(of([]), []);
+  assert.deepEqual(plan({ channels: ['IG'] }, BOT({ knowledgeBaseTriggers: [{ ...rule, id: 'kbt_1_old', priority: 1 }] })).body.knowledgeBaseTriggers, [{ ...rule, id: 'kbt_1_old', priority: 1 }], 'what nobody named stays as it is');
+});

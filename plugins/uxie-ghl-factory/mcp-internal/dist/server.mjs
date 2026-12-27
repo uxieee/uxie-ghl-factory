@@ -280055,10 +280055,18 @@ function buildCreateBody(ir, { locationId, defaultModel }) {
   };
 }
 var needsModel = (ir) => ir.fullPrompt !== void 0 && !ir.llm?.primary;
-function normalizeKbTriggers(list8) {
+var sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? "") === (b?.triggerCondition ?? "") && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
+function ruleId(t, i, stored2) {
+  const kept = stored2.find((s) => typeof s?.id === "string" && sameRule(s, t));
+  if (kept) return kept.id;
+  const hash2 = createHash12("sha256").update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ""])).digest("hex");
+  return `kbt_${String(BigInt(`0x${hash2.slice(0, 16)}`)).padStart(13, "1").slice(0, 13)}_${BigInt(`0x${hash2.slice(16, 32)}`).toString(36).padStart(7, "0").slice(0, 7)}`;
+}
+var newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`;
+function normalizeKbTriggers(list8, stored2) {
   if (!Array.isArray(list8)) return [];
   return list8.map((t, i) => ({
-    id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`,
+    id: t.id ?? (stored2 ? ruleId(t, i, stored2) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? "",
@@ -280436,9 +280444,10 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultMo
   }
   const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body3 = applyBotTypeCleanup(rawBody);
+  if (body3.botType === "FLOW_BUILDER_BOT") delete body3.llm;
   for (const k of Object.keys(rawBody)) {
     if (k in body3 || norm[k] === void 0) continue;
-    warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body3.botType}' and was dropped \u2014 the server refuses the whole create otherwise ("${k} is only allowed when bot type is FLOW_BUILDER_BOT").`);
+    warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body3.botType}' and was dropped \u2014 the server refuses the whole create otherwise ("${k} is only allowed when bot type is ${k === "llm" ? 'PROMPT_BASED_BOT"); the steps of a flow bot choose their own models' : 'FLOW_BUILDER_BOT")'}.`);
   }
   if (body3.botType !== "FLOW_BUILDER_BOT" && !nonEmpty(body3.fullPrompt) && !PROMPT_KEYS.some((k) => nonEmpty(body3[k]))) {
     throw new IRError2(
@@ -280607,6 +280616,7 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
       setKeys.add(wireKey);
     }
   }
+  if (norm.knowledgeBaseTriggers !== void 0) body3.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, Array.isArray(current.knowledgeBaseTriggers) ? current.knowledgeBaseTriggers : []);
   if (norm.summary !== void 0) {
     const stored2 = current.summary && typeof current.summary === "object" && Object.keys(current.summary).length ? current.summary : defaultSummary();
     body3.summary = mergeSummary(stored2, norm.summary);

@@ -14,6 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Fixed
+- `update_convai_agent`: a new rule about knowledge (`knowledgeBaseTriggers`) was refused by HighLevel, because the command did not make its id and its place in the row. And `create_convai_agent` leaves the model out for a bot of steps, and says so: HighLevel refuses it there. (bl-1713)
 - A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
 
 ## [1.58.0] — 2026-12-28

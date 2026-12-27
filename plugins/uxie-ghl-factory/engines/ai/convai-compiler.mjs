@@ -109,10 +109,18 @@ const needsModel = (ir) => ir.fullPrompt !== undefined && !ir.llm?.primary;
 
 // The builder renumbers priority 1..n on every save (AB/853927@544724) and mints each trigger's id client-side
 // (`kbt_<ms>_<7 chars>`, as stored). A caller's id is kept.
-function normalizeKbTriggers(list) {
+// A change makes the id out of the rule itself: the preview and the write have to send the same body, because a yes can belong to exactly one body. A rule that stands there already keeps its id.
+const sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? '') === (b?.triggerCondition ?? '') && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
+function ruleId(t, i, stored) {
+  const kept = stored.find((s) => typeof s?.id === 'string' && sameRule(s, t)); if (kept) return kept.id;
+  const hash = createHash('sha256').update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ''])).digest('hex');
+  return `kbt_${String(BigInt(`0x${hash.slice(0, 16)}`)).padStart(13, '1').slice(0, 13)}_${BigInt(`0x${hash.slice(16, 32)}`).toString(36).padStart(7, '0').slice(0, 7)}`;
+}
+const newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, '0')}`;
+function normalizeKbTriggers(list, stored) {
   if (!Array.isArray(list)) return [];
   return list.map((t, i) => ({
-    id: t.id ?? `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, '0')}`,
+    id: t.id ?? (stored ? ruleId(t, i, stored) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? '',
@@ -598,12 +606,14 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, de
   // fills defaults for the full field set, so the filter has to run after it, exactly as on update.
   const rawBody = buildCreateBody(norm, { locationId, defaultModel });
   const body = applyBotTypeCleanup(rawBody);
+  // The other way round: a bot of steps takes no model. Live 28 December 2026: 422 "llm is only allowed when bot type is PROMPT_BASED_BOT", for the whole create (bl-1713).
+  if (body.botType === 'FLOW_BUILDER_BOT') delete body.llm;
   // Dropped keys are NAMED, never silently removed — the same doctrine the edit ops follow. A
   // caller who authored tones on a prompt bot asked for something this bot type cannot carry.
   for (const k of Object.keys(rawBody)) {
     if (k in body || norm[k] === undefined) continue;
     warn?.(`BOT_TYPE_KEY: '${k}' is not accepted for botType '${body.botType}' and was dropped — `
-      + `the server refuses the whole create otherwise ("${k} is only allowed when bot type is FLOW_BUILDER_BOT").`);
+      + `the server refuses the whole create otherwise ("${k} is only allowed when bot type is ${k === 'llm' ? 'PROMPT_BASED_BOT"); the steps of a flow bot choose their own models' : 'FLOW_BUILDER_BOT")'}.`);
   }
   // A prompt bot created with NO goal, personality or instructions cannot be updated afterwards:
   // every PUT answers 500 "Something went wrong", even one that adds a goal, and some of its fields
@@ -842,6 +852,8 @@ export function compileConvaiUpdateFromRecord(current, partialIr, { agentId, loc
   for (const [irKey, wireKey] of Object.entries(UPDATE_FIELD_MAP)) {
     if (norm[irKey] !== undefined) { body[wireKey] = norm[irKey]; setKeys.add(wireKey); }
   }
+  // HighLevel answers 422 to a rule without an id or a place in the row (live 28 December 2026, bl-1713).
+  if (norm.knowledgeBaseTriggers !== undefined) body.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, Array.isArray(current.knowledgeBaseTriggers) ? current.knowledgeBaseTriggers : []);
   // Laid over the STORED summary, never sent partial (see mergeSummary). An unconfigured agent stores
   // `summary: {}`, which is no base at all, so the create default stands in for it.
   if (norm.summary !== undefined) {
@@ -1002,6 +1014,7 @@ export function compileConvaiUpdate(partialIr, { agentId, locationId } = {}) {
   for (const [irKey, wireKey] of Object.entries(UPDATE_FIELD_MAP)) {
     if (norm[irKey] !== undefined) body[wireKey] = norm[irKey];
   }
+  if (norm.knowledgeBaseTriggers !== undefined) body.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, []);
   if (norm.wait !== undefined) {
     if (norm.wait.value !== undefined) body.waitTime = norm.wait.value;
     if (norm.wait.unit !== undefined) body.waitTimeUnit = norm.wait.unit;
