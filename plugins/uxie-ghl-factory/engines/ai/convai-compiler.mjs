@@ -111,16 +111,22 @@ const needsModel = (ir) => ir.fullPrompt !== undefined && !ir.llm?.primary;
 // (`kbt_<ms>_<7 chars>`, as stored). A caller's id is kept.
 // A change makes the id out of the rule itself: the preview and the write have to send the same body, because a yes can belong to exactly one body. A rule that stands there already keeps its id.
 const sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? '') === (b?.triggerCondition ?? '') && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
-function ruleId(t, i, stored) {
-  const kept = stored.find((s) => typeof s?.id === 'string' && sameRule(s, t)); if (kept) return kept.id;
+function ruleId(t, i, stored, used) {
+  const kept = stored.find((s) => typeof s?.id === 'string' && !used.has(s.id) && sameRule(s, t)); if (kept) { used.add(kept.id); return kept.id; }
   const hash = createHash('sha256').update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ''])).digest('hex');
   return `kbt_${String(BigInt(`0x${hash.slice(0, 16)}`)).padStart(13, '1').slice(0, 13)}_${BigInt(`0x${hash.slice(16, 32)}`).toString(36).padStart(7, '0').slice(0, 7)}`;
 }
 const newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, '0')}`;
+/** The list of a change replaces the stored one. These stored rules are not in it, so they go. */
+export function rulesThatGo(stored, sent) {
+  const stay = new Set((sent ?? []).map((t) => t.id));
+  return (Array.isArray(stored) ? stored : []).filter((s) => s && !stay.has(s.id)).map((s) => ({ id: s.id ?? null, mode: s.mode ?? null, triggerCondition: s.triggerCondition ?? '', knowledgeBaseIds: s.knowledgeBaseIds ?? [] }));
+}
 function normalizeKbTriggers(list, stored) {
   if (!Array.isArray(list)) return [];
+  const used = new Set(list.map((t) => t.id).filter(Boolean));      // each stored id goes to one rule only
   return list.map((t, i) => ({
-    id: t.id ?? (stored ? ruleId(t, i, stored) : newRuleId()),
+    id: t.id ?? (stored ? ruleId(t, i, stored, used) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? '',

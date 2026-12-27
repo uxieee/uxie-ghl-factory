@@ -141658,8 +141658,8 @@ var CODES = Object.freeze({
   // so a short answer can never be mistaken for a complete one.
   ES_SEARCH_RECONCILIATION_SHORT: "ES_SEARCH_RECONCILIATION_SHORT"
 });
-var TOKENISH = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/g;
-var TOKENISH_SCAN = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/;
+var TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;
+var TOKENISH_SCAN = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/;
 var SECRET_LABEL = "(?:token(?:[-_ ]?id)?|(?:access|refresh|auth|id|oauth|csrf|xsrf)[-_ ]?token|authorization|proxy[-_ ]?authorization|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|secret[-_ ]?access[-_ ]?key|access[-_ ]?key|private[-_ ]?key|signing[-_ ]?key|password|credentials?|cookies?|set[-_ ]?cookie|session[-_ ]?(?:id|token|key|secret|cookie|credentials?)|session(?=\\s*[:=/]\\s*(?:Bearer\\s+)?[^\\s,;&#/]{16,}))";
 var NOT_DATA_ATTR = "(?<!\\bdata-[\\w-]*)";
 var LABELED_SECRET = new RegExp(`${NOT_DATA_ATTR}\\b(${SECRET_LABEL})\\s*([:=/])\\s*(?:Bearer\\s+)?([^\\s,;&#/]+)`, "gi");
@@ -274327,7 +274327,7 @@ function firedEnforcement(step, catalog) {
   return rules.filter((r) => fires(r, attrs)).map((r) => ({ field: r.field, guard: r.guard, support: r.support }));
 }
 var UPSTREAM_SECRET_KEY = /(?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session)/i;
-var UPSTREAM_TOKENISH = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/g;
+var UPSTREAM_TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;
 var UPSTREAM_BEARER = /\bBearer\s+[A-Za-z0-9._-]{8,}/gi;
 var UPSTREAM_LABELED_SECRET = /\b((?:authorization|token|jwt|api[-_ ]?(?:key|secret)|client[-_ ]?secret|password|credentials?|cookies?|session))\s*([:=])\s*(?:Bearer\s+)?([^\s,;&#/]+)/gi;
 function scrubUpstream(value, key = "") {
@@ -276482,7 +276482,7 @@ init_define_TOOL_CATALOG();
 import { existsSync as existsSync3, mkdirSync as mkdirSync2, mkdtempSync, readFileSync as readFileSync5, rmSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { dirname as dirname3, join as join3 } from "node:path";
 import { homedir as homedir3, tmpdir } from "node:os";
-var JWT = /\b(?:Bearer\s+)?ey[A-Za-z0-9._-]{20,}/g;
+var JWT = /\b(?:Bearer\s+ey[A-Za-z0-9._-]{20,}|ey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,})/g;
 function scrubUpstream2(value) {
   if (typeof value === "string") return value.replace(JWT, "<redacted>");
   if (Array.isArray(value)) return value.map(scrubUpstream2);
@@ -280056,17 +280056,25 @@ function buildCreateBody(ir, { locationId, defaultModel }) {
 }
 var needsModel = (ir) => ir.fullPrompt !== void 0 && !ir.llm?.primary;
 var sameRule = (a, b) => a?.mode === b?.mode && (a?.triggerCondition ?? "") === (b?.triggerCondition ?? "") && JSON.stringify(a?.knowledgeBaseIds ?? []) === JSON.stringify(b?.knowledgeBaseIds ?? []);
-function ruleId(t, i, stored2) {
-  const kept = stored2.find((s) => typeof s?.id === "string" && sameRule(s, t));
-  if (kept) return kept.id;
+function ruleId(t, i, stored2, used) {
+  const kept = stored2.find((s) => typeof s?.id === "string" && !used.has(s.id) && sameRule(s, t));
+  if (kept) {
+    used.add(kept.id);
+    return kept.id;
+  }
   const hash2 = createHash12("sha256").update(JSON.stringify([i, t.mode, t.knowledgeBaseIds ?? [], t.triggerCondition ?? ""])).digest("hex");
   return `kbt_${String(BigInt(`0x${hash2.slice(0, 16)}`)).padStart(13, "1").slice(0, 13)}_${BigInt(`0x${hash2.slice(16, 32)}`).toString(36).padStart(7, "0").slice(0, 7)}`;
 }
 var newRuleId = () => `kbt_${Date.now()}_${Math.random().toString(36).slice(2, 9).padEnd(7, "0")}`;
+function rulesThatGo(stored2, sent) {
+  const stay = new Set((sent ?? []).map((t) => t.id));
+  return (Array.isArray(stored2) ? stored2 : []).filter((s) => s && !stay.has(s.id)).map((s) => ({ id: s.id ?? null, mode: s.mode ?? null, triggerCondition: s.triggerCondition ?? "", knowledgeBaseIds: s.knowledgeBaseIds ?? [] }));
+}
 function normalizeKbTriggers(list8, stored2) {
   if (!Array.isArray(list8)) return [];
+  const used = new Set(list8.map((t) => t.id).filter(Boolean));
   return list8.map((t, i) => ({
-    id: t.id ?? (stored2 ? ruleId(t, i, stored2) : newRuleId()),
+    id: t.id ?? (stored2 ? ruleId(t, i, stored2, used) : newRuleId()),
     mode: t.mode,
     knowledgeBaseIds: t.knowledgeBaseIds ?? [],
     triggerCondition: t.triggerCondition ?? "",
@@ -286963,7 +286971,7 @@ var TOOLS2 = [
     name: "update_convai_agent",
     description: describe3(
       "update_convai_agent",
-      `Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a prompt bot, else the WHOLE record with your spec laid over it, re-reads, and diffs every field the update did not set. Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
+      `Update a Conversation AI agent: GETs the record, PUTs only the fields you name where that was seen to work on a prompt bot, else the WHOLE record with your spec laid over it, re-reads, and diffs every field the update did not set. Any collateral change fails with AGENT_COLLATERAL_CHANGED. llm {primary, secondary} takes ids from get_ai_agent_options product:"conversation_ai" models; one named keeps the other, secondary:null removes it. outboundOpeningMessage {mode ai_generated|static, body \u2264200 words}, outboundDisclaimer {enabled, style concise|custom, customText}, richElementSettings {enabled, customRulesOnly, elements, customInstructions} (prompt bots only) are sent whole: omitting or emptying customInstructions DELETES the stored rules. FLOW_BUILDER_BOT_V2: only cancelEnabled/rescheduleEnabled, as the V2 editor's partial PUT; anything else (name, mode, prompt\u2026) is refused, edit it in the editor. PROMPT: an agent saved in the current builder stores its prompt as one fullPrompt document; the bot then answers from it, not from personality/goal/instructions (live 2026-09-29). Pass spec.fullPrompt (the whole text; it switches the agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). knowledgeBaseTriggers replaces ALL stored rules (order = priority). SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent's outbound configs and triggers; if a trigger or config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). Previews by default; confirm:true writes.`
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
@@ -287036,6 +287044,8 @@ var TOOLS2 = [
         return text4 ? { modelNote: text4 } : {};
       };
       const preview2 = { body: plan2.body, changingKeys, collateralKeys: plan2.collateralKeys };
+      const go = args.spec.knowledgeBaseTriggers === void 0 ? [] : rulesThatGo(record2.knowledgeBaseTriggers, plan2.body.knowledgeBaseTriggers);
+      if (go.length) preview2.rulesRemoved = { rules: go, note: `knowledgeBaseTriggers replaces the whole list. ${go.length === 1 ? "This stored rule is not in yours and goes" : `These ${go.length} stored rules are not in yours and go`}. To keep a rule, send it back in the list.` };
       const arming = await outboundArming({ gw, record: record2, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan2.body });
       if (arming) {
         preview2.arms = arming.arms;
@@ -287045,7 +287055,7 @@ var TOOLS2 = [
         return withFailureData2(fail(
           CODES.CONFIRM_REQUIRED,
           "Agent update preview is ready; no write was made.",
-          "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
+          "Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true." + (preview2.rulesRemoved ? " Stored knowledge rules go with this change: see data.preview.rulesRemoved." : "") + (preview2.sendClass ? " This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact PUT body)." : "")
         ), { preview: { ...preview2, ...modelNote() } });
       }
       const ackRefusal = requireSendAck(args, arming?.sendClass ?? null, { method: "PUT", path, wireBody: plan2.body });

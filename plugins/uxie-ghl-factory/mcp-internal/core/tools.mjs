@@ -217,7 +217,7 @@ import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRI
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
-import { compileConvaiUpdateFromRecord, isFilledByHighLevel } from '../../engines/ai/convai-compiler.mjs';
+import { compileConvaiUpdateFromRecord, isFilledByHighLevel, rulesThatGo } from '../../engines/ai/convai-compiler.mjs';
 import { accountStates, checkBundle, actionRefusal, publishLook, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
@@ -3375,6 +3375,7 @@ export const TOOLS = [
       + 'agent to fullPrompt for good). The three fields on such an agent, or with fullPrompt, refuse with '
       + 'FULLPROMPT_OWNS_PROMPT before any write, returning currentFullPrompt. The result names promptOwner. '
       + 'cancelEnabled/rescheduleEnabled apply to a FLOW bot; on a prompt bot they are refused (set them on the appointmentBooking action). '
+      + 'knowledgeBaseTriggers replaces ALL stored rules (order = priority). '
       + 'SEND-CLASS: changing mode to auto-pilot or suggestive reads the agent\'s outbound configs and triggers; if a trigger or '
       + 'config is enabled, or they cannot be read, the preview names data.preview.arms and sendClass, and the write also needs '
       + 'acknowledge:<sendClass.ackToken> (ask the human first; SEND_CLASS_ACK_REQUIRED otherwise). '
@@ -3438,6 +3439,8 @@ export const TOOLS = [
       const changingKeys = Object.keys(plan.body).filter((k) => !plan.collateralKeys.includes(k));
       const modelNote = (now) => { const text = [goneModelNote(models.gone, record.llm, now, llm), ...models.retiring, ...models.notes].filter(Boolean).join(' '); return text ? { modelNote: text } : {}; };
       const preview = { body: plan.body, changingKeys, collateralKeys: plan.collateralKeys };
+      const go = args.spec.knowledgeBaseTriggers === undefined ? [] : rulesThatGo(record.knowledgeBaseTriggers, plan.body.knowledgeBaseTriggers);
+      if (go.length) preview.rulesRemoved = { rules: go, note: `knowledgeBaseTriggers replaces the whole list. ${go.length === 1 ? 'This stored rule is not in yours and goes' : `These ${go.length} stored rules are not in yours and go`}. To keep a rule, send it back in the list.` };
       // ARMING: computed on every call (preview and write) from fresh reads, and bound to this exact PUT body.
       const arming = await outboundArming({ gw, record, spec: args.spec, locationId: args.locationId, agentId: args.agentId, path, body: plan.body });
       if (arming) {
@@ -3448,6 +3451,7 @@ export const TOOLS = [
         return withFailureData(fail(CODES.CONFIRM_REQUIRED,
           'Agent update preview is ready; no write was made.',
           'Review data.preview.changingKeys and data.preview.collateralKeys, then repeat with confirm:true.'
+            + (preview.rulesRemoved ? ' Stored knowledge rules go with this change: see data.preview.rulesRemoved.' : '')
             + (preview.sendClass
               ? ' This mode change can make the agent start conversations on its own (data.preview.arms): tell the human what '
                 + 'data.preview.sendClass.consequence says and get their yes, then repeat with confirm:true AND acknowledge set to '

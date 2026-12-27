@@ -14,7 +14,7 @@ import { homedir, tmpdir } from 'node:os';
 
 // Never persist anything that looks like a credential. The cache holds live workflow bodies, and
 // a webhook step's headers can carry a bearer token.
-const JWT = /\b(?:Bearer\s+)?ey[A-Za-z0-9._-]{20,}/g;
+const JWT = /\b(?:Bearer\s+ey[A-Za-z0-9._-]{20,}|ey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,})/g;      // the same rule as TOKENISH in errors.mjs (bl-1712)
 export function scrubUpstream(value) {
   if (typeof value === 'string') return value.replace(JWT, '<redacted>');
   if (Array.isArray(value)) return value.map(scrubUpstream);

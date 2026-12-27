@@ -167,8 +167,8 @@ export const CODES = Object.freeze({
 
 // A login token (JWT) is base64 of {"alg":…}: it begins with eyJ and holds capital letters. Without the look for a capital letter each long name in small letters counted as one:
 // the tag `eyelash-extensions-new-lead` was refused, and a read showed <redacted> in its place (bl-1712).
-const TOKENISH = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/g;
-const TOKENISH_SCAN = /\bey(?=[a-z0-9._-]*[A-Z])[A-Za-z0-9._-]{20,}/;
+const TOKENISH = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/g;
+const TOKENISH_SCAN = /\bey(?=[a-z0-9._-]{0,200}[A-Z])[A-Za-z0-9._-]{20,}/;
 // bl-336: a BARE `session` is also an ordinary English word ("per session: a session that touched the page" came back as
 // "per session: <redacted> session…"). It counts as a label only when the value that follows is credential-shaped (16+ characters, no
 // spaces); session id / token / key / secret / cookie / credential(s) stay labels whatever follows.
