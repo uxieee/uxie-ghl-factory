@@ -173,7 +173,8 @@ id. Full shapes: corpus `ai-agents/20-api/knowledge-base.md` → "Sources execut
 | Table (CSV) | **multipart** `POST /knowledge-base/table/location/{loc}/kb/{kb}/upload`, then `POST …/{fileId}/select-columns` `{selectedColumns[{name, originalType, selectedType, isSelected, sampleValue, displayName, searchable, required}]}` | `GET …/{fileId}`, `…/status` (ANALYZING → PROCESSING → INDEXING), `…/data?page=&limit=` | `DELETE …/{fileId}` (then 404) | ≤ 50 MB; trained in ~48 s |
 
 **A file or a table of the user's computer** (a price list, a menu, a handbook): `add_file_to_knowledge_base` with
-`knowledgeBaseId` and `filePath` (pdf, doc, docx, md up to 10 MB; csv up to 50 MB). First without `confirm`: it names the
+`knowledgeBaseId` and `filePath` (pdf, doc, docx, md up to 10 MB; csv up to 50 MB). What the
+user wrote in the chat goes in as `text` with `name: "prices.csv"` or `"prices.md"`. First without `confirm`: it names the
 agents that use the base and a file with the same name that stands there already. 🔴 HighLevel keeps both, and an agent can
 then answer with the old prices: delete the old one, then send the new one. For a csv, `columns` keeps the columns out that
 no customer may hear (cost, supplier). After it, ask the base one question of a customer (`POST /knowledge-base/chunks`).
