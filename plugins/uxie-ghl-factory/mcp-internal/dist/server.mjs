@@ -253083,8 +253083,8 @@ var CATALOG_CORRECTIONS = {
   datetime_formatter: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
   workflow_ab_test: { reason: "the generated paid mark is wrong: no paid type in the app code of 2026-11-26", premium: false },
   // Stored and run live on 27 December 2026 with exactly these keys, and a separate read of the record showed the change (bl-1703).
-  create_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "clearOwner", "clearFollowers"] },
-  update_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "clearOwner", "clearFollowers"] }
+  create_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "owner", "clearOwner", "clearFollowers"] },
+  update_custom_object: { reason: "the card knew no key at all, so each right key was called an invented one", attrKeys: ["type", "key", "fields", "makeAssociation", "associations", "followers", "owner", "clearOwner", "clearFollowers"] }
 };
 var suppliedPresence = (attrs, key) => key in attrs && attrs[key] !== void 0;
 var suppliedNonEmpty = (attrs, key) => {

@@ -59,8 +59,8 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 
 ### customObjects
 - ◐ `clear_custom_object_fields`
-- ◐ `create_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `clearOwner`, `clearFollowers`
-- ◐ `update_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `clearOwner`, `clearFollowers`
+- ◐ `create_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `owner`, `clearOwner`, `clearFollowers`
+- ◐ `update_custom_object` — attrs: `type`, `key`, `fields`, `makeAssociation`, `associations`, `followers`, `owner`, `clearOwner`, `clearFollowers`
 
 ### eliza
 - ◐ `add_appointment_booking_ai_bot` — attrs: `calendar_id`, `timeout_time`, `send_first_message`, `no_confirmation_message`, `send_success_message`, `success_message`, `success_message_template_id`, `first_message`, `template_id`

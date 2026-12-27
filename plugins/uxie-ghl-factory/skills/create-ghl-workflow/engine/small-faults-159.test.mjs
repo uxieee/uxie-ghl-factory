@@ -20,6 +20,6 @@ test('the free steps are not marked as paid, and the paid ones still are', () =>
   for (const type of ['text_formatter', 'datetime_formatter', 'workflow_ab_test']) assert.equal(catalog.step(type).premium, false, type); for (const type of ['chatgpt', 'custom_code', 'custom_webhook', 'google_sheets', 'slack_message', 'ai_agent']) assert.equal(catalog.step(type).premium, true, type);
 });
 test('the settings of a step for an own kind of object are known, and the card stays what it was otherwise', () => {
-  for (const type of ['create_custom_object', 'update_custom_object']) { const card = catalog.step(type); for (const key of ['key', 'fields', 'makeAssociation', 'associations', 'followers', 'clearOwner', 'clearFollowers']) assert.ok(card.attrKeys.includes(key), key); assert.equal(card.confidence, 'bundle-derived'); assert.equal(card.section, 'customObjects'); }
+  for (const type of ['create_custom_object', 'update_custom_object']) { const card = catalog.step(type); for (const key of ['key', 'fields', 'makeAssociation', 'associations', 'followers', 'owner', 'clearOwner', 'clearFollowers']) assert.ok(card.attrKeys.includes(key), key); assert.equal(card.confidence, 'bundle-derived'); assert.equal(card.section, 'customObjects'); }
 });
 test('archive at a plain edit_conversation is refused with the way out', () => { assert.throws(() => step('edit_conversation', { archive: true }), /marketplace: true/); });
