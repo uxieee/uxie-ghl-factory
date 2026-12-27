@@ -13,6 +13,8 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.59.0] — 2026-12-28
+
 **Repairs of faults that our own live tests found: knowledge rules of a chat bot, tags that look like a password, contact rows of a workflow, QR codes that shared one count, and warnings that nobody saw.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
