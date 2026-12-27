@@ -24,7 +24,8 @@ commit bodies carry the detail.
 - A new page of the skill `ghl-payments-stores`: loyalty programmes and restaurants, with what HighLevel refuses and what is not proven.
 
 ### Fixed
-- `build_workflow`: the step `lc_merge_contact` takes `match_by` from `attributes` too. Before, `attributes: {match_by: "phone_number"}` became a merge by email without a word. An unknown value is refused. (bl-1710)
+- `build_course`: each file of a lesson goes up with its own kind. Before, a Word file, a sheet or a picture was sent as a PDF, so a student could not open it. A file that is missing, empty or of a kind that no lesson takes is refused before anything is made; before, half a course stayed in the account.
+- `build_workflow`: the step `lc_merge_contact` takes `match_by` from `attributes` too. Before, `attributes: {match_by: "phone_number"}` became a merge by email without a word. An unknown or misspelled one is refused, in a new workflow and in an edit. (bl-1710)
 - `edit_funnel`: `set-cookie-consent` saved nothing when a banner stood there already, because the number of the read went back with it (bl-1698). `restore-page` said "failed" on a funnel without a domain, and the page was back (bl-1697).
 - `set_workflow_error_alerts`: when nobody has set the mails about failed steps yet, HighLevel mails the admins. The tool took that state for "off", said so, and wrote nothing. Now it writes "off", and a new list of people does not switch the mails off by the way. (bl-1620)
 - `create_convai_agent`, `create_voiceai_agent` and the agents of Agent Studio: a create that is refused says why. (bl-1621)

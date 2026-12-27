@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GhlMembershipsApi } from './api.mjs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { GhlMembershipsApi, materialKind } from './api.mjs';
 import { Assessments } from './assessments.mjs';
 import { Credentials } from './credentials.mjs';
 import { Members } from './members.mjs';
@@ -186,5 +189,18 @@ test('bl-1396: uploadAudio sends type audios, an audio licence and binds through
     assert.equal(b.path, '/membership/locations/LOC1/audios');
     assert.equal(b.body.postId, 'POST1');
     assert.equal(b.body.assetsLicenseId, 'LIC1');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a file of a lesson goes up with its own kind: a picture as "image", a Word file with its own type, and an unknown kind not at all', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lesson-files-'));
+  try {
+    for (const [name, mime, type] of [['a.pdf', 'application/pdf', 'pdf'], ['b.DOCX', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'pdf'], ['c.png', 'image/png', 'image']]) {
+      const file = join(dir, name); writeFileSync(file, Buffer.from('x')); const calls = [];
+      const api = new GhlMembershipsApi({ gw: { loc: 'LOC1', uid: 'U1', capabilities: { unauthenticatedRawUpload: true }, call: async (method, path, body, o) => { calls.push({ method, path, body, o }); return { ok: true, status: 200, json: path.endsWith('/media/signed-url') ? { url: 'https://storage.example/u', unsignedUrl: 'https://storage.example/open' } : {} }; } }, log: () => {} });
+      await api.uploadMaterial({ filePath: file, postId: 'POST1' });
+      assert.deepEqual([calls[0].body.type, calls.at(-1).body.type, calls.at(-1).body.title], [mime, type, name]); assert.equal(Object.entries(calls[1].o.headers ?? {}).find(([k]) => k.toLowerCase() === 'content-type')?.[1], mime);
+    }
+    assert.equal(materialKind('x.zip'), null);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

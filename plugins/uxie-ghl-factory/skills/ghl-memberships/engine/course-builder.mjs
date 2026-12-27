@@ -1,5 +1,6 @@
+import { statSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
-import { GhlMembershipsApi } from './api.mjs';
+import { GhlMembershipsApi, MATERIAL_ENDINGS, materialKind } from './api.mjs';
 import { Assessments } from './assessments.mjs';
 import { Credentials } from './credentials.mjs';
 import { Members, grantMail } from './members.mjs';
@@ -113,13 +114,22 @@ export function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } =
       }
       if (lesson.video && lesson.audio) errors.push(`${at} cannot have both video and audio`);
 
+      for (const file of Array.isArray(lesson.files) ? lesson.files : []) {
+        if (typeof file !== 'string' || !materialKind(file)) errors.push(`${at}.files: a lesson takes no file like ${JSON.stringify(file)}; it takes ${MATERIAL_ENDINGS.join(', ')}. Put another file in a media library and link it in the text`);
+      }
       if (requireAbsoluteMediaPaths) {
         const paths = [lesson.video, lesson.audio, ...(Array.isArray(lesson.files) ? lesson.files : [])]
           .filter((value) => typeof value === 'string' && value.length > 0);
         for (const mediaPath of paths) {
           if (!isAbsolute(mediaPath)) {
             errors.push(`${at} local media path "${mediaPath}" must be an absolute local path when invoked through MCP`);
+            continue;
           }
+          // Looked at before anything is made: a missing file would stop the build in the middle, with half a course in the account.
+          let bytes = -1;
+          try { const s = statSync(mediaPath); bytes = s.isFile() ? s.size : -1; } catch { /* not there */ }
+          if (bytes < 0) errors.push(`${at} local file "${mediaPath}" is not there, or it is no file`);
+          else if (bytes === 0) errors.push(`${at} local file "${mediaPath}" is empty`);
         }
       }
     });

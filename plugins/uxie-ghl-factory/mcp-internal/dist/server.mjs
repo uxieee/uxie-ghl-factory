@@ -180298,6 +180298,21 @@ function checkOpportunityAssociation(norm, oppTriggerTypes, accepted = /* @__PUR
   };
   walk5(norm.graph, rootAssoc);
 }
+var MERGE_KEYS = ["email", "phone_number", "email_phone_number"];
+function mergeKeyOf(name, beside, inside) {
+  const no6 = (why) => {
+    throw new IRError("MERGE_MATCH_BY", `lc_merge_contact '${name}': ${why}. match_by takes ${MERGE_KEYS.join(", ")}.`);
+  };
+  for (const o of [beside, inside]) {
+    const odd = Object.keys(o ?? {}).find((k) => k !== "match_by" && /^match_?by$/i.test(k));
+    if (odd) no6(`the key "${odd}" is read by nobody; it is called match_by`);
+  }
+  const [a, b] = [beside?.match_by, inside?.match_by];
+  if (a !== void 0 && b !== void 0 && a !== b) no6(`match_by says ${JSON.stringify(a)} beside the attributes and ${JSON.stringify(b)} in them`);
+  const by = a ?? b;
+  if (by !== void 0 && !MERGE_KEYS.includes(by)) no6(`match_by is ${JSON.stringify(by)}`);
+  return by;
+}
 
 // ../skills/create-ghl-workflow/engine/folders.mjs
 var FOLDER_PAGE = 100;
@@ -257796,9 +257811,7 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
     if (n.type === "find_contact" || n.type === "lc_merge_contact") {
       const t1 = mint(ctx, id, "transition:0"), t2 = mint(ctx, id, "transition:1");
       const isFC = n.type === "find_contact";
-      const mergeBy = isFC ? null : n.match_by ?? n.attributes?.match_by ?? "email";
-      if (!isFC && (!["email", "phone_number", "email_phone_number"].includes(mergeBy) || n.match_by !== void 0 && n.attributes?.match_by !== void 0 && n.match_by !== n.attributes.match_by))
-        throw new IRError("MERGE_MATCH_BY", `lc_merge_contact '${n.name ?? n.ref}': match_by must be one of email, phone_number, email_phone_number, and say the same in both places. It is ${JSON.stringify(n.match_by ?? null)} beside attributes and ${JSON.stringify(n.attributes?.match_by ?? null)} in them.`);
+      const mergeBy = isFC ? null : mergeKeyOf(n.name ?? n.ref, n, n.attributes) ?? "email";
       const container = {
         id,
         type: n.type,
@@ -259238,6 +259251,10 @@ function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, "modifyStep");
   assertPatchableFields(stepPatch, "modifyStep");
   attrPatch = checkedFinderPatch(target, attrPatch);
+  if (target.type === "lc_merge_contact") {
+    mergeKeyOf(target.name ?? stepId, stepPatch, attrPatch);
+    if (stepPatch?.match_by !== void 0) throw new IRError("MERGE_MATCH_BY", `lc_merge_contact '${target.name ?? stepId}': put match_by in attrPatch; in stepPatch it changes nothing.`);
+  }
   attrPatch = cardPatch(target, attrPatch, ctx);
   if ((target.type === "if_else" || target.type === "router") && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };
@@ -260750,11 +260767,29 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { readFile } from "node:fs/promises";
 import { randomUUID as randomUUID3 } from "node:crypto";
-import { basename } from "node:path";
+import { basename, extname } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 var execFileP = promisify(execFile);
 var BACKEND = "https://backend.leadconnectorhq.com";
+var MATERIALS = {
+  ".pdf": "application/pdf",
+  ".doc": "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xls": "application/vnd.ms-excel",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp"
+};
+var SOUNDS = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4" };
+var MATERIAL_ENDINGS = Object.keys(MATERIALS);
+function materialKind(filePath) {
+  const mimeType = MATERIALS[extname(String(filePath)).toLowerCase()];
+  return mimeType ? { mimeType, type: mimeType.startsWith("image/") ? "image" : "pdf" } : null;
+}
 var GhlMembershipsApi = class {
   constructor({ gw, log = console.log }) {
     if (!gw?.call) throw new Error("gw.call required");
@@ -260957,7 +260992,7 @@ ${detail.slice(0, 400)}`);
    *  signed-url `type: "audios"` ("audio" is rejected 400) -> PUT bytes -> POST /assets-drm/assets (sourceEntityType audios,
    *  assetType audio, `path` exactly as signed-url returned it) -> POST /membership/locations/{loc}/audios (bind by postId).
    *  Read back: the lesson GET shows lesson.audio.id; GET /audios/{id}. */
-  async uploadAudio({ filePath, postId, title, mimeType = "audio/mpeg" }) {
+  async uploadAudio({ filePath, postId, title, mimeType = SOUNDS[extname(String(filePath)).toLowerCase()] ?? "audio/mpeg" }) {
     this.assertLocalMediaGateway();
     const bytes = await readFile(filePath);
     const name = basename(filePath);
@@ -260992,8 +261027,11 @@ ${detail.slice(0, 400)}`);
     return this.req("GET", `${this.D}/assets-license/${licenseId}/processing-status`);
   }
   // ---------- media: files (PDF etc) ----------
-  async uploadMaterial({ filePath, postId, sequenceNo = 0, mimeType = "application/pdf", type = "pdf" }) {
+  async uploadMaterial({ filePath, postId, sequenceNo = 0, ...given }) {
     this.assertLocalMediaGateway();
+    const kind = materialKind(filePath);
+    if (!kind && !given.mimeType) throw new Error(`a lesson takes no file like "${basename(filePath)}"; it takes ${MATERIAL_ENDINGS.join(", ")}`);
+    const { mimeType, type } = { ...kind, type: kind?.type ?? "pdf", ...given };
     const bytes = await readFile(filePath);
     const filename = basename(filePath);
     const signed = await this.req(
@@ -263725,7 +263763,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { readFileSync as readFileSync4, realpathSync, statSync as statSync2 } from "node:fs";
 import { randomUUID as randomUUID4 } from "node:crypto";
-import { basename as basename2, extname, isAbsolute as isAbsolute3, sep as sep2 } from "node:path";
+import { basename as basename2, extname as extname2, isAbsolute as isAbsolute3, sep as sep2 } from "node:path";
 var BACKEND8 = "https://backend.leadconnectorhq.com";
 var SAFE_ID8 = /^[A-Za-z0-9_-]{1,64}$/;
 var e4 = encodeURIComponent;
@@ -263828,7 +263866,7 @@ function fileOf({ filePath, text: text4, name }, kinds = FILE_KINDS) {
       const parts = [filePath, real].flatMap((p2) => p2.split(sep2)), hidden = (p2) => p2.length > 1 && p2.startsWith(".") && p2 !== "..";
       if ([basename2(filePath), basename2(real)].some(hidden) || parts.some((p2) => KEY_FOLDER.test(p2)) || TEXT_END.test(real) && parts.some(hidden)) return bad("the file is hidden, or it stands in a folder for settings and keys, or it is a text in a hidden folder", "Copy the file to a plain folder when it may be public.");
       if (parts.some(secretName)) return bad("the name of the file, or of a folder that it stands in, sounds like a secret (keys, passwords, tokens)", "Copy it to a plain name in a plain folder when it may be public.");
-      if (extname(filePath).toLowerCase() !== extname(real).toLowerCase()) return bad("filePath is a link to a file of another kind");
+      if (extname2(filePath).toLowerCase() !== extname2(real).toLowerCase()) return bad("filePath is a link to a file of another kind");
       if (s.size > MOST_BYTES2) return bad(`the file has ${(s.size / 1e6).toFixed(1)} MB; this tool takes at most ${MOST_BYTES2 / 1e6} MB`, "Load a larger file up in HighLevel: Media Storage, Upload.");
       bytes = readFileSync4(real);
       called ??= basename2(filePath);
@@ -263841,9 +263879,9 @@ function fileOf({ filePath, text: text4, name }, kinds = FILE_KINDS) {
     bytes = Buffer.from(text4, "utf8");
   }
   if (typeof called !== "string" || !called.trim() || called.length > 200 || /[/\\\p{Cc}]/u.test(called)) return bad("name must be a plain file name of at most 200 letters");
-  const end = extname(called).slice(1).toLowerCase(), kind = Object.hasOwn(kinds, end) ? kinds[end] : null;
+  const end = extname2(called).slice(1).toLowerCase(), kind = Object.hasOwn(kinds, end) ? kinds[end] : null;
   if (!kind) return bad(`the name ends with "${end.slice(0, 12)}"; this ${kinds === FILE_KINDS ? "tool" : "place"} takes ${Object.keys(kinds).join(", ")}`, 'Give the name with one of these endings, for example "logo.png".');
-  if (from && extname(from).slice(1).toLowerCase() !== end && kinds[extname(from).slice(1).toLowerCase()]?.[0] !== kind[0]) return bad("the ending of name is another one than that of the file");
+  if (from && extname2(from).slice(1).toLowerCase() !== end && kinds[extname2(from).slice(1).toLowerCase()]?.[0] !== kind[0]) return bad("the ending of name is another one than that of the file");
   if (!bytes.length) return bad("the file is empty");
   if (kind[1] === true) {
     let said5;
@@ -264248,7 +264286,7 @@ function makeKnowledgeFileTools({ describe: describe4, schema: schema2, guard: g
         if (!Array.isArray(l)) break;
         const fresh = l.filter((x) => !rows3.some((y) => (y.id ?? y._id) === (x.id ?? x._id))), all = Number.isInteger(d.totalCount) ? d.totalCount : null;
         rows3.push(...fresh);
-        if (!l.length || d.hasMore === false && all !== null && rows3.length >= all) {
+        if (!l.length && (all === null || rows3.length >= all) || d.hasMore === false && all !== null && rows3.length >= all) {
           whole2 = true;
           break;
         }
@@ -278878,6 +278916,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+import { statSync as statSync3 } from "node:fs";
 import { isAbsolute as isAbsolute4, resolve as resolve2 } from "node:path";
 
 // ../skills/ghl-memberships/engine/credentials.mjs
@@ -279148,12 +279187,24 @@ function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } = {}) {
         errors.push(`${at4} cannot combine embed with video or audio`);
       }
       if (lesson.video && lesson.audio) errors.push(`${at4} cannot have both video and audio`);
+      for (const file2 of Array.isArray(lesson.files) ? lesson.files : []) {
+        if (typeof file2 !== "string" || !materialKind(file2)) errors.push(`${at4}.files: a lesson takes no file like ${JSON.stringify(file2)}; it takes ${MATERIAL_ENDINGS.join(", ")}. Put another file in a media library and link it in the text`);
+      }
       if (requireAbsoluteMediaPaths) {
         const paths = [lesson.video, lesson.audio, ...Array.isArray(lesson.files) ? lesson.files : []].filter((value) => typeof value === "string" && value.length > 0);
         for (const mediaPath of paths) {
           if (!isAbsolute4(mediaPath)) {
             errors.push(`${at4} local media path "${mediaPath}" must be an absolute local path when invoked through MCP`);
+            continue;
           }
+          let bytes = -1;
+          try {
+            const s = statSync3(mediaPath);
+            bytes = s.isFile() ? s.size : -1;
+          } catch {
+          }
+          if (bytes < 0) errors.push(`${at4} local file "${mediaPath}" is not there, or it is no file`);
+          else if (bytes === 0) errors.push(`${at4} local file "${mediaPath}" is empty`);
         }
       }
     });

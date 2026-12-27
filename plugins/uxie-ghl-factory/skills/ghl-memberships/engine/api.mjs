@@ -4,12 +4,27 @@
  */
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { basename } from 'node:path';
+import { basename, extname } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const execFileP = promisify(execFile);
 const BACKEND = 'https://backend.leadconnectorhq.com';
+
+/** What a lesson takes as a file, as the app sends it (public code of the app, 2026-12-27: `accept=".pdf,.docx,.doc,.xlsx,.xls,image/*"`, and the
+ *  material is an "image" for a picture and a "pdf" for each other one). The bytes go up with their own kind. */
+const MATERIALS = {
+  '.pdf': 'application/pdf', '.doc': 'application/msword', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xls': 'application/vnd.ms-excel', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+};
+const SOUNDS = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
+export const MATERIAL_ENDINGS = Object.keys(MATERIALS);
+/** The kind of a file by its ending: {mimeType, type} for the material of a lesson, or null when the app takes no such file. */
+export function materialKind(filePath) {
+  const mimeType = MATERIALS[extname(String(filePath)).toLowerCase()];
+  return mimeType ? { mimeType, type: mimeType.startsWith('image/') ? 'image' : 'pdf' } : null;
+}
 
 export class GhlMembershipsApi {
   constructor({ gw, log = console.log }) {
@@ -176,7 +191,7 @@ export class GhlMembershipsApi {
    *  signed-url `type: "audios"` ("audio" is rejected 400) -> PUT bytes -> POST /assets-drm/assets (sourceEntityType audios,
    *  assetType audio, `path` exactly as signed-url returned it) -> POST /membership/locations/{loc}/audios (bind by postId).
    *  Read back: the lesson GET shows lesson.audio.id; GET /audios/{id}. */
-  async uploadAudio({ filePath, postId, title, mimeType = 'audio/mpeg' }) {
+  async uploadAudio({ filePath, postId, title, mimeType = SOUNDS[extname(String(filePath)).toLowerCase()] ?? 'audio/mpeg' }) {
     this.assertLocalMediaGateway();
     const bytes = await readFile(filePath);
     const name = basename(filePath);
@@ -201,8 +216,10 @@ export class GhlMembershipsApi {
   }
 
   // ---------- media: files (PDF etc) ----------
-  async uploadMaterial({ filePath, postId, sequenceNo = 0, mimeType = 'application/pdf', type = 'pdf' }) {
+  async uploadMaterial({ filePath, postId, sequenceNo = 0, ...given }) {
     this.assertLocalMediaGateway();
+    const kind = materialKind(filePath); if (!kind && !given.mimeType) throw new Error(`a lesson takes no file like "${basename(filePath)}"; it takes ${MATERIAL_ENDINGS.join(', ')}`);
+    const { mimeType, type } = { ...kind, type: kind?.type ?? 'pdf', ...given };
     const bytes = await readFile(filePath);
     const filename = basename(filePath);
     const signed = await this.req('POST', `${this.M}/media/signed-url`,

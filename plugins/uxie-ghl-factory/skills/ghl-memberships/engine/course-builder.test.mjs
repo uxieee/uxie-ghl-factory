@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { previewCourseSpec, validateCourseSpec } from './course-builder.mjs';
 import { GhlMembershipsApi } from './api.mjs';
 
@@ -308,4 +310,13 @@ test('a preview that enrols people says that HighLevel e-mails them; without peo
   assert.equal(told.length, 1); assert.match(told[0], /2 people/);
   assert.match(previewCourseSpec({ ...spec, enroll: ['contact-one'] }).notes.join(' '), /1 person/);
   assert.deepEqual(previewCourseSpec(spec).notes.filter((n) => /e-mails/.test(n)), []);
+});
+
+test('the look finds a missing or empty file, and a file that no lesson takes, before anything is made', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'course-files-'));
+  try {
+    const good = join(dir, 'a.pdf'), empty = join(dir, 'b.pdf'), zip = join(dir, 'c.zip'); writeFileSync(good, 'x'); writeFileSync(empty, ''); writeFileSync(zip, 'x');
+    const look = (lesson) => validateCourseSpec({ course: { title: 'C' }, chapters: [{ title: 'S', lessons: [{ title: 'L', ...lesson }] }] }, { requireAbsoluteMediaPaths: true }).join('\n');
+    assert.equal(look({ files: [good] }), ''); assert.match(look({ files: [empty] }), /is empty/); assert.match(look({ files: [join(dir, 'gone.pdf')] }), /is not there/); assert.match(look({ video: join(dir, 'gone.mp4') }), /is not there/); assert.match(look({ audio: dir }), /is no file/); assert.match(look({ files: [zip] }), /takes no file like/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -1,6 +1,6 @@
 // Deterministic compiler: IR -> GHL builder-API payloads (create/auto-save/trigger).
 // See docs/superpowers/specs/2026-07-10-create-ghl-workflow-v2-design.md §5.
-import { parseIR, IRError, collectRefs, checkOpportunityAssociation, canonicalizeOppStageCondition,
+import { mergeKeyOf, parseIR, IRError, collectRefs, checkOpportunityAssociation, canonicalizeOppStageCondition,
   lintConditionShape, walkNodes, OPP_STAGE_TYPE, OPP_STAGE_SUBTYPE, requiresStepIndex } from './ir.mjs';
 import { checkOppFieldShape, STANDARD_OPP_FIELDS, defaultOppFieldShape, OPP_CUSTOM_FIELD_PREFIX } from './opp-shapes.mjs';
 import { checkGoghlSyntax } from './goghl.mjs';
@@ -2444,9 +2444,7 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       const isFC = n.type === 'find_contact';
       // The match key may stand beside `attributes` or in it (the key GHL stores). It was read from the first place only, so an author who
       // wrote attributes.match_by "phone_number" got a merge by email without a word (bl-1710).
-      const mergeBy = isFC ? null : n.match_by ?? n.attributes?.match_by ?? 'email';
-      if (!isFC && (!['email', 'phone_number', 'email_phone_number'].includes(mergeBy) || (n.match_by !== undefined && n.attributes?.match_by !== undefined && n.match_by !== n.attributes.match_by)))
-        throw new IRError('MERGE_MATCH_BY', `lc_merge_contact '${n.name ?? n.ref}': match_by must be one of email, phone_number, email_phone_number, and say the same in both places. It is ${JSON.stringify(n.match_by ?? null)} beside attributes and ${JSON.stringify(n.attributes?.match_by ?? null)} in them.`);
+      const mergeBy = isFC ? null : mergeKeyOf(n.name ?? n.ref, n, n.attributes) ?? 'email';
       const container = {
         id, type: n.type, name: n.name ?? (isFC ? 'Find Contact' : 'Merge Contact'), order: i, parentKey, cat: 'multi-path', next: [t1, t2],
         attributes: isFC ? {

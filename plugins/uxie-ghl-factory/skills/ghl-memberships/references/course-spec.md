@@ -44,7 +44,7 @@ Always `--dry-run` first — validation runs before anything touches the account
         // VIDEO (uploaded) — path relative to the spec file
         { "title": "Walkthrough", "text": "<p>…</p>", "video": "./media/intro.mp4" },
 
-        // AUDIO — same rail
+        // AUDIO — mp3, wav or m4a
         { "title": "Briefing", "audio": "./media/brief.mp3" },
 
         // EMBED (Vimeo/YouTube/Loom) — either paste the iframe, or give the parts
@@ -53,7 +53,8 @@ Always `--dry-run` first — validation runs before anything touches the account
         { "title": "Hosted video",
           "embed": { "src": "https://player.vimeo.com/video/123", "width": 640, "height": 360, "allowFullScreen": true } },
 
-        // DOWNLOADABLE FILES — attach to any lesson, N per lesson
+        // DOWNLOADABLE FILES — attach to any lesson, N per lesson: pdf, doc, docx, xls, xlsx or a picture (png, jpg, gif, webp).
+        // Each file is looked at before the build: one that is missing, empty or of another kind stops it, and nothing is made.
         { "title": "Standards", "text": "<p>Read first.</p>", "files": ["./media/standards.pdf"] },
 
         // ASSIGNMENT — the "learner uploads a document" primitive

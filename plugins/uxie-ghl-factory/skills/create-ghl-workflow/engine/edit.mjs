@@ -7,7 +7,7 @@
 // GHL's incremental save only touches steps named in the diff arrays — sending the
 // full templates[] with correct createdSteps/modifiedSteps/deletedSteps is what makes
 // an edit apply cleanly without disturbing untouched steps.
-import { IRError, REQUIRES_OPPORTUNITY, CREATES_OPPORTUNITY, lintConditionShape, requiresStepIndex } from './ir.mjs';
+import { IRError, mergeKeyOf, REQUIRES_OPPORTUNITY, CREATES_OPPORTUNITY, lintConditionShape, requiresStepIndex } from './ir.mjs';
 import { checkedFinderPatch } from './finder-filters.mjs';
 import { exitOf, bodyTailOf, handsOver, leafBelow } from './loop-membership.mjs';
 import { insideOf, loopsAround, isLeg, nextIds } from './graph-scope.mjs';
@@ -352,6 +352,8 @@ export function modifyStep(templates, stepId, attrPatch, stepPatch, ctx) {
   const target = requireStep(templates, stepId, 'modifyStep');
   assertPatchableFields(stepPatch, 'modifyStep');
   attrPatch = checkedFinderPatch(target, attrPatch);
+  // The key stands in the attributes of a stored step. Beside them it would change nothing, and nobody would hear it.
+  if (target.type === 'lc_merge_contact') { mergeKeyOf(target.name ?? stepId, stepPatch, attrPatch); if (stepPatch?.match_by !== undefined) throw new IRError('MERGE_MATCH_BY', `lc_merge_contact '${target.name ?? stepId}': put match_by in attrPatch; in stepPatch it changes nothing.`); }
   attrPatch = cardPatch(target, attrPatch, ctx);      // {stage: "Won"} and {pipelineId, stageId}, as in a new step
   if ((target.type === 'if_else' || target.type === 'router') && Array.isArray(attrPatch?.branches)) {
     attrPatch = { ...attrPatch, branches: mergeIfElseBranches(target.attributes?.branches, attrPatch.branches) };

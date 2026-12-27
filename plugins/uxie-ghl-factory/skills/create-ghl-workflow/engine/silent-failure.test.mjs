@@ -9,6 +9,7 @@ import { compile } from './compiler.mjs';
 import { makeSeededIdGen } from './idgen.mjs';
 import { loadCatalog } from './catalog.mjs';
 import { requiresStepIndex, REQUIRES_STEP_INDEX } from './ir.mjs';
+import { modifyStep } from './edit.mjs';
 
 const ctx = () => ({ loc: 'LOC', cid: 'CID', uid: 'UID', companyAge: 27, idGen: makeSeededIdGen('a'), catalog: loadCatalog() });
 const tagTrigger = { ref: 't', type: 'contact_tag', name: 'T', filters: [] };
@@ -49,7 +50,13 @@ test('kind:find_opportunity is accepted as an alias and keeps its onFound subtre
 test('lc_merge_contact: the match key counts in both places, and an unknown one or two different ones are refused (bl-1710)', () => {
   const by = (more) => templatesOf([{ ref: 'm', kind: 'action', type: 'lc_merge_contact', name: 'M', ...more, onFound: [], onNotFound: [] }]).find((x) => x.type === 'lc_merge_contact').attributes.match_by;
   assert.deepEqual([by({}), by({ match_by: 'phone_number' }), by({ attributes: { match_by: 'phone_number' } }), by({ match_by: 'email', attributes: { match_by: 'email' } })], ['email', 'phone_number', 'phone_number', 'email']);
-  for (const more of [{ match_by: 'phone' }, { attributes: { match_by: 'name' } }, { match_by: 'email', attributes: { match_by: 'phone_number' } }]) assert.throws(() => by(more), (e) => e.code === 'MERGE_MATCH_BY', JSON.stringify(more));
+  for (const more of [{ match_by: 'phone' }, { attributes: { match_by: 'name' } }, { match_by: 'email', attributes: { match_by: 'phone_number' } }, { attributes: { matchBy: 'phone_number' } }, { attributes: { matchby: 'phone_number' } }]) assert.throws(() => by(more), (e) => e.code === 'MERGE_MATCH_BY', JSON.stringify(more));
+});
+
+test('an edit of the merge step has the same rule, and a key that would change nothing is refused (bl-1710)', () => {
+  const at = [{ id: 's1', type: 'lc_merge_contact', name: 'M', attributes: { type: 'lc_merge_contact', match_by: 'email', cat: 'multi-path', transitions: [] } }], edit = (attrs, step) => (modifyStep(at, 's1', attrs, step).templates ?? modifyStep(at, 's1', attrs, step)).find((x) => x.id === 's1');
+  assert.equal(edit({ match_by: 'phone_number' }).attributes.match_by, 'phone_number'); assert.equal(edit({}, { name: 'N' }).attributes.match_by, 'email');
+  for (const [a, b] of [[{ match_by: 'phone' }], [{ matchBy: 'phone_number' }], [{}, { match_by: 'phone_number' }]]) assert.throws(() => edit(a, b), (e) => e.code === 'MERGE_MATCH_BY' || /match_by/.test(e.message), JSON.stringify([a, b]));
 });
 
 test('kind:find_contact and kind:lc_merge_contact are accepted as aliases too', () => {

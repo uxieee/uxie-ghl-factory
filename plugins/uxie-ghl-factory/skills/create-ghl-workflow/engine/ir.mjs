@@ -547,3 +547,12 @@ export function checkOpportunityAssociation(norm, oppTriggerTypes, accepted = ne
   };
   walk(norm.graph, rootAssoc);
 }
+
+/** How lc_merge_contact finds the same person twice. A merge cannot be undone, so a wrong or a misspelled key is refused and never read as "email" (bl-1710). */
+const MERGE_KEYS = ['email', 'phone_number', 'email_phone_number'];
+export function mergeKeyOf(name, beside, inside) {
+  const no = (why) => { throw new IRError('MERGE_MATCH_BY', `lc_merge_contact '${name}': ${why}. match_by takes ${MERGE_KEYS.join(', ')}.`); };
+  for (const o of [beside, inside]) { const odd = Object.keys(o ?? {}).find((k) => k !== 'match_by' && /^match_?by$/i.test(k)); if (odd) no(`the key "${odd}" is read by nobody; it is called match_by`); }
+  const [a, b] = [beside?.match_by, inside?.match_by]; if (a !== undefined && b !== undefined && a !== b) no(`match_by says ${JSON.stringify(a)} beside the attributes and ${JSON.stringify(b)} in them`);
+  const by = a ?? b; if (by !== undefined && !MERGE_KEYS.includes(by)) no(`match_by is ${JSON.stringify(by)}`); return by;
+}
