@@ -192,7 +192,8 @@ Scope a run with an exact prompt, read each approval card, and diff a before/aft
     an ENABLED chat trigger, and a prompt with a "Settings (edit these for your business)" block.
   - The 12 template ids are client-side: knowledge-base-assistant, social-media-posting, lead-qualifier, welcome-email,
     review-request, deal-brief, opportunity-pipeline, email-campaign, weekly-creative-studio, prospect-finder,
-    competitor-watch, marketing-performance-report. Their triggers: Chat ×2, Form submission, Tag added ×2, New
+    competitor-watch, marketing-performance-report (read in October 2026). HighLevel changes this list without a word:
+    an id that is gone answers 404, and nothing is made. Then take another one, or build the agent yourself. Their triggers: Chat ×2, Form submission, Tag added ×2, New
     opportunity, Weekdays, Every 2 weeks, Weekly ×4. A publish arms whichever one the template carries.
   - `create_studio_agent` with `templateId` makes the create, then PUTs the template's OWN config with your keys on
     top, so its prompt stays unless you pass `systemPrompt`. Pass a TEST name, `plugins: []` and `triggers: []`.

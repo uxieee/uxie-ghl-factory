@@ -122,7 +122,10 @@ A wrong value shape can answer **201 with zero rows**. Always run a baseline and
   location's timezone (a week is Monday to Sunday). The stored `gte`/`lte` are the day it was saved.
 - The UI's four **Prebuilt tags** (High Value, New Lead, Unassigned Deal, Hot Deal) are presets. They
   save through the same create call, with no marker, and can be renamed before saving.
-- 60 tags per pipeline, enforced by the server. Every new tag is saved with `position: 1`.
+- 60 tags per pipeline, enforced by the server. Every new tag is saved with `position: 1`. The list gives 20
+  rows by default: send `limit=100`.
+- **An exact twin is refused** (same name, same colour, same pipeline). With another colour HighLevel makes it,
+  and then two tags with one name stand on the board.
 
 - **Board Export is a browser-built CSV** (a `blob:` download, no server route). It follows the board's current filters, so
   an agent gets the same rows from `POST /opportunities/search`. The Export page closes itself, so an automated browser
