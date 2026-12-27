@@ -3127,7 +3127,7 @@
       "reach": "proven"
     },
     "POST /reputation/ai-agents": {
-      "summary": "Make a AI agent that answers reviews.",
+      "summary": "Make an AI agent that answers reviews.",
       "reach": "proven"
     },
     "POST /reputation/ai-agents/preview": {
@@ -3139,11 +3139,11 @@
       "reach": "proven"
     },
     "DELETE /reputation/ai-agents/{aiAgentId}": {
-      "summary": "Delete a AI agent that answers reviews.",
+      "summary": "Delete an AI agent that answers reviews.",
       "reach": "proven"
     },
     "PUT /reputation/ai-agents/{aiAgentId}": {
-      "summary": "Change a AI agent that answers reviews.",
+      "summary": "Change an AI agent that answers reviews.",
       "reach": "proven"
     },
     "GET /reputation/ai-reviews/summary/default/status": {
@@ -3428,7 +3428,7 @@
       "reach": "proven"
     },
     "PUT /restaurants/menus/items/{itemId}/taxes": {
-      "summary": "Change a taxes of a restaurant dish.",
+      "summary": "Change a tax of a restaurant dish.",
       "reach": "proven"
     },
     "GET /restaurants/menus/modifier-groups": {

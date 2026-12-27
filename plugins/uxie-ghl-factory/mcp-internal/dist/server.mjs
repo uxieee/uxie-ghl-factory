@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2361,
+      count: 2364,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -31893,6 +31893,39 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "typed--import_csv--qr-code",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/qr-code/",
+          path: "/qr-code/",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "import_csv"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "import_csv",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (import_csv)"
+          ]
+        },
+        {
           id: "forms--qr-code",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/qr-code/",
@@ -32017,6 +32050,76 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "unresolved",
             returns: "none-observed"
           }
+        },
+        {
+          id: "typed--import_csv--qr-code-bulk-upload",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/qr-code/bulk-upload",
+          path: "/qr-code/bulk-upload",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "proven",
+          coveredBy: [
+            "import_csv"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "import_csv",
+          tree: "typed-tool",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (import_csv)"
+          ]
+        },
+        {
+          id: "typed--import_csv--bulk-upload-jobs",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/qr-code/bulk-upload/jobs/{jobId}",
+          path: "/qr-code/bulk-upload/jobs/{jobId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "proven",
+          coveredBy: [
+            "import_csv"
+          ],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "import_csv",
+          tree: "typed-tool",
+          pathParams: [
+            {
+              name: "jobId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven",
+            query: "none-observed",
+            body: "unresolved",
+            returns: "unresolved"
+          },
+          sources: [
+            "capability-manifest.json (import_csv)"
+          ]
         },
         {
           id: "brand-kit--qr-code-update-image",
@@ -33506,7 +33609,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make a AI agent that answers reviews.",
+          summary: "Make an AI agent that answers reviews.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -33535,7 +33638,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "destructive",
-          summary: "Delete a AI agent that answers reviews.",
+          summary: "Delete an AI agent that answers reviews.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -33568,7 +33671,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a AI agent that answers reviews.",
+          summary: "Change an AI agent that answers reviews.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -36497,7 +36600,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a taxes of a restaurant dish.",
+          summary: "Change a tax of a restaurant dish.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -99783,7 +99886,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /reputation/ai-agents": {
-          summary: "Make a AI agent that answers reviews.",
+          summary: "Make an AI agent that answers reviews.",
           reach: "proven"
         },
         "POST /reputation/ai-agents/preview": {
@@ -99795,11 +99898,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "DELETE /reputation/ai-agents/{aiAgentId}": {
-          summary: "Delete a AI agent that answers reviews.",
+          summary: "Delete an AI agent that answers reviews.",
           reach: "proven"
         },
         "PUT /reputation/ai-agents/{aiAgentId}": {
-          summary: "Change a AI agent that answers reviews.",
+          summary: "Change an AI agent that answers reviews.",
           reach: "proven"
         },
         "GET /reputation/ai-reviews/summary/default/status": {
@@ -100084,7 +100187,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /restaurants/menus/items/{itemId}/taxes": {
-          summary: "Change a taxes of a restaurant dish.",
+          summary: "Change a tax of a restaurant dish.",
           reach: "proven"
         },
         "GET /restaurants/menus/modifier-groups": {
@@ -177810,9 +177913,13 @@ var canonical = (v) => {
   if (isPlainObject3(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
   return v;
 };
+var queryOf = (path) => {
+  const s = String(path ?? "").trim(), i = s.indexOf("?");
+  return i < 0 ? "" : s.slice(i + 1).split("#")[0];
+};
 function ackTokenFor(method, path, wireBody, rule2) {
   const wire = onWire(wireBody);
-  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === void 0 ? null : canonical(wire), String(rule2)]);
+  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === void 0 ? null : canonical(wire), String(rule2), ...queryOf(path) ? [queryOf(path)] : []]);
   return createHash3("sha256").update(material).digest("hex").slice(0, 16);
 }
 function sendClassWithToken(sendClass, { method, path, wireBody }) {
@@ -177832,7 +177939,7 @@ function requireSendAck(args, sendClass, { method, path, wireBody }) {
   return {
     ...fail(
       CODES.SEND_CLASS_ACK_REQUIRED,
-      `${given ? "The acknowledge value does not match this exact request (method, path and body), so" : "This is a"} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
+      `${given ? "The acknowledge value does not match this exact request (method, path, query and body), so" : "This is a"} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
       "Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview."
     ),
     data: { sendClass: withToken }
@@ -179871,7 +179978,7 @@ function* places(value, test, at4 = []) {
   }
 }
 var holdsPlace = (value, test) => typeof value === "string" ? holdsId(value, test) : Array.isArray(value) ? value.some((x) => holdsPlace(x, test)) : isMap4(value) && !ArrayBuffer.isView(value) && Object.keys(value).some((key) => holdsId(key, test) || holdsPlace(value[key], test));
-var queryOf = (path) => String(path).includes("?") ? String(path).slice(String(path).indexOf("?") + 1) : "";
+var queryOf2 = (path) => String(path).includes("?") ? String(path).slice(String(path).indexOf("?") + 1) : "";
 var partsOf3 = (path) => (wirePathname(String(path)) ?? String(path).split(/[?#]/)[0]).replace(/\/+$/, "").split("/");
 var isObjectId = (part) => /^(?:\d+|(?=.*\d)[\w-]{16,})$/.test(part) || /^(?=.*[a-z])(?=.*[A-Z])[A-Za-z]{20}$/.test(part);
 var isPlain2 = (part) => /^[\w-]*$/.test(part);
@@ -179902,7 +180009,7 @@ var asJson = (text4) => {
   }
 };
 var fieldsOf = (path) => {
-  const query = queryOf(path);
+  const query = queryOf2(path);
   return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner6, k) => ({ [k]: inner6 }), asJson(v)));
 };
 var standsAt = (object3, at4) => at4.reduce((list8, key) => list8.flat(Infinity).filter(isMap4).map((o) => o[key]), [object3]);
@@ -180132,7 +180239,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return (i === void 0 ? !allowed.has(parts[last]) || method === "POST" : method === "POST" && i < last && !checks(method, path)) ? null : parts[i ?? last];
   };
   const readsOf = (target) => answers.flatMap(({ path, json: json3 }) => {
-    const query = decoded4(queryOf(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
+    const query = decoded4(queryOf2(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
     const visit = (v) => {
       if (Array.isArray(v)) v.forEach(visit);
       else if (isMap4(v)) {
@@ -180155,7 +180262,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const fromStyles = ({ at: at4, id }, reads) => at4.length <= 2 && at4.at(-1) === "pageStyles" && reads.some((object3) => [...places(object3, (x) => x === id)].some((p2) => p2.at.some((key) => /(?:styles?|css)$/i.test(key))));
   const readInCall = ({ at: at4, id }) => at4.length > 1 && answers.some(({ json: json3 }) => [...places(json3, (x) => x === id)].some((p2) => p2.at.slice(1 - at4.length).join(".") === at4.slice(1).join(".")));
   const addressFault = ({ method, path }) => {
-    const route2 = String(path).split("?")[0], query = queryOf(path);
+    const route2 = String(path).split("?")[0], query = queryOf2(path);
     if (namesId(route2, theirs())) return refusal2(`the path of this ${method} request holds the id of another account`);
     for (const pair of query.split("&")) if (namesId(pair, theirs())) return refusal2(`"${nameOf3([decoded4(pair.split("=")[0])]) || "a value"}" in the query of this ${method} request holds the id of another account`);
     return null;
@@ -180215,7 +180322,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   };
   const readFirst = async (target, { method, path, body: body3 }, options) => {
     if (tool.name !== "raw_request") return null;
-    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf(path), fields2 = fieldsOf(path), content = asJson(body3);
+    const seen = seenBy(state2), { wire, parts, at: at4 } = objectsOf(method, path), object3 = targetOf({ method, path }), query = queryOf2(path), fields2 = fieldsOf(path), content = asJson(body3);
     const known = (id) => seen.has(id) || allowed.has(id) || at4.some((i2) => parts[i2] === id);
     const inPath = at4.find((i2) => isTheirs(parts[i2]));
     if (inPath !== void 0) return isOf(parts[inPath], `the path of this ${method} request`, wire.slice(0, inPath + 1).join("/"));
@@ -180269,7 +180376,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     );
   };
   const askedFor = ({ method, path, body: body3 }) => {
-    const { parts, at: at4, row: row2 } = objectsOf(method, path), above = at4.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row2?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs3 = [...new URLSearchParams(queryOf(path))], ofLocation = pairs3.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
+    const { parts, at: at4, row: row2 } = objectsOf(method, path), above = at4.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row2?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs3 = [...new URLSearchParams(queryOf2(path))], ofLocation = pairs3.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
     const [account] = [...parts.filter((_, i) => row2?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs3.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v), ...above, ...pairs3.filter(([key]) => NAMES_OBJECT.test(key) && !NO_OBJECT.test(key) && asksBy(method, path).includes(key)).map(([, v]) => seenBy(state2).get(v))].filter((x) => allowed.has(x));
     const second = [...parts, ...wordsIn(fields2)].some((x) => allowed.has(x) && x !== account);
     return at4.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields2, asJson(body3)], true)].some(({ id }) => !allowed.has(id) && seenBy(state2).get(id) !== account) ? null : account;
@@ -261292,6 +261399,7 @@ var inner = (j) => j && typeof j === "object" && j.data && typeof j.data === "ob
 var no2 = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
 var TIMES = 20;
 var PAUSE = 3e3;
+var LOOKED = 50;
 var MAIL2 = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
 var column = ([head, ...rows3], name) => {
   const i = head.findIndex((x) => small(x) === small(name));
@@ -261319,6 +261427,8 @@ function faultInRows(kind, rows3) {
   if (kind === "qr_codes") {
     const odd = row2(column(rows3, "url"), (v) => !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v));
     if (odd > 1) return `row ${odd} has no web address under url (it begins with https://)`;
+    const masked = row2(column(rows3, "url"), (v) => /^https?:\/\/[^/?#]*@/i.test(v));
+    if (masked > 1) return `row ${masked} has an @ before the name of the website: such an address shows one website and opens another one`;
     const nameless = row2(column(rows3, "name"), (v) => !v);
     if (nameless > 1) return `row ${nameless} has no name`;
   }
@@ -261332,7 +261442,11 @@ function faultInRows(kind, rows3) {
   }
   return null;
 }
-var beforehand = (kind, rows3, { updateExisting = false } = {}) => kind === "qr_codes" ? { qrCodes: rows3.length - 1, addresses: [...new Set(column(rows3, "url"))].slice(0, 10), whatHappens: "Each row becomes a QR code that opens its web address. The codes work at once, for everybody who scans them." } : kind === "partners" ? { partners: rows3.length - 1, partnersWhoAreThere: updateExisting ? "A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing." : "A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.", whatHappens: "HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured." } : { reviews: rows3.length - 1, pictures: ["profile photo", "images"].flatMap((c) => column(rows3, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' };
+var shownOf = (l) => {
+  const all = [...new Set(l)];
+  return { addresses: all.slice(0, 50), ...all.length > 50 ? { addressesNotShown: all.length - 50 } : {} };
+};
+var beforehand = (kind, rows3, { updateExisting = false } = {}) => kind === "qr_codes" ? { qrCodes: rows3.length - 1, ...shownOf(column(rows3, "url")), whatHappens: "Each row becomes a QR code that opens its web address. The codes work at once, for everybody who scans them." } : kind === "partners" ? { partners: rows3.length - 1, partnersWhoAreThere: updateExisting ? "A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing." : "A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.", whatHappens: "HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured." } : { reviews: rows3.length - 1, pictures: ["profile photo", "images"].flatMap((c) => column(rows3, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' };
 async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, wait, updateExisting = false }) {
   const A = `/affiliate-manager/${e2(loc2)}`, form2 = new FormData();
   form2.append("file", new Blob([csv], { type: "text/csv" }), "partners.csv");
@@ -261379,7 +261493,15 @@ async function bringPartners({ gw, loc: loc2, about: about2, csv, rows: rows3, w
   return ok({ imported: null, finished: false, ...about2, ...more, partnersInTheList: there.size, note: "The import has started. The list of the partners does not show every address of the file yet, or a partner who was there before does not have the names of the file. Do not send the file again: read the list later. In three live tests no partner came out of such a file; when the list stays as it is, make the partners one by one." });
 }
 async function bringQrCodes({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
-  const form2 = new FormData(), Q2 = `locationId=${e2(loc2)}`;
+  const Q2 = `locationId=${e2(loc2)}`, sent = rows3.length - 1, want = /* @__PURE__ */ new Map();
+  for (const n of column(rows3, "name")) want.set(small(n), { name: n, rows: (want.get(small(n))?.rows ?? 0) + 1 });
+  const names5 = [...want.values()].slice(0, LOOKED), many = async ({ name }) => {
+    const a = await gw.call("GET", `/qr-code/?${Q2}&skip=0&limit=100&flattenDirs=true&name=${e2(name)}`), l = a.ok ? inner(a.json).records ?? a.json?.records : null;
+    return Array.isArray(l) ? l.filter((o) => small(o?.name) === small(name)).length : null;
+  };
+  const before = [];
+  for (const n of names5) before.push(await many(n));
+  const form2 = new FormData();
   form2.append("file", new Blob([csv], { type: "text/csv" }), "qr_codes.csv");
   form2.append("locationId", loc2);
   form2.append("type", "URL");
@@ -261394,15 +261516,22 @@ async function bringQrCodes({ gw, loc: loc2, about: about2, csv, rows: rows3, wa
     if (/^(COMPLETED|FAILED|CANCELLED)$/.test(String(s.status))) break;
     await wait(PAUSE);
   }
-  const names5 = [...new Set(column(rows3, "name"))].slice(0, 20), there = [];
-  for (const n of names5) {
-    const a = await gw.call("GET", `/qr-code/?${Q2}&skip=0&limit=20&flattenDirs=true&name=${e2(n)}`), l = a.ok ? inner(a.json).records ?? a.json?.records ?? [] : [];
-    if (Array.isArray(l) && l.some((o) => small(o.name) === small(n))) there.push(n);
+  const came = /* @__PURE__ */ new Set();
+  for (let i = 0; i < 4 && came.size < names5.length; i += 1) {
+    if (i) await wait(PAUSE);
+    for (const [k, n] of names5.entries()) if (!came.has(k)) {
+      const now = await many(n);
+      if (now !== null && before[k] !== null && now - before[k] >= n.rows) came.add(k);
+    }
   }
-  const said5 = { jobId: id, state: s.status ?? null, ...typeof s.processedRecords === "number" ? { processedRows: s.processedRecords } : {}, codesInTheList: there.length }, faults = [s.uploadErrors ?? []].flat().map((x) => typeof x === "string" ? x : JSON.stringify(x)), failed = Number(s.failedRecords) || 0;
-  if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${rows3.length - 1} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (job ${id}, ${there.length} of the names stand in the list)`, "Do not send the whole file again. Read the list, and send only the rows that are missing.");
+  const done = typeof s.processedRecords === "number" ? s.processedRecords : null, old = before.filter((x) => x > 0).length, said5 = { jobId: id, state: s.status ?? null, ...done === null ? {} : { processedRows: done }, codesInTheList: came.size, ...old ? { namesThatWereThereBefore: old } : {} };
+  const faults = [s.uploadErrors ?? []].flat().map((x) => typeof x === "string" ? x : JSON.stringify(x)), failed = Number(s.failedRecords) || 0;
+  if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${sent} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (job ${id}, new codes stand in the list for ${came.size} of ${names5.length} names)`, "Do not send the whole file again. Read the list, and send only the rows that are missing.");
   if (s.status !== "COMPLETED") return ok({ imported: null, finished: false, ...about2, ...said5, note: "The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list of the QR codes later." });
-  return ok({ imported: there.length === names5.length ? true : null, finished: there.length === names5.length, ...about2, ...said5, note: there.length === names5.length ? "HighLevel says that it is through, and each name (the first 20) stands in the list of the QR codes. A code with the same name that was there before counts too." : `HighLevel says that it is through, but ${names5.length - there.length} of the names do not stand in the list. Read the list again before you send anything.` });
+  if (done === 0 && !came.size) return ok({ imported: false, finished: true, ...about2, ...said5, note: "HighLevel says that it is through, and that it took no row. The list shows no new code. Look at the file before you send it again." });
+  const lacks = [...done !== null && done !== sent ? [`HighLevel speaks of ${done} rows, and the file has ${sent}`] : [], ...came.size < names5.length ? [`for ${names5.length - came.size} of the names the list does not show a new code for each row`] : [], ...want.size > names5.length ? [`only the first ${names5.length} of ${want.size} names were looked for`] : []];
+  if (lacks.length) return ok({ imported: null, finished: false, ...about2, ...said5, note: `HighLevel says that it is through, but ${lacks.join("; ")}. Read the list of the QR codes before you send anything again.` });
+  return ok({ imported: true, finished: true, ...about2, ...said5, note: "HighLevel says that it is through, and the list of the QR codes shows a new code for each row of the file." });
 }
 async function bringReviews({ gw, loc: loc2, about: about2, csv, rows: rows3, wait }) {
   const sentRows = rows3.length - 1, R = "/reputation/reviews/manual/csv-upload", bytes = Buffer.from(csv, "utf8");
@@ -261650,7 +261779,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, or QR codes (columns url and name). kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but one. A file of partners: HighLevel said ok in three tests, and no partner came)."),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products (with their sizes, colours and prices), orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, or QR codes (columns url and name). kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the head and the rows, and names the columns. Leave out the columns that you do not use: the tool adds them, empty, where HighLevel wants all. With confirm the file goes to HighLevel, and only when its own check finds no fault the import starts; an import with failed rows is an error. risk: write. An import cannot be taken back: each row has to be deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts, and whether HighLevel writes to them is not measured. A bill of a file is never a draft: a row with the state Draft came in as sent, and such a bill cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. Contacts and deals are not imported here (proven live by 2026-12-27, each seen by a separate read: all kinds but two. A file of partners: HighLevel said ok in three tests, and no partner came. A file of QR codes: not tried live yet)."),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews", "qr_codes"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),

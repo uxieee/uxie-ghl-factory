@@ -236,10 +236,13 @@ const canonical = (v) => {
   return v;
 };
 
-/** sha256 over [METHOD, normalised path, canonical wire body, rule]; the first 16 hex characters. */
+/** What stands behind the ? of the path, as it is sent. A token for one account in the query is no token for another one. */
+const queryOf = (path) => { const s = String(path ?? '').trim(), i = s.indexOf('?'); return i < 0 ? '' : s.slice(i + 1).split('#')[0]; };
+
+/** sha256 over [METHOD, normalised path, canonical wire body, rule, and the query when there is one]; the first 16 hex characters. */
 export function ackTokenFor(method, path, wireBody, rule) {
   const wire = onWire(wireBody);
-  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === undefined ? null : canonical(wire), String(rule)]);
+  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === undefined ? null : canonical(wire), String(rule), ...(queryOf(path) ? [queryOf(path)] : [])]);
   return createHash('sha256').update(material).digest('hex').slice(0, 16);
 }
 
@@ -263,7 +266,7 @@ export function requireSendAck(args, sendClass, { method, path, wireBody }) {
   return {
     ...fail(
       CODES.SEND_CLASS_ACK_REQUIRED,
-      `${given ? 'The acknowledge value does not match this exact request (method, path and body), so' : 'This is a'} `
+      `${given ? 'The acknowledge value does not match this exact request (method, path, query and body), so' : 'This is a'} `
         + `${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
       'Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with '
         + 'confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview.',

@@ -5,7 +5,7 @@
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
 
 const e = encodeURIComponent, SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/, small = (s) => String(s ?? '').trim().toLowerCase();
-const inner = (j) => (j && typeof j === 'object' && j.data && typeof j.data === 'object' && !Array.isArray(j.data) ? j.data : j ?? {}), no = (why, next) => fail(CODES.VALIDATION_FAILED, why, next), TIMES = 20, PAUSE = 3000, MAIL = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
+const inner = (j) => (j && typeof j === 'object' && j.data && typeof j.data === 'object' && !Array.isArray(j.data) ? j.data : j ?? {}), no = (why, next) => fail(CODES.VALIDATION_FAILED, why, next), TIMES = 20, PAUSE = 3000, LOOKED = 50, MAIL = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
 /** The cells of one column, by the name in the head. */
 const column = ([head, ...rows], name) => { const i = head.findIndex((x) => small(x) === small(name)); return i < 0 ? [] : rows.map((r) => String(r[i] ?? '').trim()); };
 
@@ -29,6 +29,7 @@ export function faultInRows(kind, rows) {
   }
   if (kind === 'qr_codes') {
     const odd = row(column(rows, 'url'), (v) => !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(v)); if (odd > 1) return `row ${odd} has no web address under url (it begins with https://)`;
+    const masked = row(column(rows, 'url'), (v) => /^https?:\/\/[^/?#]*@/i.test(v)); if (masked > 1) return `row ${masked} has an @ before the name of the website: such an address shows one website and opens another one`;
     const nameless = row(column(rows, 'name'), (v) => !v); if (nameless > 1) return `row ${nameless} has no name`;
   }
   if (kind === 'reviews') {
@@ -38,8 +39,10 @@ export function faultInRows(kind, rows) {
   }
   return null;
 }
+/** The addresses that the codes will open, and how many of them this list leaves out. */
+const shownOf = (l) => { const all = [...new Set(l)]; return { addresses: all.slice(0, 50), ...(all.length > 50 ? { addressesNotShown: all.length - 50 } : {}) }; };
 /** What the user has to know before the yes. */
-export const beforehand = (kind, rows, { updateExisting = false } = {}) => (kind === 'qr_codes' ? { qrCodes: rows.length - 1, addresses: [...new Set(column(rows, 'url'))].slice(0, 10), whatHappens: 'Each row becomes a QR code that opens its web address. The codes work at once, for everybody who scans them.' } : kind === 'partners'
+export const beforehand = (kind, rows, { updateExisting = false } = {}) => (kind === 'qr_codes' ? { qrCodes: rows.length - 1, ...shownOf(column(rows, 'url')), whatHappens: 'Each row becomes a QR code that opens its web address. The codes work at once, for everybody who scans them.' } : kind === 'partners'
   ? { partners: rows.length - 1, partnersWhoAreThere: updateExisting ? 'A partner who has one of these addresses already gets the values of the file. An empty cell clears nothing.' : 'A partner who has one of these addresses already stays as they are. To give them the values of the file, pass updateExisting: true.', whatHappens: 'HighLevel makes a contact for each address that it does not know. The partners come in without a campaign, so none of them has a link yet. Whether HighLevel writes to them is not measured.' }
   : { reviews: rows.length - 1, pictures: ['profile photo', 'images'].flatMap((c) => column(rows, c)).filter(Boolean).length, whatHappens: 'Each row becomes a review of the kind "manual". A review widget on a website can show it at once, and a workflow that waits for a new review starts. Bring in only reviews that real customers wrote.' });
 
@@ -73,15 +76,23 @@ export async function bringPartners({ gw, loc, about, csv, rows, wait, updateExi
 
 /** The QR codes of a file: sent, followed until HighLevel is through, and then looked for in the list by their names. */
 export async function bringQrCodes({ gw, loc, about, csv, rows, wait }) {
-  const form = new FormData(), Q = `locationId=${e(loc)}`; form.append('file', new Blob([csv], { type: 'text/csv' }), 'qr_codes.csv'); form.append('locationId', loc); form.append('type', 'URL');
+  const Q = `locationId=${e(loc)}`, sent = rows.length - 1, want = new Map(); for (const n of column(rows, 'name')) want.set(small(n), { name: n, rows: (want.get(small(n))?.rows ?? 0) + 1 });
+  // How many codes have this name? null: the list did not say. Counted before and after, so that a code that was there before proves nothing.
+  const names = [...want.values()].slice(0, LOOKED), many = async ({ name }) => { const a = await gw.call('GET', `/qr-code/?${Q}&skip=0&limit=100&flattenDirs=true&name=${e(name)}`), l = a.ok ? inner(a.json).records ?? a.json?.records : null; return Array.isArray(l) ? l.filter((o) => small(o?.name) === small(name)).length : null; };
+  const before = []; for (const n of names) before.push(await many(n));
+  const form = new FormData(); form.append('file', new Blob([csv], { type: 'text/csv' }), 'qr_codes.csv'); form.append('locationId', loc); form.append('type', 'URL');
   const up = await gw.call('POST', `/qr-code/bulk-upload?${Q}`, form); if (!up.ok) return fromHttp(up.status, up.json);
   const id = inner(up.json).jobId; if (typeof id !== 'string' || !SAFE_ID.test(id)) return fail(CODES.ENGINE_ABORT, 'HighLevel took the file and gave no id for the import. Nobody can say if codes were made.', 'Look at the list of the QR codes before you send the file again.');
   let s = {}; for (let i = 0; i < TIMES; i += 1) { const a = await gw.call('GET', `/qr-code/bulk-upload/jobs/${e(id)}?${Q}`); if (a.ok) s = inner(a.json); if (/^(COMPLETED|FAILED|CANCELLED)$/.test(String(s.status))) break; await wait(PAUSE); }
-  const names = [...new Set(column(rows, 'name'))].slice(0, 20), there = []; for (const n of names) { const a = await gw.call('GET', `/qr-code/?${Q}&skip=0&limit=20&flattenDirs=true&name=${e(n)}`), l = a.ok ? inner(a.json).records ?? a.json?.records ?? [] : []; if (Array.isArray(l) && l.some((o) => small(o.name) === small(n))) there.push(n); }
-  const said = { jobId: id, state: s.status ?? null, ...(typeof s.processedRecords === 'number' ? { processedRows: s.processedRecords } : {}), codesInTheList: there.length }, faults = [s.uploadErrors ?? []].flat().map((x) => (typeof x === 'string' ? x : JSON.stringify(x))), failed = Number(s.failedRecords) || 0;
-  if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${rows.length - 1} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(' | ')}` : ''}. (job ${id}, ${there.length} of the names stand in the list)`, 'Do not send the whole file again. Read the list, and send only the rows that are missing.');
+  const came = new Set(); for (let i = 0; i < 4 && came.size < names.length; i += 1) { if (i) await wait(PAUSE); for (const [k, n] of names.entries()) if (!came.has(k)) { const now = await many(n); if (now !== null && before[k] !== null && now - before[k] >= n.rows) came.add(k); } }
+  const done = typeof s.processedRecords === 'number' ? s.processedRecords : null, old = before.filter((x) => x > 0).length, said = { jobId: id, state: s.status ?? null, ...(done === null ? {} : { processedRows: done }), codesInTheList: came.size, ...(old ? { namesThatWereThereBefore: old } : {}) };
+  const faults = [s.uploadErrors ?? []].flat().map((x) => (typeof x === 'string' ? x : JSON.stringify(x))), failed = Number(s.failedRecords) || 0;
+  if (/^(FAILED|CANCELLED)$/.test(String(s.status)) || failed) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is ${s.status}, ${failed} of ${sent} rows failed${faults.length ? `. It says: ${faults.slice(0, 10).join(' | ')}` : ''}. (job ${id}, new codes stand in the list for ${came.size} of ${names.length} names)`, 'Do not send the whole file again. Read the list, and send only the rows that are missing.');
   if (s.status !== 'COMPLETED') return ok({ imported: null, finished: false, ...about, ...said, note: 'The import has started, and HighLevel has not said yet that it is through. Do not send the file again: read the list of the QR codes later.' });
-  return ok({ imported: there.length === names.length ? true : null, finished: there.length === names.length, ...about, ...said, note: there.length === names.length ? 'HighLevel says that it is through, and each name (the first 20) stands in the list of the QR codes. A code with the same name that was there before counts too.' : `HighLevel says that it is through, but ${names.length - there.length} of the names do not stand in the list. Read the list again before you send anything.` });
+  if (done === 0 && !came.size) return ok({ imported: false, finished: true, ...about, ...said, note: 'HighLevel says that it is through, and that it took no row. The list shows no new code. Look at the file before you send it again.' });
+  const lacks = [...(done !== null && done !== sent ? [`HighLevel speaks of ${done} rows, and the file has ${sent}`] : []), ...(came.size < names.length ? [`for ${names.length - came.size} of the names the list does not show a new code for each row`] : []), ...(want.size > names.length ? [`only the first ${names.length} of ${want.size} names were looked for`] : [])];
+  if (lacks.length) return ok({ imported: null, finished: false, ...about, ...said, note: `HighLevel says that it is through, but ${lacks.join('; ')}. Read the list of the QR codes before you send anything again.` });
+  return ok({ imported: true, finished: true, ...about, ...said, note: 'HighLevel says that it is through, and the list of the QR codes shows a new code for each row of the file.' });
 }
 
 /** The reviews of a file: the place, the bytes, the start, and then the numbers that HighLevel gives. */

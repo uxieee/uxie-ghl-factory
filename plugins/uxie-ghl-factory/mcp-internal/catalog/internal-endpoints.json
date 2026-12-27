@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-26",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2361,
+  "count": 2364,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -31716,6 +31716,39 @@
       }
     },
     {
+      "id": "typed--import_csv--qr-code",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/qr-code/",
+      "path": "/qr-code/",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
       "id": "forms--qr-code",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/qr-code/",
@@ -31840,6 +31873,76 @@
         "body": "unresolved",
         "returns": "none-observed"
       }
+    },
+    {
+      "id": "typed--import_csv--qr-code-bulk-upload",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/qr-code/bulk-upload",
+      "path": "/qr-code/bulk-upload",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
+    },
+    {
+      "id": "typed--import_csv--bulk-upload-jobs",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/qr-code/bulk-upload/jobs/{jobId}",
+      "path": "/qr-code/bulk-upload/jobs/{jobId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "import_csv"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "import_csv",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "jobId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (import_csv)"
+      ]
     },
     {
       "id": "brand-kit--qr-code-update-image",
@@ -33329,7 +33432,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Make a AI agent that answers reviews.",
+      "summary": "Make an AI agent that answers reviews.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -33358,7 +33461,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "destructive",
-      "summary": "Delete a AI agent that answers reviews.",
+      "summary": "Delete an AI agent that answers reviews.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -33391,7 +33494,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Change a AI agent that answers reviews.",
+      "summary": "Change an AI agent that answers reviews.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -36320,7 +36423,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Change a taxes of a restaurant dish.",
+      "summary": "Change a tax of a restaurant dish.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,

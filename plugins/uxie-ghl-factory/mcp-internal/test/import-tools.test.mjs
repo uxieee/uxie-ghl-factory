@@ -155,18 +155,27 @@ test('reviews: the bytes go to the store without a login, and only a clean end i
 
 // ── QR codes (import-more.mjs) ──
 const CODES_FILE = 'name,url\nBread,https://www.example.com/bread\nCake,https://www.example.com/cake';
-const qrWorld = ({ state = 'COMPLETED', failed = 0, lost = false, noId = false, refuse = false } = {}) => { const calls = [], gw = { calls, call: async (method, path, body) => {
-  calls.push({ method, path, body }); if (path.startsWith('/qr-code/bulk-upload?')) return refuse ? said({ message: 'VALIDATION_FAILED', errors: ['row 2'] }, 400) : said(noId ? {} : { jobId: 'FAKEJOB1' }, 201);
-  if (path.includes('/bulk-upload/jobs/')) return said({ id: 'FAKEJOB1', status: state, totalRecords: 2, processedRecords: 2 - failed, failedRecords: failed, uploadErrors: failed ? [{ row: 2, message: 'bad address' }] : [] });
-  const name = new URL(`https://x.test${path}`).searchParams.get('name'); return said({ records: lost ? [{ name: 'Another' }] : [{ name }] });
+// `there`: how many codes have this name before the file, `makes`: how many come for each row, `done`: the rows of which HighLevel speaks.
+const qrWorld = ({ state = 'COMPLETED', failed = 0, there = 0, makes = 1, done, blind = false, noId = false, refuse = false } = {}) => { const calls = [], sent = [], gw = { calls, call: async (method, path, body) => {
+  calls.push({ method, path, body }); if (path.startsWith('/qr-code/bulk-upload?')) { if (refuse) return said({ message: 'VALIDATION_FAILED', errors: ['row 2'] }, 400); sent.push(...(await body.get('file').text()).split('\n').slice(1).map((l) => l.split(',')[1])); return said(noId ? {} : { jobId: 'FAKEJOB1' }, 201); }
+  if (path.includes('/bulk-upload/jobs/')) return said({ id: 'FAKEJOB1', status: state, totalRecords: sent.length, processedRecords: done ?? sent.length - failed, failedRecords: failed, uploadErrors: failed ? [{ row: 2, message: 'bad address' }] : [] });
+  if (blind) return said({ message: 'no' }, 500); const name = new URL(`https://x.test${path}`).searchParams.get('name'), n = there + makes * sent.filter((x) => x === name).length; return said({ records: [{ name: `${name} old` }, ...Array.from({ length: n }, () => ({ name }))] });
 } }; return gw; };
 test('QR codes: a look first; then the file in the order of the sample, the job, and a read of the list for each name', async () => {
   const none = qrWorld(), look = await run({ kind: 'qr_codes', csv: CODES_FILE }, none); assert.deepEqual([look.data.preview, look.data.qrCodes, look.data.addresses.length, none.calls.length], [true, 2, 2, 0]); assert.match(look.data.whatHappens, /work at once/);
   const gw = qrWorld(), r = await run({ kind: 'qr_codes', csv: CODES_FILE, confirm: true }, gw); assert.deepEqual([r.data.imported, r.data.finished, r.data.codesInTheList, r.data.jobId], [true, true, 2, 'FAKEJOB1']);
-  const f = gw.calls[0].body; assert.equal(await f.get('file').text(), 'url,name\nhttps://www.example.com/bread,Bread\nhttps://www.example.com/cake,Cake'); assert.deepEqual([f.get('type'), f.get('locationId')], ['URL', LOC]); assert.deepEqual(gw.calls.map((c) => c.method), ['POST', 'GET', 'GET', 'GET']);
+  const f = gw.calls.find((c) => c.method === 'POST').body; assert.equal(await f.get('file').text(), 'url,name\nhttps://www.example.com/bread,Bread\nhttps://www.example.com/cake,Cake'); assert.deepEqual([f.get('type'), f.get('locationId')], ['URL', LOC]); assert.deepEqual(gw.calls.map((c) => c.method), ['GET', 'GET', 'POST', 'GET', 'GET', 'GET']);
 });
 test('QR codes: a bad row, a bad end, a missing id or a missing name is no success', async () => {
-  for (const csv of ['url,name\nexample.com,Bread', 'url,name\nhttps://www.example.com/x,', 'url\nhttps://www.example.com/x', 'url,name,colour\nhttps://www.example.com/x,Bread,red', 'url,name\nmailto:a@example.com,Bread']) { const gw = qrWorld(), r = await run({ kind: 'qr_codes', csv, confirm: true }, gw); assert.equal(r.ok, false, csv); assert.equal(gw.calls.length, 0, csv); }
+  for (const csv of ['url,name\nexample.com,Bread', 'url,name\nhttps://www.example.com/x,', 'url\nhttps://www.example.com/x', 'url,name,colour\nhttps://www.example.com/x,Bread,red', 'url,name\nmailto:a@example.com,Bread', 'url,name\nhttps://bank.example.com@www.example.com/a,Bread']) { const gw = qrWorld(), r = await run({ kind: 'qr_codes', csv, confirm: true }, gw); assert.equal(r.ok, false, csv); assert.equal(gw.calls.length, 0, csv); }
   for (const how of [{ state: 'FAILED' }, { state: 'CANCELLED' }, { failed: 1 }, { noId: true }, { refuse: true }]) assert.equal((await run({ kind: 'qr_codes', csv: CODES_FILE, confirm: true }, qrWorld(how))).ok, false, JSON.stringify(how));
-  for (const how of [{ lost: true }, { state: 'PENDING' }]) { const r = await run({ kind: 'qr_codes', csv: CODES_FILE, confirm: true }, qrWorld(how)); assert.deepEqual([r.ok, r.data.imported, r.data.finished], [true, null, false], JSON.stringify(how)); }
+  for (const how of [{ makes: 0 }, { makes: 0, there: 1 }, { done: 1 }, { blind: true }, { state: 'PENDING' }]) { const r = await run({ kind: 'qr_codes', csv: CODES_FILE, confirm: true }, qrWorld(how)); assert.deepEqual([r.ok, r.data.imported, r.data.finished], [true, null, false], JSON.stringify(how)); }
+});
+test('QR codes: "imported" is said only when the list shows a new code for each row', async () => {
+  const go = async (csv, how) => (await run({ kind: 'qr_codes', csv, confirm: true }, qrWorld(how))).data, file = (n, name = (i) => `Code ${i}`) => ['name,url', ...Array.from({ length: n }, (_, i) => `${name(i)},https://www.example.com/${i}`)].join('\n');
+  const none = await go(CODES_FILE, { makes: 0, done: 0, there: 1 }); assert.deepEqual([none.imported, none.namesThatWereThereBefore, none.codesInTheList], [false, 2, 0]);
+  const old = await go(CODES_FILE, { there: 1 }); assert.deepEqual([old.imported, old.namesThatWereThereBefore], [true, 2]);
+  const twice = file(2, () => 'Bread'); assert.equal((await go(twice)).imported, true); assert.equal((await go(twice, { makes: 0.5, done: 1 })).imported, null, 'one of two rows with one name');
+  const many = await go(file(60)); assert.equal(many.imported, null); assert.match(many.note, /only the first 50 of 60/); assert.equal((await go(file(50))).imported, true);
+  const look = await run({ kind: 'qr_codes', csv: file(60) }, qrWorld()); assert.deepEqual([look.data.qrCodes, look.data.addresses.length, look.data.addressesNotShown], [60, 50, 10]);
 });

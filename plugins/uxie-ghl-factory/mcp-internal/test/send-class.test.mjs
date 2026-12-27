@@ -147,6 +147,7 @@ test('ackTokenFor is stable for the same request (key order and path spelling do
   assert.notEqual(ackTokenFor('PATCH', OUT_CFG, { a: 1, b: { c: 2, d: 3 } }, sc.rule), t1, 'a different method');
   assert.notEqual(ackTokenFor('POST', `${OUT_CFG}/x`, { a: 1, b: { c: 2, d: 3 } }, sc.rule), t1, 'a different path');
   assert.notEqual(ackTokenFor('POST', OUT_CFG, { a: 1, b: { c: 2, d: 3 } }, 'other-rule'), t1, 'a different rule');
+  assert.notEqual(ackTokenFor('POST', `${OUT_CFG}?locationId=A`, { a: 1, b: { c: 2, d: 3 } }, sc.rule), ackTokenFor('POST', `${OUT_CFG}?locationId=B&all=true`, { a: 1, b: { c: 2, d: 3 } }, sc.rule), 'a different query');
   // judged AS SENT: a key whose value is undefined is not on the wire
   assert.equal(ackTokenFor('POST', OUT_CFG, { a: 1, b: { c: 2, d: 3 }, z: undefined }, sc.rule), t1);
 });
