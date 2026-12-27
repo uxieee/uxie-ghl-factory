@@ -18,6 +18,7 @@ commit bodies carry the detail.
 - `import_csv` takes QR codes too (`kind: "qr_codes"`, the columns `url` and `name`): it follows the job of HighLevel and then looks for each name in the list. A code works at once for everybody who scans it.
 - `search_endpoints` finds 327 more requests of HighLevel's own app. All of them ran in a live test account in December 2026, and no list of ours had them: restaurants, reviews, dashboards and reports, events, email campaigns, loyalty programmes, documents, gift cards and more. Each one says in plain words what it does. Before, `search_endpoints` found nothing for "loyalty points" or "restaurant dish sold out". (bl-1695)
 - `raw_request` asks for a second yes before it writes to people: a campaign that starts, a payment link, the email to an event guest, the email of a report, and gift cards for several contacts. The answer says what will happen, and only the token of exactly this request lets it go out.
+- `raw_request` refuses a delete or a move of QR codes that names none: HighLevel takes an empty list as "all of them".
 - A new page of the skill `ghl-payments-stores`: loyalty programmes and restaurants, with what HighLevel refuses and what is not proven.
 
 ### Fixed

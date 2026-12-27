@@ -180778,6 +180778,15 @@ var RULES = [
     hint: "Pass body.statusIds:[\u2026] naming the executions to remove (the `id` of each enrolment row from get_contacts_at_step / get_workflow_logs). To take one contact out of a workflow, the public API removes by contactId + workflowId."
   },
   {
+    // Read in HighLevel's own code (qr-code-list, 27 December 2026): its window sends `ids: []` together with a filter when somebody marks "all".
+    rule: "qr-codes-need-their-ids",
+    method: "POST",
+    path: /^\/qr-code\/(bulk-delete|move-to-folder)\/?$/,
+    refuses: (wire) => !(isPlainObject4(wire) && Array.isArray(wire.ids) && wire.ids.length > 0 && wire.ids.every((x) => typeof x === "string" && x.trim() !== "")),
+    message: 'HighLevel takes this request WITHOUT ids as "all codes that fit the filter": with an empty list it deletes, or moves, every QR code of the sub-account.',
+    hint: "Pass body.ids:[\u2026] with the id of each code (GET /qr-code/?locationId=\u2026&flattenDirs=true). To delete all of them, name all of them."
+  },
+  {
     rule: "start-workflow-empty-body",
     method: "POST",
     path: /^\/workflow\/[^/]+\/[^/]+\/start-workflow$/,
@@ -180849,7 +180858,7 @@ var RULES = [
     hint: "Use edit_pipeline, which carries every stage's probability for you. For a raw call, give every stage its stageWinProbability (read the current values with an edit_pipeline preview) and read the pipeline back."
   }
 ];
-var FAMILY = /^\/(workflow|opportunities)(\/|$)/;
+var FAMILY = /^\/(workflow|opportunities|qr-code)(\/|$)/;
 var STATIC_WORDS = /* @__PURE__ */ new Set([
   "workflow",
   "trigger",
@@ -180859,7 +180868,10 @@ var STATIC_WORDS = /* @__PURE__ */ new Set([
   "start-workflow",
   "opportunities",
   "pipelines",
-  "position"
+  "position",
+  "qr-code",
+  "bulk-delete",
+  "move-to-folder"
 ]);
 var ESCAPE = /%[0-9a-f]{2}/i;
 var decodeLoose = (s) => s.replace(/(%[0-9a-f]{2})+/gi, (run) => {

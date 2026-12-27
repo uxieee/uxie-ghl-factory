@@ -13,6 +13,15 @@ test('remove-stuck-statuses is refused WITHOUT statusIds — and allowed with th
   assert.equal(refuseRawRequest({ method: 'POST', path, body: { statusIds: ['s1'] } }), null);
 });
 
+test('QR codes: no ids means all of them, so a delete or a move without ids is refused — and allowed with them (control)', () => {
+  for (const path of ['/qr-code/bulk-delete', '/qr-code/move-to-folder', '/qr-code/bulk-delete?locationId=LOC', '/qr-code/bulk-delete/']) {
+    for (const body of [undefined, null, {}, { ids: [] }, { ids: 'abc' }, { ids: [''] }, { ids: [null] }, { locationId: L, ids: [], filters: { type: 'URL' } }]) assert.equal(refuseRawRequest({ method: 'POST', path, body })?.rule, 'qr-codes-need-their-ids', `${path} ${JSON.stringify(body)}`);
+    assert.equal(refuseRawRequest({ method: 'POST', path, body: { locationId: L, ids: ['a1'] } }), null, path);
+  }
+  for (const path of ['/QR-code/bulk-delete', '/qr-code/%62ulk-delete', '/qr-code/x/../bulk-delete']) assert.ok(refuseRawRequest({ method: 'POST', path, body: { ids: [] } }), path);
+  assert.equal(refuseRawRequest({ method: 'POST', path: '/qr-code/', body: { name: 'x' } }), null);
+});
+
 test('start-workflow is refused with an empty body — and allowed with a real one (control)', () => {
   const path = `/workflow/${L}/${W}/start-workflow`;
   for (const body of [undefined, null, {}]) {

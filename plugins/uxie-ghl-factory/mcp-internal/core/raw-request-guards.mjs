@@ -37,6 +37,15 @@ const RULES = [
     hint: 'Pass body.statusIds:[…] naming the executions to remove (the `id` of each enrolment row from get_contacts_at_step / get_workflow_logs). To take one contact out of a workflow, the public API removes by contactId + workflowId.',
   },
   {
+    // Read in HighLevel's own code (qr-code-list, 27 December 2026): its window sends `ids: []` together with a filter when somebody marks "all".
+    rule: 'qr-codes-need-their-ids',
+    method: 'POST',
+    path: /^\/qr-code\/(bulk-delete|move-to-folder)\/?$/,
+    refuses: (wire) => !(isPlainObject(wire) && Array.isArray(wire.ids) && wire.ids.length > 0 && wire.ids.every((x) => typeof x === 'string' && x.trim() !== '')),
+    message: 'HighLevel takes this request WITHOUT ids as "all codes that fit the filter": with an empty list it deletes, or moves, every QR code of the sub-account.',
+    hint: 'Pass body.ids:[…] with the id of each code (GET /qr-code/?locationId=…&flattenDirs=true). To delete all of them, name all of them.',
+  },
+  {
     rule: 'start-workflow-empty-body',
     method: 'POST',
     path: /^\/workflow\/[^/]+\/[^/]+\/start-workflow$/,
@@ -112,11 +121,12 @@ const RULES = [
 
 // w7 (security review, MEDIUM): the rules above were written against the literal path. A router that decodes
 // percent-escapes and folds case would send `/Workflow/…` or `/%77orkflow/…` to the same handler and skip every
-// refusal. So a path is judged in its NORMALISED form (decoded once, lowercased), and a /workflow or /opportunities
+// refusal. So a path is judged in its NORMALISED form (decoded once, lowercased), and a /workflow, /opportunities or /qr-code
 // path that carries an escape, or a static segment in capitals, is refused outright: no legitimate call writes one.
-const FAMILY = /^\/(workflow|opportunities)(\/|$)/;
+const FAMILY = /^\/(workflow|opportunities|qr-code)(\/|$)/;
 const STATIC_WORDS = new Set(['workflow', 'trigger', 'permission', 'change-status', 'remove-stuck-statuses',
-  'start-workflow', 'opportunities', 'pipelines', 'position']);
+  'start-workflow', 'opportunities', 'pipelines', 'position',
+  'qr-code', 'bulk-delete', 'move-to-folder']);
 const ESCAPE = /%[0-9a-f]{2}/i;
 // One decoding pass that never throws: a run of valid escapes is decoded, anything else is left as written.
 const decodeLoose = (s) => s.replace(/(%[0-9a-f]{2})+/gi, (run) => {
