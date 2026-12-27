@@ -13,6 +13,24 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**Ask HighLevel's own workflow assistant from here, and repairs around knowledge rules, QR codes and smart tags.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 28 December, with a separate read:
+- the assistant of the workflow builder, asked with `raw_request`: a sentence became a drawing with a start, a wait and a tag; an unclear sentence got a question back; it described a workflow, renamed one, turned words into a wait, explained a step and a mistake. HighLevel's meter for AI did not move in these nine questions;
+- a QR code that leads to a new page and ends after one use;
+- a smart tag with the same name and colour as another one: HighLevel refuses it.
+
+Not seen live:
+- a drawing of the assistant that was saved: it saves nothing by itself, and a drawing needs a look before you save it.
+
+### Fixed
+- `raw_request`: the name of a talk with the workflow assistant looked like a password, so the request was refused. Now it goes out, and the command names the workflow in the header, as HighLevel wants it. Without that header the assistant answers "workflowId is required". (bl-1716)
+- `update_convai_agent`: one save that names both the bot's knowledge bases and a rule about knowledge was called a mistake, because HighLevel puts the base of the rule on the bot's own list too. The command knows this now. (bl-1715)
+- QR codes: a change of a code names the sub-account, and the page shows how to get the pictures of several codes for the printer. (bl-1717)
+- Smart tags: an exact twin is refused, and the list gives 20 rows by default.
+- The page about Managed Agents: the list of ready agents changes without a word, and an id that is gone answers 404.
+
 ## [1.59.0] — 2026-12-28
 
 **Repairs of faults that our own live tests found: knowledge rules of a chat bot, tags that look like a password, contact rows of a workflow, QR codes that shared one count, and warnings that nobody saw.**
