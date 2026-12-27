@@ -1028,7 +1028,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Copy an affiliate campaign, with or without its partners.",
+          summary: "Copy an affiliate campaign. Seen without its partners only (duplicateAffiliate: false).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8000,7 +8000,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Ask whether a text looks like spam. The answer is yes or no, and nothing goes out.",
+          summary: "Ask whether a text looks like spam: yes or no. Do not rely on it, it said no to a loud text. Nothing goes out.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8322,7 +8322,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in each channel of the inbox.",
+          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live with zeros only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8355,7 +8355,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, all in all.",
+          summary: "Report: how fast the team answers in the inbox, all in all. Seen live with zeros only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8388,7 +8388,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast the team answers in the inbox, day by day.",
+          summary: "Report: how fast the team answers in the inbox, day by day. Seen live with zeros only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -8421,7 +8421,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: how fast each user answers in the inbox.",
+          summary: "Report: how fast the team answers in the inbox, for each user. Seen live with zeros only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -10318,7 +10318,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Report: which orders came from an email.",
+          summary: "Report: orders that came from an email. Seen live with an empty list only.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -29248,7 +29248,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/opportunities/{opportunityId}/stage-history/stages",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "read",
+          kind: "write",
           summary: "How long a deal stood in each stage.",
           reach: "proven",
           coveredBy: [],
@@ -29256,7 +29256,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           transport: "json",
           responseMode: "json",
           extraHeaders: [],
-          operation: "read",
+          operation: null,
           service: "opportunities",
           tree: "live-runs",
           pathParams: [
@@ -32613,7 +32613,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The filled text and date fields of a document as a CSV table. It needs at least one such field.",
+          summary: "The text fields of a document as a CSV table, also empty ones, with the name and the email of the person.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -33312,7 +33312,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "How many QR codes and scans the account has.",
+          summary: "How often a QR code was scanned in a span of days, and when last.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -45289,7 +45289,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "A moving preview picture (GIF) of a video. The answer is a plain text: the address of the picture.",
+          summary: "Make a moving picture (GIF) of a video. HighLevel keeps it; the answer is a plain text, its address.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -101757,7 +101757,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /affiliate-manager/{locationId}/campaigns/{campaignId}/duplicate": {
-          summary: "Copy an affiliate campaign, with or without its partners.",
+          summary: "Copy an affiliate campaign. Seen without its partners only (duplicateAffiliate: false).",
           reach: "proven"
         },
         "PUT /affiliate-manager/{locationId}/affiliates/bulk-status": {
@@ -101773,24 +101773,24 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /conversations/messages/spam/v2": {
-          summary: "Ask whether a text looks like spam. The answer is yes or no, and nothing goes out.",
+          summary: "Ask whether a text looks like spam: yes or no. Do not rely on it, it said no to a loud text. Nothing goes out.",
           reach: "proven",
           kind: "read"
         },
         "GET /conversations/sla-reporting/{locationId}/overview": {
-          summary: "Report: how fast the team answers in the inbox, all in all.",
+          summary: "Report: how fast the team answers in the inbox, all in all. Seen live with zeros only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/users": {
-          summary: "Report: how fast each user answers in the inbox.",
+          summary: "Report: how fast the team answers in the inbox, for each user. Seen live with zeros only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/channels": {
-          summary: "Report: how fast the team answers in each channel of the inbox.",
+          summary: "Report: how fast the team answers in the inbox, for each channel. Seen live with zeros only.",
           reach: "proven"
         },
         "GET /conversations/sla-reporting/{locationId}/trend": {
-          summary: "Report: how fast the team answers in the inbox, day by day.",
+          summary: "Report: how fast the team answers in the inbox, day by day. Seen live with zeros only.",
           reach: "proven"
         },
         "POST /email/location/{locationId}/spam-analyzer/analyses": {
@@ -101799,7 +101799,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read"
         },
         "GET /emails/attribution": {
-          summary: "Report: which orders came from an email.",
+          summary: "Report: orders that came from an email. Seen live with an empty list only.",
           reach: "proven"
         },
         "GET /emails/stats/export": {
@@ -101824,11 +101824,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /opportunities/{opportunityId}/stage-history/stages": {
           summary: "How long a deal stood in each stage.",
-          reach: "proven",
-          kind: "read"
+          reach: "proven"
         },
         "GET /proposals/document/export-details-csv/{locationId}/{documentId}": {
-          summary: "The filled text and date fields of a document as a CSV table. It needs at least one such field.",
+          summary: "The text fields of a document as a CSV table, also empty ones, with the name and the email of the person.",
           reach: "proven"
         },
         "PUT /blogs/posts/reassign/category": {
@@ -101848,7 +101847,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /videos/gif": {
-          summary: "A moving preview picture (GIF) of a video. The answer is a plain text: the address of the picture.",
+          summary: "Make a moving picture (GIF) of a video. HighLevel keeps it; the answer is a plain text, its address.",
           reach: "proven"
         },
         "GET /knowledge-base/crawler/automation/latest": {
@@ -101881,7 +101880,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /qr-code/stats/count": {
-          summary: "How many QR codes and scans the account has.",
+          summary: "How often a QR code was scanned in a span of days, and when last.",
           reach: "proven"
         },
         "PATCH /qr-code/{qrCodeId}/rename": {

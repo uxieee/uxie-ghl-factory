@@ -71900,7 +71900,7 @@
       "responseMode": "json",
       "tree": "live-runs",
       "extraHeaders": [],
-      "operation": "read",
+      "operation": null,
       "service": "opportunities",
       "query": [],
       "body": {

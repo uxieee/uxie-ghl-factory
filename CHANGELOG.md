@@ -27,7 +27,7 @@ commit bodies carry the detail.
 - `build_workflow`: no warning about filter words that overlap in one start or in different fields. (bl-1642)
 
 ### Changed
-- `build_workflow` says what the two old text operators do at a start: a stored "matches intent" row never runs, also not for exactly the same text; "matches any of" still works. Measured live with new deals on 27 December.
+- `build_workflow` says what the two old text operators do at a start: in one live test with a new deal, a stored "matches intent" row did not run, also not for exactly the same text, and "matches any of" did. The other starts were not measured. In "customer replied", "matches intent" is a normal operator of today: leave it there.
 - The skill `ghl-forms` says how a form comes onto a page in the page, as a popup, as a slide-in or as a bar at the side. Seen live on 27 December.
 - The skills know what HighLevel does with a forwarded email, a cancelled planned email, an answer that is written down by hand, and the order of the booking page: half a `widgetConfig` breaks the public page. All seen live on 27 December.
 
