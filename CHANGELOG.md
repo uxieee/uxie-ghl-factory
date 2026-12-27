@@ -22,6 +22,7 @@ commit bodies carry the detail.
 - Skills: a task can be tied to a deal with the login only (bl-1705), and the own offer of a course is read with the login only (bl-1704).
 - `generate_studio_site` gives the name of the turn also when its state cannot be read, and warns not to send the prompt again: that would pay for a second build.
 - QR codes: the page told the agent to send `unique: true`. Then HighLevel gives an old code with the same address back, and three flyers share one code and one count. The page says `unique: false` now, and why. New: a printed code leads to the new page after its address was changed (seen live).
+- `create_convai_agent` hands its warnings on: what it leaves out and what the editor of HighLevel will refuse stand in the preview and in the answer (`data.preview.warnings`). Until now nobody saw them. And it does not ask for a tone at a bot that cannot have one.
 - `generate_studio_site` gives the turn and its version also when only the list of changes cannot be read.
 
 ## [1.58.0] — 2026-12-28

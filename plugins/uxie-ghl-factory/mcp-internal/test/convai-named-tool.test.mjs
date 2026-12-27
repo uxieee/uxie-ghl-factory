@@ -90,3 +90,11 @@ test('a prompt that is lost or changed by a save of the whole record is told by 
     assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify(r).slice(0, 300)); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['fullPrompt']); assert.match(r.detail, /fullPrompt/);
   }
 });
+
+// 28 December 2026 (proof p207): the compiler said what it left out, and create_convai_agent kept that to itself.
+test('create_convai_agent says what it leaves out: the model of a bot of steps, in the preview and in the refusal to write', async () => {
+  const create = TOOLS.find((t) => t.name === 'create_convai_agent'), call = async (method, path) => (path.includes('/employees/models') ? { ok: true, status: 200, json: { models: MODELS.map((value, i) => ({ value, default: i === 0 })) } } : { ok: false, status: 404, json: {} });
+  const base = { name: 'Bot', mode: 'off', channels: ['SMS'], personality: 'Kind', goal: 'Say the hours', instructions: 'Be short' }, ask = (spec) => create.handler({ locationId: 'L', spec: { ...base, ...spec } }, { makeGw: () => ({ loc: 'L', call }), state: {} });
+  const flow = await ask({ botType: 'FLOW_BUILDER_BOT', tones: ['friendly'], llm: { primary: 'moon-1' } }); assert.equal(flow.code, 'CONFIRM_REQUIRED', JSON.stringify(flow).slice(0, 600)); assert.match(flow.data.preview.warnings.join(), /BOT_TYPE_KEY: 'llm'.*PROMPT_BASED_BOT/); assert.equal(flow.data.preview.create.body?.llm, undefined);
+  const plain = await ask({ llm: { primary: 'moon-1' } }); assert.equal(plain.data.preview.warnings, undefined, 'nothing is left out, so nothing is said');
+});

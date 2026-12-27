@@ -280411,7 +280411,7 @@ function uiSaveViolations(body3, botType) {
       push(f, "notEmpty", "Personality, Instructions, and Goal should not be empty.");
     }
   }
-  if (!Array.isArray(body3.tones) || !body3.tones.length) {
+  if (botType !== "PROMPT_BASED_BOT" && (!Array.isArray(body3.tones) || !body3.tones.length)) {
     push("tones", "toneEmpty", "Personality, Instructions, Goal, and Tone should not be empty.");
   }
   if (Array.isArray(body3.tones) && body3.tones.length > 3) push("tones", "errorMaxTones", "You can select maximum of 3 tones.");
@@ -284577,9 +284577,11 @@ function aiPlanOrRefusal(kind, args, more) {
 }
 function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === "convai") {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
+    const warnings = [], compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel, warn: (x) => {
+      if (!warnings.includes(x)) warnings.push(x);
+    } });
     const { employeeName, ...rest } = compiled.create.body;
-    return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
+    return { ...compiled, ...warnings.length ? { warnings } : {}, verifyExpected: { ...rest, name: employeeName } };
   }
   if (kind === "voiceai") {
     const compiled = compileVoiceAiAgent(args.spec, { locationId: args.locationId });
@@ -284699,7 +284701,8 @@ var aiPlanPreview = (plan2) => ({
   create: descriptorPreview(plan2.create),
   followUps: (plan2.followUps ?? []).map(descriptorPreview),
   actions: (plan2.actions ?? []).map(descriptorPreview),
-  verification: { method: "GET", path: "provider-specific agent read by created id" }
+  verification: { method: "GET", path: "provider-specific agent read by created id" },
+  ...plan2.warnings?.length ? { warnings: plan2.warnings } : {}
 });
 function stepCountIntegrity({ authored, compiled, steps }) {
   const dropped = Number.isInteger(authored) && Number.isInteger(compiled) && compiled < authored;

@@ -683,10 +683,11 @@ function aiPlanOrRefusal(kind, args, more) {
 
 export function compileAiAgentPlan(kind, args, { defaultModel } = {}) {
   if (kind === 'convai') {
-    const compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel });
+    // What the compiler leaves out or doubts about stands in the preview and in the answer. Until 28 December 2026 nobody handed it on.
+    const warnings = [], compiled = compileConvaiAgent(args.spec, { locationId: args.locationId, defaultModel, warn: (x) => { if (!warnings.includes(x)) warnings.push(x); } });
     // The create wire calls the name employeeName; the read representation calls it name.
     const { employeeName, ...rest } = compiled.create.body;
-    return { ...compiled, verifyExpected: { ...rest, name: employeeName } };
+    return { ...compiled, ...(warnings.length ? { warnings } : {}), verifyExpected: { ...rest, name: employeeName } };
   }
   if (kind === 'voiceai') {
     const compiled = compileVoiceAiAgent(args.spec, { locationId: args.locationId });
@@ -810,6 +811,7 @@ const aiPlanPreview = (plan) => ({
   followUps: (plan.followUps ?? []).map(descriptorPreview),
   actions: (plan.actions ?? []).map(descriptorPreview),
   verification: { method: 'GET', path: 'provider-specific agent read by created id' },
+  ...(plan.warnings?.length ? { warnings: plan.warnings } : {}),
 });
 
 // A container compiles to MORE templates than the nodes authored: find_contact/find_opportunity

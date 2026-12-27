@@ -32,8 +32,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 | scans | `GET /qr-code/stats/count?locationId=&eventType=qr_scan&qrCodeId=&fromDate=&toDate=&includeLastScan=true` |
 | many from a file | `import_csv` with `kind: "qr_codes"` |
 
-- One code for each place (door, flyer, table), or the numbers cannot tell them apart. **Send `unique: false`:** with `unique: true` HighLevel gives the OLD code back when one with the same address stands there, and gives it the new name. Three flyers would be one code with one count. Compare the ids of the answers.
-- A code without `dynamic` limits works until somebody deletes it.
+- One code for each place (door, flyer, table), or the numbers cannot tell them apart. **Send `unique: false`:** with `unique: true` HighLevel gives the OLD code back when one with the same address stands there. Three flyers would be one code with one count. Compare the ids of the answers.
 - **Never send a delete or a move of several codes without ids:** HighLevel reads an empty list as "all". Our server refuses it.
 
 ## Own kinds of objects

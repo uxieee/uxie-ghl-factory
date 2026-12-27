@@ -550,7 +550,8 @@ export function uiSaveViolations(body, botType) {
       push(f, 'notEmpty', 'Personality, Instructions, and Goal should not be empty.');
     }
   }
-  if (!Array.isArray(body.tones) || !body.tones.length) {
+  // A prompt bot has no tones: HighLevel refuses them there (applyBotTypeCleanup takes them out), so their absence is no fault of it.
+  if (botType !== 'PROMPT_BASED_BOT' && (!Array.isArray(body.tones) || !body.tones.length)) {
     push('tones', 'toneEmpty', 'Personality, Instructions, Goal, and Tone should not be empty.');
   }
   if (Array.isArray(body.tones) && body.tones.length > 3) push('tones', 'errorMaxTones', 'You can select maximum of 3 tones.');
