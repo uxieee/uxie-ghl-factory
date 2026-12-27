@@ -33,6 +33,13 @@ test('a new fullPrompt lets HighLevel fill, and the answer says so', async () =>
 test("on a bot that answers from the three, HighLevel's old text in an empty one is a change that nobody asked for", async () => {
   const { fullPrompt, ...old } = BOT({ personality: 'p' }), r = await world(old, { fillsAlways: true }).run({ name: 'New' }); assert.equal(r.code, 'AGENT_COLLATERAL_CHANGED'); assert.deepEqual(r.data.collateral.changed.map((c) => c.key), ['goal']); assert.equal('promptNote' in r.data, false);
 });
+test('a new knowledge rule: HighLevel puts its base on the list of the bot too, and that is no fault (seen live on 28 December 2026)', async () => {
+  const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, go = (after, before = []) => world(BOT({ knowledgeBaseIds: before }), { meanwhile: { knowledgeBaseIds: after } }).run({ knowledgeBaseTriggers: [rule] });
+  const r = await go(['kb1']); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule on the list of the bot too/); assert.equal('promptNote' in r.data, false); assert.equal((await go(['kb0', 'kb1'], ['kb0'])).ok, true); const same = await go([]); assert.equal(same.ok, true); assert.equal('knowledgeNote' in same.data, false);
+  // Another base, or one that is gone, is a change that nobody asked for. And without a rule in the request a new base is one too.
+  for (const [after, before] of [[['kb1', 'kb9'], []], [['kb1'], ['kb0']], [['kb9'], []]]) { const bad = await go(after, before); assert.equal(bad.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify([after, before])); assert.deepEqual(bad.data.collateral.changed.map((c) => c.key), ['knowledgeBaseIds']); }
+  const other = await world(BOT({ knowledgeBaseIds: [], knowledgeBaseTriggers: [{ ...rule, id: 'kbt_1_old', priority: 1 }] }), { meanwhile: { knowledgeBaseIds: ['kb1'] } }).run({ name: 'New' }); assert.equal(other.code, 'AGENT_COLLATERAL_CHANGED');
+});
 test('what stands there already sends nothing, in the preview and after the yes', async () => {
   for (const confirm of [false, true]) { const w = world(BOT()), r = await w.run({ fullPrompt: '## Goal\n\nold' }, confirm); assert.equal(r.ok, true); assert.deepEqual(r.data, { unchanged: true, note: 'The bot holds exactly this already. Nothing was sent.' }); assert.equal(w.puts.length, 0); }
 });

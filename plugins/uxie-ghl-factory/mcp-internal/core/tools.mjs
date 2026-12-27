@@ -217,7 +217,7 @@ import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRI
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
-import { compileConvaiUpdateFromRecord, isFilledByHighLevel, rulesThatGo } from '../../engines/ai/convai-compiler.mjs';
+import { compileConvaiUpdateFromRecord, isBaseOfRule, isFilledByHighLevel, rulesThatGo } from '../../engines/ai/convai-compiler.mjs';
 import { accountStates, checkBundle, actionRefusal, publishLook, modelLook, goneModelNote, ACTION_ROUTE, MOST_AGENTS } from './agent-check.mjs';
 import { leavingOut } from './left-out.mjs';
 import { honestWriteTool } from './honest-writes.mjs';
@@ -3472,10 +3472,11 @@ export const TOOLS = [
       const report = await executeAgentUpdate({
         plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, mustShow: plan.mustShow, mustBeGone: plan.mustBeGone, isAlone: plan.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          ...(plan.promptOwner === 'fullPrompt' ? { isKnown: isFilledByHighLevel } : {}) },
+          isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (args.spec.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
         gw: save.gw,
       });
-      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...(report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
+      const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = (report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {};
+      const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...(filled.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
       return report.ok
         ? ok(data)
         : withFailureData(fail(report.code ?? CODES.ENGINE_ABORT,

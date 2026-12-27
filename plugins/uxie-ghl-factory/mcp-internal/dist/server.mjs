@@ -279983,6 +279983,10 @@ function parseConvaiPartialIR(ir) {
 var PROMPT_KEYS = ["goal", "personality", "instructions"];
 var GHL_DEFAULT_PROMPTS = { goal: "7546163ddfa25008", personality: "a13b179188ca1b29", instructions: "a9e52c17f84b0158" };
 var digest = (text4) => createHash12("sha256").update(text4).digest("hex").slice(0, 16);
+var isBaseOfRule = (rules) => {
+  const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
+  return (key, before, after) => key === "knowledgeBaseIds" && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id));
+};
 var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
@@ -287084,11 +287088,12 @@ var TOOLS2 = [
           mustBeGone: plan2.mustBeGone,
           isAlone: plan2.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          ...plan2.promptOwner === "fullPrompt" ? { isKnown: isFilledByHighLevel } : {}
+          isKnown: (...change2) => plan2.promptOwner === "fullPrompt" && isFilledByHighLevel(...change2) || args.spec.knowledgeBaseTriggers !== void 0 && isBaseOfRule(plan2.body.knowledgeBaseTriggers)(...change2)
         },
         gw: save.gw
       });
-      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...report.known?.length ? { promptNote: `HighLevel has put its own old standard texts into ${report.known.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
+      const filled2 = (report.known ?? []).filter((key) => key !== "knowledgeBaseIds"), byRule = (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
+      const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...filled2.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled2.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,
         report.detail ?? "The agent update did not verify.",

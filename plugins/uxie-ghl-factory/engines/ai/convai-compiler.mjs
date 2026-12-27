@@ -15,6 +15,9 @@ const PROMPT_KEYS = ['goal', 'personality', 'instructions'];
 const GHL_DEFAULT_PROMPTS = { goal: '7546163ddfa25008', personality: 'a13b179188ca1b29', instructions: 'a9e52c17f84b0158' };
 const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 /** Has HighLevel filled this field, which was empty before, with its own old text? */
+/** HighLevel puts the bases of a new knowledge rule on the bot's own list by itself (seen live on 28 December 2026: knowledgeBaseIds [] became the base of the rule).
+ *  Only that: nothing goes from the list, and each new base stands in one of the rules that this save sent. */
+export const isBaseOfRule = (rules) => { const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []))); return (key, before, after) => key === 'knowledgeBaseIds' && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id)); };
 export const isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === 'string' && digest(after) === GHL_DEFAULT_PROMPTS[key];
 const nonEmpty = (v) => typeof v === 'string' && v.trim() !== '';
 

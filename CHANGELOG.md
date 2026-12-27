@@ -16,11 +16,11 @@ commit bodies carry the detail.
 **Repairs of faults that our own live tests found: knowledge rules of a chat bot, tags that look like a password, contact rows of a workflow, QR codes that shared one count, and warnings that nobody saw.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
-What ran in a live test account on 27 and 28 December, with a separate read:
+What ran in a live test account from 26 to 28 December, with a separate read:
 - a knowledge rule without an id, two rules in their order, and the preview that names the rule that would go;
 - a bot of steps where a model was named: HighLevel takes it, and the answer says that the model was left out;
 - the rows of "Create or update contact" with their title, type and date, in a workflow that starts by the clock;
-- points for joining and for a birthday, other points in a rule that stands there, and a discount for points;
+- points for joining, for a birthday and for a friend, other points in a rule that stands there, a discount in money or in percent, and a free product for points;
 - a task at a deal, the own offer of a course, and QR codes whose address was changed.
 
 Not seen live:
@@ -32,7 +32,7 @@ Not seen live:
 - a programme that is switched on, a customer who joins, points for a purchase, and a reward that somebody uses.
 
 ### Fixed
-- `update_convai_agent`: a new rule about knowledge (`knowledgeBaseTriggers`) was refused by HighLevel, because the command did not make its id and its place in the row. And `create_convai_agent` leaves the model out for a bot of steps, and says so: HighLevel refuses it there. (bl-1713)
+- `update_convai_agent`: a new rule about knowledge (`knowledgeBaseTriggers`) was refused by HighLevel, because the command did not make its id and its place in the row. HighLevel also puts the knowledge base of the rule on the bot's own list; the command took that for a mistake, and says now that it belongs to the rule. And `create_convai_agent` leaves the model out for a bot of steps, and says so: HighLevel refuses it there. (bl-1713)
 - A long name in small letters that begins with "ey" (the tag `eyelash-extensions-new-lead`, `eye-exam-reminder-no-show`) was refused as a password, and a read showed `<redacted>` in its place. Real login tokens stay refused and hidden. (bl-1712)
 - `update_convai_agent` says that `knowledgeBaseTriggers` replaces the whole list, and its preview names each stored rule that would go.
 - The page about points programmes shows how to send the rules that we ran (points for joining, points for a birthday, a discount for points), and how to change the points of a rule that stands there. Points for a purchase are not proven, and the page says so.
