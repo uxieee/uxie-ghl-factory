@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-26",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2399,
+  "count": 2404,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -77997,7 +77997,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -78099,7 +78101,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "proven",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -78727,7 +78731,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -78787,7 +78793,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -78819,7 +78827,9 @@
       "rail": "ai",
       "kind": "read",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -78841,6 +78851,39 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
+    },
+    {
+      "id": "typed--add_file_to_knowledge_base--files-all",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/knowledge-base/files/all",
+      "path": "/knowledge-base/files/all",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "add_file_to_knowledge_base",
+      "tree": "typed-tool",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (add_file_to_knowledge_base)"
+      ]
     },
     {
       "id": "ai-agents--knowledge-base-gaps",
@@ -79305,6 +79348,175 @@
       }
     },
     {
+      "id": "typed--add_file_to_knowledge_base--location-kb",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/knowledge-base/table/location/{locationId}/kb/{id}",
+      "path": "/knowledge-base/table/location/{locationId}/kb/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "add_file_to_knowledge_base",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (add_file_to_knowledge_base)"
+      ]
+    },
+    {
+      "id": "typed--add_file_to_knowledge_base--location-kb-2",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/knowledge-base/table/location/{locationId}/kb/{id}/{id}",
+      "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "add_file_to_knowledge_base",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (add_file_to_knowledge_base)"
+      ]
+    },
+    {
+      "id": "typed--add_file_to_knowledge_base--kb-schema",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/knowledge-base/table/location/{locationId}/kb/{id}/{id}/schema",
+      "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}/schema",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "read",
+      "reach": "proven",
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "add_file_to_knowledge_base",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (add_file_to_knowledge_base)"
+      ]
+    },
+    {
+      "id": "typed--add_file_to_knowledge_base--kb-select-columns",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/knowledge-base/table/location/{locationId}/kb/{id}/{id}/select-columns",
+      "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}/select-columns",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "reach": "proven",
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "add_file_to_knowledge_base",
+      "tree": "typed-tool",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "id"
+        },
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven",
+        "query": "none-observed",
+        "body": "unresolved",
+        "returns": "unresolved"
+      },
+      "sources": [
+        "capability-manifest.json (add_file_to_knowledge_base)"
+      ]
+    },
+    {
       "id": "ai-agents--kb-upload",
       "method": "POST",
       "url": "https://services.leadconnectorhq.com/knowledge-base/table/location/{locationId}/kb/{kb}/upload",
@@ -79313,7 +79525,9 @@
       "rail": "ai",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "add_file_to_knowledge_base"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

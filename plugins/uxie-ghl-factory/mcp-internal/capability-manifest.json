@@ -4002,6 +4002,72 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/associated-entities",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/files/all",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "POST",
+    "path": "/knowledge-base/files",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/files/{id}/status",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/files/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/table/location/{locationId}/kb/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "POST",
+    "path": "/knowledge-base/table/location/{locationId}/kb/{id}/upload",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "GET",
+    "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}/schema",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "add_file_to_knowledge_base",
+    "method": "POST",
+    "path": "/knowledge-base/table/location/{locationId}/kb/{id}/{id}/select-columns",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
     "tool": "list_blogs",
     "method": "GET",
     "path": "/funnels/funnel/blog/list/",

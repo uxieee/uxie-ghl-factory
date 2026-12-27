@@ -18,6 +18,7 @@ import { makeStoreTools } from '../core/store-tools.mjs';
 import { makeImportTools } from '../core/import-tools.mjs';
 import { makeMediaUploadTools } from '../core/media-upload.mjs';
 import { makePlaceFileTools } from '../core/place-files.mjs';
+import { makeKnowledgeFileTools } from '../core/place-knowledge.mjs';
 import { makeBlogTools } from '../core/blog-tools.mjs';
 import { makePlatformTools } from '../core/platform-tools.mjs';
 import { makeMarketplaceTools } from '../core/marketplace-tools.mjs';
@@ -40,6 +41,7 @@ const SEAMS = [
   ['makeImportTools', 'import-tools.mjs', makeImportTools],
   ['makeMediaUploadTools', 'media-upload.mjs', makeMediaUploadTools],
   ['makePlaceFileTools', 'place-files.mjs', makePlaceFileTools],
+  ['makeKnowledgeFileTools', 'place-knowledge.mjs', makeKnowledgeFileTools],
   ['makeBlogTools', 'blog-tools.mjs', makeBlogTools],
   ['makePlatformTools', 'platform-tools.mjs', makePlatformTools],
   ['makeMarketplaceTools', 'marketplace-tools.mjs', makeMarketplaceTools],

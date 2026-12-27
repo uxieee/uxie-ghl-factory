@@ -172,8 +172,12 @@ id. Full shapes: corpus `ai-agents/20-api/knowledge-base.md` → "Sources execut
 | File | **multipart** `POST /knowledge-base/files` | `GET /knowledge-base/files/{id}`; `…/{id}/status` stages CONVERSION → EXTRACTION → CHUNKING → EMBEDDING | `DELETE /knowledge-base/files/{id}` (then 400 "Invalid file ID") | ≤ 10 MB, `.pdf .doc .docx .md`; trained in ~3 s |
 | Table (CSV) | **multipart** `POST /knowledge-base/table/location/{loc}/kb/{kb}/upload`, then `POST …/{fileId}/select-columns` `{selectedColumns[{name, originalType, selectedType, isSelected, sampleValue, displayName, searchable, required}]}` | `GET …/{fileId}`, `…/status` (ANALYZING → PROCESSING → INDEXING), `…/data?page=&limit=` | `DELETE …/{fileId}` (then 404) | ≤ 50 MB; trained in ~48 s |
 
-🔴 **Files and tables are multipart uploads.** `raw_request` sends JSON only, so neither can be created through
-this plugin today: point the user to the editor's Files / Tables tab.
+**A file or a table of the user's computer** (a price list, a menu, a handbook): `add_file_to_knowledge_base` with
+`knowledgeBaseId` and `filePath` (pdf, doc, docx, md up to 10 MB; csv up to 50 MB). First without `confirm`: it names the
+agents that use the base and a file with the same name that stands there already. 🔴 HighLevel keeps both, and an agent can
+then answer with the old prices: delete the old one, then send the new one. For a csv, `columns` keeps the columns out that
+no customer may hear (cost, supplier). After it, ask the base one question of a customer (`POST /knowledge-base/chunks`).
+`raw_request` sends JSON only and cannot do this. A scan without text gives no pieces: the tool says so.
 
 The scraped text of a crawled page is edited through View scraped content → Save:
 `PUT /knowledge-base/crawler/pages/content?locationId=&urlId=&knowledgeBaseId=` `{content}` → 200 with an empty body. The
