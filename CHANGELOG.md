@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - **The repair of 1.60.0 for knowledge rules did not work.** A live run of 28 December showed it: when one save names the bot's knowledge bases and a rule, HighLevel keeps only the bases of the rules on the list, so a base was lost, and `update_convai_agent` said `AGENT_VERIFY_MISMATCH`. A bot made with a rule had an empty list. Now `update_convai_agent` and `create_convai_agent` save the whole list a second time, alone, read it, and say what they did. (bl-1715)
 
 ### Added
+- Workflows: a question with buttons in the live chat (`live_chat_interactive_messenger`). Each button is a branch, and `onTimeout` holds the steps for a visitor who does nothing. Before, the plugin built this step without buttons, and HighLevel skipped it at run time. Now a step without a button is refused before the save.
 - Forms: two texts of consent in one form, the short embed code, and the consent to cookies in the embed code.
 - Inbox: a live chat with a contact that never opened the chat window.
 - Events: workflows that start for a new guest, also when the team or another workflow enters the guest.

@@ -180012,7 +180012,7 @@ var KNOWN_NODE_KEYS = /* @__PURE__ */ new Set([
 ]);
 var SCOPE_OWNERS = {
   onEvent: ["wait"],
-  onTimeout: ["wait"],
+  onTimeout: ["wait", "live_chat_interactive_messenger"],
   onFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
   onNotFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
   // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
@@ -180022,7 +180022,7 @@ var SCOPE_OWNERS = {
   default: ["ai_decision", "conversationai_ai_splitter", "split"],
   // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
   // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
-  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router"],
+  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router", "live_chat_interactive_messenger"],
   paths: ["split", "workflow_split", "ab_test"],
   target: ["goto"],
   // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
@@ -180336,9 +180336,34 @@ function parseIR(ir, { externalRefs } = {}) {
     if (n.type === "conversationai_ai_splitter") {
       for (const b of n.branches ?? []) if (!b.name) throw new IRError("AI_SPLITTER_BRANCH", `conversationai_ai_splitter '${n.ref}' branch missing name`);
     }
+    if (n.type === "live_chat_interactive_messenger") checkChatButtons(n);
   });
   const triggers = ir.triggers.map((t) => ({ active: true, ...t }));
   return { ...ir, triggers };
+}
+function checkChatButtons(n) {
+  const no6 = (why) => {
+    throw new IRError("LIVE_CHAT_BUTTONS", `live_chat_interactive_messenger '${n.ref}': ${why}`);
+  };
+  const list8 = n.branches ?? [], seen = /* @__PURE__ */ new Set(), wait = n.attributes?.timeoutDuration;
+  if (!list8.length) no6('it needs at least one button: branches [{name: "<the words on the button>", then: [...]}]. Without one HighLevel skips the step.');
+  if (list8.length > 5) no6(`it has ${list8.length} buttons, HighLevel takes at most 5.`);
+  if (wait !== void 0 && !["2", "5", "10", "15"].includes(String(wait))) no6(`timeoutDuration is ${JSON.stringify(wait)}, HighLevel takes 2, 5, 10 or 15 minutes.`);
+  for (const b of list8) {
+    const name = typeof b?.name === "string" ? b.name.trim() : "";
+    if (!name) no6("a button has no name. The name is the text that the visitor sees.");
+    if (name.length > 50) no6(`the button "${name.slice(0, 20)}\u2026" has ${name.length} characters, HighLevel takes 1 to 50.`);
+    if (name.toLowerCase() === "timeout") no6('"Timeout" is no button. The steps for a visitor who does nothing go into onTimeout.');
+    if (seen.has(name.toLowerCase())) no6(`the button "${name}" is there twice.`);
+    seen.add(name.toLowerCase());
+    const strange = Object.keys(b).filter((k) => !["ref", "name", "buttonType", "url", "then", "assocGuaranteed"].includes(k));
+    if (strange.length) throw new IRError("BRANCH_KEY", `live_chat_interactive_messenger '${n.ref}' button "${name}" has unknown key(s) [${strange.join(", ")}] \u2014 known: ref, name, buttonType, url, then`);
+    if (b.buttonType !== void 0 && !["perform_actions", "open_url"].includes(b.buttonType)) no6(`the button "${name}" has buttonType ${JSON.stringify(b.buttonType)}, known are perform_actions and open_url.`);
+    if (b.url !== void 0 && !/^(https:\/\/|www\.)[^\s/$.?#][^\s]*\.[^\s]+$|\{\{.+?\}\}/.test(b.url)) no6(`the url of the button "${name}" must begin with https:// or be a merge field.`);
+    if (b.buttonType !== "open_url") continue;
+    if (!b.url) no6(`the button "${name}" opens a page and has no url.`);
+    if ((b.then ?? []).length) no6(`the button "${name}" opens a page, so the steps under it never run. Use perform_actions and send the link in the first step under the button.`);
+  }
 }
 var REQUIRES_OPPORTUNITY = /* @__PURE__ */ new Set(["update_opportunity", "internal_update_opportunity"]);
 var CREATES_OPPORTUNITY = /* @__PURE__ */ new Set(["create_opportunity_strict", "internal_create_opportunity"]);
@@ -258014,6 +258039,47 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       });
       return;
     }
+    if (n.type === "live_chat_interactive_messenger" && n.marketplace === true) {
+      const asset = marketplaceEntry({ type: n.type, ref: n.ref }, ctx, "action"), name = n.name ?? "Interactive response";
+      const lateId = mint(ctx, id, "transition:0");
+      const lanes = [
+        { id: lateId, name: "Timeout", fields: {}, meta: { key: "chat_widget_interactive_timeout", __branchKey__: "predefined_Timeout" }, conditionType: "pre-defined", then: n.onTimeout },
+        ...n.branches.map((b, bi) => ({
+          id: b.ref !== void 0 ? idForRef(refMap, ctx, b.ref) : mint(ctx, id, `transition:${bi + 1}`),
+          name: b.name.trim(),
+          fields: { buttonType: b.buttonType ?? "perform_actions", ...b.url !== void 0 ? { url: b.url } : {} },
+          meta: {},
+          conditionType: "user-defined",
+          then: b.then
+        }))
+      ];
+      const container = {
+        id,
+        type: n.type,
+        name,
+        order: i,
+        parentKey,
+        cat: "multi-path",
+        next: lanes.map((l) => l.id),
+        ...asset.publisher ? { workflowsActionType: asset.publisher } : { isMarketplaceAction: true },
+        ...asset.publisher && asset.showStepIndex ? { stepIndex: null } : {},
+        attributes: {
+          ...attributesFor(n, ctx),
+          cat: "multi-path",
+          convertToMultipath: true,
+          transitions: lanes.map(({ then, ...row2 }) => row2),
+          __name__: name
+        }
+      };
+      if (parentScopeId !== null) container.parent = parentScopeId;
+      templates.push(withStepDisabled(n, container, ctx));
+      lanes.forEach((l, li) => {
+        const child = flattenGraph(l.then ?? [], ctx, refMap, l.id);
+        templates.push({ id: l.id, type: "transition", name: l.name, cat: "transition", parentKey: id, parent: id, order: li, attributes: {}, next: child.entryId });
+        templates.push(...child.templates);
+      });
+      return;
+    }
     const tmpl = { id, type: typeFor(n), name: n.name, order: i, attributes: attributesFor(n, ctx), next, parentKey };
     if (n.marketplace === true) {
       const asset = marketplaceEntry({ type: n.type, ref: n.ref }, ctx, "action");
@@ -273937,7 +274003,9 @@ var MULTIPATH_TYPES = /* @__PURE__ */ new Map([
   ["conversationai_services_booking", { convertFlag: true }],
   ["workflow_split", { convertFlag: false }],
   // No harvested sample (0 stored); the builder's own shape was captured 2026-09-28 (live-3CB-intent-builder-specimen.json).
-  ["workflow_ai_intent_detection", { convertFlag: true }]
+  ["workflow_ai_intent_detection", { convertFlag: true }],
+  // The buttons of a question in the live chat. Stored without a branch it is skipped at run time (live run p220-i54g, 2026-12-28).
+  ["live_chat_interactive_messenger", { convertFlag: true }]
 ]);
 function multipathDefects(t, byId) {
   const spec = MULTIPATH_TYPES.get(t?.type);

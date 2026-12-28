@@ -2548,6 +2548,27 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       return;
     }
 
+    // A question with buttons in the live chat: one branch per button, and "Timeout", which HighLevel always has and names by meta.key.
+    if (n.type === 'live_chat_interactive_messenger' && n.marketplace === true) {
+      const asset = marketplaceEntry({ type: n.type, ref: n.ref }, ctx, 'action'), name = n.name ?? 'Interactive response';
+      const lateId = mint(ctx, id, 'transition:0');
+      const lanes = [{ id: lateId, name: 'Timeout', fields: {}, meta: { key: 'chat_widget_interactive_timeout', __branchKey__: 'predefined_Timeout' }, conditionType: 'pre-defined', then: n.onTimeout },
+        ...n.branches.map((b, bi) => ({ id: b.ref !== undefined ? idForRef(refMap, ctx, b.ref) : mint(ctx, id, `transition:${bi + 1}`), name: b.name.trim(),
+          fields: { buttonType: b.buttonType ?? 'perform_actions', ...(b.url !== undefined ? { url: b.url } : {}) }, meta: {}, conditionType: 'user-defined', then: b.then }))];
+      const container = { id, type: n.type, name, order: i, parentKey, cat: 'multi-path', next: lanes.map((l) => l.id),
+        ...(asset.publisher ? { workflowsActionType: asset.publisher } : { isMarketplaceAction: true }), ...(asset.publisher && asset.showStepIndex ? { stepIndex: null } : {}),
+        attributes: { ...attributesFor(n, ctx), cat: 'multi-path', convertToMultipath: true,
+          transitions: lanes.map(({ then, ...row }) => row), __name__: name } };
+      if (parentScopeId !== null) container.parent = parentScopeId;
+      templates.push(withStepDisabled(n, container, ctx));
+      lanes.forEach((l, li) => {
+        const child = flattenGraph(l.then ?? [], ctx, refMap, l.id);
+        templates.push({ id: l.id, type: 'transition', name: l.name, cat: 'transition', parentKey: id, parent: id, order: li, attributes: {}, next: child.entryId });
+        templates.push(...child.templates);
+      });
+      return;
+    }
+
     // Root-scope linear steps stay lean; steps inside a branch carry `parent`
     // (= the branch-entry id) while `parentKey` advances along the chain.
     const tmpl = { id, type: typeFor(n), name: n.name, order: i, attributes: attributesFor(n, ctx), next, parentKey };

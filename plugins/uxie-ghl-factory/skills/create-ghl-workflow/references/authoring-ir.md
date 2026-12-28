@@ -183,6 +183,10 @@ trigger, or find the card, before an opp-stage branch.
   + an optional `default: [...]` "No condition met" tail. The other 7 `conversationai_*`
   nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <its id or its name>`
   on the `conv_ai_trigger`, and set top-level `workflowType: "agent"` on the IR.
+- **A question with buttons in the live chat** (`live_chat_interactive_messenger`, `marketplace: true`): each button is a branch,
+  `branches: [{name: "<words on the button>", then: [...]}]`, 1 to 5, and `onTimeout: [...]` for a visitor who does nothing.
+  `buttonType: "open_url"` with a `url` only opens a page: steps under it never run, so none may stand there.
+  `attributes`: `message`, `timeoutDuration` ("2", "5", "10" or "15" minutes). No wait step around it: it waits by itself.
 - **A name in an id field becomes the id** (`pipelineId: "Sales"`; the table is NAMED_FIELDS in `engine/names-to-ids.mjs`), in a build,
   an added step and a `modifyStep`: pipeline, stage, calendar, user, workflow and agent. An id is never looked up. A name that nobody has,
   or that two objects have, is refused before any write, with names and ids. **A stage is looked up inside its pipeline only**: name both.

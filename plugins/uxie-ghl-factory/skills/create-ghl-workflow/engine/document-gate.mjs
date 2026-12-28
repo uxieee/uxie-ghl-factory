@@ -103,6 +103,8 @@ export const MULTIPATH_TYPES = new Map([
   ['conversationai_services_booking', { convertFlag: true }], ['workflow_split', { convertFlag: false }],
   // No harvested sample (0 stored); the builder's own shape was captured 2026-09-28 (live-3CB-intent-builder-specimen.json).
   ['workflow_ai_intent_detection', { convertFlag: true }],
+  // The buttons of a question in the live chat. Stored without a branch it is skipped at run time (live run p220-i54g, 2026-12-28).
+  ['live_chat_interactive_messenger', { convertFlag: true }],
 ]);
 
 /** What is wrong with a multipath container's wiring, or [] when nothing is. */

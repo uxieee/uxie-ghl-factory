@@ -43,7 +43,7 @@ const KNOWN_NODE_KEYS = new Set([
 // Scope keys only mean something on a node the compiler routes to a container handler.
 // `onFound` on a plain action is the item-1 failure in miniature: authored, never read.
 const SCOPE_OWNERS = {
-  onEvent: ['wait'], onTimeout: ['wait'],
+  onEvent: ['wait'], onTimeout: ['wait', 'live_chat_interactive_messenger'],
   onFound: ['find_opportunity', 'find_contact', 'lc_merge_contact', 'co_find_company_record'],
   onNotFound: ['find_opportunity', 'find_contact', 'lc_merge_contact', 'co_find_company_record'],
   // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
@@ -53,7 +53,7 @@ const SCOPE_OWNERS = {
   default: ['ai_decision', 'conversationai_ai_splitter', 'split'],
   // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
   // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
-  branches: ['if_else', 'ai_decision', 'ai_intent', 'conversationai_ai_splitter', 'router'],
+  branches: ['if_else', 'ai_decision', 'ai_intent', 'conversationai_ai_splitter', 'router', 'live_chat_interactive_messenger'],
   paths: ['split', 'workflow_split', 'ab_test'],
   target: ['goto'],
   // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
@@ -490,6 +490,7 @@ export function parseIR(ir, { externalRefs } = {}) {
     if (n.type === 'conversationai_ai_splitter') {
       for (const b of n.branches ?? []) if (!b.name) throw new IRError('AI_SPLITTER_BRANCH', `conversationai_ai_splitter '${n.ref}' branch missing name`);
     }
+    if (n.type === 'live_chat_interactive_messenger') checkChatButtons(n);
   });
 
   const triggers = ir.triggers.map((t) => ({ active: true, ...t }));
@@ -497,6 +498,32 @@ export function parseIR(ir, { externalRefs } = {}) {
 }
 
 // --- Opportunity-association invariant -------------------------------------
+// The buttons of a question in the live chat are the branches of its step. Without one HighLevel skips the step at run time: "At least one
+// button is required for interactive response" (live run p220-i54g, 2026-12-28). The limits are the asset's own (branchesConfig and
+// validation of the published step, read 2026-12-28); a button that opens a page never goes on in the workflow.
+function checkChatButtons(n) {
+  const no = (why) => { throw new IRError('LIVE_CHAT_BUTTONS', `live_chat_interactive_messenger '${n.ref}': ${why}`); };
+  const list = n.branches ?? [], seen = new Set(), wait = n.attributes?.timeoutDuration;
+  if (!list.length) no('it needs at least one button: branches [{name: "<the words on the button>", then: [...]}]. Without one HighLevel skips the step.');
+  if (list.length > 5) no(`it has ${list.length} buttons, HighLevel takes at most 5.`);
+  if (wait !== undefined && !['2', '5', '10', '15'].includes(String(wait))) no(`timeoutDuration is ${JSON.stringify(wait)}, HighLevel takes 2, 5, 10 or 15 minutes.`);
+  for (const b of list) {
+    const name = typeof b?.name === 'string' ? b.name.trim() : '';
+    if (!name) no('a button has no name. The name is the text that the visitor sees.');
+    if (name.length > 50) no(`the button "${name.slice(0, 20)}…" has ${name.length} characters, HighLevel takes 1 to 50.`);
+    if (name.toLowerCase() === 'timeout') no('"Timeout" is no button. The steps for a visitor who does nothing go into onTimeout.');
+    if (seen.has(name.toLowerCase())) no(`the button "${name}" is there twice.`);
+    seen.add(name.toLowerCase());
+    const strange = Object.keys(b).filter((k) => !['ref', 'name', 'buttonType', 'url', 'then', 'assocGuaranteed'].includes(k));
+    if (strange.length) throw new IRError('BRANCH_KEY', `live_chat_interactive_messenger '${n.ref}' button "${name}" has unknown key(s) [${strange.join(', ')}] — known: ref, name, buttonType, url, then`);
+    if (b.buttonType !== undefined && !['perform_actions', 'open_url'].includes(b.buttonType)) no(`the button "${name}" has buttonType ${JSON.stringify(b.buttonType)}, known are perform_actions and open_url.`);
+    if (b.url !== undefined && !/^(https:\/\/|www\.)[^\s/$.?#][^\s]*\.[^\s]+$|\{\{.+?\}\}/.test(b.url)) no(`the url of the button "${name}" must begin with https:// or be a merge field.`);
+    if (b.buttonType !== 'open_url') continue;
+    if (!b.url) no(`the button "${name}" opens a page and has no url.`);
+    if ((b.then ?? []).length) no(`the button "${name}" opens a page, so the steps under it never run. Use perform_actions and send the link in the first step under the button.`);
+  }
+}
+
 // update_opportunity is a runtime no-op unless the executing contact already
 // has an opportunity ASSOCIATED in the workflow context. Association sources:
 //   1. ALL entry triggers are opportunity-based (catalog category 'opportunities'

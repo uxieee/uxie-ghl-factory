@@ -210,6 +210,7 @@ export function renderMarkdown(d) {
   out.push('| `onFound`/`onNotFound` | `find_contact`, `find_opportunity`, `lc_merge_contact` | pre-set 2-branch finders |');
   out.push('| `onBooked`/`onNotBooked` | `conversationai_book_appointment` | flow-builder 2-branch booking (Booked/Not-booked) |');
   out.push('| `branches`/`default` | `conversationai_ai_splitter` | flow-builder LLM router: named branches + "No condition met" fallback |');
+  out.push('| `branches`/`onTimeout` | `live_chat_interactive_messenger` (`marketplace: true`) | question with 1–5 buttons in the live chat: one branch per button + Timeout |');
   out.push('', '## Marketplace steps (▫ live-schema — build fine, RUN only if the app is installed)', '');
   out.push(market.map((s) => `\`${s.type}\``).sort().join(', '));
   out.push('', '## Triggers — by category (with filterable fields)');
