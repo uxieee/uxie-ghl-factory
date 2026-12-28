@@ -15,6 +15,9 @@ commit bodies carry the detail.
 
 ## [1.62.0] — 2026-12-28
 
+**No false alarm any more for the fields that an estimate or a document fills in when it starts a workflow.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
 ### Fixed
 - Workflows: after the starts "estimate" and "document or estimate", a build and an edit warned that `{{estimate.…}}` and `{{proposal_estimate_update.…}}` stay empty. A live run of 28 December showed that HighLevel fills them in. The warning is gone for the fields that the run saw filled (`estimate.status`, `.liveMode`, `.total_amount`, `.name`, `.number`, and `proposal_estimate_update.status`), and only in a workflow with that start. Another field of these names gets a softer note. (bl-1720)
 - Workflows: when a step that sends an invoice, an estimate or a document names a user who is not in the sub-account, the answer says that `ignoreAssetErrors` does not help.
