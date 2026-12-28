@@ -191,7 +191,7 @@ trigger, or find the card, before an opp-stage branch.
   Take `model` from the default that the asset list of the location gives for this step
   (`GET /workflows-marketplace/location/{locationId}/assets`). A later step reads the answer with
   `{{workflow_ai_claude_action.1.response}}` (or `workflow_ai_gemini_action`; the number is the place of the step among the
-  steps of its type). HighLevel charges each run of the step: one short question cost far below one cent in our test, and the
+  steps of its type; only number 1 ran). HighLevel charges each run of the step: one short question cost far below one cent in our test, and the
   log of the step names the price (`chargeMeta`). Tell the user before such a step meets many contacts. Not tried: the memory, a long text, other models.
 - **A question with buttons in the live chat** (`live_chat_interactive_messenger`, `marketplace: true`): each button is a branch,
   `branches: [{name: "<words on the button>", then: [...]}]`, 1 to 5, and `onTimeout: [...]` for a visitor who does nothing.

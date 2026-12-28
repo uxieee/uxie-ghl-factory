@@ -242,11 +242,11 @@ behaviour or confirmed the UI:
   human-handover generates a summary, and that the write lands **seconds after** the `ai:escalated`
   tag is applied. Our handover of 2026-12-28 set its own tag; this plugin has not seen that tag or that summary there.
   A workflow triggered by such a tag that merges `{{contact.<fieldKey>}}` or `{{conversations_ai.summary}}` immediately
-  may render **BLANK** (seen once, 2026-10-18, also after a wait of 3 minutes). Use the summary hook instead:
+  may render **BLANK** (seen once, 2026-10-18). Use the summary hook instead:
 
 **The hook works, live 2026-12-28.** `summary {enabled, inactivity {value: 15, unit: minutes}, minimumMessages: 3, workflowIds}`:
 about 15 minutes after the last word of a live chat the workflow started. `{{conversations_ai.summary}}` and
-`{{conversations_ai.transcript}}` were filled in its note. A contact who wrote only once got no summary and no start. Not
+`{{conversations_ai.transcript}}` were filled in its note. The workflow did not start for a contact who wrote only once. Not
 tried: the two words in a message or an email, and `customFieldId`.
 
 An engine emitting an `ai:escalated`-triggered summary email should default to the wait or the
