@@ -93,3 +93,13 @@ observed) and `20-api/public-registration.md` (the buyer flow, captured end to e
 
 Events only. Memberships and courses are `ghl-memberships`; they are a separate product with a
 separate API despite both living under "Memberships" in the GHL nav.
+
+## Workflows for guests (seen live on 28 December 2026)
+
+- The trigger `event_registration` (`marketplace: true`) starts for each new guest: from the public page, when the team enters a
+  guest (`POST /events-management/attendees`), and when the workflow step `event_register_rsvp` enters one. Give it two filters:
+  `eventId`, and `registration.registrationStatus` with the value `succeeded`.
+- In such a workflow, `{{event.name}}`, `{{event.type}}` and `{{event.registration.status}}` are filled in. An If/Else on
+  `{{event.type}}` takes the way `rsvp` or `ticketed`. A wait of the type `attendee_event_date` ends some time before the event,
+  for example one hour.
+- 🔴 A workflow that enters guests starts the workflow for new guests too. Do not let the two start each other.

@@ -85,6 +85,7 @@ All read with `read_conversation_settings`; a section that fails is `null` and n
 - **Manual actions** (the calls and texts a workflow parks for a person): `status`, and page with `cursor` =
   `nextCursor`. A workflow **waits** at a manual step until someone completes it.
 - **Response-time targets (SLA):** the save has not been run.
+- **Live chat:** `conversations-v3__add-an-inbound-message` with `type: "Live_Chat"` writes the words of a person into the chat, and `conversations-v3__send-a-new-message` with `type: "Live_Chat"` answers. Seen live on 28 December 2026 with a contact without email and phone. A chat bot that is on can answer such a message. To ask for the contact details and to end the chat, HighLevel wants the id of a visitor of the chat window.
 - **SMS usage limit:** the save answered 422 and changed nothing.
 - **Custom subscription types:** there is no delete; a type is archived.
 
@@ -92,7 +93,7 @@ All read with `read_conversation_settings`; a section that fails is `null` and n
 
 - Refused the request shape we sent: the channel filter inside a thread,
   grammar check, the usage-limit save.
-- Not run: phone calls, recordings and voicemail, WhatsApp, social and review replies, live chat, custom channels,
+- Not run: phone calls, recordings and voicemail, WhatsApp, social and review replies, custom channels,
   payment links, AI reply suggestions and feedback, marking a thread read or unread.
 - Message export was run on the public route only.
 
