@@ -13,14 +13,33 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.61.0] — 2026-12-28
+
+**A knowledge rule no longer throws the other knowledge bases off a chat bot, and a workflow can ask a question with buttons in the live chat.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+What ran in a live test account on 28 December, with a separate read:
+- a rule and a list of knowledge bases in one save, a new bot with a rule, a rule that is replaced, new words for a rule, and all rules taken away: after each of them the right knowledge bases stand on the list of the bot. Every bot was off;
+- a question with two buttons in the live chat. Nobody tapped, and after two minutes the steps under `onTimeout` ran;
+- a plain message of a workflow in the live chat;
+- a workflow that starts for a new guest of an event, entered by the team or by another workflow;
+- the daily refresh of a web page in a knowledge base, and the warning before a role of the client portal ends.
+
+Not seen live:
+- a tap on a button, and a button that opens a page;
+- the answers of a bot after these changes of its knowledge bases;
+- a second save that breaks off: only tests with made-up answers show what the command says then;
+- a new guest from the public page of an event, and an event with tickets.
+
 ### Fixed
-- **The repair of 1.60.0 for knowledge rules did not work.** A live run of 28 December showed it: when one save names the bot's knowledge bases and a rule, HighLevel keeps only the bases of the rules on the list, so a base was lost, and `update_convai_agent` said `AGENT_VERIFY_MISMATCH`. A bot made with a rule had an empty list. Now `update_convai_agent` and `create_convai_agent` save the list a second time, alone, read it, and name the bases. A base that only the replaced rules named does not come back. If the second save breaks off, the answer names what is missing. (bl-1715)
+- **The repair of 1.60.0 for knowledge rules did not work.** When a save brings rules, HighLevel keeps only the knowledge bases of the rules on the list of the bot, so a base was lost, and `update_convai_agent` said `AGENT_VERIFY_MISMATCH`. A bot made with a rule had an empty list. Now `update_convai_agent` and `create_convai_agent` save the list a second time, alone, read it, and name the bases. This also holds when all rules are taken away. A base that only the replaced rules named does not come back. If the second save breaks off, the answer names what is missing. (bl-1715)
+- Workflows: the plugin built a question for the live chat (`live_chat_interactive_messenger`) without buttons, and HighLevel skipped it at run time. A step without a button is refused now, before the save.
 
 ### Added
-- Workflows: a question with buttons in the live chat (`live_chat_interactive_messenger`). Each button is a branch, and `onTimeout` holds the steps for a visitor who does nothing. Before, the plugin built this step without buttons, and HighLevel skipped it at run time. Now a step without a button is refused before the save.
+- Workflows: the buttons of that question. Each button is a branch, and `onTimeout` holds the steps for a visitor who does nothing.
 - Forms: two texts of consent in one form, the short embed code, and the consent to cookies in the embed code.
 - Inbox: a live chat with a contact that never opened the chat window.
-- Events: workflows that start for a new guest, also when the team or another workflow enters the guest.
+- Events: workflows that start for a new guest.
 - Client portal: when HighLevel warns before a role ends.
 
 ## [1.60.0] — 2026-12-28

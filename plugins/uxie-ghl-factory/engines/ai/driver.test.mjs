@@ -337,10 +337,10 @@ test('a new bot with a knowledge rule: HighLevel puts the base of the rule on th
 });
 
 // ── bl-1715: a pretend HighLevel that does what the real one did on 28 December 2026 ──
-/** A bot as HighLevel keeps it: a save with rules leaves only the bases of the rules on the list; a create with a rule leaves the list as it was named; a save with the list alone stores it. how.deaf: the small second save is refused. */
+/** A bot as HighLevel keeps it: a save with rules, also with none, leaves only the bases of the rules on the list; a create with a rule leaves the list as it was named; a save with the list alone stores it. how.deaf: the small second save is refused. */
 const listLoser = (stored = {}, how = {}) => { const bot = { name: 'Agent', mode: 'off', knowledgeBaseIds: [], knowledgeBaseTriggers: [], ...stored }, sent = []; return { bot, sent, gw: { call: async (method, path, body) => { sent.push([method, path, body]);
   if (method === 'GET') return callResponse({ ...bot }); if (how.deaf && method === 'PUT' && Object.keys(body).length === 2) return { ok: false, status: 500, json: { message: 'busy' } };
-  const { employeeName, locationId, ...more } = body; Object.assign(bot, more, employeeName ? { name: employeeName } : {}); if (method === 'PUT' && (body.knowledgeBaseTriggers ?? []).length) bot.knowledgeBaseIds = body.knowledgeBaseTriggers.flatMap((r) => r.knowledgeBaseIds ?? []); return callResponse({ id: 'conv-1' }, method === 'POST' ? 201 : 200); } } }; };
+  const { employeeName, locationId, ...more } = body; Object.assign(bot, more, employeeName ? { name: employeeName } : {}); if (method === 'PUT' && body.knowledgeBaseTriggers) bot.knowledgeBaseIds = body.knowledgeBaseTriggers.flatMap((r) => r.knowledgeBaseIds ?? []); return callResponse({ id: 'conv-1' }, method === 'POST' ? 201 : 200); } } }; };
 const RULE = { id: 'kbt_1_a', mode: 'custom', knowledgeBaseIds: ['kb2'], triggerCondition: 'price', priority: 1 }, AT = '/ai-employees/employees/conv-1';
 test('a rule and a list in one save: the list is saved again, alone, and nothing is lost (bl-1715)', async () => {
   const w = listLoser({ knowledgeBaseIds: ['kb1'] }), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb1'] } } });
@@ -380,7 +380,8 @@ test('the second save breaks off: the command names the bases that HighLevel too
 });
 test('what the command says about a base of an old rule comes from the read after the save, never from the plan (bl-1715)', async () => {
   const before = { knowledgeBaseIds: ['kb0', 'kbOld'], knowledgeBaseTriggers: [{ ...RULE, knowledgeBaseIds: ['kbOld'] }] }, go = async (rules, gwOf) => { const w = listLoser(structuredClone(before)); return executeAgentUpdate({ gw: gwOf?.(w) ?? w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: rules } }, expected: { knowledgeBaseTriggers: rules }, before, collateralKeys: ['knowledgeBaseIds'], isKnown: () => true } }); };
-  const none = await go([]); assert.equal(none.ok, true, JSON.stringify(none).slice(0, 500)); assert.deepEqual([none.listLeftOff, none.listStillOn], [undefined, ['kbOld']]);
+  const none = await go([]); assert.equal(none.ok, true, JSON.stringify(none).slice(0, 500)); assert.deepEqual([none.listSavedAgain, none.listIsWhole, none.listLeftOff, none.listStillOn], [['kb0'], true, ['kbOld'], undefined], 'all rules go: HighLevel empties the list, and the base that no rule named comes back');
   const keeps = (w) => ({ call: async (m, p, b) => { const r = await w.gw.call(m, p, b); if (m === 'PUT') w.bot.knowledgeBaseIds = [...new Set([...w.bot.knowledgeBaseIds, 'kb0', 'kbOld'])]; return r; } });
+  const stays = await go([], keeps); assert.deepEqual([stays.ok, stays.listLeftOff, stays.listStillOn], [true, undefined, ['kbOld']], JSON.stringify(stays).slice(0, 500));
   const kept = await go([RULE], keeps); assert.deepEqual([kept.ok, kept.listLeftOff, kept.listStillOn], [true, undefined, ['kbOld']], JSON.stringify(kept).slice(0, 500));
 });

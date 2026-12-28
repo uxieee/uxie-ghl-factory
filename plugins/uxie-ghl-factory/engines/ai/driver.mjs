@@ -10,10 +10,10 @@ const listWithRuleBases = (expected, after) => (expected?.knowledgeBaseTriggers 
 
 /**
  * A save that brings knowledge rules leaves only the bases of these rules on the list of the bot: a base that the same save names, or that stood there before, is lost. A new bot with a rule has an empty list
- * (live, 28 December 2026: p219-2fqf). A small second save with nothing but the list puts all of them there and leaves the rules as they are (p226). → the bases to save again, or null: nothing is missing, or no rule names a base.
+ * (live, 28 December 2026: p219-2fqf). A small second save with nothing but the list puts all of them there and leaves the rules as they are (p226). A save that takes all rules away empties the list too (p226-qahb), so there the bases of before come back as well. → the bases to save again, or null: nothing is missing, or the save brings no rules.
  */
 export function basesToSaveAgain(rules, named, after) {
-  const ofRules = (Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : [])); if (!ofRules.length || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
+  const ofRules = (Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : [])); if (!Array.isArray(rules) || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
   const all = [...new Set([...(Array.isArray(named) ? named : []), ...ofRules])]; return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
 

@@ -110,7 +110,8 @@ from that KB (live-proven 2026-09-26). An older version of this skill said the t
 characters, labelled "When to use this knowledge base": that was wrong.
 
 🔴 **A rule can throw other knowledge bases off the list of the bot.** When one save brings a rule, HighLevel keeps only the
-bases of the rules in `knowledgeBaseIds`. A new bot with a rule has an empty list. (Live, 28 December 2026.)
+bases of the rules in `knowledgeBaseIds`. A new bot with a rule has an empty list, and a save that
+takes all rules away empties it. (Live, 28 December 2026.)
 `update_convai_agent` and `create_convai_agent` save the whole list again after it, and name the bases in `knowledgeNote`. A
 base that only the replaced rules named does not come back: to keep it, name it in `knowledgeBaseIds`. On
 `AGENT_LIST_BROKEN_OFF` a base is missing on the list: read the bot and save `knowledgeBaseIds` alone, as the answer says. With

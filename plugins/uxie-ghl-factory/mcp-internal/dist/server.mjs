@@ -282728,7 +282728,7 @@ init_define_TOOL_CATALOG();
 var listWithRuleBases = (expected, after) => expected?.knowledgeBaseTriggers !== void 0 && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length && isBaseOfRule(expected.knowledgeBaseTriggers)("knowledgeBaseIds", expected.knowledgeBaseIds, after.knowledgeBaseIds) ? after.knowledgeBaseIds : null;
 function basesToSaveAgain(rules, named5, after) {
   const ofRules = (Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []);
-  if (!ofRules.length || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
+  if (!Array.isArray(rules) || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
   const all = [.../* @__PURE__ */ new Set([...Array.isArray(named5) ? named5 : [], ...ofRules])];
   return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
@@ -284423,7 +284423,7 @@ function readServerValidation(json3) {
 }
 var ruleNote = (report) => {
   const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", on = report.listStillOn?.length ? `Still on the list of the bot: ${report.listStillOn.join(", ")}. Only the rules from before named it. If the bot shall not use it any more, save knowledgeBaseIds without it.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
-  const say = report.listSavedAgain ? report.listIsWhole ? `With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
+  const say = report.listSavedAgain ? report.listIsWhole ? `When the rules change, HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
   return say || off || on ? { knowledgeNote: [say, off, on].filter(Boolean).join(" ") } : {};
 };
 var describe3 = (tool, fallback) => {
