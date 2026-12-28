@@ -176,9 +176,9 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-26",
+      generated: "2026-12-28",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2404,
+      count: 2407,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -29315,6 +29315,48 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-opportunities-opportunityid-ai-brief",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/opportunities/{opportunityId}/ai/brief",
+          path: "/opportunities/{opportunityId}/ai/brief",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "opportunities",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "opportunityId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "lookbackDays",
+                type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--get-opportunities-stage-history",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/opportunities/{opportunityId}/stage-history",
@@ -38586,6 +38628,38 @@ var init_define_ENDPOINT_CATALOG = __esm({
           returns: null,
           confidence: {
             path: "resolved",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-saas-wallet-service-company-wallet-companyid-balance",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/saas_wallet_service/company-wallet/{companyId}/balance",
+          path: "/saas_wallet_service/company-wallet/{companyId}/balance",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "saas_wallet_service",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "companyId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
             query: "none-observed",
             body: "none-observed",
             returns: "none-observed"
@@ -65142,6 +65216,48 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--post-ai-employees-text-messageid-suggestions",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/ai-employees/text/{messageId}/suggestions",
+          path: "/ai-employees/text/{messageId}/suggestions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "ai-employees",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "messageId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -287467,7 +287583,7 @@ var TOOLS2 = [
   },
   {
     name: "create_studio_agent",
-    description: `${describe3("create_studio_agent", "Create Agent Studio agent")}. Creates a Managed Agent (the UI's AI Agents \u2192 Agent Studio tab): SSE build, then a full-config PUT, then a verified re-read. Provide buildPrompt and/or systemPrompt \u2014 either alone works. spec may set tools (web_search, kb_search, web_fetch, image_generation, tts_generation, video_generation, mcp), knowledgeBaseIds, plugins, imageGeneration, mediaSettings and triggers (several, incl. customer_reply/inbound_webhook/api, and custom_value_updated/media_upload/meeting_starting_soon/meeting_ended with the ids they watch; chat stands alone, workflows and api combine with either). subagents [{name, description, systemPrompt, model?}] ([] = no delegation; models checked against the server roster). model defaults to claude-sonnet-5-5; an unknown one is refused. computer/followUp {enabled} are the Computer and Wait & follow up switches \u2014 \u{1F534} Computer's sandbox has no stop route. \u{1F534} Omitting plugins gives GHL's default: the Default plugin with ALL its CRM skills (it can message contacts and write records); pass plugins:[] for none \u2014 the preview names what applies. \u{1F534} A schedule runs in the LOCATION's timezone; a schedule labelled with another timezone is refused. templateId (one of the 12 "Start from a use case" ids) creates from a template instead: no build, the template's own config kept and only what spec authors (name required) applied over it; \u{1F534} a template may carry an ENABLED trigger and the Default plugin \u2014 pass triggers:[] (it DISABLES every trigger: a PUT cannot remove one) and plugins:[]. folderId (+ folderName) files the agent at create, checked in the folder list; customApiEnabled flips the Custom API switch; memoryEnabled switches memory on. The agent is created as a draft (never published). Any other spec key is refused before anything is sent. If the builder stops to ask questions (build_question + awaiting_input), the call fails STUDIO_BUILD_AWAITING_INPUT naming each question and its options, and nothing is sent after the build: put the answers in buildPrompt and create again. Confirmation-gated: preview compiles a no-write plan.`,
+    description: `${describe3("create_studio_agent", "Create Agent Studio agent")}. Creates a Managed Agent (AI Agents \u2192 Agent Studio): build, full-config PUT, verified re-read. Provide buildPrompt and/or systemPrompt \u2014 either alone works. spec may set tools (web_search, kb_search, web_fetch, image_generation, tts_generation, video_generation, mcp), knowledgeBaseIds, plugins, imageGeneration, mediaSettings and triggers (several, incl. customer_reply/inbound_webhook/api, custom_value_updated/media_upload/meeting_starting_soon/meeting_ended with the ids they watch; chat stands alone, workflows and api combine with either). subagents [{name, description, systemPrompt, model?}] ([] = no delegation; models checked against the server roster). model defaults to claude-sonnet-5-5; an unknown one is refused. computer/followUp {enabled} are the Computer and Wait & follow up switches \u2014 \u{1F534} Computer's sandbox has no stop route. \u{1F534} Omitting plugins gives GHL's default: the Default plugin with ALL its CRM skills (it can message contacts and write records); pass plugins:[] for none \u2014 the preview names what applies. \u{1F534} A schedule runs in the LOCATION's timezone; a schedule labelled with another timezone is refused. templateId (one of the 12 "Start from a use case" ids) creates from a template instead: no build, the template's own config kept and only what spec authors (name required) applied over it; \u{1F534} a template may carry an ENABLED trigger and the Default plugin \u2014 pass triggers:[] (it DISABLES every trigger: a PUT cannot remove one) and plugins:[]. folderId (+ folderName) files the agent at create, checked in the folder list; customApiEnabled flips the Custom API switch; memoryEnabled switches memory on. The agent is created as a draft (never published). Any other spec key is refused. If the builder stops to ask questions (build_question + awaiting_input), the call fails STUDIO_BUILD_AWAITING_INPUT naming each question and its options: put the answers in buildPrompt and create again. Preview compiles a no-write plan.`,
     inputSchema: schema({ locationId: external_exports.string(), companyId: external_exports.string().optional(), spec: external_exports.object({}).passthrough(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       { method: "SSE", path: "/agent-studio/super-agents/build" },
