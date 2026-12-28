@@ -42,6 +42,14 @@ Contacts are **per-location** — the same phone number/email creates
 independent contact records in different sub-accounts (no cross-account
 contact identity).
 
+**A task that comes again and again** ("remind me each week to call this customer"): with the browser login,
+`raw_request` on `/locations/{locationId}/recurring-tasks` (POST), then GET, PUT and DELETE with `/{id}`.
+Body: `{title, description, contactIds: [one contact], owners: [user ids or empty], ignoreTaskCreation: true,
+rruleOptions: {intervalType: "daily", interval: 7, startDate, dueAfterSeconds: 86400, count, createTaskIfOverDue: false}}`.
+`ignoreTaskCreation: true` makes no task at once. An owner gets the task, so ask who it is. Keep the id: no list of these
+tasks is known. The `ghl` server needs its own permission for it (`recurring-tasks`), else 401. (Live 2026-12-28 without an
+owner: made, changed, deleted; that a task came on its day was not seen.)
+
 **What commonly goes wrong:** duplicate contacts from multiple intake
 channels (form + Facebook lead ad + manual entry) that never get merged;
 custom-field values assumed to carry when a contact is exported/imported

@@ -16,6 +16,11 @@ commit bodies carry the detail.
 ### Fixed
 - Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field. Tested offline.
 
+### Help pages
+- Repeating tasks: how to make, read, change and delete one with the browser login. The private token answers 401 without its own permission. Seen live without an owner; that a task comes on its day was not seen.
+- Courses: the order of the library (`{"<productId>": <number>}`).
+- Knowledge bases: how to stop the reading of a web page.
+
 ## [1.62.0] — 2026-12-28
 
 **No false alarm for the fields that an estimate or a document gives a workflow.**
