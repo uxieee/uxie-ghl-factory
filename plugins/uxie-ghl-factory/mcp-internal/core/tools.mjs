@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join, isAbsolute } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, workflowOfTalk, REDACTED } from './errors.mjs';
+import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, accountOfTalk, workflowOfTalk, REDACTED } from './errors.mjs';
 import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
 import { writeExportFile } from './export-file.mjs';
 import { rawSaveNote, rawSaveRefusal } from './raw-saves.mjs';
@@ -11083,6 +11083,7 @@ export const TOOLS = [
       // judge (the parsed body, read as sent). Null for everything else: those calls are unchanged.
       const sendCtx = { method, path: args.path, wireBody: body };
       const sendClass = sendClassFor(method, args.path, body) ?? look.sendClass ?? null;
+      const talkAt = accountOfTalk(body?.sessionId); if (talkAt !== undefined && talkAt !== args.locationId) return fail(CODES.VALIDATION_FAILED, 'sessionId names another sub-account than locationId. Nothing was sent.', 'The name of a talk with the workflow assistant is v3-<workflowId>-<locationId>, with the same locationId.');
 
       if (method !== 'GET' && args.confirm !== true) {
         // The route's measured trap, at the one moment it matters. The catalogue already knows that
@@ -14200,7 +14201,7 @@ export const TOOLS = [
       + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
       + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
-      + 'layout, saved sections, font upload. Keys per kind, animations, popups, fonts, traps: '
+      + 'layout, saved sections. An own font: upload_file_to_place, place page_font, then typography. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),
@@ -14308,7 +14309,7 @@ export const TOOLS = [
         for (const id of ids) {
           const { res, font, count } = await resolveCustomFont(gw0, args.locationId, id);
           if (!res.ok) return fromHttp(res.status, res.json);
-          if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count} uploaded font(s))`, 'List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one\'s _id; uploading a font is done in the builder (Typography → Upload Fonts).');
+          if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count} uploaded font(s))`, 'List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one\'s _id; upload one with upload_file_to_place, place "page_font". A font of the brand kit is not in this list.');
           byId.set(id, font);
         }
         const swap = (t) => { for (const k of ['headlineFont', 'contentFont']) if (t[k] && typeof t[k] === 'object') t[k] = byId.get(t[k].customFontId); };

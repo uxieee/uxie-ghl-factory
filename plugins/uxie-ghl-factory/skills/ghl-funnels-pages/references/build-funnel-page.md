@@ -239,8 +239,8 @@ and NaN are refused by key name (`styles.color: null …`) before anything is wr
   element's `font: 'headline' | 'content'` uses them, and is refused while the page has none set.
 - **Uploaded fonts.** A slot may name an UPLOADED font by id: `{customFontId}` from `GET /funnels/custom-fonts`.
   It is written as the builder writes it: an `isCustom` slot, a `general.customFonts` entry that the renderer
-  emits `@font-face` from, and the `:root` vars. It never goes in `fontsToLoad`. Uploading a font is left to the
-  builder (Typography → Upload Fonts).
+  emits `@font-face` from, and the `:root` vars. It never goes in `fontsToLoad`. Put one there with
+  `upload_file_to_place`, `place: "page_font"`. The brand kit has a shelf of its own: a font of it is not in this list.
 - **Families as variables.** Every `css.font` / `styles.fontFamily` is written as `var(--<name>)`, with its
   `:root` variable and its `fontsToLoad` entry. The builder recomputes `fontsToLoad` from var references on every
   save, so a literal family would stop loading after anyone saves the page there.
@@ -253,6 +253,5 @@ and NaN are refused by key name (`styles.color: null …`) before anything is wr
 - brand-palette colours (write literals)
 - column layout knobs
 - saved section/element templates and global/universal sections (drag-inserted)
-- font upload
 
 Visitor geo-location is a runtime lookup with nothing to set.

@@ -69,3 +69,7 @@ test('a PDF becomes a draft: its pages have to stand in the document, and a draf
   for (const how of [{ refuse: /document$/ }, { noId: true }]) { const w = store(how); assert.equal((await go({ confirm: true }, w)).ok, false); assert.equal(w.calls.length, 1); }
   for (const more of [{ filePath: put('cup.png', PNG) }, { formId: 'F1' }, { documentName: ' ' }]) { const w = store(); assert.equal((await go({ confirm: true, ...more }, w)).ok, false, JSON.stringify(more)); assert.equal(w.calls.length, 0); }
 }));
+test('a font for pages goes to the list of the page builder, with the same yes about the right', () => inDir(async (put) => {
+  const filePath = put('bread.ttf', TTF), gw = crm(), at = `/funnels/custom-fonts?locationId=${LOC}`; assert.equal((await run({ place: 'page_font', filePath, confirm: true }, crm())).ok, false); assert.match((await run({ place: 'page_font', filePath }, crm())).data.note, /page builder/);
+  const r = await run({ place: 'page_font', filePath, fontRights: true, confirm: true }, gw); assert.deepEqual([r.data.uploaded, r.data.fontId], [true, 'new']); assert.match(r.data.note, /customFontId/); assert.deepEqual(gw.calls.map((c) => `${c.method} ${c.path}`), [`GET ${at}&limit=100&skip=0`, `POST ${at}&mode=upload`, `GET ${at}&limit=100&skip=0`]); assert.deepEqual([...sent(gw)[0].body.keys()], ['file']);
+}));

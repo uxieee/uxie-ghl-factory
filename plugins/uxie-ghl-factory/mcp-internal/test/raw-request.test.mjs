@@ -279,4 +279,5 @@ test('raw_request names the workflow of a talk with the assistant in the header,
   const seen = [], W = '6b2ec1ff-6cdc-4e2f-81f6-000000000001', L = 'TestAccount000000001', S = `v3-${W}-${L}`, deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, _p, _b, opts) => { seen.push(opts.headers['x-workflow-id']); return { status: 200, ok: true, json: {} }; } }) };
   const go = (path, body) => rawRequestTool().handler({ locationId: L, method: 'POST', path, body, confirm: true, ownerUnknown: 'checked' }, deps);
   await go(`/workflow/${L}/v3/ai/message`, { sessionId: S, messages: [] }); await go(`/workflow/${L}/v3/ai/message`, { messages: [] }); await go(`/workflow/${L}/${W}/x`, { sessionId: S }); assert.deepEqual(seen, [W, undefined, undefined]);
+  const other = await go(`/workflow/${L}/v3/ai/message`, { sessionId: `v3-${W}-TestAccount000000002`, messages: [] }); assert.deepEqual([other.ok, seen.length], [false, 3]); assert.match(other.detail, /another sub-account/);
 });

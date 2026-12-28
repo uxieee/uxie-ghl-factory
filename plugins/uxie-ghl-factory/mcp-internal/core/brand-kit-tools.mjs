@@ -4,7 +4,7 @@
 // Same seam pattern as calendar-tools.mjs: tools.mjs spreads
 // makeBrandKitTools; handlers read deps.makeGw at call time.
 //
-// Not here, on purpose: a font upload (multipart; the gateway sends JSON only), board fonts[] / variants (no proven
+// Not here, on purpose: a font upload (it stands in place-files.mjs), board fonts[] / variants (no proven
 // write), website import and its missing assets (paid/credit route, never run), brand-voice generate (paid AI).
 import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
@@ -40,8 +40,8 @@ async function listColors(gw, loc) {
   if (!rows) return { error: fail(CODES.ENGINE_ABORT, 'the custom color list answered with no recognisable array.', 'Nothing was concluded; retry.') };
   return { rows };
 }
-async function listFonts(gw, loc) {
-  const r = await gw.call('GET', `/brand-boards/custom-fonts/${loc}`);
+async function listFonts(gw, loc, onPages = false) {
+  const r = await gw.call('GET', onPages ? `/funnels/custom-fonts?locationId=${loc}&limit=100&skip=0` : `/brand-boards/custom-fonts/${loc}`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
   const rows = rowsOf(r.json, FONT_KEYS);
   if (!rows) return { error: fail(CODES.ENGINE_ABORT, 'the custom font list answered with no recognisable array.', 'Nothing was concluded; retry.') };
@@ -202,22 +202,23 @@ export function makeBrandKitTools(deps) {
     },
     {
       name: 'delete_custom_font',
-      description: describe('delete_custom_font', 'Delete one uploaded custom font (DELETE /brand-boards/custom-fonts/{locationId}/{id}); designs using it show the fallback — risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName (the server label). Needs confirm. Re-lists after: the id must be gone.'),
-      inputSchema: schema({ locationId: z.string(), fontId: z.string(), expectedName: z.string().min(1), confirm: z.boolean().default(false) }),
+      description: describe('delete_custom_font', 'Delete one uploaded custom font; designs using it show the fallback — risk: destructive. place "brand_font" (default): a font of the brand kit. place "page_font": a font of the page builder (list: GET /funnels/custom-fonts?locationId=). Refuses unless a fresh list shows exactly that id with expectedName (the server label). Needs confirm. Re-lists after: the id must be gone.'),
+      inputSchema: schema({ locationId: z.string(), fontId: z.string(), expectedName: z.string().min(1), place: z.enum(['brand_font', 'page_font']).default('brand_font'), confirm: z.boolean().default(false) }),
       capabilities: [
+        { method: 'GET', path: '/funnels/custom-fonts' }, { method: 'DELETE', path: '/funnels/custom-fonts/{fontId}' },
         { method: 'GET', path: '/brand-boards/custom-fonts/{locationId}', origin: SERVICES },
         { method: 'DELETE', path: '/brand-boards/custom-fonts/{locationId}/{fontId}', origin: SERVICES },
       ],
       handler: async (args, h) => guard(async () => {
         const bad = checkIds(args, 'fontId'); if (bad) return bad;
-        const gw = gwFor(args, h);
-        const pre = await listFonts(gw, args.locationId); if (pre.error) return pre.error;
+        const onPages = args.place === 'page_font', gw = onPages ? h.makeGw({ loc: args.locationId, rail: 'jwt', state: h.state }) : gwFor(args, h);
+        const pre = await listFonts(gw, args.locationId, onPages); if (pre.error) return pre.error;
         const why = proveTarget(pre.rows, args.fontId, args.expectedName, fontId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, 'Nothing was deleted.');
         if (!args.confirm) return ok({ preview: true, target: fontRow(pre.rows.find((r) => fontId(r) === args.fontId)), note: 'Preview only. Confirm to delete.' });
-        const d = await gw.call('DELETE', `/brand-boards/custom-fonts/${args.locationId}/${args.fontId}`);
+        const d = await gw.call('DELETE', onPages ? `/funnels/custom-fonts/${args.fontId}?locationId=${args.locationId}` : `/brand-boards/custom-fonts/${args.locationId}/${args.fontId}`);
         if (!d.ok) return fromHttp(d.status, d.json);
-        const post = await listFonts(gw, args.locationId); if (post.error) return post.error;
+        const post = await listFonts(gw, args.locationId, onPages); if (post.error) return post.error;
         const gone = !post.rows.some((r) => fontId(r) === args.fontId);
         return ok({ outcome: gone ? 'deleted' : 'still-listed', gone, httpStatus: d.status });
       }, args),

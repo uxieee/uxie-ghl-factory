@@ -199,6 +199,8 @@ const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$
 const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
 /** The workflow that such a talk is about, or undefined. */
 export const workflowOfTalk = (value) => (typeof value === 'string' ? TALK.exec(value)?.[1] : undefined);
+/** The sub-account that the name of a talk holds, or undefined. */
+export const accountOfTalk = (value) => (workflowOfTalk(value) ? value.slice(-20) : undefined);
 const isNoAuthObject = (key, value) => String(key).toLowerCase() === 'authorization'
   && value && typeof value === 'object' && !Array.isArray(value)
   && Object.keys(value).every((k) => k === 'type' || k === 'data')

@@ -155,7 +155,7 @@ export const typographyRule = (id, which) => `.hl_page-preview--content .c${id}{
 //   general.general.customFonts [{name, url, id, format}] — the renderer emits @font-face from these
 //   :root  --headlinefont: 'customhl-<fontId>-<name>';  --customhl-<fontId>-<slug>: 'customhl-<fontId>-<name>';
 //   fontsToLoad does NOT list it (it is not a Google/bunny face).
-// A custom font is named by its id from GET /funnels/custom-fonts; uploading one is left to the builder.
+// A custom font is named by its id from GET /funnels/custom-fonts; upload_file_to_place puts one there (place page_font).
 export const isCustomFont = (f) => typeof f === 'object' && f !== null && f.custom === true;
 export const customFamily = (f) => `customhl-${f.id}-${f.name}`;
 export const customTypographyValue = (f) => ({ text: f.name, value: `'${customFamily(f)}'` });

@@ -12,7 +12,7 @@ Every question needs a workflow that exists (a draft is enough), and goes out wi
 | draw a new workflow, change one, rename it, describe it | `message` | see below |
 | words into a wait ("Wait for 3 days") | `wait?locationId=<loc>&workflowId=<id>` | `prompt`, `history: [{role: "user", content: <the prompt>}]`, `mode: "create"`, `activeActionTypes: ["add_contact_tag"]` and `workflowSteps: [{id, type, name}]` (the kinds and the steps that stand in the workflow) → `waitAttributes`, ready for a wait step |
 | what a step does | `learn-ai?locationId=<loc>&workflowId=<id>` | `node_name: "Wait"`, `type: "actions"`, `messages: [{role: "user", content: "Help me understand Wait"}]`, `state: {userContext}` |
-| how to repair a mistake | `error-help?locationId=<loc>` | `errorDetails`, `stepConfig: {id, name, type}`, `state: {userContext}` |
+| how to repair a mistake | `error-help?locationId=<loc>` | `errorDetails`, `stepConfig: {id, name, type, icon, color, sideBarType}` (we sent `icon: "clock"`, `color: "purple"`, `sideBarType: "wait"` for a wait), `state: {userContext}` |
 
 `message` takes:
 
@@ -34,8 +34,8 @@ Every question needs a workflow that exists (a draft is enough), and goes out wi
 
 What to know:
 - The answer is a stream of lines. `text-delta` pieces are the words; the drawing stands in `tool-input-available` and `tool-output-available`.
-- **The steps of a changed drawing get new ids.** Compare names and settings, not ids.
-- **An unclear sentence gets a question back, and that question blocks the talk**: the next change is answered with "another unfinished AI build/edit in progress". Say
+- **The steps of a changed drawing can get new ids.** Compare names and settings, not ids.
+- **An unclear sentence gets a question back, and that question blocks the talk**: the next change of a step was answered with "another unfinished AI build/edit in progress" (a new name still went through). Say
   exactly what you want, or go on with another draft.
 - The address `v3/ai/build-workflow` is gone (404).
 - The assistant points at tags that do not exist and can choose a wrong step. Read what it drew, and build the workflow with `build_workflow`.

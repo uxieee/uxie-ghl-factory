@@ -17,22 +17,24 @@ commit bodies carry the detail.
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
 What ran in a live test account on 28 December, with a separate read:
-- the assistant of the workflow builder, asked with `raw_request`: a sentence became a drawing with a start, a wait and a tag; an unclear sentence got a question back; it described a workflow, renamed one, turned words into a wait, explained a step and a mistake. HighLevel's meter for AI did not move in these nine questions;
-- a bot with a flow: a greeting, a choice by what the person wants, a town that goes into a field, a sentence of the AI, over to another bot; and a workflow that switches the bot of one person off, and another bot on;
+- the assistant of the workflow builder, asked with `raw_request`: a sentence became a drawing with a start, a wait and a tag; an unclear sentence got a question back; it described a workflow, proposed a new name, turned words into a wait, explained a step and a mistake. HighLevel's meter for AI did not move in these nine questions;
+- a bot with a flow. In the chat: a greeting, a sentence of the AI for a person who wants bread, and the other bot for a person who wants cake. By separate reads: the town in the field of the person, and a workflow that switches the bot of one person off, and another bot on;
 - a course from one of HighLevel's own course templates, with one command;
 - a QR code that leads to a new page and ends after one use;
 - a smart tag with the same name and colour as another one: HighLevel refuses it.
 
 Not seen live:
-- in a bot with a flow: the free talk and the end with fixed words;
+- the repair of the knowledge rule (bl-1715): only tests with made-up answers show it;
+- in a bot with a flow: a question that the bot asks by itself, the branch for everything else, the free talk, and the end with fixed words;
 - a drawing of the assistant that was saved: it saves nothing by itself, and a drawing needs a look before you save it.
 
 ### Added
+- `upload_file_to_place` takes a font for pages (`place: "page_font"`), and `delete_custom_font` deletes one there (`place: "page_font"`). Our page about funnels said that a font of the brand kit works on a page. It does not: HighLevel keeps two lists, and a page finds only its own.
 - A page that shows how to ask HighLevel's workflow assistant, with the bodies that ran (`create-ghl-workflow`, `references/ask-the-assistant.md`).
 - Bots with a flow: how such a bot talks. Fixed words end the turn, an answer that stands in the message already is taken, and another bot answers in the same turn.
 
 ### Fixed
-- `raw_request`: the name of a talk with the workflow assistant looked like a password, so the request was refused. Now it goes out, and the command names the workflow in the header, as HighLevel wants it. Without that header the assistant answers "workflowId is required". (bl-1716)
+- `raw_request`: the name of a talk with the workflow assistant looked like a password, so the request was refused. Now it goes out, and the command names the workflow in the header, as HighLevel wants it. Without that header the assistant answers "workflowId is required". A talk that names another sub-account than `locationId` does not go out. (bl-1716)
 - `update_convai_agent`: one save that names both the bot's knowledge bases and a rule about knowledge was called a mistake, because HighLevel puts the base of the rule on the bot's own list too. The command knows this now. (bl-1715)
 - QR codes: a change of a code names the sub-account, and the page shows how to get the pictures of several codes for the printer. (bl-1717)
 - Smart tags: an exact twin is refused, and the list gives 20 rows by default.

@@ -3434,6 +3434,16 @@
   {
     "tool": "delete_custom_font",
     "method": "GET",
+    "path": "/funnels/custom-fonts"
+  },
+  {
+    "tool": "delete_custom_font",
+    "method": "DELETE",
+    "path": "/funnels/custom-fonts/{fontId}"
+  },
+  {
+    "tool": "delete_custom_font",
+    "method": "GET",
     "path": "/brand-boards/custom-fonts/{locationId}",
     "origin": "https://services.leadconnectorhq.com"
   },
@@ -3940,6 +3950,18 @@
     "method": "GET",
     "path": "/brand-boards/custom-fonts/{locationId}",
     "origin": "https://services.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/funnels/custom-fonts",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/funnels/custom-fonts",
+    "origin": "https://backend.leadconnectorhq.com"
   },
   {
     "tool": "upload_file_to_place",

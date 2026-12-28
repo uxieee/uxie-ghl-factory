@@ -176,7 +176,7 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-27",
+      generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
       count: 2404,
       endpoints: [
@@ -141706,6 +141706,7 @@ var isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/g, "").to
 var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
 var workflowOfTalk = (value) => typeof value === "string" ? TALK.exec(value)?.[1] : void 0;
+var accountOfTalk = (value) => workflowOfTalk(value) ? value.slice(-20) : void 0;
 var isNoAuthObject = (key, value) => String(key).toLowerCase() === "authorization" && value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((k) => k === "type" || k === "data") && value.type === "NONE" && (value.data === null || value.data === void 0);
 var partitionStorageUrls = (text4, outside, inUrl) => {
   let out = "";
@@ -181705,7 +181706,7 @@ var WRITE_RULES = {
   delete_custom_color: { next: at3("list_custom_colors"), writes: [changed({ on: "DELETE /brand-boards/custom-colors/{locationId}/{colorId}", again: "/brand-boards/custom-colors/{locationId}" })] },
   import_custom_colors: { next: at3("list_custom_colors"), writes: [changed({ on: "POST /brand-boards/custom-colors/import", again: "/brand-boards/custom-colors/{locationId}", adds: true, saved: () => false })] },
   set_custom_font_fallback: { next: at3("list_custom_fonts"), writes: [changed({ on: "PATCH /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
-  delete_custom_font: { next: at3("list_custom_fonts"), writes: [changed({ on: "DELETE /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" })] },
+  delete_custom_font: { next: (a, d) => (a.place === "page_font" ? raw(() => `/funnels/custom-fonts?locationId=${a.locationId}`) : at3("list_custom_fonts"))(a, d), writes: [changed({ on: "DELETE /brand-boards/custom-fonts/{locationId}/{fontId}", again: "/brand-boards/custom-fonts/{locationId}" }), changed({ on: "DELETE /funnels/custom-fonts/{fontId}", again: "/funnels/custom-fonts" })] },
   create_shipping_profile: { next: at3("list_shipping_profiles"), writes: [store("/store/shipping-profile", "shipping profile")] },
   update_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "PUT /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
   delete_shipping_profile: { next: at3("list_shipping_profiles"), writes: [changed({ on: "DELETE /store/shipping-profile/{profileId}", again: "/store/shipping-profile" })] },
@@ -181714,7 +181715,7 @@ var WRITE_RULES = {
   // The tool reads the file by its id at the end. After a lost answer the id of a new file is not known, and two files may have one name.
   attach_file_to_field: { next: raw((a) => a.contactId ? `/contacts/${a.contactId}` : a.opportunityId ? `/opportunities/${a.opportunityId}` : `/objects/${a.objectKey}/records/${a.recordId}?locationId=${a.locationId}`), noRead: "a file has two steps, the file and then the field; the field itself shows which files stand in it" },
   upload_media_file: { next: raw((a) => a.replaceFileId ? `/medias/file/get-hierarchy?altId=${a.locationId}&altType=location&fileId=${a.replaceFileId}` : `/medias/files?altId=${a.locationId}&altType=location&type=file&sortBy=createdAt&sortOrder=desc&limit=20&offset=0${a.folderId ? `&parentId=${a.folderId}` : ""}`), noRead: "a file has several steps, and two files of the library may have one name" },
-  upload_file_to_place: { next: (a, d) => a.place === "pdf_document" ? { tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: `/proposals/document${d?.documentId ? `/${e(d.documentId)}?` : "?limit=20&skip=0&"}locationId=${a.locationId}` } } : raw(() => a.place === "form_picture" ? `/${a.formId ? "forms" : "surveys"}/${e(a.formId ?? a.surveyId)}` : a.place === "dish_photo" ? `/restaurants/menus/items/${a.menuItemId}?locationId=${a.locationId}` : `/brand-boards/custom-fonts/${a.locationId}`)(a, d), noRead: "the tool reads the place before and after the file itself, and HighLevel gives the photo or the font a new name of its own" },
+  upload_file_to_place: { next: (a, d) => a.place === "pdf_document" ? { tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: `/proposals/document${d?.documentId ? `/${e(d.documentId)}?` : "?limit=20&skip=0&"}locationId=${a.locationId}` } } : raw(() => a.place === "form_picture" ? `/${a.formId ? "forms" : "surveys"}/${e(a.formId ?? a.surveyId)}` : a.place === "dish_photo" ? `/restaurants/menus/items/${a.menuItemId}?locationId=${a.locationId}` : a.place === "page_font" ? `/funnels/custom-fonts?locationId=${a.locationId}` : `/brand-boards/custom-fonts/${a.locationId}`)(a, d), noRead: "the tool reads the place before and after the file itself, and HighLevel gives the photo or the font a new name of its own" },
   add_file_to_knowledge_base: { next: (a, d) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: /\.csv$/i.test(a.name ?? a.filePath) ? `/knowledge-base/table/location/${a.locationId}/kb/${a.knowledgeBaseId}${d?.fileId ? `/${e(d.fileId)}` : "?limit=100"}` : `/knowledge-base/files/${d?.fileId ? `${e(d.fileId)}?` : `all?knowledgeBaseId=${a.knowledgeBaseId}&limit=100&`}locationId=${a.locationId}` } }), noRead: "the tool waits until HighLevel has read the file and reads it by its id; after a lost answer the id is not known, and a base may hold two files with one name" },
   // HighLevel imports in the background. The tool asks for the state of the file itself; no read here can tell a new row from an old one.
   import_csv: { next: raw((a) => ({ products: `/products/?locationId=${a.locationId}&limit=20&offset=0`, orders: `/payments/orders/?altId=${a.locationId}&altType=location&limit=20&offset=0`, transactions: `/payments/transactions/?altId=${a.locationId}&altType=location&limit=20&offset=0`, product_reviews: `/products/reviews?altId=${a.locationId}&altType=location&limit=20&offset=0`, invoices: `/invoices/?altId=${a.locationId}&altType=location&limit=20&offset=0`, blog_posts: `/blogs/posts/all?locationId=${a.locationId}&blogId=${a.blogId}&limit=5&offset=0`, partners: `/affiliate-manager/${a.locationId}/affiliates?limit=20&skip=0`, reviews: `/reputation/reviews?filterParams[locationId][0][condition]=eq&filterParams[locationId][0][value]=${a.locationId}&pageNumber=1&pageSize=20`, qr_codes: `/qr-code/?locationId=${a.locationId}&skip=0&limit=20&flattenDirs=true` })[a.kind] ?? `/products/?locationId=${a.locationId}&limit=20&offset=0`), noRead: "HighLevel imports in the background, and a list cannot tell the new rows from the old ones" },
@@ -262604,8 +262605,8 @@ async function listColors(gw, loc2) {
   if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the custom color list answered with no recognisable array.", "Nothing was concluded; retry.") };
   return { rows: rows3 };
 }
-async function listFonts(gw, loc2) {
-  const r = await gw.call("GET", `/brand-boards/custom-fonts/${loc2}`);
+async function listFonts(gw, loc2, onPages = false) {
+  const r = await gw.call("GET", onPages ? `/funnels/custom-fonts?locationId=${loc2}&limit=100&skip=0` : `/brand-boards/custom-fonts/${loc2}`);
   if (!r.ok) return { error: fromHttp(r.status, r.json) };
   const rows3 = rowsOf4(r.json, FONT_KEYS);
   if (!rows3) return { error: fail(CODES.ENGINE_ABORT, "the custom font list answered with no recognisable array.", "Nothing was concluded; retry.") };
@@ -262779,24 +262780,26 @@ function makeBrandKitTools(deps) {
     },
     {
       name: "delete_custom_font",
-      description: describe4("delete_custom_font", "Delete one uploaded custom font (DELETE /brand-boards/custom-fonts/{locationId}/{id}); designs using it show the fallback \u2014 risk: destructive. Refuses unless a fresh list shows exactly that id with expectedName (the server label). Needs confirm. Re-lists after: the id must be gone."),
-      inputSchema: schema2({ locationId: external_exports.string(), fontId: external_exports.string(), expectedName: external_exports.string().min(1), confirm: external_exports.boolean().default(false) }),
+      description: describe4("delete_custom_font", 'Delete one uploaded custom font; designs using it show the fallback \u2014 risk: destructive. place "brand_font" (default): a font of the brand kit. place "page_font": a font of the page builder (list: GET /funnels/custom-fonts?locationId=). Refuses unless a fresh list shows exactly that id with expectedName (the server label). Needs confirm. Re-lists after: the id must be gone.'),
+      inputSchema: schema2({ locationId: external_exports.string(), fontId: external_exports.string(), expectedName: external_exports.string().min(1), place: external_exports.enum(["brand_font", "page_font"]).default("brand_font"), confirm: external_exports.boolean().default(false) }),
       capabilities: [
+        { method: "GET", path: "/funnels/custom-fonts" },
+        { method: "DELETE", path: "/funnels/custom-fonts/{fontId}" },
         { method: "GET", path: "/brand-boards/custom-fonts/{locationId}", origin: SERVICES4 },
         { method: "DELETE", path: "/brand-boards/custom-fonts/{locationId}/{fontId}", origin: SERVICES4 }
       ],
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds(args, "fontId");
         if (bad2) return bad2;
-        const gw = gwFor(args, h);
-        const pre = await listFonts(gw, args.locationId);
+        const onPages = args.place === "page_font", gw = onPages ? h.makeGw({ loc: args.locationId, rail: "jwt", state: h.state }) : gwFor(args, h);
+        const pre = await listFonts(gw, args.locationId, onPages);
         if (pre.error) return pre.error;
         const why = proveTarget(pre.rows, args.fontId, args.expectedName, fontId);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
         if (!args.confirm) return ok({ preview: true, target: fontRow(pre.rows.find((r) => fontId(r) === args.fontId)), note: "Preview only. Confirm to delete." });
-        const d = await gw.call("DELETE", `/brand-boards/custom-fonts/${args.locationId}/${args.fontId}`);
+        const d = await gw.call("DELETE", onPages ? `/funnels/custom-fonts/${args.fontId}?locationId=${args.locationId}` : `/brand-boards/custom-fonts/${args.locationId}/${args.fontId}`);
         if (!d.ok) return fromHttp(d.status, d.json);
-        const post = await listFonts(gw, args.locationId);
+        const post = await listFonts(gw, args.locationId, onPages);
         if (post.error) return post.error;
         const gone = !post.rows.some((r) => fontId(r) === args.fontId);
         return ok({ outcome: gone ? "deleted" : "still-listed", gone, httpStatus: d.status });
@@ -264215,18 +264218,20 @@ var only = (...ends) => Object.fromEntries(ends.map((x) => [x, FILE_KINDS[x]]));
 var FONT_KINDS = { ttf: ["font/ttf", /^(00010000|74727565)/], otf: ["font/otf", /^4f54544f/], woff: ["font/woff", /^774f4646/], woff2: ["font/woff2", /^774f4632/] };
 var inner4 = (j) => j?.data ?? j ?? {};
 var no4 = (why, next = "Nothing was sent.") => fail(CODES.VALIDATION_FAILED, why, next);
-var MOST6 = { dish_photo: 1e7, brand_font: 5e6, blog_comment: 5e6, form_picture: 1e7, pdf_document: 15e6 };
+var MOST6 = { dish_photo: 1e7, brand_font: 5e6, page_font: 5e6, blog_comment: 5e6, form_picture: 1e7, pdf_document: 15e6 };
 function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard2 }) {
   const cap = (method, path, origin = BACKEND10) => ({ method, path, origin });
   return [{
     name: "upload_file_to_place",
-    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "brand_font": a font for the brand kit (ttf, otf, woff or woff2, up to 5 MB), for all pages and emails of the sub-account; pass fontRights: true only when the user said that they may use this font on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. place "form_picture": a picture for a form, a survey or a quiz (formId or surveyId; formPart picture, header or background; up to 10 MB); the answer gives the address that the form has to name, and the form itself does not change. place "pdf_document": a PDF (up to 15 MB) becomes a new draft under Documents & Contracts, one page for each page of the PDF (documentName, or the name of the file); nobody gets it. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (Seen live, December 2026: each of the five places; of a form only the picture between the questions.)'),
-    inputSchema: schema2({ locationId: external_exports.string(), place: external_exports.enum(["dish_photo", "brand_font", "blog_comment", "form_picture", "pdf_document"]), filePath: external_exports.string(), menuItemId: external_exports.string().optional(), formId: external_exports.string().optional(), surveyId: external_exports.string().optional(), formPart: external_exports.enum(FORM_PARTS).optional(), documentName: external_exports.string().optional(), fontRights: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
+    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "page_font": a font for funnel and website pages (ttf, otf, woff or woff2, up to 5 MB); then build_funnel_page takes it as typography {headlineFont: {customFontId: fontId}}. place "brand_font": the same kinds, for the brand kit; a page does not find it there, so send it to both when both need it. For a font pass fontRights: true only when the user said that they may use it on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. place "form_picture": a picture for a form, a survey or a quiz (formId or surveyId; formPart picture, header or background; up to 10 MB); the answer gives the address that the form has to name, and the form itself does not change. place "pdf_document": a PDF (up to 15 MB) becomes a new draft under Documents & Contracts, one page for each page of the PDF (documentName, or the name of the file); nobody gets it. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (Seen live, December 2026: each of the five places; of a form only the picture between the questions.)'),
+    inputSchema: schema2({ locationId: external_exports.string(), place: external_exports.enum(["dish_photo", "brand_font", "page_font", "blog_comment", "form_picture", "pdf_document"]), filePath: external_exports.string(), menuItemId: external_exports.string().optional(), formId: external_exports.string().optional(), surveyId: external_exports.string().optional(), formPart: external_exports.enum(FORM_PARTS).optional(), documentName: external_exports.string().optional(), fontRights: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/restaurants/menus/items/{id}/photo"),
       cap("GET", "/restaurants/menus/items/{id}"),
       cap("POST", "/brand-boards/custom-fonts/{locationId}", SERVICES6),
       cap("GET", "/brand-boards/custom-fonts/{locationId}", SERVICES6),
+      cap("POST", "/funnels/custom-fonts"),
+      cap("GET", "/funnels/custom-fonts"),
       cap("POST", "/blogs/comments/attachments"),
       cap("GET", "/forms/{id}"),
       cap("GET", "/surveys/{id}"),
@@ -264239,16 +264244,16 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
       cap("GET", "/proposals/document/{id}", SERVICES6)
     ],
     handler: async (args, h) => guard2(async () => {
-      const { locationId: loc2, place, menuItemId: dish } = args, isDish = place === "dish_photo", isTalk = place === "blog_comment", isForm2 = place === "form_picture", isPdf = place === "pdf_document";
+      const { locationId: loc2, place, menuItemId: dish } = args, isDish = place === "dish_photo", isTalk = place === "blog_comment", isForm2 = place === "form_picture", isPdf = place === "pdf_document", isPage2 = place === "page_font";
       if (!SAFE_ID10.test(String(loc2 ?? ""))) return no4("locationId must be a plain id", "Pass the sub-account id.");
       if (isDish ? !SAFE_ID10.test(String(dish ?? "")) : dish !== void 0) return no4(isDish ? "dish_photo needs menuItemId, the id of the dish" : "menuItemId belongs to dish_photo only");
-      if (place !== "brand_font" && args.fontRights !== void 0) return no4("fontRights belongs to brand_font only");
+      if (place !== "brand_font" && !isPage2 && args.fontRights !== void 0) return no4("fontRights belongs to brand_font and page_font only");
       const odd = [["formId", isForm2], ["surveyId", isForm2], ["formPart", isForm2], ["documentName", isPdf]].find(([k, fits]) => args[k] !== void 0 && !fits);
       if (odd) return no4(`${odd[0]} does not belong to ${place}`);
       const f = fileOf({ filePath: args.filePath }, isPdf ? only("pdf") : isDish || isTalk || isForm2 ? only("png", "jpg", "jpeg", "gif", "webp") : FONT_KINDS);
       if (f.failure) return f.failure;
       if (f.bytes.length > MOST6[place]) return no4(`the file has ${(f.bytes.length / 1e6).toFixed(1)} MB; this place takes at most ${MOST6[place] / 1e6} MB here`);
-      const about2 = { place, name: f.name, contentType: f.contentType, bytes: f.bytes.length, from: f.from }, gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), host = { base: isDish ? BACKEND10 : SERVICES6 };
+      const about2 = { place, name: f.name, contentType: f.contentType, bytes: f.bytes.length, from: f.from }, gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state }), host = { base: isDish || isPage2 ? BACKEND10 : SERVICES6 };
       if (isForm2) return formPicture(args, { loc: loc2, file: f, about: about2, gw });
       if (isPdf) return pdfDocument(args, { loc: loc2, file: f, about: about2, gw, sleep: h.sleep });
       if (isTalk) {
@@ -264267,7 +264272,7 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
         if (!sent.ok) return fail(CODES.ENGINE_ABORT, `The store of HighLevel did not take the picture (HTTP ${sent.status}). No comment was changed.`, "Try again once.");
         return ok({ uploaded: true, ...about2, attachments: [{ mediaType: "IMAGE", url: url2 }], note: "The store of HighLevel took the picture. No comment has it yet, so no read can show it: put attachments in the body of POST /blogs/comments, and read the comment after it (GET /blogs/comments/thread)." });
       }
-      const at4 = isDish ? `/restaurants/menus/items/${e6(dish)}?locationId=${e6(loc2)}` : `/brand-boards/custom-fonts/${e6(loc2)}`;
+      const at4 = isDish ? `/restaurants/menus/items/${e6(dish)}?locationId=${e6(loc2)}` : isPage2 ? `/funnels/custom-fonts?locationId=${e6(loc2)}&limit=100&skip=0` : `/brand-boards/custom-fonts/${e6(loc2)}`;
       const read = async () => {
         const a = await gw.call("GET", at4, void 0, host);
         if (!a.ok) return { failure: fromHttp(a.status, a.json) };
@@ -264279,11 +264284,11 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
       if (isDish ? before.it.id !== dish && before.it._id !== dish : before.it === null) return no4(isDish ? "HighLevel does not show this dish in the sub-account" : "HighLevel does not show the fonts of the sub-account in a way that this tool knows");
       if (isDish && before.it.locationId !== loc2) return no4("HighLevel does not say that this dish belongs to the sub-account");
       const now = isDish ? { dish: before.it.name ?? dish, photoNow: Boolean(before.it.photoUrl), dishIsOn: before.it.active ?? null } : { fontsNow: before.it.length };
-      if (!args.confirm) return ok({ preview: true, ...about2, ...now, note: `Nothing was sent. ${isDish ? `With confirm:true the file becomes the photo of the dish${before.it.photoUrl ? ", in the place of the one that stands there" : ""}. Everybody who has its address can open it.` : "With confirm:true the font stands in the brand kit, for everybody who builds a page. HighLevel asks whether you may use it: pass fontRights: true when the user said so."} This tool did not look at what the file shows.` });
+      if (!args.confirm) return ok({ preview: true, ...about2, ...now, note: `Nothing was sent. ${isDish ? `With confirm:true the file becomes the photo of the dish${before.it.photoUrl ? ", in the place of the one that stands there" : ""}. Everybody who has its address can open it.` : `With confirm:true the font stands ${isPage2 ? "in the list of the page builder" : "in the brand kit"}, for everybody who builds in this sub-account. HighLevel asks whether you may use it: pass fontRights: true when the user said so.`} This tool did not look at what the file shows.` });
       if (!isDish && args.fontRights !== true) return no4("HighLevel takes a font only from somebody who may use it, and nobody said so", "Ask the user whether they may use this font on websites. Then pass fontRights: true.");
       const form2 = new FormData();
       form2.append(isDish ? "photo" : "file", new Blob([f.bytes], { type: f.contentType }), f.name);
-      const up = await gw.call("POST", isDish ? `/restaurants/menus/items/${e6(dish)}/photo?locationId=${e6(loc2)}` : `/brand-boards/custom-fonts/${e6(loc2)}`, form2, host);
+      const up = await gw.call("POST", isDish ? `/restaurants/menus/items/${e6(dish)}/photo?locationId=${e6(loc2)}` : isPage2 ? `/funnels/custom-fonts?locationId=${e6(loc2)}&mode=upload` : `/brand-boards/custom-fonts/${e6(loc2)}`, form2, host);
       if (!up.ok) return fromHttp(up.status, up.json);
       const after = await read();
       if (after.failure) return fail(CODES.VERIFY_UNCLEAR, "HighLevel took the file, and nobody could read the place after it.", "Look at the place in HighLevel before you send it again.");
@@ -264294,8 +264299,8 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
         return url2 && url2 !== before.it.photoUrl ? ok({ uploaded: true, ...about2, dish: now.dish, photoUrl: url2, note: "The read after it shows a new photo at the dish." }) : fail(CODES.VERIFY_FAILED, "HighLevel took the file, and the read after it shows no new photo at the dish.", "Look at the dish in HighLevel before you send it again.");
       }
       const had = new Set(before.it.map((x) => x.id ?? x._id)), told = [inner4(up.json), inner4(up.json).font, inner4(up.json).customFont].map((x) => x?.id ?? x?._id).find((x) => typeof x === "string"), all = (after.it ?? []).filter((x) => !had.has(x.id ?? x._id)), fresh = told === void 0 ? all : all.filter((x) => (x.id ?? x._id) === told);
-      if (fresh.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the font, and the read after it shows ${told === void 0 ? `${fresh.length} new fonts, not one` : "no font with the id that the upload gave"}.`, "Look at the fonts in the brand kit before you send it again.");
-      return ok({ uploaded: true, ...about2, fontId: fresh[0].id ?? fresh[0]._id, shown: { name: fresh[0].name ?? null, family: fresh[0].family ?? null, format: fresh[0].format ?? null }, note: "The read after it shows the new font. HighLevel takes its name from the file itself, not from the name of the file." });
+      if (fresh.length !== 1) return fail(CODES.VERIFY_UNCLEAR, `HighLevel took the font, and the read after it shows ${told === void 0 ? `${fresh.length} new fonts, not one` : "no font with the id that the upload gave"}.`, `Look at the fonts ${isPage2 ? "of the page builder (Typography, Upload Fonts)" : "in the brand kit"} before you send it again.`);
+      return ok({ uploaded: true, ...about2, fontId: fresh[0].id ?? fresh[0]._id, shown: { name: fresh[0].name ?? null, family: fresh[0].family ?? fresh[0].fontFamily ?? null, format: fresh[0].format ?? null }, note: `The read after it shows the new font. HighLevel takes its name from the file itself, not from the name of the file.${isPage2 ? " A page uses it by build_funnel_page, typography {headlineFont: {customFontId: fontId}} or contentFont." : ' It stands in the brand kit; a page needs it as place "page_font" too.'}` });
     }, args)
   }];
 }
@@ -294134,6 +294139,8 @@ var TOOLS2 = [
       if (look.refusal) return look.refusal;
       const sendCtx = { method, path: args.path, wireBody: body3 };
       const sendClass = sendClassFor(method, args.path, body3) ?? look.sendClass ?? null;
+      const talkAt = accountOfTalk(body3?.sessionId);
+      if (talkAt !== void 0 && talkAt !== args.locationId) return fail(CODES.VALIDATION_FAILED, "sessionId names another sub-account than locationId. Nothing was sent.", "The name of a talk with the workflow assistant is v3-<workflowId>-<locationId>, with the same locationId.");
       if (method !== "GET" && args.confirm !== true) {
         const row2 = matchCatalogRow(endpoints(), method, args.path);
         const words3 = row2 ? endpointWords(row2) : null;
@@ -297050,7 +297057,7 @@ var TOOLS2 = [
   },
   {
     name: "build_funnel_page",
-    description: `${describe3("build_funnel_page", "Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page's existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them")}. Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, popups?, typography?, seo?): writes nodes AND the compiled stylesheet. Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does not take (text \u2192 html), an empty popup, an openPopup naming no popup, a video with no source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page record AND the version. Every op verified on a separate read. Large page: contentPath, a file. \u{1F534} Visitors see only the PUBLISHED version: pass publish:true for content and SEO. \u{1F534} After someone edits the page in the builder, re-read its buttons: the first builder save adds an empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an element's font 'headline'|'content'; families are written as var(--name) so a builder save keeps loading them. Not offered: schema markup, button theme presets, brand-palette colours, column layout, saved sections, font upload. Keys per kind, animations, popups, fonts, traps: ghl-funnels-pages \u2192 references/build-funnel-page.md.`,
+    description: `${describe3("build_funnel_page", "Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page's existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them")}. Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, popups?, typography?, seo?): writes nodes AND the compiled stylesheet. Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does not take (text \u2192 html), an empty popup, an openPopup naming no popup, a video with no source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page record AND the version. Every op verified on a separate read. Large page: contentPath, a file. \u{1F534} Visitors see only the PUBLISHED version: pass publish:true for content and SEO. \u{1F534} After someone edits the page in the builder, re-read its buttons: the first builder save adds an empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an element's font 'headline'|'content'; families are written as var(--name) so a builder save keeps loading them. Not offered: schema markup, button theme presets, brand-palette colours, column layout, saved sections. An own font: upload_file_to_place, place page_font, then typography. Keys per kind, animations, popups, fonts, traps: ghl-funnels-pages \u2192 references/build-funnel-page.md.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       funnelId: external_exports.string(),
@@ -297162,7 +297169,7 @@ var TOOLS2 = [
           for (const id of ids3) {
             const { res, font, count: count4 } = await resolveCustomFont(gw0, args.locationId, id);
             if (!res.ok) return fromHttp(res.status, res.json);
-            if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count4} uploaded font(s))`, "List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one's _id; uploading a font is done in the builder (Typography \u2192 Upload Fonts).");
+            if (!font) return fail(CODES.VALIDATION_FAILED, `custom font ${id} is not on this location (it has ${count4} uploaded font(s))`, `List them with GET /funnels/custom-fonts?locationId= (raw_request) and pass one's _id; upload one with upload_file_to_place, place "page_font". A font of the brand kit is not in this list.`);
             byId.set(id, font);
           }
           const swap = (t) => {

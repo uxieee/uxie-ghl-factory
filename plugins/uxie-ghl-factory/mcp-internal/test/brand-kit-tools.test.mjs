@@ -40,7 +40,7 @@ const FONTS = [{ id: 'FAKEFONT1', name: 'Work Sans Regular', family: 'Work Sans'
 test('all eight tools are registered, none names a paid or import-website route', () => {
   for (const n of ['list_custom_colors', 'create_custom_color', 'update_custom_color', 'delete_custom_color', 'import_custom_colors', 'list_custom_fonts', 'set_custom_font_fallback', 'delete_custom_font']) {
     const t = T(n); assert.ok(t, n);
-    for (const cap of t.capabilities) { assert.equal(cap.origin, 'https://services.leadconnectorhq.com'); assert.equal(PAID.test(cap.path), false, `${n} ${cap.path}`); }
+    for (const cap of t.capabilities) { assert.equal(cap.origin, cap.path.startsWith('/funnels/custom-fonts') ? undefined /* the fonts of the page builder */ : 'https://services.leadconnectorhq.com'); assert.equal(PAID.test(cap.path), false, `${n} ${cap.path}`); }
   }
 });
 
@@ -112,6 +112,13 @@ test('delete_custom_font refuses on a label mismatch and proves gone', async () 
   assert.equal(wrong.ok, false); assert.equal(fx.f.size, 1);
   const d = await run('delete_custom_font', { fontId: 'FAKEFONT1', expectedName: 'Work Sans Regular', confirm: true }, fx);
   assert.equal(d.data.gone, true);
+});
+
+test('delete_custom_font with place page_font uses the list of the page builder, never the brand kit', async () => {
+  let rows = [{ _id: 'FAKEFONT9', name: 'Bread Regular', fontFamily: 'Bread' }]; const calls = [], rails = [];
+  const tool = T('delete_custom_font'), go = (args) => tool.handler({ locationId: LOC, place: 'page_font', confirm: true, ...args }, { state: {}, makeGw: (o) => { rails.push(o.rail); return { call: async (m, p) => { calls.push(`${m} ${p}`); if (m === 'DELETE') rows = []; return { ok: true, status: 200, json: { data: rows } }; } }; } });
+  assert.equal((await go({ fontId: 'FAKEFONT9', expectedName: 'Another' })).ok, false); assert.ok(!calls.some((c) => c.startsWith('DELETE')));
+  assert.equal((await go({ fontId: 'FAKEFONT9', expectedName: 'Bread Regular' })).data.gone, true); assert.ok(calls.includes(`DELETE /funnels/custom-fonts/FAKEFONT9?locationId=${LOC}`)); assert.ok(calls.every((c) => c.includes('/funnels/custom-fonts'))); assert.ok(rails.every((r) => r === 'jwt'));
 });
 
 test('a bad id refuses before any call', async () => {
