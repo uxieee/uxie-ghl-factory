@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Agents that start by themselves
-- `create_studio_agent` takes four more triggers, for a new agent and for a change: a custom value that changes, a picture that comes into a folder, before a meeting, after a meeting. Each has to name what it watches. Seen live: the first two started one run each, on an agent that was made with `raw_request`. Not seen live: a run by a meeting, and these triggers through the tool itself.
+- `create_studio_agent` takes four more triggers for a new agent: a custom value that changes, a picture that comes into a folder, before a meeting, after a meeting. Each has to name what it watches. Seen live: the first two started one run each, on an agent that was made with `raw_request`. Not seen live: a run by a meeting, and these triggers through the tool itself.
 - HighLevel does not publish an agent while its meeting trigger looks at a calendar that is off. The help page says so.
 
 ### Help pages

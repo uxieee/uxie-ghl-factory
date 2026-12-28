@@ -127,7 +127,8 @@ Auth: **`token-id`** header — same as Conversation AI and Voice AI, NOT the wo
   `survey_submission`, `facebook_lead_gen`, `facebook_comment`, `workflows` (`VERIFIED_TRIGGER_TYPES`) — plus
   `customer_reply`, `inbound_webhook` and `api` (`SERVER_TRIGGER_TYPES`; their configs were not written live). An
   `inbound_webhook` mints a PUBLIC webhook URL with an `X-Webhook-Token` header. Four more events came in December:
-  `custom_value_updated` (`customValueIds`) and `media_upload` (`folderIds`, `events: ["added"]`, `mediaKinds: ["image"]`)
+  `custom_value_updated` (`customValueIds`) and `media_upload` (`folderIds`, `events: ["added"]`,
+  `mediaKinds: ["image"]`, `includeSystemUploads: true`: send all four, nobody knows what fewer do)
   each started one run of a public agent (live 2026-12-29); `meeting_starting_soon` and `meeting_ended` (`calendarIds`,
   `offsetMinutes`) were stored and read back, and no run was seen. Each needs at least one id (`BAD_TRIGGER_CONFIG`).
   🔴 HighLevel refuses the publish (400) while a meeting trigger looks at a calendar that is off. The engine refuses any other type

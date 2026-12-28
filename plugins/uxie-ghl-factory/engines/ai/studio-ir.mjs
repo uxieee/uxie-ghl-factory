@@ -101,7 +101,7 @@ function checkTriggerShape(t, field) {
   const watched = Object.hasOwn(WATCHED_TRIGGERS, t.type) ? WATCHED_TRIGGERS[t.type] : null;
   if (watched) {
     const ids = t.config?.[watched];
-    if (!Array.isArray(ids) || !ids.length || ids.some((x) => typeof x !== 'string' || !x)) throw new IRError('BAD_TRIGGER_CONFIG', `${field} ${t.type} needs config.${watched}: a list with at least one id, so that the agent wakes only for those`);
+    if (!Array.isArray(ids) || !ids.length || ids.some((x) => typeof x !== 'string' || !x.trim())) throw new IRError('BAD_TRIGGER_CONFIG', `${field} ${t.type} needs config.${watched}: a list with at least one id, so that the agent wakes only for those`);
     const off = t.config.offsetMinutes;
     if (watched === 'calendarIds' && off !== undefined && !(Number.isInteger(off) && off >= 0)) throw new IRError('BAD_TRIGGER_CONFIG', `${field} ${t.type}: config.offsetMinutes is a whole number of minutes`);
   }

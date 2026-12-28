@@ -87,7 +87,7 @@ test('a trigger that watches something names what it watches', () => {
   const one = (type, config) => parseSuperAgentIR({ ...base(), triggers: [{ type, config }] });
   for (const [type, key] of [['custom_value_updated', 'customValueIds'], ['media_upload', 'folderIds'], ['meeting_starting_soon', 'calendarIds'], ['meeting_ended', 'calendarIds']]) {
     assert.ok(one(type, { [key]: ['a1'] }), type);
-    for (const config of [undefined, {}, { [key]: [] }, { [key]: 'a1' }, { [key]: ['a1', ''] }, { [key]: [7] }]) assert.throws(() => one(type, config), code('BAD_TRIGGER_CONFIG'), `${type} ${JSON.stringify(config)}`);
+    for (const config of [undefined, {}, { [key]: [] }, { [key]: 'a1' }, { [key]: ['a1', ''] }, { [key]: ['  '] }, { [key]: [7] }]) assert.throws(() => one(type, config), code('BAD_TRIGGER_CONFIG'), `${type} ${JSON.stringify(config)}`);
   }
   assert.ok(one('meeting_ended', { calendarIds: ['a1'], offsetMinutes: 10 })); for (const offsetMinutes of [-1, 1.5, '10']) assert.throws(() => one('meeting_ended', { calendarIds: ['a1'], offsetMinutes }), code('BAD_TRIGGER_CONFIG'));
 });

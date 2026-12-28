@@ -98,7 +98,7 @@ All read with `read_conversation_settings`; a section that fails is `null` and n
 - Refused the request shape we sent: the channel filter inside a thread,
   grammar check, the usage-limit save.
 - Not run: phone calls, recordings and voicemail, WhatsApp, social and review replies, custom channels,
-  payment links, AI reply suggestions and feedback, marking a thread read or unread.
+  payment links, feedback on an AI reply, the own send button of a suggested reply, marking a thread read or unread.
 - Message export was run on the public route only.
 
 Do the rest in the GoHighLevel app, and say that it was not done from here.
