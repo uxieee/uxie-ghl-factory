@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOOLS } from './helpers/tools.mjs';
 import { fileOf, makeMediaUploadTools } from '../core/media-upload.mjs';
+import { plainDir } from './helpers/plain-dir.mjs';
 
 // upload_media_file against a fake HighLevel. Every value is invented.
 const LOC = 'FAKELOC0001', FILE = 'FAKEFILE001', SHELF = 'FAKEFOLDER1', PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from('a picture')]);
 const guard = async (go) => go(), tool = makeMediaUploadTools({ describe: (_, t) => t, schema: (x) => x, guard })[0], toField = makeMediaUploadTools({ describe: (_, t) => t, schema: (x) => x, guard })[1];
-const inDir = async (go) => { const dir = mkdtempSync(join(tmpdir(), 'ghl-upload-')); try { return await go(dir, (name, bytes = PNG) => { const p = join(dir, name); writeFileSync(p, bytes); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const inDir = async (go) => { const dir = plainDir('ghl-upload'); try { return await go(dir, (name, bytes = PNG) => { const p = join(dir, name); writeFileSync(p, bytes); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
 const fake = (how = {}) => {
   const calls = [], file = { _id: FILE, altId: LOC, type: 'file', name: 'old.png', contentType: 'image/png', size: 3, url: 'https://storage.example.com/a.png', ...(how.there ?? {}) }; let sent = null;
   return { calls, call: async (method, path, body, options) => {
@@ -110,7 +110,7 @@ test('a card with its date behind it, passwords in other languages, and letters 
   for (const n of ['contraseñas.csv', 'contraseñas.csv'.normalize('NFD'), 'Passwörter.txt', 'Passwoerter 2026.txt', 'mot-de-passe.md', 'minhaSenha.txt', 'wachtwoorden.csv', 'Kennwort.md']) assert.ok(named(n), n);
   for (const t of ['Order 4111 1111 1111 1112 12 28 by card', 'Pay by card. Call 555 0100 0199 or 555 0100 0188.', 'Desenhas bem: gato']) assert.equal(says(t), undefined, t);
   for (const n of ['desenhas.md', 'passport.md', 'menu.txt']) assert.equal(named(n), undefined, n);
-  const dir = mkdtempSync(join(tmpdir(), 'media-names-')); try { for (const n of ['Contraseñas.png', 'Passwörter.png'.normalize('NFD')]) { writeFileSync(join(dir, n), PNG); assert.ok(fileOf({ filePath: join(dir, n), name: 'cup.png' }).failure, n); } } finally { rmSync(dir, { recursive: true, force: true }); }
+  const dir = plainDir('media-names'); try { for (const n of ['Contraseñas.png', 'Passwörter.png'.normalize('NFD')]) { writeFileSync(join(dir, n), PNG); assert.ok(fileOf({ filePath: join(dir, n), name: 'cup.png' }).failure, n); } } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 test('more ways to write a secret down stay here, and plain sentences go', () => {
   const says = (text) => fileOf({ text, name: 'a.txt' }).failure;

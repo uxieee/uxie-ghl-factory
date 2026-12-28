@@ -1,15 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOOLS } from './helpers/tools.mjs';
 import { makePlaceFileTools } from '../core/place-files.mjs';
+import { plainDir } from './helpers/plain-dir.mjs';
 
 // upload_file_to_place against a fake HighLevel. Every value is invented.
 const LOC = 'FAKELOC0001FAKELOC01', DISH = '0b6f1d1e-3c52-4a7b-9d8e-1f2a3b4c5d6e', tool = makePlaceFileTools({ describe: (_, t) => t, schema: (x) => x, guard: async (go) => go() })[0];
 const PNG = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(40)]), TTF = Buffer.concat([Buffer.from('00010000', 'hex'), Buffer.alloc(40)]);
-const inDir = async (go) => { const dir = mkdtempSync(join(tmpdir(), 'place-files-')); try { return await go((n, b) => { const p = join(dir, n); writeFileSync(p, b); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const inDir = async (go) => { const dir = plainDir('place-files'); try { return await go((n, b) => { const p = join(dir, n); writeFileSync(p, b); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
 const crm = ({ told, resigned = false, still = false, dish = {}, twice = false, refuse } = {}) => { const calls = [], fonts = [{ id: 'old', name: 'Old' }], item = { id: DISH, name: 'Rye', active: false, photoUrl: '', locationId: LOC, ...dish }; return { calls, call: async (method, path, body, o) => {
   assert.equal(o.base, `https://${path.startsWith('/brand') ? 'services' : 'backend'}.leadconnectorhq.com`); calls.push({ method, path, body }); if (refuse?.test(`${method} ${path}`)) return { ok: false, status: 422, json: { message: 'no' } };
   if (method === 'POST') { if (!still) { item.photoUrl = resigned ? `${item.photoUrl.split('?')[0]}?sig=2` : `https://store.test/${calls.length}.png`; fonts.push({ id: 'new', name: 'Bread Regular', family: 'Bread', format: 'ttf' }); if (twice) fonts.push({ id: 'new2' }); } return { ok: true, status: 201, json: told ? { data: { id: told } } : {} }; }

@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOOLS } from './helpers/tools.mjs';
 import { makeKnowledgeFileTools } from '../core/place-knowledge.mjs';
+import { plainDir } from './helpers/plain-dir.mjs';
 
 // add_file_to_knowledge_base against a fake HighLevel. Every value is invented.
 const LOC = 'FAKELOC0001FAKELOC01', KB = 'BaseOfOurs0000000001', tool = makeKnowledgeFileTools({ describe: (_, t) => t, schema: (x) => x, guard: async (go) => go() })[0];
-const inDir = async (go) => { const dir = mkdtempSync(join(tmpdir(), 'place-knowledge-')); try { return await go((n, b) => { const p = join(dir, n); writeFileSync(p, b); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const inDir = async (go) => { const dir = plainDir('place-knowledge'); try { return await go((n, b) => { const p = join(dir, n); writeFileSync(p, b); return p; }); } finally { rmSync(dir, { recursive: true, force: true }); } };
 const COLS = [{ name: 'dish', type: 'string', sampleValue: 'Rye', required: true }, { name: 'price', type: 'float', sampleValue: '7' }, { name: 'since', type: 'datetime' }];
 /** how: owner, users, twins, refuse (a pattern), slow (never done), fails, empty, lost (no id), elsewhere (the read shows another base), bad (rows with faults) */
 const crm = (how = {}) => { const calls = [], T = `/knowledge-base/table/location/${LOC}/kb/${KB}`; let chosen = false, asked = 0; return { calls, call: async (method, path, body, o) => {
@@ -27,7 +27,7 @@ test('a document: the look names the agents and sends nothing; then the file goe
   const gw = crm(), r = await run({ filePath, confirm: true }, gw); assert.deepEqual([r.data.uploaded, r.data.ready, r.data.fileId, r.data.pieces], [true, true, 'File1', 3]); const [p, ...rest] = sent(gw); assert.equal(rest.length, 0); assert.deepEqual([p.path, [...p.body.keys()], p.body.get('knowledgeBaseId'), p.body.get('file').type, p.body.get('file').name], ['/knowledge-base/files', ['knowledgeBaseId', 'file'], KB, 'text/markdown', 'prices.md']);
 }));
 test('a table: the columns are chosen with the kind that HighLevel found, and those that nobody named stay out', () => inDir(async (put) => {
-  const filePath = put('menu.csv', 'dish,price,since\nRye,7,2026-01-01'), gw = crm({ bad: 1 }), r = await run({ filePath, tableName: 'Menu', columns: ['dish', 'price'], confirm: true }, gw); assert.deepEqual([r.data.ready, r.data.rows, r.data.rowsWithFaults, r.data.columnsLeftOut, r.data.name], [true, 2, 1, ['since'], 'Menu']); assert.match(r.data.note, /1 rows have faults/);
+  const filePath = put('menu.csv', 'dish,price,since\nRye,7,2026-01-01'), gw = crm({ bad: 1 }), r = await run({ filePath, tableName: 'Menu', columns: ['dish', 'price'], confirm: true }, gw); assert.ok(r.data, JSON.stringify(r)); assert.deepEqual([r.data.ready, r.data.rows, r.data.rowsWithFaults, r.data.columnsLeftOut, r.data.name], [true, 2, 1, ['since'], 'Menu']); assert.match(r.data.note, /1 rows have faults/);
   const [up, pick] = sent(gw); assert.deepEqual([[...up.body.keys()], up.body.get('name'), up.body.get('file').type], [['file', 'name'], 'Menu', 'text/csv']); assert.deepEqual(pick.body.selectedColumns.map((c) => [c.name, c.selectedType, c.isSelected, c.required]), [['dish', 'string', true, true], ['price', 'number', true, false], ['since', 'date', false, false]]); assert.deepEqual(pick.body.processingOptions, { chunkSize: 1000, compressionType: 'snappy' });
   assert.equal((await run({ filePath, confirm: true }, crm())).data.name, 'menu'); const w = crm(), wrong = await run({ filePath, columns: ['cost'], confirm: true }, w); assert.equal(wrong.ok, false); assert.match(wrong.detail, /no column "cost".*dish, price, since/); assert.equal(sent(w).length, 0, 'the first line of the file says it, so nothing went up');
   const odd = put('odd.csv', '"dish, hot",price\nRye,7'), x = crm(), late = await run({ filePath: odd, columns: ['cost'], confirm: true }, x); assert.equal(late.ok, false); assert.equal(late.data.fileId, 'File1', 'a first line that is not plain is read by HighLevel, and the answer names what went up'); assert.deepEqual((await run({ filePath }, crm())).data.columnsOfTheFile, ['dish', 'price', 'since']); assert.deepEqual((await run({ filePath, columns: ['dish'] }, crm())).data.columnsThatAgentsSee, ['dish']); assert.match((await run({ filePath: put('semi.csv', 'dish;price\nRye;7'), columns: ['price'] }, crm())).detail, /between commas/); assert.equal((await run({ filePath: odd }, crm())).data.columnsOfTheFile, undefined);
