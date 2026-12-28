@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- Workflows: after the starts "estimate" and "document or estimate", the build warned that `{{estimate.…}}` and `{{proposal_estimate_update.…}}` stay empty. A live run of 28 December showed that HighLevel fills them in. The warning is gone for workflows with these starts. (bl-1720)
+
 ## [1.61.0] — 2026-12-28
 
 **A knowledge rule no longer throws the other knowledge bases off a chat bot, and a workflow can ask a question with buttons in the live chat.**

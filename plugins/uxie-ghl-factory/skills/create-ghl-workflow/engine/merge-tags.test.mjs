@@ -157,3 +157,9 @@ test('bl-917 guard: an unknown tag in a rendered text field is still refused', (
   const tag = { id: 'T1', type: 'send_sms', name: 'Text', attributes: { message: 'Hi {{appointment.nosuchtag}}' } };
   assert.throws(() => _checkMergeTags([tag], _catalog, _ctx), /MERGE_TAG_UNKNOWN/);
 });
+
+test('the names that a start fills in are known to a workflow with this start, and to no other one (bl-1720, live p227-c9g6)', () => {
+  const said = (text, starts) => { const l = []; checkMergeTags(tpl(text), catalog, { __startTypes: starts, warn: (m) => l.push(m) }); return l.filter((m) => /namespace|gated/.test(m)).length; };
+  for (const [text, start] of [['{{estimate.status}} {{estimate.total_amount}}', 'estimate_update'], ['{{proposal_estimate_update.status}}', 'proposal_estimate_update']]) { assert.equal(said(text, [start]), 0, text); assert.ok(said(text, ['contact_tag']) > 0, text); assert.ok(said(text, []) > 0, text); }
+  assert.ok(said('{{estimat.status}}', ['estimate_update']) > 0);
+});

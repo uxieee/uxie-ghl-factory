@@ -3594,6 +3594,7 @@ export function compile(ir, ctx) {
   const triggerRefs = new Map();
   // With pinIds (a spec lifted from a stored workflow, repaired in place) a trigger's ref IS its stored id: the triggers
   // already exist, nothing re-posts them, so a condition routing on trigger identity keeps pointing at them.
+  ctx.__startTypes = norm.triggers.map((t) => t.type);      // what the starts fill in (merge-tags.mjs, STARTS_FILL_IN)
   norm.triggers.forEach((t, i) => triggerRefs.set(t.ref ?? `__trigger_${i}`,
     ctx.pinIds === true && t.ref != null && (!stored || storedIdSet.has(t.ref)) ? t.ref : ctx.idGen()));
 

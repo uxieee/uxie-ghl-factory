@@ -254941,6 +254941,7 @@ function evaluateMergeTags(templates, mergeTags, opts = {}) {
   for (const f of out) if (f.suggestions.length) f.msg += ` (did you mean ${f.suggestions.join(", ")}?)`;
   return out;
 }
+var STARTS_FILL_IN = { estimate_update: ["estimate"], proposal_estimate_update: ["proposal_estimate_update"] };
 function assetOutputNamespaces(templates, ctx) {
   const out = /* @__PURE__ */ new Set();
   for (const t of [...templates ?? [], ...ctx?.graphTemplates ?? []]) {
@@ -254949,6 +254950,7 @@ function assetOutputNamespaces(templates, ctx) {
     const ns = entry?.customVarPrefix ?? (entry ? t.type : null);
     if (ns) out.add(String(ns));
   }
+  for (const type of ctx?.__startTypes ?? []) for (const ns of STARTS_FILL_IN[type] ?? []) out.add(ns);
   return out;
 }
 function checkMergeTags(templates, catalog, ctx) {
@@ -258810,6 +258812,7 @@ function compile(ir, ctx) {
   if (ctx.pinIds !== true) for (const lid of layerIds) refMap.set(lid, ctx.idGen());
   const visited = /* @__PURE__ */ new Set();
   const triggerRefs = /* @__PURE__ */ new Map();
+  ctx.__startTypes = norm.triggers.map((t) => t.type);
   norm.triggers.forEach((t, i) => triggerRefs.set(
     t.ref ?? `__trigger_${i}`,
     ctx.pinIds === true && t.ref != null && (!stored2 || storedIdSet.has(t.ref)) ? t.ref : ctx.idGen()

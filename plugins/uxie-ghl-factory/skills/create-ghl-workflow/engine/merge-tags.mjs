@@ -210,6 +210,12 @@ export function evaluateMergeTags(templates, mergeTags, opts = {}) {
 }
 
 /**
+ * What a start fills in under a name of its own. The picker of HighLevel does not list these names, and they are filled in all the same: an estimate and a document in a custom value (live 2026-12-28, run p227-c9g6).
+ * Only for a workflow that has this start.
+ */
+const STARTS_FILL_IN = { estimate_update: ['estimate'], proposal_estimate_update: ['proposal_estimate_update'] };
+
+/**
  * The output namespaces the DOCUMENT ITSELF produces: one per marketplace/first-party action step,
  * named by its asset's customVarPrefix. Scoped to steps that are actually present, so a typo'd
  * namespace still warns — an account-wide list would silence every asset key in the catalogue.
@@ -224,6 +230,7 @@ export function assetOutputNamespaces(templates, ctx) {
     const ns = entry?.customVarPrefix ?? (entry ? t.type : null);
     if (ns) out.add(String(ns));
   }
+  for (const type of ctx?.__startTypes ?? []) for (const ns of STARTS_FILL_IN[type] ?? []) out.add(ns);
   return out;
 }
 
