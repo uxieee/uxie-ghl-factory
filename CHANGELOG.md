@@ -20,6 +20,7 @@ What ran in a live test account on 28 December, with a separate read:
 - the assistant of the workflow builder, asked with `raw_request`: a sentence became a drawing with a start, a wait and a tag; an unclear sentence got a question back; it described a workflow, proposed a new name, turned words into a wait, explained a step and a mistake. HighLevel's meter for AI did not move in these nine questions;
 - a bot with a flow. In the chat: a greeting, a sentence of the AI for a person who wants bread, and the other bot for a person who wants cake. By separate reads: the town in the field of the person, and a workflow that switches the bot of one person off, and another bot on;
 - a course from one of HighLevel's own course templates, with one command;
+- an own font for pages: it went into the list of the page builder, a page used it for its headlines, and it was deleted again;
 - a QR code that leads to a new page and ends after one use;
 - a smart tag with the same name and colour as another one: HighLevel refuses it.
 
