@@ -16,6 +16,7 @@ commit bodies carry the detail.
 ### Help pages
 - Workflows: who comes in when a visit has a guest (`contactMode`: the contact, both, or only the guest). Seen live with one guest who was a contact already.
 - Courses: the link of an offer, and that it opens without a login only while the offer is published. Seen live with a free offer.
+- Pages: a section template is a copy; a universal element that is changed on one page changes on every page that holds it. Seen live with two pages.
 
 ## [1.63.0] — 2026-12-28
 
