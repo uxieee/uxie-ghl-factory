@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Fixed
-- Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field. Tested offline.
+- Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field, and an edit that deletes this start warns again. Tested offline.
 
 ### Changed
 - `unpublish_workflows`: HighLevel sometimes counts a workflow as done and leaves it published (seen twice in live tests). The command now asks once more for each one that still reads "published", and then reads again. After an unclear answer it does not send a second time. Tested offline.

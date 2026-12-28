@@ -290981,7 +290981,8 @@ var TOOLS2 = [
         const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
         if (usesStartFields(stepOps)) {
           const l = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
-          ctx.graphStarts = [...l.response.ok ? l.triggers : [], ...triggerOps.map((op) => op.trigger)].map((x) => x?.type).filter(Boolean);
+          const goes = triggerOps.filter((op) => op.op === "deleteTrigger"), leaves2 = (x) => goes.some((op) => op.triggerId != null ? op.triggerId === (x.id ?? x._id) : (op.name == null || op.name === x.name) && (op.type == null || op.type === x.type));
+          ctx.graphStarts = [...l.response.ok ? l.triggers.filter((x) => !leaves2(x)) : [], ...triggerOps.map((op) => op.trigger)].map((x) => x?.type).filter(Boolean);
         }
         await lists.readFor((rows3) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows3) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
         Object.assign(ctx, fieldLists(lists.rows()));
