@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.66.0] — 2026-12-29
+
+**A chat bot can give a talk to a person of the team, and a workflow can use the summary of a talk.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
 ### Added
 - A chat bot whose handover names no user gets a warning, HANDOVER_TO_NOBODY: at `create_convai_agent`, and in the check of an agent. HighLevel stores such a handover, and it never ran in our live chats. With a user (`assignToUserId`) a handover ran live: last words, tag, owner of the contact and of the chat, one task, and the bot at rest for this person.
 - The chat bot page says how a workflow gets the summary and the text of a talk: name the workflow in `summary.workflowIds`. Then `{{conversations_ai.summary}}` and `{{conversations_ai.transcript}}` are filled. Seen live in a note.
@@ -22,6 +27,13 @@ commit bodies carry the detail.
 ### Fixed
 - `update_convai_agent`: switching a bot on or off no longer answers AGENT_COLLATERAL_CHANGED when HighLevel gives its own rule for the knowledge base a new id. The change was stored each time; only the answer was wrong.
 
+### What ran
+- Live in a test account: a handover to one user, a workflow started by the summary of a talk, a knowledge gap with its answer, one question to Claude and one to Gemini in a workflow, and a bot with a knowledge base switched on and off.
+
+### Not seen live
+- A handover of another kind than "Asks for a person" (`contactRequest`), the notice to the user, and the bot after its rest of 8 hours.
+- The summary in a message or an email.
+- The two AI steps with a memory, a long text or another model.
 
 ## [1.65.0] — 2026-12-29
 
