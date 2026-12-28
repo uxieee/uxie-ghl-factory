@@ -378,3 +378,9 @@ test('the second save breaks off: the command names the bases that HighLevel too
     assert.deepEqual([r.ok, r.code], [false, 'AGENT_LIST_BROKEN_OFF'], JSON.stringify([late, born, r]).slice(0, 500)); assert.match(r.detail, born ? /kb2/ : /kb1/); assert.match(r.detail, /socket hang up/); assert.match(r.detail, /\["kb1","kb2"\]/);
   }
 });
+test('what the command says about a base of an old rule comes from the read after the save, never from the plan (bl-1715)', async () => {
+  const before = { knowledgeBaseIds: ['kb0', 'kbOld'], knowledgeBaseTriggers: [{ ...RULE, knowledgeBaseIds: ['kbOld'] }] }, go = async (rules, gwOf) => { const w = listLoser(structuredClone(before)); return executeAgentUpdate({ gw: gwOf?.(w) ?? w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: rules } }, expected: { knowledgeBaseTriggers: rules }, before, collateralKeys: ['knowledgeBaseIds'], isKnown: () => true } }); };
+  const none = await go([]); assert.equal(none.ok, true, JSON.stringify(none).slice(0, 500)); assert.deepEqual([none.listLeftOff, none.listStillOn], [undefined, ['kbOld']]);
+  const keeps = (w) => ({ call: async (m, p, b) => { const r = await w.gw.call(m, p, b); if (m === 'PUT') w.bot.knowledgeBaseIds = [...new Set([...w.bot.knowledgeBaseIds, 'kb0', 'kbOld'])]; return r; } });
+  const kept = await go([RULE], keeps); assert.deepEqual([kept.ok, kept.listLeftOff, kept.listStillOn], [true, undefined, ['kbOld']], JSON.stringify(kept).slice(0, 500));
+});

@@ -462,15 +462,17 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
     if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
-    const leftOff = key === 'knowledgeBaseIds' && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep.every((id) => a.includes(id)) && a.every((id) => keep.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
-    if (leftOff || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
+    const isLeftOff = key === 'knowledgeBaseIds' && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep.every((id) => a.includes(id)) && a.every((id) => keep.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
+    if (isLeftOff || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }
 
+  const isOn = (id) => (Array.isArray(after?.knowledgeBaseIds) ? after.knowledgeBaseIds : dropped).includes(id), leftOff = dropped.filter((id) => !isOn(id)), stillOn = dropped.filter(isOn);
   const report = {
     agentId: update.path.split('/').pop(),
     after,   // the record as it reads now, for the caller's own notes
     known,
-    ...(dropped.length ? { listLeftOff: dropped } : {}),
+    // Said from the read after the save, never from the plan.
+    ...(leftOff.length ? { listLeftOff: leftOff } : {}), ...(stillOn.length ? { listStillOn: stillOn } : {}),
     ...(again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {}),
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },

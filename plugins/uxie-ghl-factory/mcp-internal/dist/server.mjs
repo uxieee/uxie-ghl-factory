@@ -283060,16 +283060,19 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
     if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
-    const leftOff = key === "knowledgeBaseIds" && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep2.every((id) => a.includes(id)) && a.every((id) => keep2.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
-    if (leftOff || isKnown(key, b, a)) known.push(key);
+    const isLeftOff = key === "knowledgeBaseIds" && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep2.every((id) => a.includes(id)) && a.every((id) => keep2.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
+    if (isLeftOff || isKnown(key, b, a)) known.push(key);
     else changed2.push({ key, before: b, after: a });
   }
+  const isOn2 = (id) => (Array.isArray(after?.knowledgeBaseIds) ? after.knowledgeBaseIds : dropped).includes(id), leftOff = dropped.filter((id) => !isOn2(id)), stillOn = dropped.filter(isOn2);
   const report = {
     agentId: update.path.split("/").pop(),
     after,
     // the record as it reads now, for the caller's own notes
     known,
-    ...dropped.length ? { listLeftOff: dropped } : {},
+    // Said from the read after the save, never from the plan.
+    ...leftOff.length ? { listLeftOff: leftOff } : {},
+    ...stillOn.length ? { listStillOn: stillOn } : {},
     ...again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {},
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
@@ -284419,9 +284422,9 @@ function readServerValidation(json3) {
   };
 }
 var ruleNote = (report) => {
-  const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
-  const say = report.listSavedAgain ? report.listIsWhole ? `With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
-  return say || off ? { knowledgeNote: [say, off].filter(Boolean).join(" ") } : {};
+  const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", on = report.listStillOn?.length ? `Still on the list of the bot: ${report.listStillOn.join(", ")}. Only the rules from before named it. If the bot shall not use it any more, save knowledgeBaseIds without it.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
+  const say = report.listSavedAgain ? report.listIsWhole ? `With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
+  return say || off || on ? { knowledgeNote: [say, off, on].filter(Boolean).join(" ") } : {};
 };
 var describe3 = (tool, fallback) => {
   const meta3 = CATALOG2[tool];
