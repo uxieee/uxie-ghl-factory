@@ -47,6 +47,7 @@ test('what HighLevel would skip or throw away is refused before the save', () =>
   refused({ branches: [{ name: 'A', buttonType: 'call' }] }, 'LIVE_CHAT_BUTTONS', /perform_actions/);
   refused({ branches: [{ name: 'A', buttonType: 'open_url' }] }, 'LIVE_CHAT_BUTTONS', /url/);
   refused({ branches: [{ name: 'A', buttonType: 'open_url', url: 'example' }] }, 'LIVE_CHAT_BUTTONS', /https/);
+  for (const url of ['javascript:alert(1)//{{x}}', 'data:text/html,{{x}}', 'http://example.com/{{x}}', ' {{x}} y', 7]) refused({ branches: [{ name: 'A', buttonType: 'open_url', url }] }, 'LIVE_CHAT_BUTTONS', /https/);
   refused({ branches: [{ name: 'A', buttonType: 'open_url', url: 'https://example.com', then: [tag('never')] }] }, 'LIVE_CHAT_BUTTONS', /never run/);
   refused({ branches: [{ name: 'A', label: 'B' }] }, 'BRANCH_KEY', /label/);
   refused({ branches: TWO, attributes: { message: 'x', timeoutDuration: '30' } }, 'LIVE_CHAT_BUTTONS', /2, 5, 10 or 15/);

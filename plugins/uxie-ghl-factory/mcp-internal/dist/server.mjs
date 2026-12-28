@@ -180359,7 +180359,7 @@ function checkChatButtons(n) {
     const strange = Object.keys(b).filter((k) => !["ref", "name", "buttonType", "url", "then", "assocGuaranteed"].includes(k));
     if (strange.length) throw new IRError("BRANCH_KEY", `live_chat_interactive_messenger '${n.ref}' button "${name}" has unknown key(s) [${strange.join(", ")}] \u2014 known: ref, name, buttonType, url, then`);
     if (b.buttonType !== void 0 && !["perform_actions", "open_url"].includes(b.buttonType)) no6(`the button "${name}" has buttonType ${JSON.stringify(b.buttonType)}, known are perform_actions and open_url.`);
-    if (b.url !== void 0 && !/^(https:\/\/|www\.)[^\s/$.?#][^\s]*\.[^\s]+$|\{\{.+?\}\}/.test(b.url)) no6(`the url of the button "${name}" must begin with https:// or be a merge field.`);
+    if (b.url !== void 0 && !(typeof b.url === "string" && (/^\{\{[^{}]+\}\}(?:[/?#]\S*)?$/.test(b.url) || /^(https:\/\/|www\.)[^\s/$.?#]\S*\.\S+$/.test(b.url)))) no6(`the url of the button "${name}" must begin with https:// or be a merge field.`);
     if (b.buttonType !== "open_url") continue;
     if (!b.url) no6(`the button "${name}" opens a page and has no url.`);
     if ((b.then ?? []).length) no6(`the button "${name}" opens a page, so the steps under it never run. Use perform_actions and send the link in the first step under the button.`);

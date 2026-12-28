@@ -517,7 +517,8 @@ function checkChatButtons(n) {
     const strange = Object.keys(b).filter((k) => !['ref', 'name', 'buttonType', 'url', 'then', 'assocGuaranteed'].includes(k));
     if (strange.length) throw new IRError('BRANCH_KEY', `live_chat_interactive_messenger '${n.ref}' button "${name}" has unknown key(s) [${strange.join(', ')}] — known: ref, name, buttonType, url, then`);
     if (b.buttonType !== undefined && !['perform_actions', 'open_url'].includes(b.buttonType)) no(`the button "${name}" has buttonType ${JSON.stringify(b.buttonType)}, known are perform_actions and open_url.`);
-    if (b.url !== undefined && !/^(https:\/\/|www\.)[^\s/$.?#][^\s]*\.[^\s]+$|\{\{.+?\}\}/.test(b.url)) no(`the url of the button "${name}" must begin with https:// or be a merge field.`);
+    // A merge field may only stand for the whole address or for its beginning: "javascript:…{{x}}" and "http://…{{x}}" are refused.
+    if (b.url !== undefined && !(typeof b.url === 'string' && (/^\{\{[^{}]+\}\}(?:[/?#]\S*)?$/.test(b.url) || /^(https:\/\/|www\.)[^\s/$.?#]\S*\.\S+$/.test(b.url)))) no(`the url of the button "${name}" must begin with https:// or be a merge field.`);
     if (b.buttonType !== 'open_url') continue;
     if (!b.url) no(`the button "${name}" opens a page and has no url.`);
     if ((b.then ?? []).length) no(`the button "${name}" opens a page, so the steps under it never run. Use perform_actions and send the link in the first step under the button.`);
