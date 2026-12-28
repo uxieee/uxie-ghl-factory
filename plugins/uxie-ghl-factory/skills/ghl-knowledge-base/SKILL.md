@@ -200,7 +200,9 @@ route older notes gave is not called by the Knowledge Base app.
 location; `GET /knowledge-base/gaps?locationId=&knowledgeBaseId=&status=open&page=&perPage=` →
 `{gaps[], stats{openGaps, queriesAffected, resolvedThisMonth, archivedGaps}, total}`. The editor's tabs are Needs
 answers · Answered · Archived. `POST /knowledge-base/gaps/{gapId}/fill {title, answer, locationId}` writes into the
-KB itself and has not been executed.
+KB itself: live 2026-12-28 the gap went to Answered, the answer stood in the FAQs of the base, and the bot gave it to
+the same person. It changes what the bot tells everybody, so show the user the words first. To take it back, delete
+the FAQ.
 
 ## What GHL can do that this plugin cannot reach on the test account
 

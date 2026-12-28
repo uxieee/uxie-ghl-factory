@@ -16,6 +16,7 @@ commit bodies carry the detail.
 ### Added
 - A chat bot whose handover names no user gets a warning, HANDOVER_TO_NOBODY: at `create_convai_agent`, and in the check of an agent. HighLevel stores such a handover, and it never ran in our live chats. With a user (`assignToUserId`) a handover ran live: last words, tag, owner of the contact and of the chat, one task, and the bot at rest for this person.
 - The chat bot page says how a workflow gets the summary and the text of a talk: name the workflow in `summary.workflowIds`. Then `{{conversations_ai.summary}}` and `{{conversations_ai.transcript}}` are filled. Seen live in a note.
+- The knowledge base page: the answer to a gap (`POST /knowledge-base/gaps/{gapId}/fill`) ran live. The bot then knew the answer.
 
 ### Fixed
 - `update_convai_agent`: switching a bot on or off no longer answers AGENT_COLLATERAL_CHANGED when HighLevel gives its own rule for the knowledge base a new id. The change was stored each time; only the answer was wrong.
