@@ -29322,7 +29322,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          reach: "source-only",
+          summary: "Write a short AI summary of one deal, with its sources (Deal Brief). Costs AI.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -38641,7 +38642,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "Read the balance of the wallet of the agency.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -65226,7 +65228,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          reach: "source-only",
+          summary: "Ask a chat bot in suggestive mode for a reply to one message. Nothing goes out. Costs AI.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -102321,6 +102324,18 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "PATCH /qr-code/{qrCodeId}/rename": {
           summary: "Rename a QR code.",
+          reach: "proven"
+        },
+        "POST /ai-employees/text/{messageId}/suggestions": {
+          summary: "Ask a chat bot in suggestive mode for a reply to one message. Nothing goes out. Costs AI.",
+          reach: "proven"
+        },
+        "POST /opportunities/{opportunityId}/ai/brief": {
+          summary: "Write a short AI summary of one deal, with its sources (Deal Brief). Costs AI.",
+          reach: "proven"
+        },
+        "GET /saas_wallet_service/company-wallet/{companyId}/balance": {
+          summary: "Read the balance of the wallet of the agency.",
           reach: "proven"
         },
         "POST /countdown-timer/clone": {
