@@ -2025,6 +2025,13 @@
      "type": "select",
      "operator": "`==`",
      "options": "dependent row, offered after a `calendar.id` or calendar-group row"
+    },
+    {
+     "label": "Who should be enrolled",
+     "field": "`contactMode`",
+     "type": "list",
+     "operator": "`is-any-of`",
+     "options": "`[\"contact\"]`, `[\"contact\",\"guest\"]`, `[\"guest\"]`"
     }
    ],
    "validator": "`appointmentValidator` checks the following fields (warning-level results) per `[private capture]`:\n\n- `appointment.assignedUserId`\n- `calendar.id`\n\nAll other fields and the body envelope pass without validator inspection. A trigger with no filters is accepted at create time. A filter row with no value is accepted by the API too, but the builder blocks SAVING a trigger that carries one (`TriggerMain.hasErrors` → `checkForEmptyFilter`, `TriggerMain.ts:306-360`; exempt: operator `has-changed`, `has_value`, `has_no_value`, and a value of `false` or `0`) `[source-derived]` — the publish flow uses the same validator chain (`docs/08-validators.md`).",
