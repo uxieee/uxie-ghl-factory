@@ -14201,7 +14201,7 @@ export const TOOLS = [
       + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
       + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
-      + 'layout, saved sections. An own font: upload_file_to_place, place page_font, then typography. Keys per kind, animations, popups, fonts, traps: '
+      + 'layout, saved sections. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),

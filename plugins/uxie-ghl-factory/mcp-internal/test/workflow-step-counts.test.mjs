@@ -76,7 +76,8 @@ test('an unknown groupBy key, two time buckets, or a bad time zone are refused b
 import { TOOLS } from './helpers/tools.mjs';
 const tool = () => TOOLS.find((t) => t.name === 'get_workflow_step_counts');
 const deps = (win) => ({ state: {}, makeGw: () => ({ call: async () => ({ ok: true, json: {} }) }), collectRuntimeWindow: async () => win });
-const args = { locationId: 'L', workflowId: 'W', fromDate: T('2026-10-29T00:00:00Z'), toDate: T('2026-10-31T00:00:00Z') };
+// The tool asks the real clock, and HighLevel keeps 60 days: a fixed day here turned red on 28 December 2026. So the window is always the last day.
+const lately = () => ({ fromDate: Date.now() - 86_400_000, toDate: Date.now() }), args = { locationId: 'L', workflowId: 'W', ...lately() };
 
 test('get_workflow_step_counts returns the grouped statistics for a complete window', async () => {
   const r = await tool().handler({ ...args, groupBy: ['status'] }, deps(windowOf(events(), { requestedWindow: { fromDate: Date.now() - 86_400_000, toDate: Date.now() } })));
@@ -86,7 +87,7 @@ test('get_workflow_step_counts returns the grouped statistics for a complete win
 });
 
 test('get_workflow_step_counts refuses an incomplete window with INCOMPLETE_WINDOW and no statistics', async () => {
-  const r = await tool().handler({ ...args, groupBy: ['status'] }, deps(windowOf(events(), { complete: false })));
+  const r = await tool().handler({ ...args, groupBy: ['status'] }, deps(windowOf(events(), { complete: false, requestedWindow: lately() })));
   assert.equal(r.ok, false);
   assert.match(r.detail, /INCOMPLETE_WINDOW/);
   assert.equal(r.data?.statistics, undefined);
