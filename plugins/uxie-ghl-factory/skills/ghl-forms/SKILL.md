@@ -265,7 +265,7 @@ Quiz result rows use the same whole-document save as the quiz above: `POST /form
 | Rating | `ratingCount` |
 | Date | `dateMode`, `timeFormat` |
 | Captcha | `captchaLabel` (the mode key is not stored; see below) |
-| URL | `urlValidation` |
+| URL | `urlValidation` (the field itself needs it at its create: `{"mode": "allow_all"}`, else 400) |
 
 **Not in this section, and why:**
 - The captcha mode is not stored on the element, so there is no key to write.

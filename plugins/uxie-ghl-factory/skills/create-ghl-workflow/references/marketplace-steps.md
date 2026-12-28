@@ -63,6 +63,10 @@ engine:
   being listed under the name you write. A hard allowlist here would reject shapes the
   builder itself stores.
 
+**Steps that send an invoice, an estimate or a document** (`payments_create_invoice`, `payments_create_estimate`,
+`proposals_estimates_send_document`) need `userId`: a user of this sub-account. HighLevel refuses the user of an agency, also with
+`ignoreAssetErrors` (live 2026-12-28). List the users of the sub-account first. When there is none, tell the user, or send the paper by hand.
+
 ## INTEGRATION_AI apps: the connected account (`integrationAccountId`)
 
 A GHL-hosted integration (an asset labelled `INTEGRATION_AI`: Asana, Notion, Jotform…) can have several connected

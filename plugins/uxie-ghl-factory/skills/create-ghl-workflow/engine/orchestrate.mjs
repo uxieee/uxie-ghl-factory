@@ -494,7 +494,9 @@ async function runOrchestrate(ir, gw, opts, checkErrors) {
     report.failurePhase = 'validate_assets';
     report.aborted = `GHL rejected ${assetCheck.errors.length} asset reference(s) before any write: `
       + assetCheck.errors.map(describeFinding).join('; ')
-      + '. Create the missing objects, correct the references, or pass ignoreAssetErrors to build anyway.';
+      + '. Create the missing objects, correct the references, or pass ignoreAssetErrors to build anyway.'
+      // Steps that send a bill, an estimate or a document: the save itself was refused too, and an empty draft stayed (live 2026-12-28, run p227-5gr7).
+      + (assetCheck.errors.some((f) => f.ruleId === 'ASSET_USER_NOT_FOUND') ? ' A missing user: for a step that sends an invoice, an estimate or a document, HighLevel refuses the save too, so ignoreAssetErrors does not help. Name a user of this sub-account. A sign-in that belongs to the agency is not one.' : '');
     return report;
   }
 

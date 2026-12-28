@@ -274792,7 +274792,7 @@ ${onlyIfCertain(offline)}`;
   if (dry) for (const f of assetCheck.errors ?? []) checkErrors.push({ code: f.ruleId ?? "ASSET_REFERENCE", path: f.stepId ?? null, stage: "validate_assets", context: describeFinding(f) });
   else if (assetCheck.errors?.length && opts.ignoreAssetErrors !== true) {
     report.failurePhase = "validate_assets";
-    report.aborted = `GHL rejected ${assetCheck.errors.length} asset reference(s) before any write: ` + assetCheck.errors.map(describeFinding).join("; ") + ". Create the missing objects, correct the references, or pass ignoreAssetErrors to build anyway.";
+    report.aborted = `GHL rejected ${assetCheck.errors.length} asset reference(s) before any write: ` + assetCheck.errors.map(describeFinding).join("; ") + ". Create the missing objects, correct the references, or pass ignoreAssetErrors to build anyway." + (assetCheck.errors.some((f) => f.ruleId === "ASSET_USER_NOT_FOUND") ? " A missing user: for a step that sends an invoice, an estimate or a document, HighLevel refuses the save too, so ignoreAssetErrors does not help. Name a user of this sub-account. A sign-in that belongs to the agency is not one." : "");
     return report;
   }
   let notePlans = [];

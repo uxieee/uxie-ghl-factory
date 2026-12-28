@@ -65,7 +65,10 @@ Also: `assets-status` keys on `assetsStatus` — `assetMappings` is a 400. Names
 
 ## Building the manifest
 
-- `GET /snapshots/assets/asset-names` — the 51 categories.
+- `GET /snapshots/assets/asset-names?locationId=…&companyId=…` — the categories (57 on 28 December 2026). Without the agency
+  (`companyId`) this one answers 400, and so do the shared list (`/snapshots/list/share-accounts/v2?companyId=…`), the ready-made
+  ones (`/snapshots/snapshot-templates/list-v2?companyId=…&skip=0&limit=20`) and what an account has received
+  (`/snapshots/locations/{locationId}/snapshot-history?companyId=…&locationId=…`).
 - `GET /snapshots/v2/preFetchAssets/{locationId}` — **omit `assetType` and one call returns
   everything.** Workflow folders live inside `workflow`; field folders inside `custom_fields`.
 - `GET /snapshots/snapshot-ipp-assets/{locationId}` — the IPP asset set.

@@ -15,6 +15,11 @@ commit bodies carry the detail.
 
 ### Fixed
 - Workflows: after the starts "estimate" and "document or estimate", the build warned that `{{estimate.…}}` and `{{proposal_estimate_update.…}}` stay empty. A live run of 28 December showed that HighLevel fills them in. The warning is gone for workflows with these starts. (bl-1720)
+- Workflows: when a step that sends an invoice, an estimate or a document names a user who is not in the sub-account, the answer says that `ignoreAssetErrors` does not help.
+- Snapshots: the lists name the agency (`companyId`). Without it HighLevel answers 400.
+
+### Added
+- Workflows: how an estimate or a document that the API sends starts a workflow.
 
 ## [1.61.0] — 2026-12-28
 

@@ -36,7 +36,8 @@ trigger instances in 326 production workflows.
 | `opportunity_created` / `opportunity_changed` / `opportunity_status_changed` | Fire on opportunity lifecycle events | `opportunity.pipelineId`, `.pipelineStageId`, `.status`, `.assignedTo`, `contact.tags` | |
 | `contact_created` | Fires on new contact | `tagsAdded` | |
 | `contact_changed` | Fires when a *specific* field transitions to a *defined* value | `contact.<customFieldId>` (the field ID is embedded in the field name) | Does **not** fire on every field edit — narrow by design; confirm the exact field+value combo before assuming it should have fired. |
-| `proposal_estimate_update` | Fires on proposal/estimate status change | `documentCreatedByTemplateId`, `status` | `masterType: "internal"`. |
+| `proposal_estimate_update` | Fires on proposal/estimate status change | `documentCreatedByTemplateId`, `status` | `masterType: "internal"`. A document sent by the API from this template starts it too (live 2026-12-28). |
+| `estimate_update` | Fires on estimate status change | `documentCreatedByTemplateId`, `status` | An estimate made by the API counts for a template only when it is made with `meta: {"documentCreatedByTemplateId": "<template>"}` (live 2026-12-28). |
 | `survey_submission` | Fires on survey submit | `survey.id` | Same clone-breaks-reference risk as forms. |
 | `lesson_started` / `lesson_completed` / `category_completed` | Course/membership progression events | `membership.category.id`, `.lesson.id`, `.product.id` | |
 | `call_status` | Fires on call outcome | `call_status`, `message.direction` | |
