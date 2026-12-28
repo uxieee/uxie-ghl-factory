@@ -13,17 +13,30 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-### Agents that start by themselves
-- `create_studio_agent` takes four more triggers for a new agent: a custom value that changes, a picture that comes into a folder, before a meeting, after a meeting. Each has to name what it watches. Seen live: the first two started one run each, on an agent that was made with `raw_request`. Not seen live: a run by a meeting, and these triggers through the tool itself.
-- HighLevel does not publish an agent while its meeting trigger looks at a calendar that is off. The help page says so.
+## [1.64.0] — 2026-12-29
+
+**An agent can start by a changed value or a new picture, and the help pages know what ran in real chats.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
+### Added
+- `create_studio_agent` takes four more triggers for a new agent: a custom value that changes, a picture that comes into a folder, before a meeting, after a meeting. Each has to name what it watches, so that the agent does not wake on everything.
+- Three requests stand in the endpoint list: a reply that a chat bot suggests, the Deal Brief, and the balance of the wallet of the agency.
 
 ### Help pages
+- Agents: HighLevel does not publish an agent while its meeting trigger looks at a calendar that is off.
 - Chat bot: what ran in real live chats (a workflow, a visit, a follow-up, hours, pictures), what did not (writing a field, buttons), and how to ask for a suggested reply.
 - Inbox: how to see in the log of a reply what the bot did.
 - Pipelines: the Deal Brief, a short AI summary of one deal.
 - Workflows: who comes in when a visit has a guest (`contactMode`: the contact, both, or only the guest). Seen live with one guest who was a contact already.
 - Courses: the link of an offer, and that it opens without a login only while the offer is published. Seen live with a free offer.
 - Pages: a section template is a copy; a universal element that is changed on one page changes on every page that holds it. Seen live with two pages.
+
+### What ran
+- Live in a test account, each with a separate read: an agent that a changed value, a new picture and a new contact started once each (made with `raw_request`); a chat bot that started a workflow, booked a visit, sent one follow-up, kept its hours and saw a picture; a suggested reply that went out as it stood and once changed; a Deal Brief with three sources; the balance of the agency; one guest of a visit who was a contact already; the page of a free offer; saved parts on two pages.
+
+### Not seen live
+- The four new triggers through `create_studio_agent` itself, and a run that a meeting started.
+- Voice notes to a chat bot, the own send button of a suggested reply, and a Deal Brief over 7 or 90 days.
 
 ## [1.63.0] — 2026-12-28
 
