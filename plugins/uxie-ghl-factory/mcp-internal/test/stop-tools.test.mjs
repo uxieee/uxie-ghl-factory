@@ -93,23 +93,26 @@ for (const name of Object.keys(CASES)) {
 test('unpublish_workflows says for each workflow what is proven: stopped, still live, not known', async () => {
   const [stopped, live, unread, gone] = [id('a'), id('b'), id('c'), id('d')];
   const names = { [stopped]: 'Stopped', [live]: 'Live', [unread]: 'Unread' };
-  const go = async (ids, { answer = 200, paused = {} } = {}) => {
+  const go = async (ids, { answer = 200, paused = {}, late } = {}) => {
     let puts = 0;
     const call = async (method, path, body) => {
       if (method === 'PUT') { puts += 1; assert.deepEqual(body.workflowIds.includes(gone), false); if (answer === 'lost') throw new Error('socket hang up'); return { ok: answer < 300, status: answer, json: {} }; }
       const wid = Object.keys(names).find((n) => path.includes(n));
       if (!wid) return { ok: false, status: 404, json: {} };
       if (puts && wid === unread) return { ok: false, status: 502, json: {} };
-      return { ok: true, status: 200, json: { name: names[wid], status: paused[wid] ?? (puts && wid === stopped ? 'draft' : 'published') } };
+      return { ok: true, status: 200, json: { name: names[wid], status: paused[wid] ?? ((puts && wid === stopped) || (puts > 1 && wid === late) ? 'draft' : 'published') } };
     };
     const r = await byName.get('unpublish_workflows').handler({ locationId: LOC, workflowIds: ids, confirm: true }, { state: {}, makeGw: () => ({ call, uid: id('u') }), rereadOptions: { sleep: async () => {} } });
     return { r, puts };
   };
   const all = await go([stopped, live, unread, gone]);
-  assert.equal(all.r.code, 'VERIFY_FAILED'); assert.equal(all.puts, 1);
+  assert.equal(all.r.code, 'VERIFY_FAILED'); assert.equal(all.puts, 2, 'one that still reads published is asked once more, and never a third time'); assert.deepEqual(all.r.data.askedTwice, [live]);
   assert.deepEqual(all.r.data.workflows.map((w) => [w.name, w.proven]), [['Stopped', 'stopped'], ['Live', 'still live'], ['Unread', 'not known'], [null, 'no workflow with this id']]);
   assert.deepEqual(all.r.data.notProvenStopped.map((w) => [w.workflowId, w.name]), [[live, 'Live'], [unread, 'Unread'], [gone, null]]);
   assert.deepEqual(all.r.data.stoodDown, [stopped]); assert.match(all.r.detail, /"Live" \(b+\): still live; "Unread" \(c+\): not known/);
+  const second = await go([stopped, live], { late: live });
+  assert.equal(second.r.ok, true, 'HighLevel did it at the second time (run p198-y2ki: 1 of 3 stayed published)'); assert.deepEqual([second.puts, second.r.data.askedTwice, second.r.data.verified], [2, [live], true]);
+  const unsure = await go([live], { answer: 503 }); assert.deepEqual([unsure.puts, unsure.r.ok], [1, false], 'after an unclear answer nothing is sent again');
   const some = await go([stopped, unread]);
   assert.equal(some.r.code, 'VERIFY_UNCLEAR'); assert.match(some.r.remediation, /do not tell the user that they are stopped/); assert.deepEqual(some.r.data.nextRead.args.ids, [unread]);
   // An id that is no workflow here may be a wrong copy of a live one: the user must hear it, also when all others are stopped.

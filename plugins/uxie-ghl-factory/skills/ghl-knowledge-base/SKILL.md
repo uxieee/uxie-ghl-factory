@@ -241,8 +241,8 @@ list, rename, delete and associated-entities read; FAQ, rich text (create, full-
 (Exact mode, delete, auto-refresh create/update/delete), file and table sources (uploaded from the editor, then
 read and deleted through the API); retrieval and its history; the gap list and the gap archive/restore write.
 Also live-proven (2026-09-29): the scraped-text edit, and a robots.txt-blocked crawl's status and error. **Not proven:** the
-crawl refresh's effect; Path / Domain crawls; crawl cancel / retry (an Exact crawl of one page finishes in about 2 s, and
-anything longer needs a multi-page crawl); gap fill; and everything in the table above. Treat a first write of an unproven operation as a throwaway validation run
+crawl refresh's effect; Path / Domain crawls; the retry of failed pages (it needs a multi-page crawl:
+HighLevel keeps no row for the failed page of an Exact crawl); gap fill; and everything in the table above. Treat a first write of an unproven operation as a throwaway validation run
 on a test sub-account.
 
 ## Scope

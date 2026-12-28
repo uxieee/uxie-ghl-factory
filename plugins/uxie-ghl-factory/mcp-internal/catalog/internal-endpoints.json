@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28",
+  "generated": "2026-12-26",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
   "count": 2404,
   "endpoints": [
@@ -85084,7 +85084,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "note": "🔴 ANSWERS 2xx TO AN EMPTY BODY. Measured 2026-09-10 on the sandbox: POST/PUT with `{}` returned 2xx. That is a HAZARD, not a capability — this rail has a known case (attach-offer-user) where an empty body is acknowledged with the same 200 a real grant returns, so a 2xx here says nothing about what was stored and may mean a real mutation ran with defaults. Never record this row as proven on an empty-body 2xx; supply a real body and read the object back.",
+      "note": "The order of the courses in the library. The body is `{\"<productId>\": <number>, …}`, only for the courses that move; the page sorts by the number, courses without one come last. Read it back with GET /membership/locations/{locationId}/products (libraryOrder). Proven live 2026-12-28 (run p235-v9nt): two courses changed places, and the numbers of the others did not move. 🔴 ANSWERS 2xx TO AN EMPTY BODY. Measured 2026-09-10 on the sandbox: POST/PUT with `{}` returned 2xx. That is a HAZARD, not a capability — this rail has a known case (attach-offer-user) where an empty body is acknowledged with the same 200 a real grant returns, so a 2xx here says nothing about what was stored and may mean a real mutation ran with defaults. Never record this row as proven on an empty-body 2xx; supply a real body and read the object back.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,

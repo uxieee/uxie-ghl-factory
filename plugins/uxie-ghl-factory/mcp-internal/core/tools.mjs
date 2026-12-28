@@ -8722,11 +8722,19 @@ export const TOOLS = [
       // The bulk call answers "Processed N workflows: N successful". That is the service counting
       // its own work, not evidence the status moved — so every id is re-read, also after a 503.
       const pending = () => notStopped().filter((w) => w.found);
-      await readBack({ ...readBackWaits(deps)(), saved: (open) => open.length === 0, read: async () => {
+      const reread = (waits) => readBack({ ...waits, saved: (open) => open.length === 0, read: async () => {
         for (const w of pending()) state.set(w.workflowId, await readOne(w.workflowId));
         return pending().map((w) => [w.workflowId, w.status]);
       } });
+      await reread(readBackWaits(deps)());
       const answered = write.value?.ok ? {} : { writeAnswer: write.value?.status ?? 'no answer' };
+      // HighLevel can count a workflow as "successful" and leave it published (1 of 3 in run p198-y2ki, 27 December 2026; 1 of 1 in run p236-xz7f). "Draft" twice is the same as once, so those that still
+      // read "published" are asked once more. Only after a clear yes to the first write: after an unclear answer the user has to look first.
+      const stay = write.value?.ok ? pending().filter((w) => w.status === 'published').map((w) => w.workflowId) : [];
+      if (stay.length) {
+        const more = await safeGatewayCall(() => gw.call('PUT', `/workflow/${encodeURIComponent(args.locationId)}/change-status`, { status: 'draft', updatedBy: gw.uid, workflowIds: stay }));
+        Object.assign(answered, { askedTwice: stay }); if (isUncertainWrite(more)) markJudged(more); await reread(readBackWaits(deps)());
+      }
       if (notStopped().length) return notProven(write.value?.json, answered);
       const { data } = report();
       if (kept.length) return withFailureData(fail(CODES.VERIFY_FAILED, `${data.stoodDown.length} of ${ids.length} are proven stopped. ${keptSaid}`, keptWay), { ...data, ...answered, note: IN_A_WAIT });

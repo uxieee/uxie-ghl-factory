@@ -176,7 +176,7 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-28",
+      generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
       count: 2404,
       endpoints: [
@@ -85273,7 +85273,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          note: "\u{1F534} ANSWERS 2xx TO AN EMPTY BODY. Measured 2026-09-10 on the sandbox: POST/PUT with `{}` returned 2xx. That is a HAZARD, not a capability \u2014 this rail has a known case (attach-offer-user) where an empty body is acknowledged with the same 200 a real grant returns, so a 2xx here says nothing about what was stored and may mean a real mutation ran with defaults. Never record this row as proven on an empty-body 2xx; supply a real body and read the object back.",
+          note: 'The order of the courses in the library. The body is `{"<productId>": <number>, \u2026}`, only for the courses that move; the page sorts by the number, courses without one come last. Read it back with GET /membership/locations/{locationId}/products (libraryOrder). Proven live 2026-12-28 (run p235-v9nt): two courses changed places, and the numbers of the others did not move. \u{1F534} ANSWERS 2xx TO AN EMPTY BODY. Measured 2026-09-10 on the sandbox: POST/PUT with `{}` returned 2xx. That is a HAZARD, not a capability \u2014 this rail has a known case (attach-offer-user) where an empty body is acknowledged with the same 200 a real grant returns, so a 2xx here says nothing about what was stored and may mean a real mutation ran with defaults. Never record this row as proven on an empty-body 2xx; supply a real body and read the object back.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -292147,11 +292147,19 @@ var TOOLS2 = [
       else if (write2.threw) return write2.failure;
       else if (!write2.value.ok) return fromHttp(write2.value.status, write2.value.json);
       const pending = () => notStopped().filter((w) => w.found);
-      await readBack({ ...readBackWaits(deps)(), saved: (open2) => open2.length === 0, read: async () => {
+      const reread2 = (waits) => readBack({ ...waits, saved: (open2) => open2.length === 0, read: async () => {
         for (const w of pending()) state2.set(w.workflowId, await readOne(w.workflowId));
         return pending().map((w) => [w.workflowId, w.status]);
       } });
+      await reread2(readBackWaits(deps)());
       const answered2 = write2.value?.ok ? {} : { writeAnswer: write2.value?.status ?? "no answer" };
+      const stay = write2.value?.ok ? pending().filter((w) => w.status === "published").map((w) => w.workflowId) : [];
+      if (stay.length) {
+        const more = await safeGatewayCall(() => gw.call("PUT", `/workflow/${encodeURIComponent(args.locationId)}/change-status`, { status: "draft", updatedBy: gw.uid, workflowIds: stay }));
+        Object.assign(answered2, { askedTwice: stay });
+        if (isUncertainWrite(more)) markJudged(more);
+        await reread2(readBackWaits(deps)());
+      }
       if (notStopped().length) return notProven(write2.value?.json, answered2);
       const { data: data2 } = report();
       if (kept.length) return withFailureData2(fail(CODES.VERIFY_FAILED, `${data2.stoodDown.length} of ${ids3.length} are proven stopped. ${keptSaid}`, keptWay), { ...data2, ...answered2, note: IN_A_WAIT });

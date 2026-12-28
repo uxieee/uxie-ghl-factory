@@ -16,6 +16,9 @@ commit bodies carry the detail.
 ### Fixed
 - Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field. Tested offline.
 
+### Changed
+- `unpublish_workflows`: HighLevel sometimes counts a workflow as done and leaves it published (seen twice in live tests). The command now asks once more for each one that still reads "published", and then reads again. After an unclear answer it does not send a second time. Tested offline.
+
 ### Help pages
 - Repeating tasks: how to make, read, change and delete one with the browser login. The private token answers 401 without its own permission. Seen live without an owner; that a task comes on its day was not seen.
 - Courses: the order of the library (`{"<productId>": <number>}`).
