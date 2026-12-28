@@ -6,7 +6,7 @@ append_system_prompt: |
   # MCP Server Instructions
   
   ## ghl
-  GoHighLevel API MCP — 1097 distinct operations, GHL API v2 + v3, built from GHL's live API docs.
+  GoHighLevel API MCP — 1109 distinct operations, GHL API v2 + v3, built from GHL's live API docs.
   Flow: search_actions (find it) -> describe_action (its schema) -> execute_action (call it).
   search_actions returns compact stubs. Call describe_action on the ONE id you chose; do not set compact=false, which inlines a full schema per hit.
   GHL publishes most endpoints twice (a v2 spec and a v3 twin at the same method+path). Search returns one row per operation and names the other as alsoAvailableAs; either id works.
