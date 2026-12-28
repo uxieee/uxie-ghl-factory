@@ -13,6 +13,10 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- A chat bot whose handover names no user gets a warning, HANDOVER_TO_NOBODY: at `create_convai_agent`, and in the check of an agent. HighLevel stores such a handover, and it never ran in our live chats. With a user (`assignToUserId`) a handover ran live: last words, tag, owner of the contact and of the chat, one task, and the bot at rest for this person.
+
+
 ## [1.65.0] — 2026-12-29
 
 **A workflow can ask a question in a chat and go the way that fits the answer.**

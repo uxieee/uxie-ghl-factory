@@ -17,7 +17,7 @@
 **Status: LIVE-PROVEN for store and read-back.** Create → read → update → delete of the agent, and create → update → delete of six action
 types (`humanHandOver`, `triggerWorkflow`, `updateContactField`, `stopBot`, `transferBot`, `advancedFollowup`), were
 executed on a test account on 2026-09-26 and read back on separate requests. `appointmentBooking` is verified against
-captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. A live chat on 2026-12-24 stored a handover that our tool wrote, and that handover did not run. Stored is not used. This is the
+captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. A handover without a user was stored on 2026-12-24 and never ran in a live chat; with `assignToUserId` one ran on 2026-12-28. Stored is not used. This is the
 most mature of the three AI products in this skill.
 
 ## What Conversation AI is
@@ -376,7 +376,9 @@ during capture, all baked into `convai-compiler.mjs`'s `HUMAN_HANDOVER_DETAIL_DE
 - A bot holds at most **6** handover scenarios: the three built-ins (`contactRequest`, `lackOfInformation`,
   `failedToResolveIssue`) plus custom ones. Other keys: `assignToUserId`, `skipAssignToUser` (default true),
   `createTask` (default true), final message 10–200 characters, default tag `human handover`.
-- The app of 24 December will not save a handover without `assignToUserId`. Our tool can still write one with no user. A live chat that day stored such a handover and it did not run. Until a live talk shows the tag or the task, do not tell the user that the handover works.
+- **A handover needs `assignToUserId`.** The app does not save one without a user. The API stores it, and it never ran (0 of 4 live, 2026-12-24); `create_convai_agent` warns HANDOVER_TO_NOBODY, and the check of an agent finds it.
+- With a user, `skipAssignToUser:false` and `createTask:true` it ran live on 2026-12-28, at the first request for a person. Separate reads showed: the final message, the tag, the user as owner of the contact and of the chat, one open task for the user, and the bot `inactive` for this contact. The next message got no answer. A second person beside it kept no owner and no task.
+- With `reactivateEnabled:true` and 8 hours the bot rests for 8 hours. That it wakes up then, and that the user gets a notice, was not seen.
 
 **The other action types** were first verified against
 `research/ai-agents-internal/captures/convai-actions-all.json` (POST `/ai-employees/actions`

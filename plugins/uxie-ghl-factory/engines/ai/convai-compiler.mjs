@@ -655,6 +655,7 @@ export function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, de
   }
   const create = { method: 'POST', path: '/ai-employees/employees', body };
   const actions = (norm.actions ?? []).map((a) => compileConvaiAction(a, { agentId: null, locationId }));
+  for (const { body: a } of actions) if (a.type === 'humanHandOver' && a.details?.enabled !== false && !a.details?.assignToUserId) warn?.(`HANDOVER_TO_NOBODY: action "${a.name}" names no user. HighLevel stores it, but live it never ran without a user (0 of 4, 2026-12-24); with one it ran (2026-12-28). Ask which team member gets the talk and set details.assignToUserId; skipAssignToUser:false makes this person the owner of the contact.`);
   return { create, actions, authHeader: AUTH_HEADER, needsModel: needsModel(norm) && !defaultModel };
 }
 

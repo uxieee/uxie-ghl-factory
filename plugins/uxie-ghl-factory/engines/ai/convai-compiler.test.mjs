@@ -993,3 +993,9 @@ test('a new list for a bot whose only rule is the one that HighLevel made: the r
   assert.ok(!go([own], ['KB2']).collateralKeys.includes('knowledgeBaseTriggers'));
   const mine = { ...own, mode: 'custom', triggerCondition: 'price' }, out = go([mine], ['KB1', 'KB2']); assert.deepEqual(out.body.knowledgeBaseTriggers, [mine]); assert.ok(out.collateralKeys.includes('knowledgeBaseTriggers'));
 });
+
+test('compileConvaiAgent: a handover that names no user gets a warning, and is still built', () => {
+  const hand = (details) => { const warns = [], out = compileConvaiAgent({ ...fullIR, actions: [{ type: 'humanHandOver', name: 'Human', details: { triggerCondition: 'They ask for a human being', ...details } }] }, { locationId: 'LOC', warn: (m) => warns.push(m) }); assert.equal(out.actions.length, 1); return warns.filter((w) => /^HANDOVER_TO_NOBODY/.test(w)); };
+  assert.equal(hand({}).length, 1); assert.match(hand({})[0], /action "Human" names no user/); assert.equal(hand({ assignToUserId: '' }).length, 1);
+  assert.equal(hand({ assignToUserId: 'user-1' }).length, 0); assert.equal(hand({ enabled: false }).length, 0, 'an action that is off runs for nobody');
+});

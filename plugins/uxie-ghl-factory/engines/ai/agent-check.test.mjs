@@ -5,7 +5,7 @@ import { checkAgent, needsOf, placeholderFaults, calendarsOf, calendarFault, ver
 const CAL = 'Calendar000000000001', FLOW = 'flow-1', PEN = 'widget-1';
 /** Everything is there and on, unless a test says otherwise. */
 const world = (more = {}) => Object.fromEntries(['calendar', 'workflow', 'widget', 'tag', 'model'].map((k) => [k, (id) => (more[k] && Object.hasOwn(more[k], id) ? more[k][id] : { calendar: 'on', workflow: 'published', widget: 'there', tag: 'there', model: 'offered' }[k])]));
-const act = (type, details, name = type) => ({ id: name, name, type, details }), row = (more) => ({ channel: 'Live_Chat', enabled: true, allIdentifiers: true, specificIdentifiers: [], includeTags: [], excludeTags: [], includeTagsOperator: 'OR', excludeTagsOperator: 'OR', ...more });
+const act = (type, details, name = type) => ({ id: name, name, type, details: type === 'humanHandOver' ? { assignToUserId: 'user-1', ...details } : details }), row = (more) => ({ channel: 'Live_Chat', enabled: true, allIdentifiers: true, specificIdentifiers: [], includeTags: [], excludeTags: [], includeTagsOperator: 'OR', excludeTagsOperator: 'OR', ...more });
 const chat = ({ detail, ...more } = {}) => ({ surface: 'conversation_ai', id: 'a1', name: 'Bot', detail: { mode: 'auto-pilot', botType: 'PROMPT_BASED_BOT', goal: 'Answer questions.', actions: [], ...detail }, actions: [], rows: [row()], outbound: { configs: [], triggers: [] }, ...more });
 const voice = (detail = {}) => ({ surface: 'voice_ai', id: 'v1', name: 'Phone', detail: { agentPrompt: 'Answer.', ...detail }, actions: [], rows: null, outbound: null }), managed = (config) => ({ surface: 'agent_studio', id: 'm1', name: 'Agent', detail: { config }, actions: [], rows: null, outbound: null });
 const codes = (agent, facts) => checkAgent(agent, facts ?? world()).map((f) => `${f.sure} ${f.code}`);
@@ -47,6 +47,8 @@ const FAULTS = [
   ['the report goes to every admin', 'likely REPORT_TO_EVERYBODY', voice({ sendPostCallNotificationTo: { admins: true } })],
   ['the report goes to every user', 'likely REPORT_TO_EVERYBODY', voice({ sendPostCallNotificationTo: { admins: false, allUsers: true } })],
   ['told to be silent', 'likely TOLD_TO_BE_SILENT', chat({ detail: { fullPrompt: 'If they write STOP, do not reply at all.' } })],
+  ['a handover that names no user', 'likely HANDOVER_TO_NOBODY', chat({ actions: [act('humanHandOver', { assignToUserId: undefined, triggerCondition: 'They ask for a human' })] })],
+  ['a handover with an empty user', 'likely HANDOVER_TO_NOBODY', chat({ actions: [act('humanHandOver', { assignToUserId: '', triggerCondition: 'They ask for a human' })] })],
   ['a handover and a workflow for the same moment', 'likely HANDOVER_OR_WORKFLOW', chat({ actions: [act('humanHandOver', { triggerCondition: 'The person wants to talk to a human about billing' }), act('triggerWorkflow', { workflowIds: [FLOW], triggerCondition: 'When the person wants to talk about billing' })] })],
   ['several excluded tags with AND', 'likely TAGS_JOINED_WITH_AND', chat({ rows: [row({ excludeTags: ['a', 'b'], excludeTagsOperator: 'AND' })] })],
   ['hours without a channel', 'likely HOURS_WITHOUT_CHANNEL', chat({ detail: { workingHours: { enabled: true, channels: [] } } })],
@@ -132,6 +134,6 @@ test('needsOf names only what the agent uses', () => {
 });
 
 test('the verdict never says that an agent is fine, and names first what nobody could read', () => {
-  const none = verdict({ findings: [], notChecked: [], agents: 2 }); assert.match(none, /^No fault of the 17 kinds that this check knows, in 2 agents\. This does not prove that an agent answers\./); assert.match(verdict({ findings: [], notChecked: [{ what: 'the calendars' }], agents: 1 }), /^NOT CHECKED: the calendars\. No fault/);
+  const none = verdict({ findings: [], notChecked: [], agents: 2 }); assert.match(none, /^No fault of the 18 kinds that this check knows, in 2 agents\. This does not prove that an agent answers\./); assert.match(verdict({ findings: [], notChecked: [{ what: 'the calendars' }], agents: 1 }), /^NOT CHECKED: the calendars\. No fault/);
   assert.match(verdict({ findings: [{ sure: 'certain' }, { sure: 'likely' }], notChecked: [], agents: 1 }), /^2 findings in 1 agent: 1 certain, 1 to look at\./); assert.match(verdict({ findings: [], notChecked: [], agents: 0 }), /^No agent was looked at\./); for (const n of [0, 1]) assert.doesNotMatch(verdict({ findings: [], notChecked: [], agents: n }), /\b(?:fine|ok|healthy|all good|works)\b/i);
 });
