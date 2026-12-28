@@ -176,7 +176,7 @@ var define_ENDPOINT_CATALOG_default;
 var init_define_ENDPOINT_CATALOG = __esm({
   "<define:__ENDPOINT_CATALOG__>"() {
     define_ENDPOINT_CATALOG_default = {
-      generated: "2026-12-28",
+      generated: "2026-12-26",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
       count: 2404,
       endpoints: [
@@ -282732,6 +282732,22 @@ function basesToSaveAgain(rules, named5, after) {
   const all = [.../* @__PURE__ */ new Set([...Array.isArray(named5) ? named5 : [], ...ofRules])];
   return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
+var basesOf = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []);
+function listFromBefore(rules, named5, before) {
+  const list8 = Array.isArray(before?.knowledgeBaseIds) ? before.knowledgeBaseIds : [];
+  if (Array.isArray(named5)) return { keep: named5, dropped: [] };
+  const old = basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list8.filter((id) => old.includes(id) && !now.includes(id)) : [];
+  return { keep: list8.filter((id) => !dropped.includes(id)), dropped };
+}
+async function saveListAgain(gw, { path, readPath = path, locationId, bases, reread: reread2, options }) {
+  const there = (o) => (o?.json?.employee ?? o?.json)?.knowledgeBaseIds ?? [], missing2 = bases.filter((id) => !there(reread2).includes(id));
+  try {
+    const put = await gw.call("PUT", path, { locationId, knowledgeBaseIds: bases }, ...options ? [options] : []);
+    return { reread: put?.ok ? await gw.call("GET", readPath, ...options ? [void 0, options] : []) : reread2 };
+  } catch (error51) {
+    return { broken: `The bot and its rules are saved, but HighLevel took ${missing2.length === 1 ? "the knowledge base" : "the knowledge bases"} ${missing2.join(", ")} off its list, and the second save that puts the list back broke off (${error51?.code ?? error51?.message ?? "no answer"}). Read the bot. If a base is missing, save knowledgeBaseIds alone: ${JSON.stringify(bases)}.` };
+  }
+}
 var AI_BASE2 = "https://services.leadconnectorhq.com";
 var kindFor = (create) => {
   if (create?.path === "/ai-employees/employees") return "convai";
@@ -282957,12 +282973,9 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   if (kind === "convai") {
     const again = basesToSaveAgain(plan2.create.body?.knowledgeBaseTriggers, plan2.create.body?.knowledgeBaseIds, reread2.json?.employee ?? reread2.json);
     if (again) {
-      try {
-        const put = await gw.call("PUT", readPathFor(kind, report.agentId, gw.loc).split("?")[0], { locationId: plan2.create.body.locationId, knowledgeBaseIds: again }, { base: AI_BASE2 });
-        if (put.ok) reread2 = await gw.call("GET", readPathFor(kind, report.agentId, gw.loc), void 0, { base: AI_BASE2 });
-      } catch (error51) {
-        return failure(error51?.code ?? "AGENT_VERIFY_FAILED", "verify", report);
-      }
+      const at4 = readPathFor(kind, report.agentId, gw.loc), second = await saveListAgain(gw, { path: at4.split("?")[0], readPath: at4, locationId: plan2.create.body.locationId, bases: again, reread: reread2, options: { base: AI_BASE2 } });
+      if (second.broken) return failure("AGENT_LIST_BROKEN_OFF", "verify", report, { detail: second.broken });
+      reread2 = second.reread;
       if (!reread2.ok) return failure(`HTTP_${reread2.status}`, "verify", report, { verifyStatus: reread2.status });
       report.listSavedAgain = again;
       report.listIsWhole = basesToSaveAgain(plan2.create.body?.knowledgeBaseTriggers, again, reread2.json?.employee ?? reread2.json) === null;
@@ -283023,10 +283036,11 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
     };
   }
   let reread2 = await gw.call("GET", update.path);
-  const again = reread2?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds ?? before.knowledgeBaseIds, reread2.json?.employee ?? reread2.json) : null;
+  const { keep: keep2, dropped } = listFromBefore(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds, before), again = reread2?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, keep2, reread2.json?.employee ?? reread2.json) : null;
   if (again) {
-    const second = await gw.call(update.method ?? "PUT", update.path, { locationId: update.body.locationId, knowledgeBaseIds: again });
-    if (second?.ok) reread2 = await gw.call("GET", update.path);
+    const second = await saveListAgain(gw, { path: update.path, locationId: update.body.locationId, bases: again, reread: reread2 });
+    if (second.broken) return { ok: false, code: "AGENT_LIST_BROKEN_OFF", phase: "verify", agentId: update.path.split("/").pop(), detail: second.broken };
+    reread2 = second.reread;
   }
   if (!reread2?.ok) {
     return {
@@ -283046,7 +283060,8 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
     if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
-    if (isKnown(key, b, a)) known.push(key);
+    const leftOff = key === "knowledgeBaseIds" && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep2.every((id) => a.includes(id)) && a.every((id) => keep2.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
+    if (leftOff || isKnown(key, b, a)) known.push(key);
     else changed2.push({ key, before: b, after: a });
   }
   const report = {
@@ -283054,6 +283069,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
     after,
     // the record as it reads now, for the caller's own notes
     known,
+    ...dropped.length ? { listLeftOff: dropped } : {},
     ...again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {},
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
@@ -284402,7 +284418,11 @@ function readServerValidation(json3) {
     note: "One layer per call: fix what this names and call again. Other layers may still fail."
   };
 }
-var ruleNote = (report) => report.listSavedAgain ? { knowledgeNote: report.listIsWhole ? "With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the whole list a second time, and a read shows all of them: the bases from before or from your request, and the ones of your rules." : "The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules, also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone." } : (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
+var ruleNote = (report) => {
+  const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
+  const say = report.listSavedAgain ? report.listIsWhole ? `With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
+  return say || off ? { knowledgeNote: [say, off].filter(Boolean).join(" ") } : {};
+};
 var describe3 = (tool, fallback) => {
   const meta3 = CATALOG2[tool];
   if (!meta3?.description) return fallback;

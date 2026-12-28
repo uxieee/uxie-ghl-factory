@@ -17,6 +17,19 @@ export function basesToSaveAgain(rules, named, after) {
   const all = [...new Set([...(Array.isArray(named) ? named : []), ...ofRules])]; return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
 
+const basesOf = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
+/** The list from before stays, but not a base that only the old rules named: with its rule replaced, the bot would go on answering from it. Named in the request it stays. → {keep, dropped} */
+function listFromBefore(rules, named, before) {
+  const list = Array.isArray(before?.knowledgeBaseIds) ? before.knowledgeBaseIds : []; if (Array.isArray(named)) return { keep: named, dropped: [] };
+  const old = basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list.filter((id) => old.includes(id) && !now.includes(id)) : []; return { keep: list.filter((id) => !dropped.includes(id)), dropped };
+}
+/** The small second save, and the read after it. A break in between is told with the bases that are missing now: a second try would start from the short list and say that all is well. → {reread} or {broken} */
+async function saveListAgain(gw, { path, readPath = path, locationId, bases, reread, options }) {
+  const there = (o) => (o?.json?.employee ?? o?.json)?.knowledgeBaseIds ?? [], missing = bases.filter((id) => !there(reread).includes(id));
+  try { const put = await gw.call('PUT', path, { locationId, knowledgeBaseIds: bases }, ...(options ? [options] : [])); return { reread: put?.ok ? await gw.call('GET', readPath, ...(options ? [undefined, options] : [])) : reread }; }
+  catch (error) { return { broken: `The bot and its rules are saved, but HighLevel took ${missing.length === 1 ? 'the knowledge base' : 'the knowledge bases'} ${missing.join(', ')} off its list, and the second save that puts the list back broke off (${error?.code ?? error?.message ?? 'no answer'}). Read the bot. If a base is missing, save knowledgeBaseIds alone: ${JSON.stringify(bases)}.` }; }
+}
+
 export const AI_BASE = 'https://services.leadconnectorhq.com';
 
 const kindFor = (create) => {
@@ -340,10 +353,9 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
   if (kind === 'convai') {
     const again = basesToSaveAgain(plan.create.body?.knowledgeBaseTriggers, plan.create.body?.knowledgeBaseIds, reread.json?.employee ?? reread.json);
     if (again) {
-      try {
-        const put = await gw.call('PUT', readPathFor(kind, report.agentId, gw.loc).split('?')[0], { locationId: plan.create.body.locationId, knowledgeBaseIds: again }, { base: AI_BASE });
-        if (put.ok) reread = await gw.call('GET', readPathFor(kind, report.agentId, gw.loc), undefined, { base: AI_BASE });
-      } catch (error) { return failure(error?.code ?? 'AGENT_VERIFY_FAILED', 'verify', report); }
+      const at = readPathFor(kind, report.agentId, gw.loc), second = await saveListAgain(gw, { path: at.split('?')[0], readPath: at, locationId: plan.create.body.locationId, bases: again, reread, options: { base: AI_BASE } });
+      if (second.broken) return failure('AGENT_LIST_BROKEN_OFF', 'verify', report, { detail: second.broken });
+      reread = second.reread;
       if (!reread.ok) return failure(`HTTP_${reread.status}`, 'verify', report, { verifyStatus: reread.status });
       report.listSavedAgain = again; report.listIsWhole = basesToSaveAgain(plan.create.body?.knowledgeBaseTriggers, again, reread.json?.employee ?? reread.json) === null;
     }
@@ -427,8 +439,12 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   }
 
   let reread = await gw.call('GET', update.path);
-  const again = reread?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds ?? before.knowledgeBaseIds, reread.json?.employee ?? reread.json) : null;
-  if (again) { const second = await gw.call(update.method ?? 'PUT', update.path, { locationId: update.body.locationId, knowledgeBaseIds: again }); if (second?.ok) reread = await gw.call('GET', update.path); }
+  const { keep, dropped } = listFromBefore(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds, before), again = reread?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, keep, reread.json?.employee ?? reread.json) : null;
+  if (again) {
+    const second = await saveListAgain(gw, { path: update.path, locationId: update.body.locationId, bases: again, reread });
+    if (second.broken) return { ok: false, code: 'AGENT_LIST_BROKEN_OFF', phase: 'verify', agentId: update.path.split('/').pop(), detail: second.broken };
+    reread = second.reread;
+  }
   if (!reread?.ok) {
     return { ok: false, code: 'AGENT_VERIFY_UNREACHABLE', phase: 'verify',
       detail: 'the PUT succeeded but the record could not be re-read, so nothing is proven' };
@@ -446,13 +462,15 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
     if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
-    if (isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
+    const leftOff = key === 'knowledgeBaseIds' && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep.every((id) => a.includes(id)) && a.every((id) => keep.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
+    if (leftOff || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }
 
   const report = {
     agentId: update.path.split('/').pop(),
     after,   // the record as it reads now, for the caller's own notes
     known,
+    ...(dropped.length ? { listLeftOff: dropped } : {}),
     ...(again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {}),
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },

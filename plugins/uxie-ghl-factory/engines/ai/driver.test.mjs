@@ -361,3 +361,20 @@ test('a new bot with a rule gets the base of the rule on its list, by a second s
   const w = listLoser(), r = await executeAgentPlan({ gw: w.gw, plan: { create: { method: 'POST', path: '/ai-employees/employees', body: { locationId: 'L', employeeName: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, actions: [] } });
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb1', 'kb2']); assert.deepEqual(w.sent.filter(([m]) => m === 'PUT'), [['PUT', AT, { locationId: 'L', knowledgeBaseIds: ['kb1', 'kb2'] }]]);
 });
+test('a base that only the replaced rule named does not come back, and it is named; one that nobody asked to lose stays (bl-1715)', async () => {
+  const OLD = { ...RULE, id: 'kbt_0', knowledgeBaseIds: ['kbOld'] }, before = { knowledgeBaseIds: ['kb0', 'kbOld'], knowledgeBaseTriggers: [OLD] };
+  const go = async (more = {}) => { const w = listLoser(structuredClone(before)), body = { locationId: 'L', knowledgeBaseTriggers: [RULE], ...more }, { locationId, ...expected } = body; return [w, await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body }, expected, before, collateralKeys: more.knowledgeBaseIds ? [] : ['knowledgeBaseIds'] } })]; };
+  const [w, r] = await go(); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb0', 'kb2']); assert.deepEqual([r.listLeftOff, r.listSavedAgain, r.listIsWhole], [['kbOld'], ['kb0', 'kb2'], true]);
+  const [x, y] = await go({ knowledgeBaseIds: ['kb0', 'kbOld'] }); assert.equal(y.ok, true, JSON.stringify(y).slice(0, 700)); assert.deepEqual(x.bot.knowledgeBaseIds, ['kb0', 'kbOld', 'kb2']); assert.equal(y.listLeftOff, undefined);
+});
+test('only the old rule had a base: the new one takes its place, without a second save (bl-1715)', async () => {
+  const before = { knowledgeBaseIds: ['kbOld'], knowledgeBaseTriggers: [{ ...RULE, knowledgeBaseIds: ['kbOld'] }] }, w = listLoser(structuredClone(before)), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseTriggers: [RULE] }, before, collateralKeys: ['knowledgeBaseIds'] } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 700)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb2']); assert.deepEqual(r.listLeftOff, ['kbOld']); assert.equal(w.sent.filter(([m]) => m === 'PUT').length, 1);
+});
+test('the second save breaks off: the command names the bases that HighLevel took away, for a bot of before and a new one (bl-1715)', async () => {
+  for (const late of ['PUT', 'GET']) for (const born of [false, true]) {
+    const w = listLoser({ knowledgeBaseIds: ['kb1'] }); let small = false; const gw = { call: async (method, path, body) => { if (method === 'PUT' && Object.keys(body).length === 2 && body.knowledgeBaseIds) { small = true; if (late === 'PUT') throw new Error('socket hang up'); } else if (method === 'GET' && small) throw new Error('socket hang up'); return w.gw.call(method, path, body); } };
+    const body = { locationId: 'L', employeeName: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, r = born ? await executeAgentPlan({ gw, plan: { create: { method: 'POST', path: '/ai-employees/employees', body }, actions: [] } }) : await executeAgentUpdate({ gw, plan: { update: { method: 'PUT', path: AT, body }, expected: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb1'] } } });
+    assert.deepEqual([r.ok, r.code], [false, 'AGENT_LIST_BROKEN_OFF'], JSON.stringify([late, born, r]).slice(0, 500)); assert.match(r.detail, born ? /kb2/ : /kb1/); assert.match(r.detail, /socket hang up/); assert.match(r.detail, /\["kb1","kb2"\]/);
+  }
+});
