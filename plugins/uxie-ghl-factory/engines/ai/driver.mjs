@@ -2,7 +2,7 @@
 // never owns credentials or fetches directly: every request is gw.call/gw.stream.
 
 import { mergeTemplateConfig } from './studio-compiler.mjs';
-import { isBaseOfRule } from './convai-compiler.mjs';
+import { isBaseOfRule, isRuleOfHighLevel } from './convai-compiler.mjs';
 
 /** HighLevel puts the base of a knowledge rule on the list of the bot by itself, also when the save names that list (bl-1715). Then the longer list is what we expect. → the list, or null: nothing of that kind happened. */
 const listWithRuleBases = (expected, after) => (expected?.knowledgeBaseTriggers !== undefined && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length
@@ -17,11 +17,14 @@ export function basesToSaveAgain(rules, named, after) {
   const all = [...new Set([...(Array.isArray(named) ? named : []), ...ofRules])]; return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
 
+/** No rule was asked for, and HighLevel made its own one for all bases of the list. That is how it keeps a base without a rule, and no fault. */
+const madeRule = (asked, after) => (asked === undefined || (Array.isArray(asked) && !asked.length)) && isRuleOfHighLevel(after?.knowledgeBaseTriggers, after?.knowledgeBaseIds);
 const basesOf = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
 /** The list from before stays, but not a base that only the old rules named: with its rule replaced, the bot would go on answering from it. Named in the request it stays. → {keep, dropped} */
 function listFromBefore(rules, named, before) {
   const list = Array.isArray(before?.knowledgeBaseIds) ? before.knowledgeBaseIds : []; if (Array.isArray(named)) return { keep: named, dropped: [] };
-  const old = basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list.filter((id) => old.includes(id) && !now.includes(id)) : []; return { keep: list.filter((id) => !dropped.includes(id)), dropped };
+  // The rule that HighLevel made by itself came from the list, so it says nothing about where a base came from.
+  const old = isRuleOfHighLevel(before?.knowledgeBaseTriggers, list) ? [] : basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list.filter((id) => old.includes(id) && !now.includes(id)) : []; return { keep: list.filter((id) => !dropped.includes(id)), dropped };
 }
 /** The small second save, and the read after it. A break in between is told with the bases that are missing now: a second try would start from the short list and say that all is well. → {reread} or {broken} */
 async function saveListAgain(gw, { path, readPath = path, locationId, bases, reread, options }) {
@@ -375,8 +378,8 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
   const attachedActions = Array.isArray(baseExpected?.actions) && (plan.actions ?? []).length > 0;
   const expected = attachedActions ? { ...baseExpected } : baseExpected;
   if (attachedActions) delete expected.actions;
-  const longer = listWithRuleBases(expected, actual); if (longer) report.known = ['knowledgeBaseIds'];
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, longer ? { ...expected, knowledgeBaseIds: longer } : expected);
+  const longer = listWithRuleBases(expected, actual), made = kind === 'convai' && madeRule(expected?.knowledgeBaseTriggers, actual); if (longer || made) report.known = [...(longer ? ['knowledgeBaseIds'] : []), ...(made ? ['knowledgeBaseTriggers'] : [])]; if (made) report.ruleForAll = actual.knowledgeBaseIds;
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {}) });
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions)
       ? new Set(actual.actions.map((a) => (a && typeof a === 'object' ? a.id ?? a._id : a)))
@@ -454,16 +457,17 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   // 2026-09-25). Both sides are read through the same alias so the collateral check stays even.
   const readShape = (o) => (o && typeof o === 'object' && !('employeeName' in o) && 'name' in o ? { ...o, employeeName: o.name } : (o ?? {}));
   const after = readShape(reread.json?.employee ?? reread.json);
-  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, longer ? { ...expected, knowledgeBaseIds: longer } : expected), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
+  const had = before?.knowledgeBaseTriggers, made = madeRule(expected.knowledgeBaseTriggers, after) && (expected.knowledgeBaseTriggers !== undefined || !(Array.isArray(had) && had.length));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made && expected.knowledgeBaseTriggers !== undefined ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {}) }), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
 
-  const changed = []; const known = longer ? ['knowledgeBaseIds'] : [];
+  const changed = []; const known = [...(longer ? ['knowledgeBaseIds'] : []), ...(made && expected.knowledgeBaseTriggers !== undefined ? ['knowledgeBaseTriggers'] : [])];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
     if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
     const isLeftOff = key === 'knowledgeBaseIds' && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep.every((id) => a.includes(id)) && a.every((id) => keep.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
-    if (isLeftOff || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
+    if (isLeftOff || (key === 'knowledgeBaseTriggers' && made) || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });
   }
 
   const isOn = (id) => (Array.isArray(after?.knowledgeBaseIds) ? after.knowledgeBaseIds : dropped).includes(id), leftOff = dropped.filter((id) => !isOn(id)), stillOn = dropped.filter(isOn);
@@ -471,6 +475,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
     agentId: update.path.split('/').pop(),
     after,   // the record as it reads now, for the caller's own notes
     known,
+    ...(made ? { ruleForAll: after.knowledgeBaseIds } : {}),
     // Said from the read after the save, never from the plan.
     ...(leftOff.length ? { listLeftOff: leftOff } : {}), ...(stillOn.length ? { listStillOn: stillOn } : {}),
     ...(again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {}),

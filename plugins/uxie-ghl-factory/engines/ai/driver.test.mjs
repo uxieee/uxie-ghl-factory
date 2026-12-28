@@ -337,10 +337,11 @@ test('a new bot with a knowledge rule: HighLevel puts the base of the rule on th
 });
 
 // ── bl-1715: a pretend HighLevel that does what the real one did on 28 December 2026 ──
+const OWN = (ids) => ({ id: 'made-by-highlevel', mode: 'all', knowledgeBaseIds: [...ids], triggerCondition: '', priority: 1 });
 /** A bot as HighLevel keeps it: a save with rules, also with none, leaves only the bases of the rules on the list; a create with a rule leaves the list as it was named; a save with the list alone stores it. how.deaf: the small second save is refused. */
 const listLoser = (stored = {}, how = {}) => { const bot = { name: 'Agent', mode: 'off', knowledgeBaseIds: [], knowledgeBaseTriggers: [], ...stored }, sent = []; return { bot, sent, gw: { call: async (method, path, body) => { sent.push([method, path, body]);
   if (method === 'GET') return callResponse({ ...bot }); if (how.deaf && method === 'PUT' && Object.keys(body).length === 2) return { ok: false, status: 500, json: { message: 'busy' } };
-  const { employeeName, locationId, ...more } = body; Object.assign(bot, more, employeeName ? { name: employeeName } : {}); if (method === 'PUT' && body.knowledgeBaseTriggers) bot.knowledgeBaseIds = body.knowledgeBaseTriggers.flatMap((r) => r.knowledgeBaseIds ?? []); return callResponse({ id: 'conv-1' }, method === 'POST' ? 201 : 200); } } }; };
+  const { employeeName, locationId, ...more } = body; Object.assign(bot, more, employeeName ? { name: employeeName } : {}); if (method === 'PUT' && body.knowledgeBaseTriggers) bot.knowledgeBaseIds = body.knowledgeBaseTriggers.flatMap((r) => r.knowledgeBaseIds ?? []); /* a list without a rule: HighLevel makes one for all (p226-yvqz) */ if (!how.plain && bot.knowledgeBaseIds.length && !bot.knowledgeBaseTriggers.length) bot.knowledgeBaseTriggers = [OWN(bot.knowledgeBaseIds)]; return callResponse({ id: 'conv-1' }, method === 'POST' ? 201 : 200); } } }; };
 const RULE = { id: 'kbt_1_a', mode: 'custom', knowledgeBaseIds: ['kb2'], triggerCondition: 'price', priority: 1 }, AT = '/ai-employees/employees/conv-1';
 test('a rule and a list in one save: the list is saved again, alone, and nothing is lost (bl-1715)', async () => {
   const w = listLoser({ knowledgeBaseIds: ['kb1'] }), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb1'] } } });
@@ -384,4 +385,19 @@ test('what the command says about a base of an old rule comes from the read afte
   const keeps = (w) => ({ call: async (m, p, b) => { const r = await w.gw.call(m, p, b); if (m === 'PUT') w.bot.knowledgeBaseIds = [...new Set([...w.bot.knowledgeBaseIds, 'kb0', 'kbOld'])]; return r; } });
   const stays = await go([], keeps); assert.deepEqual([stays.ok, stays.listLeftOff, stays.listStillOn], [true, undefined, ['kbOld']], JSON.stringify(stays).slice(0, 500));
   const kept = await go([RULE], keeps); assert.deepEqual([kept.ok, kept.listLeftOff, kept.listStillOn], [true, undefined, ['kbOld']], JSON.stringify(kept).slice(0, 500));
+});
+test('a bot with a knowledge base and no rule: the rule that HighLevel makes is no fault, and the command says it (p226-yvqz)', async () => {
+  const w = listLoser(), body = { locationId: 'L', employeeName: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [] }, r = await executeAgentPlan({ gw: w.gw, plan: { create: { method: 'POST', path: '/ai-employees/employees', body }, actions: [] } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual([r.known, r.ruleForAll], [['knowledgeBaseTriggers'], ['kb1']]);
+  // Any other rule that nobody asked for is a fault: with a text, for one base of two, or two of them.
+  for (const rules of [[{ ...OWN(['kb1']), triggerCondition: 'x' }], [{ ...OWN(['kb1']), mode: 'custom' }], [OWN(['kb9'])], [OWN(['kb1']), OWN(['kb1'])]]) { const gw = { call: async (m) => callResponse(m === 'POST' ? { id: 'conv-1' } : { name: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: rules }, m === 'POST' ? 201 : 200) }; assert.equal((await executeAgentPlan({ gw, plan: { create: { method: 'POST', path: '/ai-employees/employees', body }, actions: [] } })).ok, false, JSON.stringify(rules)); }
+});
+test('a first knowledge base for a bot: the rule of HighLevel is no change that nobody asked for; a rule that was there and is gone is one (p226-yvqz)', async () => {
+  const go = async (stored, spec) => { const w = listLoser(stored), before = structuredClone(w.bot); return executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', ...spec } }, expected: spec, before, collateralKeys: ['knowledgeBaseTriggers'].filter((k) => !(k in spec)) } }); };
+  const first = await go({}, { knowledgeBaseIds: ['kb1'] }); assert.equal(first.ok, true, JSON.stringify(first).slice(0, 600)); assert.deepEqual(first.ruleForAll, ['kb1']);
+  const lost = await executeAgentUpdate({ gw: { call: async () => callResponse({ name: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [OWN(['kb1'])] }) }, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', employeeName: 'Agent' } }, expected: { employeeName: 'Agent' }, before: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [{ ...RULE, knowledgeBaseIds: ['kb1'] }] }, collateralKeys: ['knowledgeBaseTriggers'] } }); assert.equal(lost.code, 'AGENT_COLLATERAL_CHANGED');
+});
+test('the first rule of yours beside the one that HighLevel made: the base from the list stays (p226-yvqz)', async () => {
+  const before = { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [OWN(['kb1'])] }, w = listLoser(structuredClone(before)), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseTriggers: [RULE] }, before, collateralKeys: ['knowledgeBaseIds'], isKnown: (k, b, a) => b.every((x) => a.includes(x)) } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb1', 'kb2']); assert.equal(r.listLeftOff, undefined);
 });

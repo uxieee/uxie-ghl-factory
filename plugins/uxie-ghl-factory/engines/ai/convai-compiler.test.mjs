@@ -986,3 +986,10 @@ test('update: turning an existing agent INTO a V2 agent is refused', () => {
   assert.throws(() => compileConvaiUpdateFromRecord(PROMPT_RECORD(), { botType: 'FLOW_BUILDER_BOT_V2' }, { agentId: 'agent_1' }),
     (e) => e.code === 'V2_CREATE_UNSUPPORTED');
 });
+test('a new list for a bot whose only rule is the one that HighLevel made: the rule goes along; a rule of yours stays as it is (p226-yvqz)', () => {
+  const own = { id: 'made', mode: 'all', knowledgeBaseIds: ['KB1'], triggerCondition: '', priority: 1 }, bot = (rules) => ({ id: 'A1', name: 'Bot', botType: 'PROMPT_BASED_BOT', mode: 'off', fullPrompt: 'Answer.', goal: 'g', personality: 'p', instructions: 'i', knowledgeBaseIds: ['KB1'], knowledgeBaseTriggers: rules }), go = (rules, list) => compileConvaiUpdateFromRecord(bot(rules), { knowledgeBaseIds: list }, { agentId: 'A1', locationId: 'LOC' });
+  assert.deepEqual(go([own], ['KB1', 'KB2']).body.knowledgeBaseTriggers, [{ ...own, knowledgeBaseIds: ['KB1', 'KB2'] }]);
+  assert.deepEqual(go([own], []).body.knowledgeBaseTriggers, []);
+  assert.ok(!go([own], ['KB2']).collateralKeys.includes('knowledgeBaseTriggers'));
+  const mine = { ...own, mode: 'custom', triggerCondition: 'price' }, out = go([mine], ['KB1', 'KB2']); assert.deepEqual(out.body.knowledgeBaseTriggers, [mine]); assert.ok(out.collateralKeys.includes('knowledgeBaseTriggers'));
+});

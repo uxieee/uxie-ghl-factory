@@ -280070,6 +280070,7 @@ var isBaseOfRule = (rules) => {
   const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
   return (key, before, after) => key === "knowledgeBaseIds" && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id));
 };
+var isRuleOfHighLevel = (rules, list8) => Array.isArray(rules) && rules.length === 1 && rules[0]?.mode === "all" && !String(rules[0].triggerCondition ?? "").trim() && Array.isArray(rules[0].knowledgeBaseIds) && rules[0].knowledgeBaseIds.length > 0 && Array.isArray(list8) && new Set(list8).size === new Set(rules[0].knowledgeBaseIds).size && list8.every((id) => rules[0].knowledgeBaseIds.includes(id));
 var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
@@ -280719,6 +280720,10 @@ function compileConvaiUpdateFromRecord(current, partialIr, { agentId, locationId
     }
   }
   if (norm.knowledgeBaseTriggers !== void 0) body3.knowledgeBaseTriggers = normalizeKbTriggers(norm.knowledgeBaseTriggers, Array.isArray(current.knowledgeBaseTriggers) ? current.knowledgeBaseTriggers : []);
+  else if (Array.isArray(norm.knowledgeBaseIds) && isRuleOfHighLevel(current.knowledgeBaseTriggers, current.knowledgeBaseIds)) {
+    body3.knowledgeBaseTriggers = norm.knowledgeBaseIds.length ? [{ ...current.knowledgeBaseTriggers[0], knowledgeBaseIds: norm.knowledgeBaseIds }] : [];
+    setKeys.add("knowledgeBaseTriggers");
+  }
   if (norm.summary !== void 0) {
     const stored2 = current.summary && typeof current.summary === "object" && Object.keys(current.summary).length ? current.summary : defaultSummary();
     body3.summary = mergeSummary(stored2, norm.summary);
@@ -282732,11 +282737,12 @@ function basesToSaveAgain(rules, named5, after) {
   const all = [.../* @__PURE__ */ new Set([...Array.isArray(named5) ? named5 : [], ...ofRules])];
   return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
 }
+var madeRule = (asked, after) => (asked === void 0 || Array.isArray(asked) && !asked.length) && isRuleOfHighLevel(after?.knowledgeBaseTriggers, after?.knowledgeBaseIds);
 var basesOf = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []);
 function listFromBefore(rules, named5, before) {
   const list8 = Array.isArray(before?.knowledgeBaseIds) ? before.knowledgeBaseIds : [];
   if (Array.isArray(named5)) return { keep: named5, dropped: [] };
-  const old = basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list8.filter((id) => old.includes(id) && !now.includes(id)) : [];
+  const old = isRuleOfHighLevel(before?.knowledgeBaseTriggers, list8) ? [] : basesOf(before?.knowledgeBaseTriggers), now = basesOf(rules), dropped = Array.isArray(rules) ? list8.filter((id) => old.includes(id) && !now.includes(id)) : [];
   return { keep: list8.filter((id) => !dropped.includes(id)), dropped };
 }
 async function saveListAgain(gw, { path, readPath = path, locationId, bases, reread: reread2, options }) {
@@ -282990,9 +282996,10 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   const attachedActions = Array.isArray(baseExpected?.actions) && (plan2.actions ?? []).length > 0;
   const expected = attachedActions ? { ...baseExpected } : baseExpected;
   if (attachedActions) delete expected.actions;
-  const longer = listWithRuleBases(expected, actual);
-  if (longer) report.known = ["knowledgeBaseIds"];
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, longer ? { ...expected, knowledgeBaseIds: longer } : expected);
+  const longer = listWithRuleBases(expected, actual), made = kind === "convai" && madeRule(expected?.knowledgeBaseTriggers, actual);
+  if (longer || made) report.known = [...longer ? ["knowledgeBaseIds"] : [], ...made ? ["knowledgeBaseTriggers"] : []];
+  if (made) report.ruleForAll = actual.knowledgeBaseIds;
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...longer ? { knowledgeBaseIds: longer } : {}, ...made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {} });
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions) ? new Set(actual.actions.map((a) => a && typeof a === "object" ? a.id ?? a._id : a)) : null;
     if (!onAgent) unverified.push("actions");
@@ -283052,16 +283059,17 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   }
   const readShape = (o) => o && typeof o === "object" && !("employeeName" in o) && "name" in o ? { ...o, employeeName: o.name } : o ?? {};
   const after = readShape(reread2.json?.employee ?? reread2.json);
-  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, longer ? { ...expected, knowledgeBaseIds: longer } : expected), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
+  const had = before?.knowledgeBaseTriggers, made = madeRule(expected.knowledgeBaseTriggers, after) && (expected.knowledgeBaseTriggers !== void 0 || !(Array.isArray(had) && had.length));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...longer ? { knowledgeBaseIds: longer } : {}, ...made && expected.knowledgeBaseTriggers !== void 0 ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {} }), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at4(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
   const changed2 = [];
-  const known = longer ? ["knowledgeBaseIds"] : [];
+  const known = [...longer ? ["knowledgeBaseIds"] : [], ...made && expected.knowledgeBaseTriggers !== void 0 ? ["knowledgeBaseTriggers"] : []];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
     const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
     if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
     const isLeftOff = key === "knowledgeBaseIds" && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep2.every((id) => a.includes(id)) && a.every((id) => keep2.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
-    if (isLeftOff || isKnown(key, b, a)) known.push(key);
+    if (isLeftOff || key === "knowledgeBaseTriggers" && made || isKnown(key, b, a)) known.push(key);
     else changed2.push({ key, before: b, after: a });
   }
   const isOn2 = (id) => (Array.isArray(after?.knowledgeBaseIds) ? after.knowledgeBaseIds : dropped).includes(id), leftOff = dropped.filter((id) => !isOn2(id)), stillOn = dropped.filter(isOn2);
@@ -283070,6 +283078,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
     after,
     // the record as it reads now, for the caller's own notes
     known,
+    ...made ? { ruleForAll: after.knowledgeBaseIds } : {},
     // Said from the read after the save, never from the plan.
     ...leftOff.length ? { listLeftOff: leftOff } : {},
     ...stillOn.length ? { listStillOn: stillOn } : {},
@@ -284424,7 +284433,8 @@ function readServerValidation(json3) {
 var ruleNote = (report) => {
   const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", on = report.listStillOn?.length ? `Still on the list of the bot: ${report.listStillOn.join(", ")}. Only the rules from before named it. If the bot shall not use it any more, save knowledgeBaseIds without it.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
   const say = report.listSavedAgain ? report.listIsWhole ? `When the rules change, HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
-  return say || off || on ? { knowledgeNote: [say, off, on].filter(Boolean).join(" ") } : {};
+  const made = report.ruleForAll ? `HighLevel made a rule of its own for ${report.ruleForAll.join(", ")}: the bot may use it for every question. HighLevel does that for each knowledge base on the list when no rule of yours is there.` : "";
+  return say || off || on || made ? { knowledgeNote: [say, off, on, made].filter(Boolean).join(" ") } : {};
 };
 var describe3 = (tool, fallback) => {
   const meta3 = CATALOG2[tool];
@@ -287228,7 +287238,7 @@ var TOOLS2 = [
         },
         gw: save.gw
       });
-      const filled2 = (report.known ?? []).filter((key) => key !== "knowledgeBaseIds"), byRule = ruleNote(report);
+      const filled2 = (report.known ?? []).filter((key) => !["knowledgeBaseIds", "knowledgeBaseTriggers"].includes(key)), byRule = ruleNote(report);
       const data2 = { preview: preview2, verification: report.verification, collateral: report.collateral, promptOwner: plan2.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...filled2.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled2.join(", ")}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {} };
       return report.ok ? ok(data2) : withFailureData2(fail(
         report.code ?? CODES.ENGINE_ABORT,

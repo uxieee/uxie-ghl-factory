@@ -300,7 +300,8 @@ const ruleNote = (report) => {
   const say = report.listSavedAgain ? (report.listIsWhole ? `When the rules change, HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list}.`
     : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.`)
     : (report.known ?? []).includes('knowledgeBaseIds') && !off && !on ? 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' : '';
-  return say || off || on ? { knowledgeNote: [say, off, on].filter(Boolean).join(' ') } : {};
+  const made = report.ruleForAll ? `HighLevel made a rule of its own for ${report.ruleForAll.join(', ')}: the bot may use it for every question. HighLevel does that for each knowledge base on the list when no rule of yours is there.` : '';
+  return say || off || on || made ? { knowledgeNote: [say, off, on, made].filter(Boolean).join(' ') } : {};
 };
 const describe = (tool, fallback) => {
   const meta = CATALOG[tool];
@@ -3483,7 +3484,7 @@ export const TOOLS = [
           isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (plan.body.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
         gw: save.gw,
       });
-      const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = ruleNote(report);
+      const filled = (report.known ?? []).filter((key) => !['knowledgeBaseIds', 'knowledgeBaseTriggers'].includes(key)), byRule = ruleNote(report);
       const data = { preview, verification: report.verification, collateral: report.collateral, promptOwner: plan.promptOwner, ...save.said(), ...modelNote(report.after?.llm), ...byRule, ...(filled.length ? { promptNote: `HighLevel has put its own old standard texts into ${filled.join(', ')}, as it does when a bot is saved in its app. Nobody has seen yet if a bot with a fullPrompt reads them.` } : {}) };
       return report.ok
         ? ok(data)

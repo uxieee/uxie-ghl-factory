@@ -19,7 +19,7 @@ commit bodies carry the detail.
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
 What ran in a live test account on 28 December, with a separate read:
-- a rule and a list of knowledge bases in one save, a new bot with a rule, a rule that is replaced, new words for a rule, and all rules taken away: after each of them the right knowledge bases stand on the list of the bot. Every bot was off;
+- a rule and a list of knowledge bases in one save, a new bot with a rule, a rule that is replaced, new words for a rule, all rules taken away, and a bot without a rule: after each of them the right knowledge bases stand on the list of the bot. Every bot was off;
 - a question with two buttons in the live chat. Nobody tapped, and after two minutes the steps under `onTimeout` ran;
 - a plain message of a workflow in the live chat;
 - a workflow that starts for a new guest of an event, entered by the team or by another workflow;
@@ -33,6 +33,7 @@ Not seen live:
 
 ### Fixed
 - **The repair of 1.60.0 for knowledge rules did not work.** When a save brings rules, HighLevel keeps only the knowledge bases of the rules on the list of the bot, so a base was lost, and `update_convai_agent` said `AGENT_VERIFY_MISMATCH`. A bot made with a rule had an empty list. Now `update_convai_agent` and `create_convai_agent` save the list a second time, alone, read it, and name the bases. This also holds when all rules are taken away. A base that only the replaced rules named does not come back. If the second save breaks off, the answer names what is missing. (bl-1715)
+- `create_convai_agent` and `update_convai_agent`: a bot with a knowledge base and no rule was called a mistake, although it was made. HighLevel makes a rule by itself then: the bot may use the base for every question. The commands know that now and say it. A new list of knowledge bases takes that rule along.
 - Workflows: the plugin built a question for the live chat (`live_chat_interactive_messenger`) without buttons, and HighLevel skipped it at run time. A step without a button is refused now, before the save.
 
 ### Added
