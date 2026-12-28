@@ -32,7 +32,7 @@ The release text names what nobody has seen in a live account. Say it to the cli
 - Pages: a section template is a copy; a universal element that is changed on one page changes on every page that holds it. Seen live with two pages.
 
 ### What ran
-- Live in a test account, each with a separate read: an agent that a changed value, a new picture and a new contact started once each (made with `raw_request`); a chat bot that started a workflow, booked a visit, sent one follow-up, kept its hours and saw a picture; a suggested reply that went out as it stood and once changed; a Deal Brief with three sources; the balance of the agency; one guest of a visit who was a contact already; the page of a free offer; saved parts on two pages.
+- Live in a test account, each with a separate read, but the Deal Brief only in its own answer: an agent that a changed value, a new picture and a new contact started once each (made with `raw_request`); a chat bot that started a workflow, booked a visit, sent one follow-up, kept its hours and saw a picture; a suggested reply that went out as it stood and once changed; a Deal Brief with three sources; the balance of the agency; one guest of a visit who was a contact already; the page of a free offer; saved parts on two pages.
 
 ### Not seen live
 - The four new triggers through `create_studio_agent` itself, and a run that a meeting started.
