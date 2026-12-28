@@ -13,7 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-**Ask HighLevel's own workflow assistant from here, and repairs around knowledge rules, QR codes and smart tags.**
+## [1.60.0] — 2026-12-28
+
+**Ask HighLevel's own workflow assistant from here, put your own fonts on pages, and repairs around knowledge rules, QR codes and smart tags.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
 What ran in a live test account on 28 December, with a separate read:
