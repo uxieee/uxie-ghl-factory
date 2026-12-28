@@ -401,3 +401,13 @@ test('the first rule of yours beside the one that HighLevel made: the base from 
   const before = { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [OWN(['kb1'])] }, w = listLoser(structuredClone(before)), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseTriggers: [RULE] }, before, collateralKeys: ['knowledgeBaseIds'], isKnown: (k, b, a) => b.every((x) => a.includes(x)) } });
   assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb1', 'kb2']); assert.equal(r.listLeftOff, undefined);
 });
+test('a rule of the user that looks like the one of HighLevel is a rule of the user: its base goes with it (bl-1715, bl-1719)', async () => {
+  const mine = (ids, id) => ({ id, mode: 'all', knowledgeBaseIds: ids, triggerCondition: '', priority: 1 }), before = { knowledgeBaseIds: ['kbOld'], knowledgeBaseTriggers: [mine(['kbOld'], 'kbt_1798390000000_abc1234')] };
+  const go = async (rules) => { const w = listLoser(structuredClone(before)); return [w, await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: rules } }, expected: { knowledgeBaseTriggers: rules }, before, collateralKeys: ['knowledgeBaseIds'] } })]; };
+  const [a, x] = await go([mine(['kb2'], 'kbt_1798390000001_abc1234')]); assert.equal(x.ok, true, JSON.stringify(x).slice(0, 500)); assert.deepEqual([a.bot.knowledgeBaseIds, x.listLeftOff], [['kb2'], ['kbOld']]);
+  const [b, y] = await go([]); assert.equal(y.ok, true, JSON.stringify(y).slice(0, 500)); assert.deepEqual([b.bot.knowledgeBaseIds, b.bot.knowledgeBaseTriggers, y.listLeftOff], [[], [], ['kbOld']]);
+});
+test('the same bases in another order are the same list; a base more or less is not', async () => {
+  const go = (after) => executeAgentUpdate({ gw: { call: async () => callResponse({ name: 'Agent', knowledgeBaseIds: after }) }, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1', 'kb2'] } }, expected: { knowledgeBaseIds: ['kb1', 'kb2'] }, before: { knowledgeBaseIds: ['kb1'] } } });
+  assert.equal((await go(['kb2', 'kb1'])).ok, true); for (const after of [['kb1'], ['kb1', 'kb3'], ['kb1', 'kb2', 'kb3'], ['kb1', 'kb1']]) assert.equal((await go(after)).ok, false, JSON.stringify(after));
+});

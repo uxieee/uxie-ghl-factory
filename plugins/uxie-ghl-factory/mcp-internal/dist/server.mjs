@@ -280070,7 +280070,7 @@ var isBaseOfRule = (rules) => {
   const bases = new Set((Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []));
   return (key, before, after) => key === "knowledgeBaseIds" && Array.isArray(after) && (before ?? []).every((id) => after.includes(id)) && after.every((id) => (before ?? []).includes(id) || bases.has(id));
 };
-var isRuleOfHighLevel = (rules, list8) => Array.isArray(rules) && rules.length === 1 && rules[0]?.mode === "all" && !String(rules[0].triggerCondition ?? "").trim() && Array.isArray(rules[0].knowledgeBaseIds) && rules[0].knowledgeBaseIds.length > 0 && Array.isArray(list8) && new Set(list8).size === new Set(rules[0].knowledgeBaseIds).size && list8.every((id) => rules[0].knowledgeBaseIds.includes(id));
+var isRuleOfHighLevel = (rules, list8) => Array.isArray(rules) && rules.length === 1 && rules[0]?.mode === "all" && !/^kbt_\d{13}_[a-z0-9]+$/.test(rules[0].id ?? "") && !String(rules[0].triggerCondition ?? "").trim() && Array.isArray(rules[0].knowledgeBaseIds) && rules[0].knowledgeBaseIds.length > 0 && Array.isArray(list8) && new Set(list8).size === new Set(rules[0].knowledgeBaseIds).size && list8.every((id) => rules[0].knowledgeBaseIds.includes(id));
 var isFilledByHighLevel = (key, before, after) => PROMPT_KEYS.includes(key) && !nonEmpty(before) && typeof after === "string" && digest(after) === GHL_DEFAULT_PROMPTS[key];
 var nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
 var AUTH_HEADER = "ai";
@@ -282754,6 +282754,7 @@ async function saveListAgain(gw, { path, readPath = path, locationId, bases, rer
     return { broken: `The bot and its rules are saved, but HighLevel took ${missing2.length === 1 ? "the knowledge base" : "the knowledge bases"} ${missing2.join(", ")} off its list, and the second save that puts the list back broke off (${error51?.code ?? error51?.message ?? "no answer"}). Read the bot. If a base is missing, save knowledgeBaseIds alone: ${JSON.stringify(bases)}.` };
   }
 }
+var inOrderOf = (asked, after) => Array.isArray(asked?.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && asked.knowledgeBaseIds.length === after.knowledgeBaseIds.length && asked.knowledgeBaseIds.every((id) => after.knowledgeBaseIds.includes(id)) && after.knowledgeBaseIds.every((id) => asked.knowledgeBaseIds.includes(id)) ? { knowledgeBaseIds: after.knowledgeBaseIds } : {};
 var AI_BASE2 = "https://services.leadconnectorhq.com";
 var kindFor = (create) => {
   if (create?.path === "/ai-employees/employees") return "convai";
@@ -282999,7 +283000,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
   const longer = listWithRuleBases(expected, actual), made = kind === "convai" && madeRule(expected?.knowledgeBaseTriggers, actual);
   if (longer || made) report.known = [...longer ? ["knowledgeBaseIds"] : [], ...made ? ["knowledgeBaseTriggers"] : []];
   if (made) report.ruleForAll = actual.knowledgeBaseIds;
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...longer ? { knowledgeBaseIds: longer } : {}, ...made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {} });
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...kind === "convai" ? inOrderOf(expected, actual) : {}, ...longer ? { knowledgeBaseIds: longer } : {}, ...made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {} });
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions) ? new Set(actual.actions.map((a) => a && typeof a === "object" ? a.id ?? a._id : a)) : null;
     if (!onAgent) unverified.push("actions");
@@ -283060,7 +283061,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const readShape = (o) => o && typeof o === "object" && !("employeeName" in o) && "name" in o ? { ...o, employeeName: o.name } : o ?? {};
   const after = readShape(reread2.json?.employee ?? reread2.json);
   const had = before?.knowledgeBaseTriggers, made = madeRule(expected.knowledgeBaseTriggers, after) && (expected.knowledgeBaseTriggers !== void 0 || !(Array.isArray(had) && had.length));
-  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...longer ? { knowledgeBaseIds: longer } : {}, ...made && expected.knowledgeBaseTriggers !== void 0 ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {} }), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...inOrderOf(expected, after), ...longer ? { knowledgeBaseIds: longer } : {}, ...made && expected.knowledgeBaseTriggers !== void 0 ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {} }), at4 = (o, place) => place.split(".").reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split(".")[0]) && !isUnset(at4(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at4(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
   const changed2 = [];
   const known = [...longer ? ["knowledgeBaseIds"] : [], ...made && expected.knowledgeBaseTriggers !== void 0 ? ["knowledgeBaseTriggers"] : []];
@@ -284432,7 +284433,7 @@ function readServerValidation(json3) {
 }
 var ruleNote = (report) => {
   const off = report.listLeftOff?.length ? `Not on the list any more: ${report.listLeftOff.join(", ")}. Only the rules from before named it, and they are replaced. If the bot shall still use it, put it into knowledgeBaseIds.` : "", on = report.listStillOn?.length ? `Still on the list of the bot: ${report.listStillOn.join(", ")}. Only the rules from before named it. If the bot shall not use it any more, save knowledgeBaseIds without it.` : "", list8 = (report.listSavedAgain ?? []).join(", ");
-  const say = report.listSavedAgain ? report.listIsWhole ? `When the rules change, HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
+  const say = report.listSavedAgain ? report.listIsWhole ? `At this save HighLevel kept only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the list a second time, and a read shows all of them: ${list8}.` : `The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules (${list8}), also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.` : (report.known ?? []).includes("knowledgeBaseIds") && !off && !on ? "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." : "";
   const made = report.ruleForAll ? `HighLevel made a rule of its own for ${report.ruleForAll.join(", ")}: the bot may use it for every question. HighLevel does that for each knowledge base on the list when no rule of yours is there.` : "";
   return say || off || on || made ? { knowledgeNote: [say, off, on, made].filter(Boolean).join(" ") } : {};
 };

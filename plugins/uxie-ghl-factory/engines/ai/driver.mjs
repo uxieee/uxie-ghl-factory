@@ -33,6 +33,9 @@ async function saveListAgain(gw, { path, readPath = path, locationId, bases, rer
   catch (error) { return { broken: `The bot and its rules are saved, but HighLevel took ${missing.length === 1 ? 'the knowledge base' : 'the knowledge bases'} ${missing.join(', ')} off its list, and the second save that puts the list back broke off (${error?.code ?? error?.message ?? 'no answer'}). Read the bot. If a base is missing, save knowledgeBaseIds alone: ${JSON.stringify(bases)}.` }; }
 }
 
+/** The list of bases has no order: the same bases in another order are the same list. */
+const inOrderOf = (asked, after) => (Array.isArray(asked?.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && asked.knowledgeBaseIds.length === after.knowledgeBaseIds.length && asked.knowledgeBaseIds.every((id) => after.knowledgeBaseIds.includes(id)) && after.knowledgeBaseIds.every((id) => asked.knowledgeBaseIds.includes(id)) ? { knowledgeBaseIds: after.knowledgeBaseIds } : {});
+
 export const AI_BASE = 'https://services.leadconnectorhq.com';
 
 const kindFor = (create) => {
@@ -379,7 +382,7 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
   const expected = attachedActions ? { ...baseExpected } : baseExpected;
   if (attachedActions) delete expected.actions;
   const longer = listWithRuleBases(expected, actual), made = kind === 'convai' && madeRule(expected?.knowledgeBaseTriggers, actual); if (longer || made) report.known = [...(longer ? ['knowledgeBaseIds'] : []), ...(made ? ['knowledgeBaseTriggers'] : [])]; if (made) report.ruleForAll = actual.knowledgeBaseIds;
-  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {}) });
+  const { mismatches, unverified, confirmed } = partitionVerification(actual, { ...expected, ...(kind === 'convai' ? inOrderOf(expected, actual) : {}), ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made ? { knowledgeBaseTriggers: actual.knowledgeBaseTriggers } : {}) });
   if (attachedActions) {
     const onAgent = Array.isArray(actual?.actions)
       ? new Set(actual.actions.map((a) => (a && typeof a === 'object' ? a.id ?? a._id : a)))
@@ -458,7 +461,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   const readShape = (o) => (o && typeof o === 'object' && !('employeeName' in o) && 'name' in o ? { ...o, employeeName: o.name } : (o ?? {}));
   const after = readShape(reread.json?.employee ?? reread.json);
   const had = before?.knowledgeBaseTriggers, made = madeRule(expected.knowledgeBaseTriggers, after) && (expected.knowledgeBaseTriggers !== undefined || !(Array.isArray(had) && had.length));
-  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made && expected.knowledgeBaseTriggers !== undefined ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {}) }), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
+  const longer = listWithRuleBases(expected, after), { mismatches: other, unverified: absent, confirmed } = partitionVerification(after, { ...expected, ...inOrderOf(expected, after), ...(longer ? { knowledgeBaseIds: longer } : {}), ...(made && expected.knowledgeBaseTriggers !== undefined ? { knowledgeBaseTriggers: after.knowledgeBaseTriggers } : {}) }), at = (o, place) => place.split('.').reduce((v, k) => v?.[k], o), isShown = (place) => mustShow.includes(place.split('.')[0]) && !isUnset(at(expected, place));
   const stays = mustBeGone.filter((place) => !isNothing(at(after, place))), mismatches = [...other, ...absent.filter(isShown), ...stays], unverified = absent.filter((place) => !isShown(place));
 
   const changed = []; const known = [...(longer ? ['knowledgeBaseIds'] : []), ...(made && expected.knowledgeBaseTriggers !== undefined ? ['knowledgeBaseTriggers'] : [])];
