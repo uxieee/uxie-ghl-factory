@@ -16439,7 +16439,9 @@
       "kind": "read",
       "reach": "source-only",
       "coveredBy": [
-        "build_funnel_page"
+        "build_funnel_page",
+        "delete_custom_font",
+        "upload_file_to_place"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -16468,7 +16470,9 @@
       "rail": "workflow",
       "kind": "write",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "upload_file_to_place"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",
@@ -16509,7 +16513,9 @@
       "rail": "workflow",
       "kind": "destructive",
       "reach": "source-only",
-      "coveredBy": [],
+      "coveredBy": [
+        "delete_custom_font"
+      ],
       "rawCallable": true,
       "transport": "json",
       "responseMode": "json",

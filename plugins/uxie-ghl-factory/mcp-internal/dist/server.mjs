@@ -16616,7 +16616,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           reach: "source-only",
           coveredBy: [
-            "build_funnel_page"
+            "build_funnel_page",
+            "delete_custom_font",
+            "upload_file_to_place"
           ],
           rawCallable: true,
           transport: "json",
@@ -16645,7 +16647,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "upload_file_to_place"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
@@ -16686,7 +16690,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "delete_custom_font"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
