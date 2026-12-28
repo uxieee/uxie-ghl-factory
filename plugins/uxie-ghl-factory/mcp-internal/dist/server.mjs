@@ -99202,7 +99202,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           note: "Dual credential (AI rail). Returns EVERY category as a key, empty array included, so never test for a missing key -- test for an empty one. Row shape is uniform: {id, name}, plus type:'directory' and parentId where the category supports folders (custom_fields, custom_values, workflow, email_templates). conversation_ai DOES travel, contrary to an earlier note here: a 2026-09-08 read returned two populated rows whose ids carry an 'ai_employee.' prefix rather than a bare uuid; knowledge_bases travel too. What an EMPTY category means is 'not selected when this snapshot was built', NOT 'cannot travel' -- the same account's manifest listed rows for several categories the snapshot returned empty. Diff against the manifest before pushing. The bare /snapshots/{id} read (no /assets) 403/404s. The backend host serves this read too, with the Bearer alone (corrected 2026-09-07).",
           source: {
             page: "platform/20-api/snapshots.md",
-            sha256: "350832fa269804cee5b482c605b7cfaf41070f56f8f0c3d1f3844e27a94fe45f"
+            sha256: "d4792d8e532b4dc682a8ea40eef9e1fe18a8f6dbfd560eb44560483925cd4bc6"
           }
         },
         "GET /snapshots/{snapshotId}/assets-status": {
