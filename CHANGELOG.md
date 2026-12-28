@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field. Tested offline.
+
 ## [1.62.0] — 2026-12-28
 
 **No false alarm for the fields that an estimate or a document gives a workflow.**

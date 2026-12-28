@@ -7523,7 +7523,7 @@ export const TOOLS = [
       const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
       const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
       // A text of this edit names what only a start fills in ({{estimate.status}}): the check of the names has to know the starts of the workflow. When nobody can read them, the warning stays.
-      if (usesStartFields(stepOps)) { const l = await listWorkflowTriggers(gw, args.locationId, args.workflowId); if (l.response.ok) ctx.graphStarts = l.triggers.map((x) => x.type); }
+      if (usesStartFields(stepOps)) { const l = await listWorkflowTriggers(gw, args.locationId, args.workflowId); ctx.graphStarts = [...(l.response.ok ? l.triggers : []), ...triggerOps.map((op) => op.trigger)].map((x) => x?.type).filter(Boolean); }      // also a start that this same edit adds
       await lists.readFor((rows) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
       Object.assign(ctx, fieldLists(lists.rows()));
       const { templates, diff, opResults } = applyOps(beforeTemplates, stepOps, { ctx, idGen, stepIndexCounter: fresh?.meta?.stepIndexCounter });
