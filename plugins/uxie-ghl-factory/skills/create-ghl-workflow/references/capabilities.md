@@ -171,6 +171,7 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 | `onFound`/`onNotFound` | `find_contact`, `find_opportunity`, `lc_merge_contact` | pre-set 2-branch finders |
 | `onBooked`/`onNotBooked` | `conversationai_book_appointment` | flow-builder 2-branch booking (Booked/Not-booked) |
 | `branches`/`default` | `conversationai_ai_splitter` | flow-builder LLM router: named branches + "No condition met" fallback |
+| `branches`/`default`/`onTimeout` | `conversation_ai` | the AI asks in a chat, and the answer picks a way: `branches: [{name, condition, then}]`, `default` = "No Condition Met", `onTimeout` = "Time Out". The last step of its list |
 | `branches`/`onTimeout` | `live_chat_interactive_messenger` (`marketplace: true`) | question with 1–5 buttons in the live chat: one branch per button + Timeout |
 
 ## Marketplace steps (▫ live-schema — build fine, RUN only if the app is installed)

@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- `build_workflow`, the step "Conversation AI" (`conversation_ai`): it now has its ways, as in the builder. `branches: [{name, condition, then}]` are your own, `default` is "No Condition Met", `onTimeout` is "Time Out". Before, the step was stored as a straight line without its ways, and in a live test it asked nothing. A step after it in the same list is refused now: put it into one of the ways.
+
 ## [1.64.0] — 2026-12-29
 
 **An agent can start by a changed value or a new picture, and the help pages know what ran in real chats.**

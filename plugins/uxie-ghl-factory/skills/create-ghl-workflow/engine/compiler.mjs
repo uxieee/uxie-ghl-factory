@@ -2103,6 +2103,28 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       return;
     }
 
+    // "Conversation AI" in an ordinary workflow: the AI asks a question in a chat, and the answer picks a way. Without its ways the
+    // step was stored, the contact entered, and the question never came (live, December 2026); in the builder's form it asked, waited and
+    // went the way that fits (live 2026-12-29). `default` = "No Condition Met", `onTimeout` = "Time Out", `branches` = the author's ways.
+    if (n.type === 'conversation_ai') {
+      const name = n.name ?? 'Conversation AI';
+      const ways = [{ name: 'No Condition Met', condition: 'No Condition Met', conditionType: 'default', then: n.default },
+        { name: 'Time Out', condition: 'Bot times out', conditionType: 'default', then: n.onTimeout },
+        ...(n.branches ?? []).map((b) => ({ name: b.name, condition: b.condition, conditionType: 'user-defined', then: b.then }))]
+        .map((w, wi) => ({ ...w, id: mint(ctx, id, `transition:${wi}`) }));
+      const container = { id, type: 'conversation_ai', name, order: i, parentKey, cat: 'multi-path', next: ways.map((w) => w.id),
+        attributes: { ...enforceRequiredFields(n, attributesFor(n, ctx)), name, type: 'conversation_ai', cat: 'multi-path',
+          transitions: ways.map((w) => ({ id: w.id, name: w.name, condition: w.condition, conditionType: w.conditionType, isPrimaryBranch: false, description: '', attributes: {} })) } };
+      if (parentScopeId !== null) container.parent = parentScopeId;
+      templates.push(withStepDisabled(n, container, ctx));
+      ways.forEach((w, wi) => {
+        const child = flattenGraph(w.then ?? [], ctx, refMap, w.id);
+        templates.push({ id: w.id, type: 'transition', name: w.name, cat: 'transition', parentKey: id, parent: id, order: wi, attributes: {}, next: child.entryId });
+        templates.push(...child.templates);
+      });
+      return;
+    }
+
     // Multipath wait (reply/condition/email_event/link_clicked WITH a timeout) — a 2-path
     // container mirroring if_else: next=[primaryTransition, timeoutTransition], plus separate
     // type:"transition" entry steps that children hang off. Live-verified shape 2026-07-10.

@@ -43,17 +43,17 @@ const KNOWN_NODE_KEYS = new Set([
 // Scope keys only mean something on a node the compiler routes to a container handler.
 // `onFound` on a plain action is the item-1 failure in miniature: authored, never read.
 const SCOPE_OWNERS = {
-  onEvent: ['wait'], onTimeout: ['wait', 'live_chat_interactive_messenger'],
+  onEvent: ['wait'], onTimeout: ['wait', 'live_chat_interactive_messenger', 'conversation_ai'],
   onFound: ['find_opportunity', 'find_contact', 'lc_merge_contact', 'co_find_company_record'],
   onNotFound: ['find_opportunity', 'find_contact', 'lc_merge_contact', 'co_find_company_record'],
   // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
   // calendar, services_booking into a commerce service. Same two pre-defined branches.
   onBooked: ['conversationai_book_appointment', 'conversationai_services_booking'],
   onNotBooked: ['conversationai_book_appointment', 'conversationai_services_booking'],
-  default: ['ai_decision', 'conversationai_ai_splitter', 'split'],
+  default: ['ai_decision', 'conversationai_ai_splitter', 'split', 'conversation_ai'],
   // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
   // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
-  branches: ['if_else', 'ai_decision', 'ai_intent', 'conversationai_ai_splitter', 'router', 'live_chat_interactive_messenger'],
+  branches: ['if_else', 'ai_decision', 'ai_intent', 'conversationai_ai_splitter', 'router', 'live_chat_interactive_messenger', 'conversation_ai'],
   paths: ['split', 'workflow_split', 'ab_test'],
   target: ['goto'],
   // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
@@ -88,6 +88,7 @@ const KIND_BY_TYPE = { if_else: 'if_else', workflow_split: 'split', ai_decision:
 // cannot author.
 const NOT_AUTHORED = {};
 // ai_intent's branches are FIXED by GHL: exactly these names, each at most once, any may be omitted (an empty lane, as the builder leaves it).
+export const CONVERSATION_AI_MAX_WAYS = 10;
 export const AI_INTENT_BRANCHES = ['positive', 'negative', 'none'];
 
 // w6c-4 (plan Task 4, bl-786): the Split modes. The stored condition names are the w6c-0 fixture names (split-even, split-weighted,
@@ -489,6 +490,21 @@ export function parseIR(ir, { externalRefs } = {}) {
     // can label its transition node + fallback branch.
     if (n.type === 'conversationai_ai_splitter') {
       for (const b of n.branches ?? []) if (!b.name) throw new IRError('AI_SPLITTER_BRANCH', `conversationai_ai_splitter '${n.ref}' branch missing name`);
+    }
+    // "Conversation AI" in an ordinary workflow: the AI asks, and the answer picks a way. GHL's own two ways ("No Condition Met", "Time Out")
+    // always stand there; the author's ways carry the condition that the AI judges. Limits as in the builder (models/actions/ConversationAI.ts).
+    if (n.type === 'conversation_ai') {
+      const ways = n.branches ?? [], names = new Set(['no condition met', 'time out']);
+      if (ways.length > CONVERSATION_AI_MAX_WAYS - 2) throw new IRError('CONVERSATION_AI_BRANCH', `conversation_ai '${n.ref}' takes at most ${CONVERSATION_AI_MAX_WAYS - 2} branches beside "No Condition Met" and "Time Out"`);
+      for (const b of ways) {
+        const bad = Object.keys(b ?? {}).filter((k) => !['ref', 'name', 'condition', 'then'].includes(k));
+        if (bad.length) throw new IRError('BRANCH_KEY', `conversation_ai '${n.ref}' branch '${b?.name}' has unknown key(s) [${bad.join(', ')}] — known: ref, name, condition, then`);
+        if (typeof b?.name !== 'string' || b.name.length < 2 || b.name.length > 50 || !/^[a-zA-Z][a-zA-Z0-9 ]*$/.test(b.name)) throw new IRError('CONVERSATION_AI_BRANCH', `conversation_ai '${n.ref}': a branch name has 2 to 50 letters, digits or spaces and begins with a letter (got ${JSON.stringify(b?.name)})`);
+        if (names.has(b.name.toLowerCase())) throw new IRError('CONVERSATION_AI_BRANCH', `conversation_ai '${n.ref}': the branch name '${b.name}' stands there twice, or it is one of GHL's own two ways (use \`default\` and \`onTimeout\` for those)`);
+        names.add(b.name.toLowerCase());
+        const words = typeof b.condition === 'string' ? b.condition.trim().split(/\s+/).filter(Boolean).length : 0;
+        if (words < 1 || words > 300) throw new IRError('CONVERSATION_AI_BRANCH', `conversation_ai '${n.ref}' branch '${b.name}' needs a condition of 1 to 300 words: what the answer has to mean, e.g. "The person wants the bread sliced"`);
+      }
     }
     if (n.type === 'live_chat_interactive_messenger') checkChatButtons(n);
   });

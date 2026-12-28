@@ -180143,17 +180143,17 @@ var KNOWN_NODE_KEYS = /* @__PURE__ */ new Set([
 ]);
 var SCOPE_OWNERS = {
   onEvent: ["wait"],
-  onTimeout: ["wait", "live_chat_interactive_messenger"],
+  onTimeout: ["wait", "live_chat_interactive_messenger", "conversation_ai"],
   onFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
   onNotFound: ["find_opportunity", "find_contact", "lc_merge_contact", "co_find_company_record"],
   // Both Conversation-AI booking containers use these scopes: book_appointment books into a GHL
   // calendar, services_booking into a commerce service. Same two pre-defined branches.
   onBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
   onNotBooked: ["conversationai_book_appointment", "conversationai_services_booking"],
-  default: ["ai_decision", "conversationai_ai_splitter", "split"],
+  default: ["ai_decision", "conversationai_ai_splitter", "split", "conversation_ai"],
   // Branch/path/target keys are scopes too: a `branches` array on an sms node was authored,
   // never read, and the node compiled as a plain linear step with attributes:{} (F5-14).
-  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router", "live_chat_interactive_messenger"],
+  branches: ["if_else", "ai_decision", "ai_intent", "conversationai_ai_splitter", "router", "live_chat_interactive_messenger", "conversation_ai"],
   paths: ["split", "workflow_split", "ab_test"],
   target: ["goto"],
   // w6c-2 (bl-785): a loop's body is the child sequence the compiler tags with parentContainerId = the loop.
@@ -180173,6 +180173,7 @@ var KIND_BY_TYPE = {
   ab_test: "ab_test"
 };
 var NOT_AUTHORED = {};
+var CONVERSATION_AI_MAX_WAYS = 10;
 var AI_INTENT_BRANCHES = ["positive", "negative", "none"];
 var MAX_SPLIT_PATHS = 10;
 var STORED_SPLIT_CONDITION = { even: "even-split", weighted: "weighted-split", random: "random-split", default: "random-split" };
@@ -180466,6 +180467,19 @@ function parseIR(ir, { externalRefs } = {}) {
     }
     if (n.type === "conversationai_ai_splitter") {
       for (const b of n.branches ?? []) if (!b.name) throw new IRError("AI_SPLITTER_BRANCH", `conversationai_ai_splitter '${n.ref}' branch missing name`);
+    }
+    if (n.type === "conversation_ai") {
+      const ways = n.branches ?? [], names5 = /* @__PURE__ */ new Set(["no condition met", "time out"]);
+      if (ways.length > CONVERSATION_AI_MAX_WAYS - 2) throw new IRError("CONVERSATION_AI_BRANCH", `conversation_ai '${n.ref}' takes at most ${CONVERSATION_AI_MAX_WAYS - 2} branches beside "No Condition Met" and "Time Out"`);
+      for (const b of ways) {
+        const bad2 = Object.keys(b ?? {}).filter((k) => !["ref", "name", "condition", "then"].includes(k));
+        if (bad2.length) throw new IRError("BRANCH_KEY", `conversation_ai '${n.ref}' branch '${b?.name}' has unknown key(s) [${bad2.join(", ")}] \u2014 known: ref, name, condition, then`);
+        if (typeof b?.name !== "string" || b.name.length < 2 || b.name.length > 50 || !/^[a-zA-Z][a-zA-Z0-9 ]*$/.test(b.name)) throw new IRError("CONVERSATION_AI_BRANCH", `conversation_ai '${n.ref}': a branch name has 2 to 50 letters, digits or spaces and begins with a letter (got ${JSON.stringify(b?.name)})`);
+        if (names5.has(b.name.toLowerCase())) throw new IRError("CONVERSATION_AI_BRANCH", `conversation_ai '${n.ref}': the branch name '${b.name}' stands there twice, or it is one of GHL's own two ways (use \`default\` and \`onTimeout\` for those)`);
+        names5.add(b.name.toLowerCase());
+        const words3 = typeof b.condition === "string" ? b.condition.trim().split(/\s+/).filter(Boolean).length : 0;
+        if (words3 < 1 || words3 > 300) throw new IRError("CONVERSATION_AI_BRANCH", `conversation_ai '${n.ref}' branch '${b.name}' needs a condition of 1 to 300 words: what the answer has to mean, e.g. "The person wants the bread sliced"`);
+      }
     }
     if (n.type === "live_chat_interactive_messenger") checkChatButtons(n);
   });
@@ -257705,6 +257719,38 @@ function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       });
       return;
     }
+    if (n.type === "conversation_ai") {
+      const name = n.name ?? "Conversation AI";
+      const ways = [
+        { name: "No Condition Met", condition: "No Condition Met", conditionType: "default", then: n.default },
+        { name: "Time Out", condition: "Bot times out", conditionType: "default", then: n.onTimeout },
+        ...(n.branches ?? []).map((b) => ({ name: b.name, condition: b.condition, conditionType: "user-defined", then: b.then }))
+      ].map((w, wi) => ({ ...w, id: mint(ctx, id, `transition:${wi}`) }));
+      const container = {
+        id,
+        type: "conversation_ai",
+        name,
+        order: i,
+        parentKey,
+        cat: "multi-path",
+        next: ways.map((w) => w.id),
+        attributes: {
+          ...enforceRequiredFields(n, attributesFor(n, ctx)),
+          name,
+          type: "conversation_ai",
+          cat: "multi-path",
+          transitions: ways.map((w) => ({ id: w.id, name: w.name, condition: w.condition, conditionType: w.conditionType, isPrimaryBranch: false, description: "", attributes: {} }))
+        }
+      };
+      if (parentScopeId !== null) container.parent = parentScopeId;
+      templates.push(withStepDisabled(n, container, ctx));
+      ways.forEach((w, wi) => {
+        const child = flattenGraph(w.then ?? [], ctx, refMap, w.id);
+        templates.push({ id: w.id, type: "transition", name: w.name, cat: "transition", parentKey: id, parent: id, order: wi, attributes: {}, next: child.entryId });
+        templates.push(...child.templates);
+      });
+      return;
+    }
     if (n.kind === "wait" && (n.onEvent || n.onTimeout)) {
       const wt = n.waitType ?? "reply";
       const t1 = mint(ctx, id, "transition:0"), t2 = mint(ctx, id, "transition:1");
@@ -268642,6 +268688,23 @@ function liftGraph(T, freeze, { catalog, marketplace, stripKeys = /* @__PURE__ *
         attributes: { description: a.description },
         default: lane(tr[0].id, t.id),
         branches: tr.slice(1).map((x) => ({ name: x.name, fields: structuredClone(x.fields ?? {}), then: lane(x.id, t.id) }))
+      };
+    }
+    if (t.type === "conversation_ai" && Array.isArray(t.next)) {
+      const tr = a.transitions ?? [], own = ["No Condition Met", "Time Out"];
+      if (tr[0]?.name !== own[0] || tr[1]?.name !== own[1]) lossy("conversation_ai stored without its own two ways first");
+      tr.forEach((x, i) => {
+        slots[`${t.id}:transition:${i}`] = x.id;
+      });
+      const { name: _n, type: _t, cat: _c, transitions: _tr, ...rest } = structuredClone(a);
+      return {
+        ...base,
+        kind: "action",
+        type: t.type,
+        attributes: rest,
+        default: lane(tr[0].id, t.id),
+        onTimeout: lane(tr[1].id, t.id),
+        branches: tr.slice(2).map((x) => ({ name: x.name, condition: x.condition, then: lane(x.id, t.id) }))
       };
     }
     if (t.type === "workflow_ai_intent_detection") {
