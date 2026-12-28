@@ -382,6 +382,11 @@ test('an unknown step type fails loudly (STEP_TYPE_UNKNOWN), never builds', () =
   );
 });
 
+test('STEP_TYPE_UNKNOWN says what an author can do: another slug, or marketplace: true for a step of an app', () => {
+  assert.throws(() => build([{ ref: 'a', kind: 'action', type: 'workflow_ai_claude_action', name: 'Ask', attributes: {} }]),
+    (e) => /STEP_TYPE_UNKNOWN/.test(e.message) && /marketplace: true/.test(e.message) && /build_workflow does not take it/.test(e.message));
+});
+
 test('STEP_TYPE_UNKNOWN suggests the real catalog slug when one is close', () => {
   assert.throws(
     () => build([{ ref: 'a', kind: 'action', type: 'send_internal_notification', name: 'N', attributes: {} }]),

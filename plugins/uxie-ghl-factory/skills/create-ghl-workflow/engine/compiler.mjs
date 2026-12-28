@@ -3676,9 +3676,9 @@ export function compile(ir, ctx) {
         return `'${u}'${suggestions.length ? ` — did you mean ${suggestions.map((s) => `'${s}'`).join(' / ')}?` : ''}`;
       }).join('; ')}. These types are not in the catalog, so the builder will not recognise them: ` +
         `the step saves, renders without its action icon, and its editor will not open. ` +
-        `Search the catalog (node scripts/query-catalog-cli.mjs <term>) for the real slug. ` +
-        `If you have verified the type IS real and the catalog is behind, harvest an example ` +
-        `and pass allowUnknownStepTypes to override this guard deliberately.`);
+        `Find the real slug with search_step_types (or node scripts/query-catalog-cli.mjs <term>). ` +
+        `A step of an app, or one of the Workflow AI steps (for example workflow_ai_claude_action), is not in this catalog: put marketplace: true on the node. ` +
+        `(Only a script that calls the engine itself can pass allowUnknownStepTypes; build_workflow does not take it.)`);
     }
   }
 
