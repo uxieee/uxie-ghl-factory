@@ -109,6 +109,11 @@ triggers (`"knowledgeBaseTriggers.4.priority must not be greater than 4"`). A tr
 from that KB (live-proven 2026-09-26). An older version of this skill said the text was required, 10–500
 characters, labelled "When to use this knowledge base": that was wrong.
 
+🔴 **A rule can throw other knowledge bases off the list of the bot.** When one save brings a rule, HighLevel keeps only the
+bases of the rules in `knowledgeBaseIds`. A new bot with a rule has an empty list. (Live, 28 December 2026.)
+`update_convai_agent` and `create_convai_agent` save the whole list again after it, and say so in `knowledgeNote`. With
+`raw_request`, send the rules first, and then `{locationId, knowledgeBaseIds: [all bases]}` alone.
+
 **4. Gaps are a dated log of misses, not an inventory of what is missing now.**
 🔴 A row stays `open` after the answering content is added — proven by differential (documents
 added, the questions re-asked live and answered from them, the list re-read unchanged, `lastAskedAt`

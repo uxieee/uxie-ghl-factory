@@ -294,8 +294,11 @@ function readServerValidation(json) {
   };
 }
 
-/** HighLevel put the base of a knowledge rule on the list of the bot by itself: say it, for nobody asked for it. */
-const ruleNote = (report) => ((report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {});
+/** What happened to the list of knowledge bases beside a rule: nobody asked for it, so say it. HighLevel keeps only the bases of the rules on the list, and our second save puts the others back (engines/ai/driver.mjs, basesToSaveAgain). */
+const ruleNote = (report) => (report.listSavedAgain ? { knowledgeNote: report.listIsWhole
+  ? 'With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the whole list a second time, and a read shows all of them: the bases from before or from your request, and the ones of your rules.'
+  : 'The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules, also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone.' }
+  : (report.known ?? []).includes('knowledgeBaseIds') ? { knowledgeNote: 'HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule.' } : {});
 const describe = (tool, fallback) => {
   const meta = CATALOG[tool];
   if (!meta?.description) return fallback;
@@ -3474,7 +3477,7 @@ export const TOOLS = [
       const report = await executeAgentUpdate({
         plan: { update: { method: 'PUT', path, body: plan.body }, collateralKeys: plan.collateralKeys, before: record, expected, mustShow: plan.mustShow, mustBeGone: plan.mustBeGone, isAlone: plan.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (args.spec.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
+          isKnown: (...change) => (plan.promptOwner === 'fullPrompt' && isFilledByHighLevel(...change)) || (plan.body.knowledgeBaseTriggers !== undefined && isBaseOfRule(plan.body.knowledgeBaseTriggers)(...change)) },
         gw: save.gw,
       });
       const filled = (report.known ?? []).filter((key) => key !== 'knowledgeBaseIds'), byRule = ruleNote(report);

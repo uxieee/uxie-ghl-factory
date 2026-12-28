@@ -335,3 +335,29 @@ test('a new bot with a knowledge rule: HighLevel puts the base of the rule on th
   const same = await make(['kb0'], ['kb0']); assert.equal(same.ok, true); assert.equal(same.known, undefined);
   for (const [named, after] of [[[], ['kb9']], [['kb0'], ['kb1']], [['kb0'], ['kb0', 'kb1', 'kb9']]]) assert.equal((await make(named, after)).code, 'AGENT_VERIFICATION_FAILED', JSON.stringify([named, after]));
 });
+
+// ── bl-1715: a pretend HighLevel that does what the real one did on 28 December 2026 ──
+/** A bot as HighLevel keeps it: a save with rules leaves only the bases of the rules on the list; a create with a rule leaves the list as it was named; a save with the list alone stores it. how.deaf: the small second save is refused. */
+const listLoser = (stored = {}, how = {}) => { const bot = { name: 'Agent', mode: 'off', knowledgeBaseIds: [], knowledgeBaseTriggers: [], ...stored }, sent = []; return { bot, sent, gw: { call: async (method, path, body) => { sent.push([method, path, body]);
+  if (method === 'GET') return callResponse({ ...bot }); if (how.deaf && method === 'PUT' && Object.keys(body).length === 2) return { ok: false, status: 500, json: { message: 'busy' } };
+  const { employeeName, locationId, ...more } = body; Object.assign(bot, more, employeeName ? { name: employeeName } : {}); if (method === 'PUT' && (body.knowledgeBaseTriggers ?? []).length) bot.knowledgeBaseIds = body.knowledgeBaseTriggers.flatMap((r) => r.knowledgeBaseIds ?? []); return callResponse({ id: 'conv-1' }, method === 'POST' ? 201 : 200); } } }; };
+const RULE = { id: 'kbt_1_a', mode: 'custom', knowledgeBaseIds: ['kb2'], triggerCondition: 'price', priority: 1 }, AT = '/ai-employees/employees/conv-1';
+test('a rule and a list in one save: the list is saved again, alone, and nothing is lost (bl-1715)', async () => {
+  const w = listLoser({ knowledgeBaseIds: ['kb1'] }), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb1'] } } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb1', 'kb2']); assert.deepEqual(r.listSavedAgain, ['kb1', 'kb2']); assert.deepEqual(w.sent.filter(([m]) => m === 'PUT')[1], ['PUT', AT, { locationId: 'L', knowledgeBaseIds: ['kb1', 'kb2'] }]);
+});
+test('a rule alone for a bot that has a list: the bases from before come back (bl-1715)', async () => {
+  const w = listLoser({ knowledgeBaseIds: ['kb0', 'kb1'] }), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb0', 'kb1'] }, collateralKeys: ['knowledgeBaseIds'], isKnown: (k, b, a) => k === 'knowledgeBaseIds' && b.every((x) => a.includes(x)) } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb0', 'kb1', 'kb2']);
+});
+test('no second save when nothing is missing, and none without a rule (bl-1715)', async () => {
+  for (const [before, body] of [[['kb2'], { locationId: 'L', knowledgeBaseTriggers: [RULE] }], [['kb1'], { locationId: 'L', employeeName: 'New' }], [['kb1'], { locationId: 'L', knowledgeBaseIds: [] }]]) { const w = listLoser({ knowledgeBaseIds: before }), { locationId, ...expected } = body; const r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body }, expected, before: { knowledgeBaseIds: before } } }); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 400)); assert.equal(w.sent.filter(([m]) => m === 'PUT').length, 1); assert.equal(r.listSavedAgain, undefined); }
+});
+test('the second save is refused: the command says that the list is not as asked (bl-1715)', async () => {
+  const w = listLoser({ knowledgeBaseIds: ['kb1'] }, { deaf: true }), r = await executeAgentUpdate({ gw: w.gw, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, expected: { knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] }, before: { knowledgeBaseIds: ['kb1'] } } });
+  assert.equal(r.ok, false); assert.deepEqual(r.verification.mismatches, ['knowledgeBaseIds[0]']);
+});
+test('a new bot with a rule gets the base of the rule on its list, by a second save (bl-1715)', async () => {
+  const w = listLoser(), r = await executeAgentPlan({ gw: w.gw, plan: { create: { method: 'POST', path: '/ai-employees/employees', body: { locationId: 'L', employeeName: 'Agent', knowledgeBaseIds: ['kb1'], knowledgeBaseTriggers: [RULE] } }, actions: [] } });
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.deepEqual(w.bot.knowledgeBaseIds, ['kb1', 'kb2']); assert.deepEqual(w.sent.filter(([m]) => m === 'PUT'), [['PUT', AT, { locationId: 'L', knowledgeBaseIds: ['kb1', 'kb2'] }]]);
+});

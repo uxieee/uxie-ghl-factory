@@ -282658,6 +282658,12 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var listWithRuleBases = (expected, after) => expected?.knowledgeBaseTriggers !== void 0 && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length && isBaseOfRule(expected.knowledgeBaseTriggers)("knowledgeBaseIds", expected.knowledgeBaseIds, after.knowledgeBaseIds) ? after.knowledgeBaseIds : null;
+function basesToSaveAgain(rules, named5, after) {
+  const ofRules = (Array.isArray(rules) ? rules : []).flatMap((r) => Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : []);
+  if (!ofRules.length || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
+  const all = [.../* @__PURE__ */ new Set([...Array.isArray(named5) ? named5 : [], ...ofRules])];
+  return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
+}
 var AI_BASE2 = "https://services.leadconnectorhq.com";
 var kindFor = (create) => {
   if (create?.path === "/ai-employees/employees") return "convai";
@@ -282880,6 +282886,20 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
     return failure(error51?.code ?? "AGENT_VERIFY_FAILED", "verify", report);
   }
   if (!reread2.ok) return failure(`HTTP_${reread2.status}`, "verify", report, { verifyStatus: reread2.status });
+  if (kind === "convai") {
+    const again = basesToSaveAgain(plan2.create.body?.knowledgeBaseTriggers, plan2.create.body?.knowledgeBaseIds, reread2.json?.employee ?? reread2.json);
+    if (again) {
+      try {
+        const put = await gw.call("PUT", readPathFor(kind, report.agentId, gw.loc).split("?")[0], { locationId: plan2.create.body.locationId, knowledgeBaseIds: again }, { base: AI_BASE2 });
+        if (put.ok) reread2 = await gw.call("GET", readPathFor(kind, report.agentId, gw.loc), void 0, { base: AI_BASE2 });
+      } catch (error51) {
+        return failure(error51?.code ?? "AGENT_VERIFY_FAILED", "verify", report);
+      }
+      if (!reread2.ok) return failure(`HTTP_${reread2.status}`, "verify", report, { verifyStatus: reread2.status });
+      report.listSavedAgain = again;
+      report.listIsWhole = basesToSaveAgain(plan2.create.body?.knowledgeBaseTriggers, again, reread2.json?.employee ?? reread2.json) === null;
+    }
+  }
   let baseExpected = verifyExpected ?? plan2.verifyExpected ?? plan2.create.body;
   if (Array.isArray(plan2.verifyMergedKeys) && report.mergedConfig) {
     baseExpected = { config: Object.fromEntries(plan2.verifyMergedKeys.filter((k) => k in report.mergedConfig).map((k) => [k, report.mergedConfig[k]])) };
@@ -282934,7 +282954,12 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
       detail: serverMessage(put?.json) ?? `HTTP ${put?.status ?? "?"}`
     };
   }
-  const reread2 = await gw.call("GET", update.path);
+  let reread2 = await gw.call("GET", update.path);
+  const again = reread2?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds ?? before.knowledgeBaseIds, reread2.json?.employee ?? reread2.json) : null;
+  if (again) {
+    const second = await gw.call(update.method ?? "PUT", update.path, { locationId: update.body.locationId, knowledgeBaseIds: again });
+    if (second?.ok) reread2 = await gw.call("GET", update.path);
+  }
   if (!reread2?.ok) {
     return {
       ok: false,
@@ -282961,6 +282986,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
     after,
     // the record as it reads now, for the caller's own notes
     known,
+    ...again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {},
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed2.length === 0, changed: changed2 }
   };
@@ -284308,7 +284334,7 @@ function readServerValidation(json3) {
     note: "One layer per call: fix what this names and call again. Other layers may still fail."
   };
 }
-var ruleNote = (report) => (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
+var ruleNote = (report) => report.listSavedAgain ? { knowledgeNote: report.listIsWhole ? "With a knowledge rule HighLevel keeps only the knowledge bases of the rules on the list of the bot (knowledgeBaseIds). So this command saved the whole list a second time, and a read shows all of them: the bases from before or from your request, and the ones of your rules." : "The list of the bot (knowledgeBaseIds) does not hold all knowledge bases of your request and your rules, also after a second save. Read the bot, and put the missing ones there with knowledgeBaseIds alone." } : (report.known ?? []).includes("knowledgeBaseIds") ? { knowledgeNote: "HighLevel has put the knowledge base of your rule on the list of the bot too (knowledgeBaseIds). It does that by itself, and it belongs to the rule." } : {};
 var describe3 = (tool, fallback) => {
   const meta3 = CATALOG2[tool];
   if (!meta3?.description) return fallback;
@@ -287107,7 +287133,7 @@ var TOOLS2 = [
           mustBeGone: plan2.mustBeGone,
           isAlone: plan2.isAlone,
           // HighLevel fills the three only beside a fullPrompt. On another bot the same texts are a loss of what stood there.
-          isKnown: (...change2) => plan2.promptOwner === "fullPrompt" && isFilledByHighLevel(...change2) || args.spec.knowledgeBaseTriggers !== void 0 && isBaseOfRule(plan2.body.knowledgeBaseTriggers)(...change2)
+          isKnown: (...change2) => plan2.promptOwner === "fullPrompt" && isFilledByHighLevel(...change2) || plan2.body.knowledgeBaseTriggers !== void 0 && isBaseOfRule(plan2.body.knowledgeBaseTriggers)(...change2)
         },
         gw: save.gw
       });

@@ -35,7 +35,7 @@ test("on a bot that answers from the three, HighLevel's old text in an empty one
 });
 test('a new knowledge rule: HighLevel puts its base on the list of the bot too, and that is no fault (seen live on 28 December 2026)', async () => {
   const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, go = (after, before = []) => world(BOT({ knowledgeBaseIds: before }), { meanwhile: { knowledgeBaseIds: after } }).run({ knowledgeBaseTriggers: [rule] });
-  const r = await go(['kb1']); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule on the list of the bot too/); assert.equal('promptNote' in r.data, false); assert.equal((await go(['kb0', 'kb1'], ['kb0'])).ok, true); const same = await go([]); assert.equal(same.ok, true); assert.equal('knowledgeNote' in same.data, false);
+  const r = await go(['kb1']); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule on the list of the bot too/); assert.equal('promptNote' in r.data, false); assert.equal((await go(['kb0', 'kb1'], ['kb0'])).ok, true); const same = await go([]); assert.equal(same.ok, true); assert.match(same.data.knowledgeNote, /does not hold all knowledge bases/);      // the second save did not help either
   // Another base, or one that is gone, is a change that nobody asked for. And without a rule in the request a new base is one too.
   for (const [after, before] of [[['kb1', 'kb9'], []], [['kb1'], ['kb0']], [['kb9'], []]]) { const bad = await go(after, before); assert.equal(bad.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify([after, before])); assert.deepEqual(bad.data.collateral.changed.map((c) => c.key), ['knowledgeBaseIds']); }
   const other = await world(BOT({ knowledgeBaseIds: [], knowledgeBaseTriggers: [{ ...rule, id: 'kbt_1_old', priority: 1 }] }), { meanwhile: { knowledgeBaseIds: ['kb1'] } }).run({ name: 'New' }); assert.equal(other.code, 'AGENT_COLLATERAL_CHANGED');
@@ -43,7 +43,7 @@ test('a new knowledge rule: HighLevel puts its base on the list of the bot too, 
 test('the list of bases and a new rule in one request: the base of the rule comes to the list, and that is no fault (bl-1715)', async () => {
   const rule = { mode: 'custom', knowledgeBaseIds: ['kb1'], triggerCondition: 'When the guest asks for a price' }, go = (named, after) => world(BOT({ knowledgeBaseIds: [] }), { meanwhile: { knowledgeBaseIds: after } }).run({ knowledgeBaseIds: named, knowledgeBaseTriggers: [rule] });
   for (const [named, after] of [[['kb0'], ['kb0', 'kb1']], [[], ['kb1']], [['kb0'], ['kb1', 'kb0']]]) { const r = await go(named, after); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 600)); assert.match(r.data.knowledgeNote, /knowledge base of your rule/); }
-  const same = await go(['kb0'], ['kb0']); assert.equal(same.ok, true); assert.equal('knowledgeNote' in same.data, false);
+  const same = await go(['kb0'], ['kb0']); assert.equal(same.ok, true); assert.match(same.data.knowledgeNote, /does not hold all knowledge bases/);
   for (const [named, after] of [[['kb0'], ['kb1']], [['kb0'], ['kb0', 'kb9']], [['kb0'], ['kb0', 'kb1', 'kb9']]]) assert.equal((await go(named, after)).code, 'AGENT_VERIFY_MISMATCH', JSON.stringify([named, after]));
 });
 test('what stands there already sends nothing, in the preview and after the yes', async () => {

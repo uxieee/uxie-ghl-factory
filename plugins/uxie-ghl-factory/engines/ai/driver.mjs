@@ -8,6 +8,15 @@ import { isBaseOfRule } from './convai-compiler.mjs';
 const listWithRuleBases = (expected, after) => (expected?.knowledgeBaseTriggers !== undefined && Array.isArray(expected.knowledgeBaseIds) && Array.isArray(after?.knowledgeBaseIds) && after.knowledgeBaseIds.length > expected.knowledgeBaseIds.length
   && isBaseOfRule(expected.knowledgeBaseTriggers)('knowledgeBaseIds', expected.knowledgeBaseIds, after.knowledgeBaseIds) ? after.knowledgeBaseIds : null);
 
+/**
+ * A save that brings knowledge rules leaves only the bases of these rules on the list of the bot: a base that the same save names, or that stood there before, is lost. A new bot with a rule has an empty list
+ * (live, 28 December 2026: p219-2fqf). A small second save with nothing but the list puts all of them there and leaves the rules as they are (p226). → the bases to save again, or null: nothing is missing, or no rule names a base.
+ */
+export function basesToSaveAgain(rules, named, after) {
+  const ofRules = (Array.isArray(rules) ? rules : []).flatMap((r) => (Array.isArray(r?.knowledgeBaseIds) ? r.knowledgeBaseIds : [])); if (!ofRules.length || !Array.isArray(after?.knowledgeBaseIds ?? [])) return null;
+  const all = [...new Set([...(Array.isArray(named) ? named : []), ...ofRules])]; return all.every((id) => (after?.knowledgeBaseIds ?? []).includes(id)) ? null : all;
+}
+
 export const AI_BASE = 'https://services.leadconnectorhq.com';
 
 const kindFor = (create) => {
@@ -328,6 +337,17 @@ export async function executeAgentPlan({ plan, gw, verifyExpected } = {}) {
   try { reread = await gw.call('GET', readPathFor(kind, report.agentId, gw.loc), undefined, { base: AI_BASE }); }
   catch (error) { return failure(error?.code ?? 'AGENT_VERIFY_FAILED', 'verify', report); }
   if (!reread.ok) return failure(`HTTP_${reread.status}`, 'verify', report, { verifyStatus: reread.status });
+  if (kind === 'convai') {
+    const again = basesToSaveAgain(plan.create.body?.knowledgeBaseTriggers, plan.create.body?.knowledgeBaseIds, reread.json?.employee ?? reread.json);
+    if (again) {
+      try {
+        const put = await gw.call('PUT', readPathFor(kind, report.agentId, gw.loc).split('?')[0], { locationId: plan.create.body.locationId, knowledgeBaseIds: again }, { base: AI_BASE });
+        if (put.ok) reread = await gw.call('GET', readPathFor(kind, report.agentId, gw.loc), undefined, { base: AI_BASE });
+      } catch (error) { return failure(error?.code ?? 'AGENT_VERIFY_FAILED', 'verify', report); }
+      if (!reread.ok) return failure(`HTTP_${reread.status}`, 'verify', report, { verifyStatus: reread.status });
+      report.listSavedAgain = again; report.listIsWhole = basesToSaveAgain(plan.create.body?.knowledgeBaseTriggers, again, reread.json?.employee ?? reread.json) === null;
+    }
+  }
 
   let baseExpected = verifyExpected ?? plan.verifyExpected ?? plan.create.body;
   // The template door verifies what it authored, read off the merged config it actually sent.
@@ -406,7 +426,9 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
       detail: serverMessage(put?.json) ?? `HTTP ${put?.status ?? '?'}` };
   }
 
-  const reread = await gw.call('GET', update.path);
+  let reread = await gw.call('GET', update.path);
+  const again = reread?.ok ? basesToSaveAgain(update.body?.knowledgeBaseTriggers, expected.knowledgeBaseIds ?? before.knowledgeBaseIds, reread.json?.employee ?? reread.json) : null;
+  if (again) { const second = await gw.call(update.method ?? 'PUT', update.path, { locationId: update.body.locationId, knowledgeBaseIds: again }); if (second?.ok) reread = await gw.call('GET', update.path); }
   if (!reread?.ok) {
     return { ok: false, code: 'AGENT_VERIFY_UNREACHABLE', phase: 'verify',
       detail: 'the PUT succeeded but the record could not be re-read, so nothing is proven' };
@@ -431,6 +453,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
     agentId: update.path.split('/').pop(),
     after,   // the record as it reads now, for the caller's own notes
     known,
+    ...(again ? { listSavedAgain: again, listIsWhole: basesToSaveAgain(update.body?.knowledgeBaseTriggers, again, after) === null } : {}),
     verification: { verified: mismatches.length === 0, mismatches, unverified, confirmed },
     collateral: { unchanged: changed.length === 0, changed },
   };

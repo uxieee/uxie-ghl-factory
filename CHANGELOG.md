@@ -13,6 +13,14 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- **The repair of 1.60.0 for knowledge rules did not work.** A live run of 28 December showed it: when one save names the bot's knowledge bases and a rule, HighLevel keeps only the bases of the rules on the list, so a base was lost, and `update_convai_agent` said `AGENT_VERIFY_MISMATCH`. A bot made with a rule had an empty list. Now `update_convai_agent` and `create_convai_agent` save the whole list a second time, alone, read it, and say what they did. (bl-1715)
+
+### Added
+- Forms: two texts of consent in one form, the short embed code, and the consent to cookies in the embed code.
+- Inbox: a live chat with a contact that never opened the chat window.
+- Events: workflows that start for a new guest, also when the team or another workflow enters the guest.
+
 ## [1.60.0] — 2026-12-28
 
 **Ask HighLevel's own workflow assistant from here, put your own fonts on pages, and repairs around knowledge rules, QR codes and smart tags.**
@@ -38,7 +46,7 @@ Not seen live:
 
 ### Fixed
 - `raw_request`: the name of a talk with the workflow assistant looked like a password, so the request was refused. Now it goes out, and the command names the workflow in the header, as HighLevel wants it. Without that header the assistant answers "workflowId is required". A talk that names another sub-account than `locationId` does not go out. (bl-1716)
-- `update_convai_agent`: one save that names both the bot's knowledge bases and a rule about knowledge was called a mistake, because HighLevel puts the base of the rule on the bot's own list too. The command knows this now. (bl-1715)
+- `update_convai_agent`: one save that names both the bot's knowledge bases and a rule about knowledge was called a mistake, because HighLevel puts the base of the rule on the bot's own list too. The command knows this now. (bl-1715) **Correction of 28 December: this did not work with the real HighLevel. See the version after this one.**
 - QR codes: a change of a code names the sub-account, and the page shows how to get the pictures of several codes for the printer. (bl-1717)
 - Smart tags: an exact twin is refused, and the list gives 20 rows by default.
 - The page about Managed Agents: the list of ready agents changes without a word, and an id that is gone answers 404.
