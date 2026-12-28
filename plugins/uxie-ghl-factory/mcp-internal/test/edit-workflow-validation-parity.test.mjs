@@ -41,6 +41,7 @@ function gateway(templates, {
   sandbox = { output: { b: 2 }, hasError: false },
   phoneNumbers = [],
   dropOnPut = [],
+  triggers = [],
 } = {}) {
   const calls = [];
   let current = structuredClone(workflow(templates));
@@ -64,7 +65,7 @@ function gateway(templates, {
       if (method === 'GET' && path.includes('/customFields/search')) return { ok: true, status: 200, json: { customFields: [] } };
       if (method === 'GET' && path.includes('/customValues')) return { ok: true, status: 200, json: { customValues: [] } };
       if (method === 'GET' && path.includes('/tags')) return { ok: true, status: 200, json: { tags: [] } };
-      if (method === 'GET' && path.includes('/trigger')) return { ok: true, status: 200, json: { triggers: [] } };
+      if (method === 'GET' && path.includes('/trigger')) return triggers === null ? { ok: false, status: 500, json: {} } : { ok: true, status: 200, json: { triggers: structuredClone(triggers) } };
       if (method === 'PUT' && path === '/workflow/LOC/WID') {
         const stored = structuredClone(body);
         // Simulate the server silently dropping named attribute keys — the class the persisted
@@ -403,4 +404,13 @@ test('an old call with true still writes, and its answer names what went through
   const { gw } = judging([{ ...SMS_STEP, order: 0 }]);
   const r = await run(gw, { ops: [say('sms1', 'bad one')], confirm: true, allowValidationFailure: true });
   assert.equal(r.ok, true); const said = r.data.warnings.filter((w) => /VALIDATION BYPASSED/.test(w)); assert.equal(said.length, 1); assert.match(said[0], /'Nudge'/); assert.ok(said[0].includes('allowValidationFailure: ["body-rule:Nudge"]'));
+});
+
+test('an edit knows what the start of the stored workflow fills in: {{estimate.status}} has no warning after an estimate start, and has one after another start (bl-1720)', async () => {
+  const add = async (triggers, message) => { const { gw, calls } = gateway([SMS_STEP], { triggers }); const r = await run(gw, { ops: [{ op: 'insertAfter', afterId: 'sms1', step: { type: 'sms', name: 'Word', attributes: { body: message } } }] }); assert.ok(r.data, JSON.stringify(r)); return { said: r.data.warnings.filter((w) => /MERGE_TAG_SOFT/.test(w)), reads: calls.filter((c) => c.path.includes('/trigger')).length }; };
+  const start = (type) => [{ id: 't1', type, name: 'Start', active: true, conditions: [], actions: [] }];
+  assert.deepEqual((await add(start('estimate_update'), 'Now {{estimate.status}}')).said, []);
+  assert.match((await add(start('contact_tag'), 'Now {{estimate.status}}')).said[0], /cannot resolve/);
+  assert.match((await add(null, 'Now {{estimate.status}}')).said[0], /cannot resolve/, 'starts that nobody can read take no warning away');
+  const plain = await add(start('contact_tag'), 'Now {{contact.name}}'), named = await add(start('contact_tag'), 'Now {{estimate.status}}'); assert.equal(named.reads - plain.reads, 1, 'only an edit with such a name reads the starts for it');
 });

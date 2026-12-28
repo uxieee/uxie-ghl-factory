@@ -13,13 +13,22 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
-### Fixed
-- Workflows: after the starts "estimate" and "document or estimate", the build warned that `{{estimate.…}}` and `{{proposal_estimate_update.…}}` stay empty. A live run of 28 December showed that HighLevel fills them in. The warning is gone for workflows with these starts. (bl-1720)
-- Workflows: when a step that sends an invoice, an estimate or a document names a user who is not in the sub-account, the answer says that `ignoreAssetErrors` does not help.
-- Snapshots: the lists name the agency (`companyId`). Without it HighLevel answers 400.
+## [1.62.0] — 2026-12-28
 
-### Added
+### Fixed
+- Workflows: after the starts "estimate" and "document or estimate", a build and an edit warned that `{{estimate.…}}` and `{{proposal_estimate_update.…}}` stay empty. A live run of 28 December showed that HighLevel fills them in. The warning is gone for the fields that the run saw filled (`estimate.status`, `.liveMode`, `.total_amount`, `.name`, `.number`, and `proposal_estimate_update.status`), and only in a workflow with that start. Another field of these names gets a softer note. (bl-1720)
+- Workflows: when a step that sends an invoice, an estimate or a document names a user who is not in the sub-account, the answer says that `ignoreAssetErrors` does not help.
+
+### Help pages
 - Workflows: how an estimate or a document that the API sends starts a workflow.
+- Snapshots: the lists want the agency (`companyId`). Without it HighLevel answers 400.
+- Forms: a field for a web address keeps its check only with `urlValidation`.
+
+### What ran
+- Live in a test account: an estimate and a document, both sent by hand, each started a workflow, and all the names above were filled in a custom value; the lists of the snapshots with and without the agency; a form with a web address.
+
+### Not seen live
+- The changed warnings and the new sentence about a missing user are tested offline only. The names were seen filled in a custom value, not in an email or a text message.
 
 ## [1.61.0] — 2026-12-28
 

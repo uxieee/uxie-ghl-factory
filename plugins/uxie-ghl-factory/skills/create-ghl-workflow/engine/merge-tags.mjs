@@ -189,8 +189,11 @@ export function evaluateMergeTags(templates, mergeTags, opts = {}) {
           continue;
         }
         if (P.ignore.has(ns) || P.ownedElsewhere.has(ns) || opts?.assetOutputs?.has?.(ns) || staticTags.has(full)) continue;
+        const filled = opts?.startFields?.get?.(ns);
+        if (filled?.includes(full.slice(ns.length + 3, -2))) continue;
         const candidates = [...staticTags];
         const push = (severity, kind, msg) => out.push({ where, kind, severity, ns, tag: full, suggestions: suggestTags(full, candidates), msg });
+        if (filled) { candidates.push(...filled.map((x) => `{{${ns}.${x}}}`)); push('warning', 'unknown', `${full}: the start of this workflow fills in '${ns}', but nobody has seen this field filled (seen: ${filled.join(', ')}). Look at it in one test run`); continue; }
         if (P.perLocation[ns]) {
           const vocab = perLocationVocabulary(ns, opts);
           if (vocab === null) { push('warning', 'unknown', `${full} is not a picker tag and this location's ${P.perLocation[ns]} were not fetched — unverifiable; if the field does not exist, ${UNRESOLVED}`); continue; }
@@ -210,10 +213,14 @@ export function evaluateMergeTags(templates, mergeTags, opts = {}) {
 }
 
 /**
- * What a start fills in under a name of its own. The picker of HighLevel does not list these names, and they are filled in all the same: an estimate and a document in a custom value (live 2026-12-28, run p227-c9g6).
- * Only for a workflow that has this start.
+ * What a start fills in under a name of its own, with the fields that a live run saw filled. The picker of HighLevel does not list these names, and they are filled in all the same: an estimate and a document in a custom value (live 2026-12-28, run p227-c9g6).
+ * Only for a workflow that has this start. Another field of the same name gets a softer word: nobody saw it.
  */
-const STARTS_FILL_IN = { estimate_update: ['estimate'], proposal_estimate_update: ['proposal_estimate_update'] };
+const STARTS_FILL_IN = { estimate_update: { estimate: ['status', 'liveMode', 'total_amount', 'name', 'number'] }, proposal_estimate_update: { proposal_estimate_update: ['status'] } };
+/** → name → the fields seen filled, for the starts of this workflow (`ctx.__startTypes`; an edit gives those of the stored workflow as `ctx.graphStarts`). */
+const startFields = (ctx) => new Map([...(ctx?.__startTypes ?? []), ...(ctx?.graphStarts ?? [])].flatMap((type) => (Object.hasOwn(STARTS_FILL_IN, type) ? Object.entries(STARTS_FILL_IN[type]) : [])));
+/** Does a text in here use such a name? Only then an edit has to read the starts of the workflow for it. */
+export const usesStartFields = (v) => { const s = JSON.stringify(v ?? null); return Object.values(STARTS_FILL_IN).flatMap(Object.keys).some((ns) => new RegExp(`\\{\\{[^{}]*\\b${ns}\\.`).test(s)); };
 
 /**
  * The output namespaces the DOCUMENT ITSELF produces: one per marketplace/first-party action step,
@@ -230,13 +237,12 @@ export function assetOutputNamespaces(templates, ctx) {
     const ns = entry?.customVarPrefix ?? (entry ? t.type : null);
     if (ns) out.add(String(ns));
   }
-  for (const type of ctx?.__startTypes ?? []) for (const ns of STARTS_FILL_IN[type] ?? []) out.add(ns);
   return out;
 }
 
 export function checkMergeTags(templates, catalog, ctx) {
   if (ctx?.skipMergeTagCheck === true) return [];
-  const F = evaluateMergeTags(templates, catalog?.mergeTags, { customFields: ctx?.customFields, customValues: ctx?.customValues, assetOutputs: assetOutputNamespaces(templates, ctx) });
+  const F = evaluateMergeTags(templates, catalog?.mergeTags, { customFields: ctx?.customFields, customValues: ctx?.customValues, assetOutputs: assetOutputNamespaces(templates, ctx), startFields: startFields(ctx) });
   const errors = F.filter((f) => f.severity === 'error');
   for (const f of F) if (f.severity === 'warning') ctx?.warn?.(`MERGE_TAG_SOFT: ${f.where}: ${f.msg}`);
   if (errors.length && ctx?.strictMergeTags === false) { for (const f of errors) ctx?.warn?.(`MERGE_TAG: ${f.where}: ${f.msg}`); return F; }

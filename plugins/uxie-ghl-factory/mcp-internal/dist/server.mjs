@@ -254913,8 +254913,15 @@ function evaluateMergeTags(templates, mergeTags, opts = {}) {
           continue;
         }
         if (P.ignore.has(ns) || P.ownedElsewhere.has(ns) || opts?.assetOutputs?.has?.(ns) || staticTags.has(full)) continue;
+        const filled2 = opts?.startFields?.get?.(ns);
+        if (filled2?.includes(full.slice(ns.length + 3, -2))) continue;
         const candidates = [...staticTags];
         const push = (severity, kind, msg) => out.push({ where, kind, severity, ns, tag: full, suggestions: suggestTags(full, candidates), msg });
+        if (filled2) {
+          candidates.push(...filled2.map((x) => `{{${ns}.${x}}}`));
+          push("warning", "unknown", `${full}: the start of this workflow fills in '${ns}', but nobody has seen this field filled (seen: ${filled2.join(", ")}). Look at it in one test run`);
+          continue;
+        }
         if (P.perLocation[ns]) {
           const vocab = perLocationVocabulary(ns, opts);
           if (vocab === null) {
@@ -254941,7 +254948,12 @@ function evaluateMergeTags(templates, mergeTags, opts = {}) {
   for (const f of out) if (f.suggestions.length) f.msg += ` (did you mean ${f.suggestions.join(", ")}?)`;
   return out;
 }
-var STARTS_FILL_IN = { estimate_update: ["estimate"], proposal_estimate_update: ["proposal_estimate_update"] };
+var STARTS_FILL_IN = { estimate_update: { estimate: ["status", "liveMode", "total_amount", "name", "number"] }, proposal_estimate_update: { proposal_estimate_update: ["status"] } };
+var startFields = (ctx) => new Map([...ctx?.__startTypes ?? [], ...ctx?.graphStarts ?? []].flatMap((type) => Object.hasOwn(STARTS_FILL_IN, type) ? Object.entries(STARTS_FILL_IN[type]) : []));
+var usesStartFields = (v) => {
+  const s = JSON.stringify(v ?? null);
+  return Object.values(STARTS_FILL_IN).flatMap(Object.keys).some((ns) => new RegExp(`\\{\\{[^{}]*\\b${ns}\\.`).test(s));
+};
 function assetOutputNamespaces(templates, ctx) {
   const out = /* @__PURE__ */ new Set();
   for (const t of [...templates ?? [], ...ctx?.graphTemplates ?? []]) {
@@ -254950,12 +254962,11 @@ function assetOutputNamespaces(templates, ctx) {
     const ns = entry?.customVarPrefix ?? (entry ? t.type : null);
     if (ns) out.add(String(ns));
   }
-  for (const type of ctx?.__startTypes ?? []) for (const ns of STARTS_FILL_IN[type] ?? []) out.add(ns);
   return out;
 }
 function checkMergeTags(templates, catalog, ctx) {
   if (ctx?.skipMergeTagCheck === true) return [];
-  const F2 = evaluateMergeTags(templates, catalog?.mergeTags, { customFields: ctx?.customFields, customValues: ctx?.customValues, assetOutputs: assetOutputNamespaces(templates, ctx) });
+  const F2 = evaluateMergeTags(templates, catalog?.mergeTags, { customFields: ctx?.customFields, customValues: ctx?.customValues, assetOutputs: assetOutputNamespaces(templates, ctx), startFields: startFields(ctx) });
   const errors = F2.filter((f) => f.severity === "error");
   for (const f of F2) if (f.severity === "warning") ctx?.warn?.(`MERGE_TAG_SOFT: ${f.where}: ${f.msg}`);
   if (errors.length && ctx?.strictMergeTags === false) {
@@ -290968,6 +290979,10 @@ var TOOLS2 = [
         ctx.settingsSender = layOver("senderAddress", fresh.senderAddress ?? {}, settingsPatch?.senderAddress) ?? {};
         const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
         const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
+        if (usesStartFields(stepOps)) {
+          const l = await listWorkflowTriggers(gw, args.locationId, args.workflowId);
+          if (l.response.ok) ctx.graphStarts = l.triggers.map((x) => x.type);
+        }
         await lists.readFor((rows3) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows3) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
         Object.assign(ctx, fieldLists(lists.rows()));
         const { templates, diff, opResults } = applyOps(beforeTemplates, stepOps, { ctx, idGen, stepIndexCounter: fresh?.meta?.stepIndexCounter });

@@ -149,7 +149,7 @@ import { lintOpportunityWrites } from '../../skills/create-ghl-workflow/engine/l
 import { FIELD_CAPS, checkFieldCaps, describeCap } from '../../skills/create-ghl-workflow/engine/field-caps.mjs';
 import { lintTriggerRows } from '../../skills/create-ghl-workflow/engine/lints/trigger-rows.mjs';
 import { lintTriggerEffects } from '../../skills/create-ghl-workflow/engine/lints/trigger-effects.mjs';
-import { searchMergeTags } from '../../skills/create-ghl-workflow/engine/merge-tags.mjs';
+import { searchMergeTags, usesStartFields } from '../../skills/create-ghl-workflow/engine/merge-tags.mjs';
 import { digestWorkflow, fingerprintWorkflow, fingerprintDocument } from '../../skills/create-ghl-workflow/engine/digest.mjs';
 import { entityCapabilities } from '../../skills/create-ghl-workflow/engine/entities.mjs';
 import { readCache } from './read-cache.mjs';
@@ -7522,6 +7522,8 @@ export const TOOLS = [
       // note fails the preview, written after the step commit and trigger writes.
       const stickyPlan = stickyOps.map((op) => planStickyNoteOp(op, { loc: args.locationId, wid: args.workflowId }));
       const notePlan = planWorkflowNoteOps(noteOps, { loc: args.locationId, wid: args.workflowId });
+      // A text of this edit names what only a start fills in ({{estimate.status}}): the check of the names has to know the starts of the workflow. When nobody can read them, the warning stays.
+      if (usesStartFields(stepOps)) { const l = await listWorkflowTriggers(gw, args.locationId, args.workflowId); if (l.response.ok) ctx.graphStarts = l.triggers.map((x) => x.type); }
       await lists.readFor((rows) => tryOps(beforeTemplates, stepOps, { ctx: { ...ctx, ...fieldLists(rows) }, stepIndexCounter: fresh?.meta?.stepIndexCounter }));
       Object.assign(ctx, fieldLists(lists.rows()));
       const { templates, diff, opResults } = applyOps(beforeTemplates, stepOps, { ctx, idGen, stepIndexCounter: fresh?.meta?.stepIndexCounter });

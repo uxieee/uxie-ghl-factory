@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCatalog } from './catalog.mjs';
-import { evaluateMergeTags, checkMergeTags, suggestTags, NAMESPACE_POLICY } from './merge-tags.mjs';
+import { evaluateMergeTags, checkMergeTags, suggestTags, NAMESPACE_POLICY, usesStartFields } from './merge-tags.mjs';
 const catalog = loadCatalog();
 const M = catalog.mergeTags;
 const tpl = (body) => [{ id: 's', type: 'sms', name: 'S', attributes: { body } }];
@@ -162,4 +162,8 @@ test('the names that a start fills in are known to a workflow with this start, a
   const said = (text, starts) => { const l = []; checkMergeTags(tpl(text), catalog, { __startTypes: starts, warn: (m) => l.push(m) }); return l.filter((m) => /namespace|gated/.test(m)).length; };
   for (const [text, start] of [['{{estimate.status}} {{estimate.total_amount}}', 'estimate_update'], ['{{proposal_estimate_update.status}}', 'proposal_estimate_update']]) { assert.equal(said(text, [start]), 0, text); assert.ok(said(text, ['contact_tag']) > 0, text); assert.ok(said(text, []) > 0, text); }
   assert.ok(said('{{estimat.status}}', ['estimate_update']) > 0);
+  const all = (ctx, text) => { const l = []; checkMergeTags(tpl(text), catalog, { ...ctx, warn: (m) => l.push(m) }); return l; };
+  assert.deepEqual(all({ graphStarts: ['estimate_update'] }, '{{estimate.status}}'), [], 'an edit gives the starts of the stored workflow');
+  const [soft, ...rest] = all({ __startTypes: ['estimate_update'] }, '{{estimate.statsu}}'); assert.equal(rest.length, 0); assert.match(soft, /nobody has seen this field filled/); assert.doesNotMatch(soft, /cannot resolve/);
+  assert.deepEqual([usesStartFields([{ step: { text: 'Hi {{ estimate.status }}' } }]), usesStartFields([{ text: 'an estimate. {{contact.name}}' }]), usesStartFields(undefined)], [true, false, false]);
 });
