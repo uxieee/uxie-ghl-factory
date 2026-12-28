@@ -13,6 +13,10 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Help pages
+- Workflows: who comes in when a visit has a guest (`contactMode`: the contact, both, or only the guest). Seen live with one guest who was a contact already.
+- Courses: the link of an offer, and that it opens without a login only while the offer is published. Seen live with a free offer.
+
 ## [1.63.0] — 2026-12-28
 
 **Switching a workflow off gets a second try, and help for repeating tasks.**

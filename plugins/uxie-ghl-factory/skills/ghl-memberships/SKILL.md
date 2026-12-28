@@ -132,6 +132,8 @@ Link to one course: `https://<portal address>/courses/products/<product id>`. Si
    rides on the `sourceid` header). Then read back: `members.waitForEnrollment(productId,
    {expectContactIds})`, which looks for **those contacts**. A non-empty check is not a check —
    it passes on a member who was already there.
+7c. **The link that you give to people** is `https://<portal>/courses/offers/<offerId>`; the portal address is the domain of the account, or its subdomain in
+   `GET /clientclub/portal-settings/{locationId}`. It opens without a login only while the offer is published, and says "not there" as a draft (live 2026-12-28, a free offer).
 8. **Deletes don't cascade to offers, credential templates, or assessment submissions.**
    Submissions have no delete route at all.
 9. **assets-drm wants a LEADING SLASH** on the `path` that `signed-url/upload` returns without.
