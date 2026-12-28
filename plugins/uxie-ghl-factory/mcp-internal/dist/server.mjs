@@ -282162,7 +282162,8 @@ var VERIFIED_TRIGGER_TYPES = [
   "facebook_comment",
   "workflows"
 ];
-var SERVER_TRIGGER_TYPES = [...VERIFIED_TRIGGER_TYPES, "customer_reply", "inbound_webhook", "api"];
+var WATCHED_TRIGGERS = { custom_value_updated: "customValueIds", media_upload: "folderIds", meeting_starting_soon: "calendarIds", meeting_ended: "calendarIds" };
+var SERVER_TRIGGER_TYPES = [...VERIFIED_TRIGGER_TYPES, "customer_reply", "inbound_webhook", "api", ...Object.keys(WATCHED_TRIGGERS)];
 var TRIGGER_MIX_RULE = 'A Managed Agent can be triggered by chat alone, or by a combination of non-chat triggers, but not both; "workflows" and "api" can be combined with either.';
 var MIX_EXEMPT = /* @__PURE__ */ new Set(["chat", "workflows", "api"]);
 var IMAGE_QUALITIES = ["low", "medium", "high"];
@@ -282195,6 +282196,13 @@ function checkTriggerShape(t, field2) {
   assertBooleanIfPresent2(t.enabled, `${field2}.enabled`);
   if (t.config !== void 0) assertObject2(t.config, `${field2}.config`);
   assertStringIfPresent2(t.triggerMessage, `${field2}.triggerMessage`);
+  const watched2 = Object.hasOwn(WATCHED_TRIGGERS, t.type) ? WATCHED_TRIGGERS[t.type] : null;
+  if (watched2) {
+    const ids3 = t.config?.[watched2];
+    if (!Array.isArray(ids3) || !ids3.length || ids3.some((x) => typeof x !== "string" || !x)) throw new IRError2("BAD_TRIGGER_CONFIG", `${field2} ${t.type} needs config.${watched2}: a list with at least one id, so that the agent wakes only for those`);
+    const off = t.config.offsetMinutes;
+    if (watched2 === "calendarIds" && off !== void 0 && !(Number.isInteger(off) && off >= 0)) throw new IRError2("BAD_TRIGGER_CONFIG", `${field2} ${t.type}: config.offsetMinutes is a whole number of minutes`);
+  }
 }
 function checkTrigger(ir) {
   const hasSingle = ir.trigger !== void 0;

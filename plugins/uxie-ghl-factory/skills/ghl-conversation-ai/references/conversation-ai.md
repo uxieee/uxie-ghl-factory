@@ -466,6 +466,20 @@ GET /ai-employees/actions/search?employeeId={agentId}      employeeId ONLY
   agent generating anything, silently. The engine never writes a bare pointer — it POSTs the action
   as its own resource and threads the server id back — so if you see one, it was hand-assembled.
 
+## Seen in real live chats (2026-12-29)
+
+- **Trigger a Workflow** and **Appointment Booking** ran. The bot asks once more before it books, so a visit takes two
+  messages. A planned follow-up with a fixed text came once and not again.
+- **Contact Info did not write the field** in five messages, although the bot answered nicely and the action was stored
+  well. The cause is not known. Do not promise it to a client before one test in their account; a flow bot with
+  **AI Capture Information** did fill a field.
+- **Working hours:** when closed, only your fixed words go out. **Pictures:** the bot sees one only with the switch on.
+  Voice notes were not tried. **Buttons** were not kept in the test account (a Lab is the likely cause): read the agent
+  again after the save.
+- **A reply that the bot suggests** (`mode: suggestive`): `POST /ai-employees/text/{messageId}/suggestions` with
+  `{locationId}` (`raw_request`, `host: "ai"`) gives `generatedSuggestions`. It sends nothing. Show it to the user, then
+  send it as a normal message. Each question costs AI.
+
 ## Around the agent: list, folders, duplicate, dashboard, test chat
 
 All executed on a test account on 2026-09-26 and read back, unless a line says otherwise.

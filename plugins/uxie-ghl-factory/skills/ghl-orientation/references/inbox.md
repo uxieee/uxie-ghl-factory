@@ -16,6 +16,10 @@ entries. Around it sit the composer, snippets, saved views, the manual-actions q
 | Saved views, a contact's SMS drafts | `manage_inbox_items` |
 | The AI side of a thread | `get_contact_ai_status`, `set_contact_ai_status`, `get_ai_response_details`, `get_agent_message_trace`, `get_convai_conversation_logs` |
 
+- **What did the bot do?** `get_ai_response_details` for a reply names the action that ran: `workflowTriggerAction` (with
+  `workflowIds`), `appointmentBookingAction` (booked only when `isAppointmentBooked` is true and an `appointmentId` stands
+  there; `fetchedSlots` alone is a look at the free hours), `followupData` (a follow-up is planned). Seen live 2026-12-29.
+
   The two `manage_` tools preview until `confirm:true` and read each write back; `applied:false` means the change was not
   seen, so read again before retrying. Update, move and delete of a snippet or saved view take the `id` **and**
   `expectedName`; a draft takes `contactId` and `id`. Show the user the preview of a delete and get a yes first.

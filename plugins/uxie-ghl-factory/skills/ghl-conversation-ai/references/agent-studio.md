@@ -121,12 +121,16 @@ Auth: **`token-id`** header — same as Conversation AI and Voice AI, NOT the wo
   manual runs; the server stamps `computer.approvalRevision`, and **there is no stop route** — switching it off did not
   release a running sandbox (still online minutes later). Leave it off unless the operator asks for it. 🔴 **The server does not validate this list** (a made-up id was stored), so the engine refuses
   anything else. Attaching a knowledge base **auto-adds `kb_search`** — the compiler replicates this.
-- `triggers[]` — **several triggers can be active** (stored and read back live). The server's vocabulary is 16 types
-  (its own 400 lists them, 2026-10-30): the 13 proven earlier — `chat`, `form`, `tag`, `schedule`,
+- `triggers[]` — **several triggers can be active** (stored and read back live). The engine takes 20 types; the server's own
+  list had 16 on 2026-10-30 (its 400): the 13 proven earlier — `chat`, `form`, `tag`, `schedule`,
   `appointment_booked`, `appointment_status`, `contact_created`, `opportunity_created`, `opportunity_status_changed`,
   `survey_submission`, `facebook_lead_gen`, `facebook_comment`, `workflows` (`VERIFIED_TRIGGER_TYPES`) — plus
   `customer_reply`, `inbound_webhook` and `api` (`SERVER_TRIGGER_TYPES`; their configs were not written live). An
-  `inbound_webhook` mints a PUBLIC webhook URL with an `X-Webhook-Token` header. The engine refuses any other type
+  `inbound_webhook` mints a PUBLIC webhook URL with an `X-Webhook-Token` header. Four more events came in December:
+  `custom_value_updated` (`customValueIds`) and `media_upload` (`folderIds`, `events: ["added"]`, `mediaKinds: ["image"]`)
+  each started one run of a public agent (live 2026-12-29); `meeting_starting_soon` and `meeting_ended` (`calendarIds`,
+  `offsetMinutes`) were stored and read back, and no run was seen. Each needs at least one id (`BAD_TRIGGER_CONFIG`).
+  🔴 HighLevel refuses the publish (400) while a meeting trigger looks at a calendar that is off. The engine refuses any other type
   (`BAD_TRIGGER`). **The one rule the server enforces**: chat alone, OR a combination of non-chat triggers — and
   `workflows` and `api` combine with either; the engine refuses a mix with `TRIGGER_MIX` before any write. Everything else the editor requires (a form picked, a calendar, a page) is client-only: the server stores a
   `form` trigger with no forms. Per-type `config` shapes are in the corpus page above.

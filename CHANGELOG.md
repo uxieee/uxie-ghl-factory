@@ -13,7 +13,14 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Agents that start by themselves
+- `create_studio_agent` and `update_studio_agent` take four more triggers: a custom value that changes, a picture that comes into a folder, before a meeting, after a meeting. Each has to name what it watches. Seen live: the first two started one run each, on an agent that was made with `raw_request`. Not seen live: a run by a meeting, and these triggers through the two tools.
+- HighLevel does not publish an agent while its meeting trigger looks at a calendar that is off. The help page says so.
+
 ### Help pages
+- Chat bot: what ran in real live chats (a workflow, a visit, a follow-up, hours, pictures), what did not (writing a field, buttons), and how to ask for a suggested reply.
+- Inbox: how to see in the log of a reply what the bot did.
+- Pipelines: the Deal Brief, a short AI summary of one deal.
 - Workflows: who comes in when a visit has a guest (`contactMode`: the contact, both, or only the guest). Seen live with one guest who was a contact already.
 - Courses: the link of an offer, and that it opens without a login only while the offer is published. Seen live with a free offer.
 - Pages: a section template is a copy; a universal element that is changed on one page changes on every page that holds it. Seen live with two pages.

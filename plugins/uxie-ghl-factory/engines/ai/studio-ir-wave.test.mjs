@@ -12,7 +12,7 @@ test('the three triggers the 2026-10 server vocabulary added validate', () => {
     assert.ok(SERVER_TRIGGER_TYPES.includes(type), type);
     parseSuperAgentIR({ ...base(), triggers: [{ type }] });
   }
-  assert.equal(SERVER_TRIGGER_TYPES.length, 16, '13 verified + 3 from the server 400');
+  assert.equal(SERVER_TRIGGER_TYPES.length, 20, '13 verified + 3 from the server 400 + 4 events that watch something');
   assert.throws(() => parseSuperAgentIR({ ...base(), triggers: [{ type: 'date_reminder' }] }), code('BAD_TRIGGER'), 'a "coming soon" picker entry is not a type');
 });
 
@@ -81,4 +81,13 @@ test('a template create overlays subagents and the switches too', () => {
   const o = templateOverrides({ ...base(), subagents: [], computer: { enabled: true }, tools: ['web_fetch'] });
   assert.deepEqual(o.subagents, []);
   assert.deepEqual(o.tools, ['web_fetch', 'sandbox_browser', 'sandbox_file', 'sandbox_exec']);
+});
+
+test('a trigger that watches something names what it watches', () => {
+  const one = (type, config) => parseSuperAgentIR({ ...base(), triggers: [{ type, config }] });
+  for (const [type, key] of [['custom_value_updated', 'customValueIds'], ['media_upload', 'folderIds'], ['meeting_starting_soon', 'calendarIds'], ['meeting_ended', 'calendarIds']]) {
+    assert.ok(one(type, { [key]: ['a1'] }), type);
+    for (const config of [undefined, {}, { [key]: [] }, { [key]: 'a1' }, { [key]: ['a1', ''] }, { [key]: [7] }]) assert.throws(() => one(type, config), code('BAD_TRIGGER_CONFIG'), `${type} ${JSON.stringify(config)}`);
+  }
+  assert.ok(one('meeting_ended', { calendarIds: ['a1'], offsetMinutes: 10 })); for (const offsetMinutes of [-1, 1.5, '10']) assert.throws(() => one('meeting_ended', { calendarIds: ['a1'], offsetMinutes }), code('BAD_TRIGGER_CONFIG'));
 });

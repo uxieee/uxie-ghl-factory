@@ -44,7 +44,11 @@ export const VERIFIED_TRIGGER_TYPES = ['chat', 'form', 'tag', 'schedule', 'appoi
 // The server's own trigger vocabulary as of 2026-10-30 (its 400 lists them): the 13 above plus three the Add-trigger picker
 // gained. Their configs were not written live — inbound_webhook mints a public URL, api needs a token — so they are accepted
 // by type only. Two of the 15 "supported" picker entries (`workflows`, `api`) are invocations, not events.
-export const SERVER_TRIGGER_TYPES = [...VERIFIED_TRIGGER_TYPES, 'customer_reply', 'inbound_webhook', 'api'];
+// Four more events of the picker (2026-12). A changed custom value and a new picture each started one run of a live agent on 2026-12-29; the
+// two meeting types were only stored and read back. Each needs the list of what it watches: nobody has tried an empty list,
+// and an agent that wakes on everything costs AI money.
+export const WATCHED_TRIGGERS = { custom_value_updated: 'customValueIds', media_upload: 'folderIds', meeting_starting_soon: 'calendarIds', meeting_ended: 'calendarIds' };
+export const SERVER_TRIGGER_TYPES = [...VERIFIED_TRIGGER_TYPES, 'customer_reply', 'inbound_webhook', 'api', ...Object.keys(WATCHED_TRIGGERS)];
 
 // The server's own rule, verbatim from its 400 (2026-10-30 wording): "…chat alone, or by a combination of non-chat
 // triggers (…), but not both. Being invoked from a workflow or over the API is an exception — either can be combined with both."
@@ -94,6 +98,13 @@ function checkTriggerShape(t, field) {
   assertBooleanIfPresent(t.enabled, `${field}.enabled`);
   if (t.config !== undefined) assertObject(t.config, `${field}.config`);
   assertStringIfPresent(t.triggerMessage, `${field}.triggerMessage`);
+  const watched = Object.hasOwn(WATCHED_TRIGGERS, t.type) ? WATCHED_TRIGGERS[t.type] : null;
+  if (watched) {
+    const ids = t.config?.[watched];
+    if (!Array.isArray(ids) || !ids.length || ids.some((x) => typeof x !== 'string' || !x)) throw new IRError('BAD_TRIGGER_CONFIG', `${field} ${t.type} needs config.${watched}: a list with at least one id, so that the agent wakes only for those`);
+    const off = t.config.offsetMinutes;
+    if (watched === 'calendarIds' && off !== undefined && !(Number.isInteger(off) && off >= 0)) throw new IRError('BAD_TRIGGER_CONFIG', `${field} ${t.type}: config.offsetMinutes is a whole number of minutes`);
+  }
 }
 
 // Triggers: a singular `trigger` or a `triggers` array of any length (several triggers were stored and
