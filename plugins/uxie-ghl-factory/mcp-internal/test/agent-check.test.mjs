@@ -213,8 +213,8 @@ test('the check says of such an agent what it can do, that a build of HighLevel 
 });
 test('the skill: what a bot told whom and why it handed over needs only reads that exist; and what to do after an official build', async () => {
   const text = readFileSync(new URL('../../skills/ghl-conversation-ai/SKILL.md', import.meta.url), 'utf8'), part = text.slice(text.indexOf('**"What did the bot say to whom'), text.indexOf('**Reading what an agent did**')); assert.ok(part.length > 400);
-  for (const [, name] of part.matchAll(/`(get_[a-z_]+)`/g)) assert.ok(tool(name), name); assert.match(part, /humanHandoverAction\[\]\.triggerCondition/); assert.match(part, /did not run/); assert.match(part, /do not tell the user that the handover ran/);
-  assert.match(text, /stored live/); assert.match(text, /did \*\*not\*\* run in a live chat on 2026-12-24/);
+  for (const [, name] of part.matchAll(/`(get_[a-z_]+)`/g)) assert.ok(tool(name), name); assert.match(part, /humanHandoverAction\[\]\.triggerCondition/); assert.match(part, /without one it was stored and never ran in our tests/); assert.match(part, /do not tell the user that the handover ran/);
+  assert.match(text, /stored live/); assert.match(text, /with `assignToUserId` ran live on 2026-12-28/); assert.match(text, /without a user none ran in our tests/);
   assert.doesNotMatch(text, /tag that the handover action adds/); assert.match(text, /if a live talk shows that tag/);
   const ref = readFileSync(new URL('../../skills/ghl-conversation-ai/references/conversation-ai.md', import.meta.url), 'utf8');
   assert.match(ref, /write rules were live-verified/); assert.doesNotMatch(ref, /first live-verified action type/); assert.match(ref, /do not tell the user that the handover works/);

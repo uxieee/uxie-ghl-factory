@@ -280780,6 +280780,7 @@ function compileConvaiAgent(ir, { locationId, warn, allowUiUnsaveable, defaultMo
   }
   const create = { method: "POST", path: "/ai-employees/employees", body: body3 };
   const actions = (norm.actions ?? []).map((a) => compileConvaiAction(a, { agentId: null, locationId }));
+  for (const { body: a } of actions) if (a.type === "humanHandOver" && a.details?.enabled !== false && !a.details?.assignToUserId) warn?.(`HANDOVER_TO_NOBODY: action "${a.name}" names no user. HighLevel stores it, but live it never ran without a user (0 of 4, 2026-12-24); with one it ran (2026-12-28). Ask which team member gets the talk and set details.assignToUserId; skipAssignToUser:false makes this person the owner of the contact.`);
   return { create, actions, authHeader: AUTH_HEADER, needsModel: needsModel(norm) && !defaultModel };
 }
 var UPDATE_FIELD_MAP = {
@@ -283613,6 +283614,7 @@ var KINDS7 = {
   REPORT_TO_EVERYBODY: ["voice"],
   TOLD_TO_BE_SILENT: ["chat"],
   HANDOVER_OR_WORKFLOW: ["chat"],
+  HANDOVER_TO_NOBODY: ["chat"],
   TAGS_JOINED_WITH_AND: ["chat"],
   HOURS_WITHOUT_CHANNEL: ["chat"],
   BOOKS_WITHOUT_ACTION: ["chat", "voice"]
@@ -283665,6 +283667,7 @@ function checkAgent(given, facts) {
     const quiet = SILENCE.exec(p2.text);
     if (quiet) add({ code: "TOLD_TO_BE_SILENT", sure: "likely", place: p2.place, says: `The prompt says "\u2026${near(p2.text, quiet)}\u2026". A bot cannot stay silent: people got "[No reply provided.]" or HighLevel's own sentence.`, repair: "Give the bot one short real answer for this case, or switch it off for this person before it answers." });
   }
+  if (chat) for (const a of agent.actions.filter((x) => x.type === "humanHandOver" && !(typeof x.details.assignToUserId === "string" && x.details.assignToUserId))) add({ code: "HANDOVER_TO_NOBODY", sure: "likely", place: `action "${a.name ?? a.type}", assignToUserId`, says: "The handover names no user. HighLevel stores it, but live it never ran without a user (0 of 4 on 2026-12-24); with a user it ran the first time (2026-12-28). The app does not save a handover without one.", repair: "Ask the user which team member gets the talk, and set assignToUserId, with skipAssignToUser:false when this person is to own the contact." });
   const flows = agent.actions.filter((a) => a.type === "triggerWorkflow"), pair = agent.actions.filter((a) => a.type === "humanHandOver").map((h) => [h, flows.find((w) => alike3(h.details.triggerCondition, w.details.triggerCondition))]).find(([, w]) => w);
   if (pair) add({ code: "HANDOVER_OR_WORKFLOW", sure: "likely", place: `actions "${pair[0].name}" and "${pair[1].name}"`, says: "A handover and a workflow wait for nearly the same moment. The bot does one action in a turn. Live on 2026-12-24 the workflow ran and the handover did not. Do not tell the user that the handover ran unless a tag or a task shows it.", repair: "Look at the tag and the task after a live talk. Until they are there, do not start a workflow from a handover tag." });
   const books = agent.actionsRead && !booking(agent).length && !(chat && detail.botType && detail.botType !== "PROMPT_BASED_BOT") && prompts.map((p2) => [p2, BOOKS.exec(p2.text)]).find(([p2, m]) => m && !LINK.test(p2.text));

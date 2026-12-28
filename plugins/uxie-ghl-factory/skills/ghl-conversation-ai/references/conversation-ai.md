@@ -17,7 +17,7 @@
 **Status: LIVE-PROVEN for store and read-back.** Create → read → update → delete of the agent, and create → update → delete of six action
 types (`humanHandOver`, `triggerWorkflow`, `updateContactField`, `stopBot`, `transferBot`, `advancedFollowup`), were
 executed on a test account on 2026-09-26 and read back on separate requests. `appointmentBooking` is verified against
-captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. A handover without a user was stored on 2026-12-24 and never ran in a live chat; with `assignToUserId` one ran on 2026-12-28. Stored is not used. This is the
+captures only. What a *trial* chat fires is narrower than what the actions store: see "Test chat" below. A handover without a user was stored on 2026-12-24 and did not run in a live chat; with `assignToUserId` one ran on 2026-12-28. Stored is not used. This is the
 most mature of the three AI products in this skill.
 
 ## What Conversation AI is
@@ -240,13 +240,14 @@ behaviour or confirmed the UI:
   `{{contact.<fieldKey>}}`.
 - 🚨 **Timing gotcha (attested, not seen on a bot that our tool built).** A contributor said that a
   human-handover generates a summary, and that the write lands **seconds after** the `ai:escalated`
-  tag is applied. A live chat on 2026-12-24 stored a handover that our tool wrote, and that handover
-  did not run: this plugin has not seen that tag or that summary. Until a live talk shows them, do
-  not tell the user that the tag was applied. If a later talk shows the tag, a workflow triggered by
-  that tag that merges `{{contact.<fieldKey>}}` immediately may render **BLANK** — it reads the field
-  before the summary lands. Two fixes: add a short wait (~3 min) before the merge step, or trigger
-  off the summary-generated hook (`summary.workflowIds`) instead of the tag, since that hook fires
-  *after* the commit.
+  tag is applied. Our handover of 2026-12-28 set its own tag; this plugin has not seen that tag or that summary there.
+  A workflow triggered by such a tag that merges `{{contact.<fieldKey>}}` or `{{conversations_ai.summary}}` immediately
+  may render **BLANK** (seen once, 2026-10-18, also after a wait of 3 minutes). Use the summary hook instead:
+
+**The hook works, live 2026-12-28.** `summary {enabled, inactivity {value: 15, unit: minutes}, minimumMessages: 3, workflowIds}`:
+about 15 minutes after the last word of a live chat the workflow started. `{{conversations_ai.summary}}` and
+`{{conversations_ai.transcript}}` were filled in its note. A contact who wrote only once got no summary and no start. Not
+tried: the two words in a message or an email, and `customFieldId`.
 
 An engine emitting an `ai:escalated`-triggered summary email should default to the wait or the
 hook rather than merging the field on the bare escalation tag — but treat that recommendation,
@@ -376,8 +377,8 @@ during capture, all baked into `convai-compiler.mjs`'s `HUMAN_HANDOVER_DETAIL_DE
 - A bot holds at most **6** handover scenarios: the three built-ins (`contactRequest`, `lackOfInformation`,
   `failedToResolveIssue`) plus custom ones. Other keys: `assignToUserId`, `skipAssignToUser` (default true),
   `createTask` (default true), final message 10–200 characters, default tag `human handover`.
-- **A handover needs `assignToUserId`.** The app does not save one without a user. The API stores it, and it never ran (0 of 4 live, 2026-12-24); `create_convai_agent` warns HANDOVER_TO_NOBODY, and the check of an agent finds it.
-- With a user, `skipAssignToUser:false` and `createTask:true` it ran live on 2026-12-28, at the first request for a person. Separate reads showed: the final message, the tag, the user as owner of the contact and of the chat, one open task for the user, and the bot `inactive` for this contact. The next message got no answer. A second person beside it kept no owner and no task.
+- **Name a user in a handover: `assignToUserId`.** The app does not save one without a user. The API stores it, and it never ran in our tests (0 of 4 live, 2026-12-24); `create_convai_agent` warns HANDOVER_TO_NOBODY, and the check of an agent finds it.
+- With a user, `skipAssignToUser:false` and `createTask:true` the built-in `contactRequest` ran live on 2026-12-28, at the first request for a person; an own (`custom`) handover stood beside it and did not run. Until a live talk shows the tag or the task, do not tell the user that the handover works. Separate reads showed: the final message, the tag, the user as owner of the contact and of the chat, one open task for the user, and the bot `inactive` for this contact. The next message got no answer. A second person beside it kept no owner and no task.
 - With `reactivateEnabled:true` and 8 hours the bot rests for 8 hours. That it wakes up then, and that the user gets a notice, was not seen.
 
 **The other action types** were first verified against
