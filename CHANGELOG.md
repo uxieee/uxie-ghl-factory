@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Fixed
-- `build_workflow`, the step "Conversation AI" (`conversation_ai`): it now has its ways, as in the builder. `branches: [{name, condition, then}]` are your own, `default` is "No Condition Met", `onTimeout` is "Time Out". Before, the step was stored as a straight line without its ways, and in a live test it asked nothing. A step after it in the same list is refused now: put it into one of the ways.
+- `build_workflow`, the step "Conversation AI" (`conversation_ai`): it now has its ways, as in the builder. `branches: [{name, condition, then}]` are your own, `default` is "No Condition Met", `onTimeout` is "Time Out". Before, the step was stored as a straight line without its ways. In a live test such a step asked nothing; "skip if answered" was on in that test too, so which of the two was the cause is not known. Seen live with the repaired tool: the question came into the live chat, the step waited, and the workflow went the way that fits the answer. A step after it in the same list is refused now: put it into one of the ways. A step that an older version made stays as it is until you build it again.
 
 ## [1.64.0] — 2026-12-29
 

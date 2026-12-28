@@ -2103,9 +2103,9 @@ export function flattenGraph(nodes, ctx, refMap, parentScopeId = null) {
       return;
     }
 
-    // "Conversation AI" in an ordinary workflow: the AI asks a question in a chat, and the answer picks a way. Without its ways the
-    // step was stored, the contact entered, and the question never came (live, December 2026); in the builder's form it asked, waited and
-    // went the way that fits (live 2026-12-29). `default` = "No Condition Met", `onTimeout` = "Time Out", `branches` = the author's ways.
+    // "Conversation AI" in an ordinary workflow: the AI asks a question in a chat, and the answer picks a way. As a straight
+    // line without its ways, and with skipAction on after the person had written before, it asked nothing (live, December 2026; which of the
+    // two was the cause is not known). In the builder's form, with skipAction off, it asked, waited and went the way that fits (live 2026-12-29). `default` = "No Condition Met", `onTimeout` = "Time Out", `branches` = the author's ways.
     if (n.type === 'conversation_ai') {
       const name = n.name ?? 'Conversation AI';
       const ways = [{ name: 'No Condition Met', condition: 'No Condition Met', conditionType: 'default', then: n.default },

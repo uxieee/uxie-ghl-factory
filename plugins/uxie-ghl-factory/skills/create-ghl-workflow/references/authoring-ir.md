@@ -181,7 +181,8 @@ trigger, or find the card, before an opp-stage branch.
   the `ghl-conversation-ai` / `ghl-voice-ai` skill): `conversationai_book_appointment` uses scope
   keys `onBooked`/`onNotBooked`; `conversation_ai` (the AI asks in a chat, in an ordinary workflow) uses
   `branches: [{name, condition, then}]`, `default` and `onTimeout`, and it is the last step of its list; set `skipAction: false`
-  when the person has already written in this chat; `conversationai_ai_splitter` uses `branches: [{name, then}]`
+  when the person has already written in this chat. Seen live in the live chat; "No Condition Met" and "Time Out" did not run.
+  A step without its ways that an older version made stays as it is: build it again; `conversationai_ai_splitter` uses `branches: [{name, then}]`
   + an optional `default: [...]` "No condition met" tail. The other 7 `conversationai_*`
   nodes are linear `action`s. Bind the flow to its agent by putting `convTriggerBotId: <its id or its name>`
   on the `conv_ai_trigger`, and set top-level `workflowType: "agent"` on the IR.
