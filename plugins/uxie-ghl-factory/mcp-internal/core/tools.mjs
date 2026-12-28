@@ -8605,7 +8605,7 @@ export const TOOLS = [
     description: `${describe('unpublish_workflows', 'Stand published workflows back down to draft, in bulk — risk: write')}. `
       + 'Preview by default; confirm:true writes. Built for the minute after a snapshot load goes live: '
       + 'loaded workflows arrive PUBLISHED when the source was published, and nothing warns you. '
-      + 'Sets status to draft, which stops new enrollments. The flow of a chat bot has no draft: it is left out and listed under cannotBeDraft, and the mode of its bot stops it. '
+      + 'Sets status to draft, which stops new enrollments. HighLevel can say yes and leave one published, so each that still reads published is asked once more (askedTwice names it). The flow of a chat bot has no draft: it is left out and listed under cannotBeDraft, and the mode of its bot stops it. '
       + `${IN_A_WAIT} `
       + '`updatedBy` is required by the API and is filled from the credential, not the caller. '
       + 'Reversible in STATUS, not in version: standing one down and republishing it mints a new '

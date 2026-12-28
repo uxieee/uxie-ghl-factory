@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.63.0] — 2026-12-28
+
+**Switching a workflow off gets a second try when HighLevel left it on, and the help says how to make a task that comes again and again.**
+The release text names what nobody has seen in a live account. Say it to the client before you count on it.
+
 ### Fixed
 - Workflows: an edit that adds the start "estimate" and a text with `{{estimate.status}}` in one go no longer warns about that field, and an edit that deletes this start warns again. Tested offline.
 
@@ -24,6 +29,13 @@ commit bodies carry the detail.
 - Courses: the order of the library (`{"<productId>": <number>}`).
 - Knowledge bases: how to stop the reading of a web page.
 - Stores: how to make, rename and delete an own shipping service.
+
+### What ran
+- Live in a test account: repeating tasks (made, changed, deleted; no owner), the order of two courses in the library, the stop of a crawl of one page, and an own shipping service (made, renamed, deleted), each with a separate read.
+
+### Not seen live
+- The second try of `unpublish_workflows`: only the fault itself was seen (HighLevel said yes and left the workflow published, two times).
+- That a repeating task comes on its day, a repeating task with an owner, and HighLevel asking a shipping service for a price.
 
 ## [1.62.0] — 2026-12-28
 
