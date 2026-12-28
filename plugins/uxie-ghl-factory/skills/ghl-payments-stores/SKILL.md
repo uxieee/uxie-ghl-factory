@@ -45,6 +45,10 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 | change a pickup location, or switch it on or off | `update_pickup_location` | needs the id **and** the current name; one that is on can be chosen in every checkout |
 | delete | `delete_shipping_profile`, `delete_pickup_location` | needs the id **and** the current name; permanent |
 
+**An own shipping service** (a carrier) is made, renamed and deleted with the `ghl` server: `store-v3__create-shipping-carrier`, `-list-shipping-carriers`, `-update-`, `-delete-`
+(live 2026-12-28). HighLevel takes its `services`, and no read shows them. Its `callbackUrl` is the address that HighLevel would ask for a price; nobody has seen it
+do that. For a fixed price use a shipping profile.
+
 ## Import a CSV file
 `import_csv` brings in products (with their sizes and prices), orders, transactions, product reviews, invoices, blog posts, partners (affiliates), reviews of the business or QR codes, as the import windows of HighLevel do. Without `confirm:true` it only looks at the file on this
 computer and names its rows and columns. **An import cannot be taken back**, and imported orders and transactions have no delete. A review finds its product by the short name in `Handle`, and the product has to be in the online store. **An invoice of a file is never a draft**: a row with the state Draft came in as `sent`. It cannot be deleted, only made void. **Its first day came in one day too early in our live runs** (the due date was right), so look at that day after one row. An order of a file comes in as fulfilled. **Partners: in our live tests HighLevel took the file, and no partner came**, so look at the list after one row. So try one row first. So show the user the number of rows and two of them, and ask, before you confirm.

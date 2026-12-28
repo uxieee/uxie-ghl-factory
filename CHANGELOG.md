@@ -23,6 +23,7 @@ commit bodies carry the detail.
 - Repeating tasks: how to make, read, change and delete one with the browser login. The private token answers 401 without its own permission. Seen live without an owner; that a task comes on its day was not seen.
 - Courses: the order of the library (`{"<productId>": <number>}`).
 - Knowledge bases: how to stop the reading of a web page.
+- Stores: how to make, rename and delete an own shipping service.
 
 ## [1.62.0] — 2026-12-28
 
