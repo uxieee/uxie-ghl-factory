@@ -283247,6 +283247,7 @@ async function executeAgentPlan({ plan: plan2, gw, verifyExpected } = {}) {
 var isNothing = (v) => v === void 0 || v === null || v === "";
 var isUnset = (v) => isNothing(v) || v === false || typeof v === "object" && !Object.keys(v).length;
 var inOrder = (v) => Array.isArray(v) ? [...v].sort((x, y) => String(x?.id ?? x).localeCompare(String(y?.id ?? y))) : v;
+var withoutOwnIds = (v) => Array.isArray(v) ? v.map((r) => r?.mode === "all" ? { ...r, id: void 0 } : r) : v;
 async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const { update, collateralKeys = [], before = {}, expected = {}, isKnown = () => false, mustShow = [], mustBeGone = [], isAlone = false } = plan2 ?? {};
   if (!update) return { ok: false, code: "AGENT_PLAN_INVALID", phase: "plan", detail: "no update in the plan" };
@@ -283284,7 +283285,7 @@ async function executeAgentUpdate({ plan: plan2, gw } = {}) {
   const known = [...longer ? ["knowledgeBaseIds"] : [], ...made && expected.knowledgeBaseTriggers !== void 0 ? ["knowledgeBaseTriggers"] : []];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
-    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : v);
+    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => key === "actions" ? inOrder(v) : key === "knowledgeBaseTriggers" ? withoutOwnIds(v) : v);
     if (JSON.stringify(b) === JSON.stringify(a) || (isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a)) continue;
     const isLeftOff = key === "knowledgeBaseIds" && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep2.every((id) => a.includes(id)) && a.every((id) => keep2.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
     if (isLeftOff || key === "knowledgeBaseTriggers" && made || isKnown(key, b, a)) known.push(key);

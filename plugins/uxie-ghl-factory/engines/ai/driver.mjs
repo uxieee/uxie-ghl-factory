@@ -431,6 +431,8 @@ const isNothing = (v) => v === undefined || v === null || v === '';
 const isUnset = (v) => isNothing(v) || v === false || (typeof v === 'object' && !Object.keys(v).length);
 /** The actions of a bot stand in it as {id, type}. Their order says nothing. */
 const inOrder = (v) => (Array.isArray(v) ? [...v].sort((x, y) => String(x?.id ?? x).localeCompare(String(y?.id ?? y))) : v);
+/** HighLevel gives its own rule for all talks (mode "all") a new id at every save (live 2026-12-28: a save of the mode alone, twice). The id of such a rule says nothing; all else in it does. */
+const withoutOwnIds = (v) => (Array.isArray(v) ? v.map((r) => (r?.mode === 'all' ? { ...r, id: undefined } : r)) : v);
 export async function executeAgentUpdate({ plan, gw } = {}) {
   // isKnown(key, before, after): a change that HighLevel makes by itself at such a save. It is reported in `known`, not as a failure.
   // mustShow: keys that the read shows when they are stored. mustBeGone: places that hold nothing after this save. isAlone: nothing went out but what was named.
@@ -467,7 +469,7 @@ export async function executeAgentUpdate({ plan, gw } = {}) {
   const changed = []; const known = [...(longer ? ['knowledgeBaseIds'] : []), ...(made && expected.knowledgeBaseTriggers !== undefined ? ['knowledgeBaseTriggers'] : [])];
   const beforeRead = readShape(before);
   for (const key of collateralKeys) {
-    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : v));
+    const [b, a] = [beforeRead?.[key], after?.[key]].map((v) => (key === 'actions' ? inOrder(v) : key === 'knowledgeBaseTriggers' ? withoutOwnIds(v) : v));
     if (JSON.stringify(b) === JSON.stringify(a) || ((isNothing(b) || isNothing(a)) && isUnset(b) && isUnset(a))) continue;
     const isLeftOff = key === 'knowledgeBaseIds' && dropped.length && Array.isArray(a) && !a.some((id) => dropped.includes(id)) && keep.every((id) => a.includes(id)) && a.every((id) => keep.includes(id) || basesOf(update.body?.knowledgeBaseTriggers).includes(id));
     if (isLeftOff || (key === 'knowledgeBaseTriggers' && made) || isKnown(key, b, a)) known.push(key); else changed.push({ key, before: b, after: a });

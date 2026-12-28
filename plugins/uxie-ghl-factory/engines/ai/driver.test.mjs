@@ -411,3 +411,12 @@ test('the same bases in another order are the same list; a base more or less is 
   const go = (after) => executeAgentUpdate({ gw: { call: async () => callResponse({ name: 'Agent', knowledgeBaseIds: after }) }, plan: { update: { method: 'PUT', path: AT, body: { locationId: 'L', knowledgeBaseIds: ['kb1', 'kb2'] } }, expected: { knowledgeBaseIds: ['kb1', 'kb2'] }, before: { knowledgeBaseIds: ['kb1'] } } });
   assert.equal((await go(['kb2', 'kb1'])).ok, true); for (const after of [['kb1'], ['kb1', 'kb3'], ['kb1', 'kb2', 'kb3'], ['kb1', 'kb1']]) assert.equal((await go(after)).ok, false, JSON.stringify(after));
 });
+
+test('executeAgentUpdate: the rule for all talks that HighLevel writes itself gets a new id at every save, and that is no change (seen live on 28 December 2026)', async () => {
+  const rule = (more = {}) => ({ id: 'old-id', mode: 'all', knowledgeBaseIds: ['kb1'], triggerCondition: '', priority: 2, ...more });
+  const go = async (after, before = [rule()]) => executeAgentUpdate({ gw: { call: async (method) => (method === 'PUT' ? { ok: true, status: 200, json: {} } : { ok: true, status: 200, json: { mode: 'auto-pilot', knowledgeBaseTriggers: after } }) },
+    plan: { update: { method: 'PUT', path: '/ai-employees/employees/b1', body: { locationId: 'L', mode: 'auto-pilot' } }, expected: { mode: 'auto-pilot' }, before: { mode: 'off', knowledgeBaseTriggers: before }, collateralKeys: ['knowledgeBaseTriggers'], isAlone: true } });
+  const r = await go([rule({ id: 'new-id' })]); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(r.collateral.changed, []);
+  for (const after of [[rule({ id: 'new-id', knowledgeBaseIds: ['kb9'] })], [rule({ id: 'new-id', priority: 1 })], [rule({ id: 'new-id' }), rule({ id: 'x' })], []]) { const bad = await go(after); assert.equal(bad.code, 'AGENT_COLLATERAL_CHANGED', JSON.stringify(after)); }
+  const own = { mode: 'custom', triggerCondition: 'When somebody asks for a price' }, moved = await go([rule({ ...own, id: 'new-id' })], [rule(own)]); assert.equal(moved.code, 'AGENT_COLLATERAL_CHANGED', 'the id of an own rule is ours');
+});
