@@ -22,7 +22,7 @@ commit bodies carry the detail.
 ### Help pages
 - Workflows: how an estimate or a document that the API sends starts a workflow.
 - Snapshots: the lists want the agency (`companyId`). Without it HighLevel answers 400.
-- Forms: a field for a web address keeps its check only with `urlValidation`.
+- Forms: a field for a web address needs `urlValidation` when it is made. Without it HighLevel answers 400.
 
 ### What ran
 - Live in a test account: an estimate and a document, both sent by hand, each started a workflow, and all the names above were filled in a custom value; the lists of the snapshots with and without the agency; a form with a web address.
