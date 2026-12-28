@@ -15,7 +15,7 @@ commit bodies carry the detail.
 
 ## [1.63.0] — 2026-12-28
 
-**Switching a workflow off gets a second try when HighLevel left it on, and the help says how to make a task that comes again and again.**
+**Switching a workflow off gets a second try, and help for repeating tasks.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
 ### Fixed
