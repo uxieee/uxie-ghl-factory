@@ -15,7 +15,7 @@ commit bodies carry the detail.
 
 ## [1.62.0] — 2026-12-28
 
-**No false alarm any more for the fields that an estimate or a document fills in when it starts a workflow.**
+**No false alarm for the fields that an estimate or a document gives a workflow.**
 The release text names what nobody has seen in a live account. Say it to the client before you count on it.
 
 ### Fixed
