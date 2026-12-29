@@ -289,3 +289,12 @@ test('(c5) what tells nobody about a reservation stays a plain confirm: search, 
     ['POST', `${RES}/notifications/newReservation/inApp/reset`], ['GET', RES], ['GET', `${RES}/res_1`], ['GET', `${RES}/roster`], ['GET', `${RES}/res_1/cancel-preview`], ['GET', `${RES}/res_1/bill`], ['POST', `${RES}/count`], ['POST', '/restaurants/floor/tables'], ['POST', '/restaurants/menus']])
     assert.equal(sendClassFor(m, p, { locationId: 'loc_1' }), null, `${m} ${p}`);
 });
+
+test('"Build with AI" of a voice agent: a message and a kept drawing ask for the second yes, and so does each word that is not exactly "discard"', () => {
+  const V = '/agent-studio/vera', review = (body, path = `${V}/review`) => sendClassFor('POST', path, body);
+  for (const body of [{ action: 'keep' }, { action: 'Discard' }, { action: ' discard' }, { action: 'discard ' }, { action: ['discard'] }, { action: true }, {}, undefined, null, 'discard', '{"action":"keep"}', 'no json', [{ action: 'discard' }], { data: { action: 'discard' } }]) { const r = review(body); assert.ok(isSend(r), JSON.stringify(body)); assert.equal(r.rule, 'ai-drawing-keep'); assert.equal(requireSendAck({ confirm: true }, r, { method: 'POST', path: `${V}/review`, wireBody: body }).code, 'SEND_CLASS_ACK_REQUIRED'); }
+  assert.equal(review({ sessionId: 'x', locationId: 'loc_1', action: 'discard' }), null); assert.equal(review('{"action":"discard"}'), null); assert.ok(isSend(review({ action: 'keep' }, '//Agent-Studio/vera/x/../review/?a=1')));
+  for (const body of [{ message: 'A desk', locationId: 'loc_1', versionId: 'v', autoBuild: true }, { action: 'discard' }, undefined]) assert.equal(sendClassFor('POST', `${V}/chat`, body).rule, 'ai-drawing-build', JSON.stringify(body));
+  assert.equal(sendClassFor('POST', `${V}/apply`, { sessionId: 'x' }).rule, 'ai-drawing-keep'); assert.equal(sendClassFor('PUT', `${V}/new-one`, {}).rule, 'ai-drawing-keep', 'a request that nobody knows');
+  for (const p of ['history', 'session', 'discard']) assert.equal(sendClassFor('POST', `${V}/${p}`, { sessionId: 'x' }), null, p); assert.equal(sendClassFor('GET', `${V}/chat`), null); assert.equal(sendClassFor('POST', '/agent-studio/veranda/review', {}), null);
+});

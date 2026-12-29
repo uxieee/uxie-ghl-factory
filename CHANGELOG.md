@@ -18,6 +18,7 @@ commit bodies carry the detail.
 
 ### Fixed
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
+- "Build with AI" of a voice agent asks for a second yes (`acknowledge`): for each message (`POST /agent-studio/vera/chat`), for "keep" and for "apply". HighLevel can store the drawing at once, and nobody has measured what that does to an agent that is live. "Discard" goes with `confirm: true` alone
 
 ### Not seen live
 - Both requests under "Fixed" with this version: they were tested only with made-up answers
