@@ -266964,7 +266964,8 @@ init_define_TOOL_CATALOG();
 var BACKEND15 = "https://backend.leadconnectorhq.com";
 var SERVICES11 = "https://services.leadconnectorhq.com";
 var SAFE_ID17 = /^[A-Za-z0-9_-]{1,64}$/;
-var THREAD_ROW = ["id", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type"];
+var THREAD_ROW = ["id", "conversationId", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type", "subject"];
+var MATCHED = ["id", "messageId", "emailMessageId", "type", "source", "subject", "body", "snippet", "createdAt"];
 var pick6 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
 var badId = (v, name) => SAFE_ID17.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
 var arr = (v) => Array.isArray(v) ? v : null;
@@ -267254,7 +267255,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
   return [
     {
       name: "search_messages",
-      description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns thread rows (contact, last message) and the totals. To list or read threads and messages, use the public MCP \u2014 risk: read."),
+      description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns one row for each thread (conversationId, contact, and matchedMessage: the message that matched) and the totals. A chat of the team has no contact. To list or read threads and messages, use the public MCP \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), text: external_exports.string().min(1).max(200), limit: external_exports.number().int().min(1).max(50).default(20) }),
       readOnly: true,
       capabilities: [{ method: "POST", path: "/conversations/message-search", origin: SERVICES11 }],
@@ -267265,7 +267266,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         if (!r.ok) return fromHttp(r.status, r.json);
         const list8 = arr(r.json?.conversations);
         if (!list8) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
-        return ok({ totalConversations: r.json.totalConversations ?? list8.length, totalMessages: r.json.totalMessages ?? null, conversations: list8.map((c) => pick6(c, THREAD_ROW)) });
+        return ok({ totalConversations: r.json.totalConversations ?? list8.length, totalMessages: r.json.totalMessages ?? null, conversations: list8.map((c) => ({ ...pick6(c, THREAD_ROW), ...c?.matchedMessage && typeof c.matchedMessage === "object" ? { matchedMessage: pick6(c.matchedMessage, MATCHED) } : {} })) });
       }, args)
     },
     {
