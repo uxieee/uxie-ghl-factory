@@ -62,8 +62,9 @@ A wrong value shape can answer **201 with zero rows**. Always run a baseline and
   definition allows 25 contacts; the form stops at 10.
 - **Add a second person to a card, and take them off** (run live on 29 December 2026, with the login: `raw_request`, `host: "ai"`): `POST /associations/relations` with
   `associationId: "OPPORTUNITIES_CONTACTS_ADDITIONAL_ASSOCIATION"`, `firstRecordId: <card>`, `secondRecordId: <contact>`, `pipelineId`, `locationId`.
-  With the plain key `OPPORTUNITIES_CONTACTS_ASSOCIATION` some accounts answer 400 "Max relation limit[1]". Take off: `DELETE /associations/relations/{relationId}?locationId=`.
-  The first person stays. Read it back with `GET /associations/relations/{recordId}`: that route shows the link from the contact and from the card.
+  With the plain key `OPPORTUNITIES_CONTACTS_ASSOCIATION` our test account answered 400 "Max relation limit[1]". Take off: `DELETE /associations/relations/{relationId}?locationId=`.
+  The first person stays. Read it back with the token of the account and the official command `get-relations-by-record-id` (`skip: 0`, `limit: 100`): it showed this kind of link from
+  the contact and from the card. There the contact stands first, and `associationId` is an id, not the word. With the login only the contact side was read.
 - **A note on an opportunity also belongs to its primary contact, so it fires the contact's
   "Note added" workflow trigger.** Check the published `note_add` triggers before writing notes
   from a script.

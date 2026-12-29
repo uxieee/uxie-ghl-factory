@@ -17,12 +17,12 @@ commit bodies carry the detail.
 The release text names what we have not seen in a live account. Say it to the client before you count on it.
 
 ### Fixed
-- `search_messages` gives the conversation (`conversationId`) and the message that matched (`matchedMessage`). HighLevel always sent both, and the command left them out, so a found chat of the team was an empty row.
+- `search_messages` gives the conversation (`conversationId`) and the message that matched (`matchedMessage`). HighLevel sends both, and the command left them out, so a found chat of the team was a row that did not say which chat it was.
   A long text is cut at 500 characters, and the row says so (`textCutAt`)
 
 ### Added
 - The pipeline pages say how a second person comes to a card and goes off again, with the kind of link that works where the plain one answers "Max relation limit[1]"
-- The inbox page says how a chat of the team gets a new title, and that HighLevel refuses to take a person out where this feature is not switched on
+- The inbox page says how a chat of the team gets a new title, and that taking a person out answered 404 "feature not found" in our test account
 
 ### What ran
 - Live in a test account: one search that found a line in a chat of the team, and a separate request that showed the same message; a sentence that nobody wrote found nothing.
