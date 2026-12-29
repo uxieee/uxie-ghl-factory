@@ -10,7 +10,7 @@ entries. Around it sit the composer, snippets, saved views, the manual-actions q
 
 | Job | Tool |
 |---|---|
-| Find conversations by **what a message said** | `search_messages` (`text`) |
+| Find conversations by **what a message said** | `search_messages` (`text`): each row gives `conversationId` and the message that matched. It finds a chat of the team too |
 | SLA targets, SMS usage limit, subscription types, saved views, the manual-actions queue | `read_conversation_settings` (`sections` picks) |
 | Snippets and snippet folders | `manage_snippets` |
 | Saved views, a contact's SMS drafts | `manage_inbox_items` |
@@ -64,7 +64,7 @@ send-class.** There is no second acknowledgement: `confirm:true` is the only gat
 | Internal comment | the public MCP's send, with `type: "InternalComment"` | not seen by the contact. **Deleting one did not work**, see below |
 | Drafts (SMS) | `manage_inbox_items` `list_drafts`, `save_draft`, `delete_draft` | per contact. Saving is not a send call; that nothing reaches the contact was not separately checked |
 | Saved views | `manage_inbox_items` `create_view`, `update_view`, `delete_view` | list them with `read_conversation_settings` (`savedViews`) |
-| Internal chat between users | `POST /conversations/internal/check`, `POST /conversations/internal` | adding a participant is not proven, and no delete route is |
+| Internal chat between users | `POST /conversations/internal/check`, `POST /conversations/internal` | rename with `PUT /conversations/{id}` `{subject, locationId}`. Taking a person out answered 404 "feature not found" in our test account, adding one is not proven, and no delete route is |
 | Delete a thread | `DELETE /conversations/{conversationId}` | see "A send is real". It answered 200 and the thread then read 400. An internal comment in it **still read by its message id** afterwards |
 | Delete an internal comment | `DELETE /conversations/messages/internal-comment/{messageId}` | **not working as tried:** 404 on a comment that read fine by id |
 | AI on one thread | `set_contact_ai_status` | use the tool, not the route |

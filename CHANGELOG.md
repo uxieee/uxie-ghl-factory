@@ -13,8 +13,24 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**The search in messages says which conversation it found, and which message matched.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Fixed
-- `search_messages` says which conversation it found and which message matched. Before, HighLevel sent both and the command left them out, so a found chat of the team was an empty row. A long text is cut at 500 characters
+- `search_messages` gives the conversation (`conversationId`) and the message that matched (`matchedMessage`). HighLevel always sent both, and the command left them out, so a found chat of the team was an empty row.
+  A long text is cut at 500 characters, and the row says so (`textCutAt`)
+
+### Added
+- The pipeline pages say how a second person comes to a card and goes off again, with the kind of link that works where the plain one answers "Max relation limit[1]"
+- The inbox page says how a chat of the team gets a new title, and that HighLevel refuses to take a person out where this feature is not switched on
+
+### What ran
+- Live in a test account: one search that found a line in a chat of the team, and a separate request that showed the same message; a sentence that nobody wrote found nothing.
+- One second person added to a card and taken off again, read from both sides. One new title for a chat of the team.
+
+### Not seen live
+- The repaired search on an email or a long text: the cut was tested with made-up answers. A comment in the thread of a deleted contact was not found.
+- More than one additional person on a card, and a search inside one conversation.
 
 ## [1.68.0] — 2026-12-29
 
