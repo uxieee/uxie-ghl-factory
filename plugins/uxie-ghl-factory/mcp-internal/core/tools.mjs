@@ -170,7 +170,7 @@ import { contentNote, contentNoteOf, draftIsPublic, draftNote, pageVersions, pub
 import { addressRows, addressRowsOf, hiddenToday, hiddenVariation, isHidden, newPageNote, openedByDomain, readTriggers } from './public-state.mjs';
 import { sayBots } from './bots-of-flow.mjs';
 import { splitStartAnswer } from './split-start.mjs';
-import { rawAnswer } from './raw-answer.mjs';
+import { rawAnswer, withEmailTalk } from './raw-answer.mjs';
 import { pageAddress, pageAnswer } from './page-address.mjs';
 import { schemaThrough } from './page-schema.mjs';
 import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
@@ -11155,7 +11155,7 @@ export const TOOLS = [
       if (method === 'GET') {
         const response = await gw.call('GET', args.path, undefined, callOpts);
         return response.ok
-          ? ok(answer.of(response))
+          ? withEmailTalk(ok(answer.of(response)), response.json, args.path)
           : rawRefusal(response, sent).failure;
       }
 
@@ -11190,11 +11190,11 @@ export const TOOLS = [
       }
       partialProgress.write.acknowledged = true;
       const note = [...saveNotes, rawSaveNote({ method, path: args.path })].filter(Boolean).join(' ');
-      return ok({
+      return withEmailTalk(ok({
         ...answer.of(writeCall.value),
         partialProgress,
         ...(note ? { note } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
-      });
+      }), writeCall.value.json, args.path);
     }, args),
   },
   {

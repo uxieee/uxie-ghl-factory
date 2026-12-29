@@ -198,11 +198,18 @@ export const isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/
 const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
 /** The two chats of HighLevel that want the name of a sitting in their body: the builder of the AI Studio, and the AI of the email editor (bl-1726). Whoever calls makes that name up, or an answer gave it; it opens nothing.
- *  Only POST, only these two paths, only at the top of the body, and only a plain uuid. */
-const CHAT_PATH = /^\/(?:vibe-ai\/projects\/[\w-]+|email-ai)\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+ *  Only POST, only these two paths, only at the top of the body, and only the form that the chat knows: a plain uuid; for the email editor also an id of HighLevel, exactly 20 letters and digits (live 30 December 2026: it names its talks so, and never by a uuid). */
+const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, GHL_ID = /^[A-Za-z0-9]{20}$/;
+const isSitting = (value, email) => typeof value === 'string' && ((value.length === 36 && PLAIN_UUID.test(value)) || (email && value.length === 20 && GHL_ID.test(value)));
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && CHAT_PATH.test(args.path) && isObject(args.body);
-const withoutSitting = (body) => Object.fromEntries(Object.entries(body).filter(([key, value]) => !(/^session_?id$/i.test(key) && typeof value === 'string' && value.length === 36 && PLAIN_UUID.test(value))));
+const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject(args.body);
+const withoutSitting = (body, email) => Object.fromEntries(Object.entries(body).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email))));
+/** An answer of the email editor's AI names its talk, and the next request needs that name. So a reply shows it: only for these two addresses, only `sessionId` at the top of the answer or of its `data`, and only in the form of such a name.
+ *  `shown`: the answer with its secrets hidden; `json`: as it came. */
+export function showEmailTalk(shown, json, path) {
+  if (typeof path !== 'string' || !/^\/email-ai\/chat(?:\/session)?(?:\?|$)/.test(path) || !isObject(shown) || !isObject(json)) return shown;
+  return { ...shown, ...(isSitting(json.sessionId, true) ? { sessionId: json.sessionId } : {}), ...(isObject(shown.data) && isObject(json.data) && isSitting(json.data.sessionId, true) ? { data: { ...shown.data, sessionId: json.data.sessionId } } : {}) };
+}
 /** The workflow that such a talk is about, or undefined. */
 export const workflowOfTalk = (value) => (typeof value === 'string' ? TALK.exec(value)?.[1] : undefined);
 /** The sub-account that the name of a talk holds, or undefined. */
@@ -302,7 +309,7 @@ export function containsSecrets(value, key = '', depth = 0) {
   // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
   if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
-  if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body) };
+  if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional
     // env-var names the operator does not control: API_KEY, SESSION_TOKEN, DATABASE_PASSWORD. The

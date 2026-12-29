@@ -13,6 +13,10 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- 1.71.0 said that `raw_request` reaches the AI of the email editor, and it did not: HighLevel names such a talk with 20 letters and digits, and the tool let only a uuid through. Now it takes the name as HighLevel gives it, for this one request, and the answers of the email editor's AI show it, so that the next message can name the talk
+- `upload_file_to_place`, place `menu_file`: when the very first request breaks off, the tool says that an import may have begun all the same, and where to look before a second try
+
 ## [1.71.0] — 2026-12-30
 
 **Do AI engines name this business, the reservations of a restaurant, and a menu out of a file.**

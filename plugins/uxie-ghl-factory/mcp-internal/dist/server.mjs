@@ -145622,11 +145622,18 @@ var SECRET_KEYS = /* @__PURE__ */ new Set([
 var isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/g, "").toLowerCase());
 var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
-var CHAT_PATH = /^\/(?:vibe-ai\/projects\/[\w-]+|email-ai)\/chat(?:\?|$)/;
+var STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/;
+var EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/;
 var PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+var GHL_ID = /^[A-Za-z0-9]{20}$/;
+var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
 var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && CHAT_PATH.test(args.path) && isObject2(args.body);
-var withoutSitting = (body3) => Object.fromEntries(Object.entries(body3).filter(([key, value]) => !(/^session_?id$/i.test(key) && typeof value === "string" && value.length === 36 && PLAIN_UUID.test(value))));
+var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject2(args.body);
+var withoutSitting = (body3, email3) => Object.fromEntries(Object.entries(body3).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email3))));
+function showEmailTalk(shown2, json3, path) {
+  if (typeof path !== "string" || !/^\/email-ai\/chat(?:\/session)?(?:\?|$)/.test(path) || !isObject2(shown2) || !isObject2(json3)) return shown2;
+  return { ...shown2, ...isSitting(json3.sessionId, true) ? { sessionId: json3.sessionId } : {}, ...isObject2(shown2.data) && isObject2(json3.data) && isSitting(json3.data.sessionId, true) ? { data: { ...shown2.data, sessionId: json3.data.sessionId } } : {} };
+}
 var workflowOfTalk = (value) => typeof value === "string" ? TALK.exec(value)?.[1] : void 0;
 var accountOfTalk = (value) => workflowOfTalk(value) ? value.slice(-20) : void 0;
 var isNoAuthObject = (key, value) => String(key).toLowerCase() === "authorization" && value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every((k) => k === "type" || k === "data") && value.type === "NONE" && (value.data === null || value.data === void 0);
@@ -145679,7 +145686,7 @@ function containsSecrets(value, key = "", depth = 0) {
   if (value == null) return false;
   if (typeof value === "string") return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
-  if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body) };
+  if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === "object") {
     return Object.entries(value).some(([childKey, item]) => {
       if (depth === 0 && childKey === "secrets" && item && typeof item === "object" && !Array.isArray(item)) {
@@ -268320,7 +268327,14 @@ var inner4 = (j) => {
 };
 async function menuFile(args, { loc: loc2, file: file2, about: about2, gw, sleep = (ms) => new Promise((done) => setTimeout(done, ms)) }) {
   if (!args.confirm) return ok({ preview: true, ...about2, note: "Nothing was sent. With confirm:true HighLevel reads the file, by its AI when it is a picture or a PDF, and makes a DRAFT of a menu. Nothing stands in the menu before somebody adds the draft. What the reading costs is not known. This tool did not look at what the file shows." });
-  const asked = await gw.call("POST", `${AT}/uploads`, { locationId: loc2, files: [{ name: file2.name, bytes: file2.bytes.length, contentType: file2.contentType }] }, host);
+  let asked;
+  try {
+    asked = await gw.call("POST", `${AT}/uploads`, { locationId: loc2, files: [{ name: file2.name, bytes: file2.bytes.length, contentType: file2.contentType }] }, host);
+  } catch (error51) {
+    if (/^TOKEN_/.test(String(error51?.code))) throw error51;
+    asked = { ok: false, status: "no answer" };
+  }
+  if (!asked.ok && !(asked.status >= 400 && asked.status < 500)) return fail(CODES.VERIFY_UNCLEAR, `The request that begins an import broke off (${typeof asked.status === "number" ? `HTTP ${asked.status}` : asked.status}). The file was not sent, and the menu did not change. HighLevel can have begun an import all the same.`, `Look at the open imports first: GET ${AT}/jobs?locationId=. Take a new one that stands there away with DELETE ${AT}/jobs/<its id>?locationId=, and only then try again.`);
   if (!asked.ok) return fromHttp(asked.status, asked.json);
   const job = inner4(asked.json), id = job.jobId ?? job.id ?? job._id, to = Array.isArray(job.uploads) && job.uploads.length === 1 ? job.uploads[0].uploadUrl : null;
   if (!SAFE_ID10.test(String(id ?? ""))) return fail(CODES.VERIFY_UNCLEAR, "HighLevel began an import, and its answer names no id for it. The file was not sent.", `Look at the open imports first: GET ${AT}/jobs?locationId=.`);
@@ -281472,6 +281486,7 @@ function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, met
   return written.failure ? { status, file: file2, fileNote: `The file was not written (${written.failure.detail}). ${method === "GET" ? "Send it again with the path of a new file." : "The request itself is done: do not send it again for the file."}` } : { status, ...written, contentType };
 }
 var heldText = ({ status, textFile }, method) => ({ status, file: textFile, fileNote: `The text of this file stands nowhere here: this server is limited to its sub-accounts, and a file does not say whose it is. ${method === "GET" ? 'Look first that it is of this sub-account, then send the same request with ownerUnknown:"checked".' : "The request itself is done: do not send it again for the file."}` });
+var withEmailTalk = (reply, json3, path) => reply.ok === true && reply.data?.json ? { ...reply, data: { ...reply.data, json: showEmailTalk(reply.data.json, json3, path) } } : reply;
 function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound = false } = {}) {
   const unsure = bound;
   if (writeTo === void 0) return { fault: void 0, of: (r) => r.textFile && bound ? heldText(r, method) : r.file ? fileAnswer(r, void 0, method, bound) : { status: r.status, json: r.json } };
@@ -281483,7 +281498,7 @@ function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound =
       if (file2) return fileAnswer({ status, file: file2 }, writeTo, method, unsure);
       let written;
       try {
-        written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json: json3 }))))), ids3);
+        written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens({ status, json: showEmailTalk(scrubSecrets(json3), json3, path) })))), ids3);
       } catch (e9) {
         written = { failure: fail(CODES.VALIDATION_FAILED, `${e9.code ?? e9.message}`, "") };
       }
@@ -298502,7 +298517,7 @@ var TOOLS2 = [
       const sent = { method, path: args.path, body: body3, locationId: args.locationId };
       if (method === "GET") {
         const response = await gw.call("GET", args.path, void 0, callOpts);
-        return response.ok ? ok(answer.of(response)) : rawRefusal(response, sent).failure;
+        return response.ok ? withEmailTalk(ok(answer.of(response)), response.json, args.path) : rawRefusal(response, sent).failure;
       }
       const partialProgress = {
         write: {
@@ -298535,12 +298550,12 @@ var TOOLS2 = [
       }
       partialProgress.write.acknowledged = true;
       const note = [...saveNotes, rawSaveNote({ method, path: args.path })].filter(Boolean).join(" ");
-      return ok({
+      return withEmailTalk(ok({
         ...answer.of(writeCall.value),
         partialProgress,
         ...note ? { note } : {},
         ...look.notes.length ? { notChecked: look.notes } : {}
-      });
+      }), writeCall.value.json, args.path);
     }, args)
   },
   {

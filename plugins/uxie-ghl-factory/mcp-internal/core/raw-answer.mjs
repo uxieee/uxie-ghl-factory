@@ -1,5 +1,5 @@
 // The answer of raw_request: in the reply, or in a file with its outline in the reply (writeTo, bl-1256).
-import { CODES, fail, scrubSecrets } from './errors.mjs';
+import { CODES, fail, scrubSecrets, showEmailTalk } from './errors.mjs';
 import { exportFileFault, writeExportFile } from './export-file.mjs';
 import { basename, extname } from 'node:path';
 import { fingerprint } from './read-back.mjs';
@@ -36,6 +36,9 @@ function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, met
 /** Text that came under the name of a file (a CSV): the limit of the account finds no ids in it, so on a bound server it is held back in the same way. */
 const heldText = ({ status, textFile }, method) => ({ status, file: textFile, fileNote: `The text of this file stands nowhere here: this server is limited to its sub-accounts, and a file does not say whose it is. ${method === 'GET' ? 'Look first that it is of this sub-account, then send the same request with ownerUnknown:"checked".' : 'The request itself is done: do not send it again for the file.'}` });
 
+/** The reply of raw_request with the name of an email talk in it, which its secrets-hiding would take away (bl-1726). Nothing else of the reply changes. */
+export const withEmailTalk = (reply, json, path) => (reply.ok === true && reply.data?.json ? { ...reply, data: { ...reply.data, json: showEmailTalk(reply.data.json, json, path) } } : reply);
+
 /**
  * @param request {locationId, method, path, body}: a file of the same request may be written again
  * @returns {fault, of(response)}: fault is the failure to answer before the request is sent. of() never fails after a write: an answer that
@@ -51,7 +54,7 @@ export function rawAnswer(writeTo, { locationId, method, path, body }, { bound =
       if (textFile && bound) return heldText({ status, textFile }, method);
       if (file) return fileAnswer({ status, file }, writeTo, method, unsure);
       let written;
-      try { written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json }))))), ids); }
+      try { written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens({ status, json: showEmailTalk(scrubSecrets(json), json, path) })))), ids); }
       catch (e) { written = { failure: fail(CODES.VALIDATION_FAILED, `${e.code ?? e.message}`, '') }; }
       if (written.failure) return { status, json, fileNote: `The file was not written (${written.failure.detail}). The request itself is done: do not send it again for the file.` };
       return { status, ...written, outline: outlineOf(json) };

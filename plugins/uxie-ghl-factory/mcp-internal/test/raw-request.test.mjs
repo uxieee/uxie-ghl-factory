@@ -282,6 +282,16 @@ test('raw_request sends the name of a sitting with the AI Studio builder and wit
   for (const [path, body] of [['/vibe-ai/projects/p1/chat', { ...studio, session_id: 'a-name' }], ['/vibe-ai/projects/p1/edit-code', studio], ['/email-ai/chat', { ...mail, token: S }]]) { const r = await go(path, body); assert.equal(r.ok, false); assert.match(r.detail, /credential-looking/); assert.ok(!JSON.stringify(r).includes(S)); } assert.equal(seen.length, 2);
 });
 
+test('raw_request sends the name of an email talk as HighLevel gives it, and shows it only in the answers of these two addresses (bl-1726)', async () => {
+  const L = 'TestAccount000000001', S = '2W4Y6vA8cD0eF2gH4jK6', seen = [], said = { sessionId: S, templateId: 'TemplateOfOurs', traceId: 'x', transport: 'firestore' }; let json = said;
+  const deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, path, body) => { seen.push([path, body]); return { status: 200, ok: true, json }; } }) }, go = (method, path, body) => rawRequestTool().handler({ locationId: L, method, path, ...(body ? { body, confirm: true } : {}), ownerUnknown: 'checked' }, deps);
+  const begun = await go('POST', '/email-ai/chat/session', { locationId: L, templateId: 'TemplateOfOurs' }); assert.deepEqual(begun.data.json, said); const mail = { locationId: L, query: 'x', sessionId: begun.data.json.sessionId }, sent = await go('POST', '/email-ai/chat', mail); assert.equal(sent.ok, true, sent.detail); assert.deepEqual(seen[1], ['/email-ai/chat', mail], 'word for word'); assert.equal(sent.data.json.sessionId, S); assert.equal((await go('GET', `/email-ai/chat?locationId=${L}&templateId=x`)).data.json.sessionId, S);
+  json = { data: { ...said } }; assert.equal((await go('GET', `/email-ai/chat?locationId=${L}`)).data.json.data.sessionId, S);
+  // Another address, another place in the answer, another key and another form stay hidden.
+  for (const path of ['/email-ai/chatter', '/email-ai/chat/session/x', '/vibe-ai/projects/p1/chat', '/contacts/?next=/email-ai/chat', '/x/email-ai/chat']) { json = said; assert.equal((await go('GET', path)).data.json.sessionId, '<redacted>', path); }
+  for (const x of [{ sessionId: `${S}x` }, { sessionId: 'eyJhbGciOiJIUzI1NiJ9' + '.eyJzdWIiOiIxIn0.c2lnbmF0dXJl' }, { session: S }, { sessionToken: S }, { conversations: [{ sessionId: S }] }, { data: { inner: { sessionId: S } } }, [{ sessionId: S }]]) { json = x; const r = JSON.stringify((await go('GET', `/email-ai/chat?locationId=${L}`)).data.json); assert.ok(!r.includes(S) && !r.includes('eyJ'), r); }
+});
+
 test('raw_request names the workflow of a talk with the assistant in the header, as the builder does, and on no other route (bl-1716)', async () => {
   const seen = [], W = '6b2ec1ff-6cdc-4e2f-81f6-000000000001', L = 'TestAccount000000001', S = `v3-${W}-${L}`, deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, _p, _b, opts) => { seen.push(opts.headers['x-workflow-id']); return { status: 200, ok: true, json: {} }; } }) };
   const go = (path, body) => rawRequestTool().handler({ locationId: L, method: 'POST', path, body, confirm: true, ownerUnknown: 'checked' }, deps);
