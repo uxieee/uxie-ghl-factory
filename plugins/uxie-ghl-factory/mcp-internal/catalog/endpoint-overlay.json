@@ -4155,7 +4155,7 @@
     },
     "POST /agent-deployment/routing-config/assignments/assign": {
       "summary": "Lend one bot to one chat widget, so that it can answer there.",
-      "note": "\ud83d\udd34 IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: \"Live_Chat\", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.",
+      "note": "\ud83d\udd34 IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Nobody has measured what happens when another bot already answers in that widget. Body {locationId, channel: \"Live_Chat\", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.",
       "reach": "proven"
     },
     "POST /agent-deployment/routing-config/assignments/unassign": {

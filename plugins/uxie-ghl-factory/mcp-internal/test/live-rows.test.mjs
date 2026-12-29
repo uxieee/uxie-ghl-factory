@@ -1,5 +1,5 @@
 // The requests that ran live and stood in no source of the app (tree "live-runs"): each one says in plain words what it does, and only the ones on this list count as reads.
-// A POST that counts as a read goes out without a yes, so a new one is a decision, not a pattern.
+// A POST that counts as a read still asks for confirm like every POST of raw_request. What falls away is the question whose object it is, so a new one is a decision, not a pattern.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

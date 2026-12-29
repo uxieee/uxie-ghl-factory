@@ -72,10 +72,16 @@ The internal rail is also the only rail for:
   equivalent. **Write a row with `set_agent_deployment`**: it touches only the named agent's row and fails unless every
   other row reads back byte-identical. Read the table with `raw_request` (`host:"ai"`, omit `agentId` for every row).
   See the next section.
-- **Which connected agent answers a widget** (the chat widget's Agent tab) is **UI-only in this build**: there is no
-  write route for it, and the assignments editor path answers 404. Set it in the chat widget's Agent tab and tell the
-  user. The routing rows behind it are read with `get_ai_configuration_bundle` (it reads
-  `GET /agent-deployment/routing-config/configs`). Evidence: console report `routing-assignments-E-exclusion` (2026-11-09).
+- **Which bot answers one chat widget** (the widget's Agent tab). No typed tool yet: four requests through `raw_request`
+  (`host: "ai"`), each with `{locationId, channel: "Live_Chat", identifier: "<widgetId>"}`.
+  `POST /agent-deployment/routing-config/assignments/detail` says who answers there now;
+  `POST /agent-deployment/routing-config/assignments/summary` says it for several widgets (`identifiers: [...]` in place of `identifier`);
+  `POST /agent-deployment/routing-config/assignments/assign` lends one bot (add `agentId`);
+  `POST /agent-deployment/routing-config/assignments/unassign` takes it back (the same body).
+  🔴 `assign` and `unassign` change who answers the visitors of a website: ask `detail` first, get the user's yes, and ask `detail` again after.
+  What we know: live chat only, one widget and one bot, tried on 30 December 2026 with a bot that was off, so no visitor got an answer. Nobody has
+  measured what happens when another bot already answers in that widget, and no other channel was tried. The routing rows behind it are
+  read with `get_ai_configuration_bundle`.
 
 **Where the bot meets the inbox.** Threads, message search, sends and snippets are not this skill:
 `ghl-orientation` → `references/inbox.md`. One thing to carry back here: an **inbound** message can wake a deployed agent,

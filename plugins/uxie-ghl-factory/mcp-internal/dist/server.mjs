@@ -61854,7 +61854,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           summary: "Lend one bot to one chat widget, so that it can answer there.",
-          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
+          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Nobody has measured what happens when another bot already answers in that widget. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -106338,7 +106338,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /agent-deployment/routing-config/assignments/assign": {
           summary: "Lend one bot to one chat widget, so that it can answer there.",
-          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
+          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Nobody has measured what happens when another bot already answers in that widget. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
           reach: "proven"
         },
         "POST /agent-deployment/routing-config/assignments/unassign": {
@@ -145862,11 +145862,20 @@ var GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;
 var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
 var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && [STUDIO_CHAT, EMAIL_CHAT, BUILD_REVIEW].some((x) => x.test(args.path)) && isObject2(args.body);
+var namesOneBuild = (body3) => Object.keys(body3).filter((key) => /^session_?id$/i.test(key)).join() === "sessionId";
 var withoutSitting = (body3, email3) => Object.fromEntries(Object.entries(body3).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email3))));
 var isTalkDelete = (args) => isObject2(args) && typeof args.method === "string" && /^\s*delete\s*$/i.test(args.method) && typeof args.path === "string" && /^\/email-ai\/chat\?/.test(args.path);
 function withoutTalk(path) {
-  const at4 = path.indexOf("?"), parts = path.slice(at4 + 1).split("&"), says = parts.filter((p2) => /^session_?id=/i.test(p2));
-  return says.length === 1 && says[0].startsWith("sessionId=") && isSitting(says[0].slice("sessionId=".length), true) ? `${path.slice(0, at4 + 1)}${parts.filter((p2) => p2 !== says[0]).join("&")}` : path;
+  const at4 = path.indexOf("?"), parts = path.slice(at4 + 1).split("&"), nameOf9 = (p2) => {
+    const n = p2.split("=")[0].replace(/\+/g, " ");
+    try {
+      return decodeURIComponent(n);
+    } catch {
+      return n;
+    }
+  }, says = parts.filter((p2) => /^session[-_ ]?id\s*(\[.*)?$/i.test(nameOf9(p2).trim()));
+  if (!says.length) return path;
+  return says.length === 1 && says[0].startsWith("sessionId=") && isSitting(says[0].slice("sessionId=".length), true) ? `${path.slice(0, at4 + 1)}${parts.filter((p2) => p2 !== says[0]).join("&")}` : null;
 }
 function showEmailTalk(shown2, json3, path) {
   if (typeof path !== "string" || !/^\/email-ai\/chat(?:\/session)?(?:\?|$)/.test(path) || !isObject2(shown2) || !isObject2(json3)) return shown2;
@@ -145924,7 +145933,12 @@ function containsSecrets(value, key = "", depth = 0) {
   if (value == null) return false;
   if (typeof value === "string") return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
-  if (depth === 0 && isTalkDelete(value)) value = { ...value, path: withoutTalk(value.path) };
+  if (depth === 0 && isTalkDelete(value)) {
+    const path = withoutTalk(value.path);
+    if (path === null) return true;
+    value = { ...value, path };
+  }
+  if (depth === 0 && isChatRequest(value) && BUILD_REVIEW.test(value.path) && !namesOneBuild(value.body) && Object.keys(value.body).some((key2) => /^session_?id$/i.test(key2))) return true;
   if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === "object") {
     return Object.entries(value).some(([childKey, item]) => {
@@ -183962,7 +183976,7 @@ function sendClassFor(method, path, wireBody) {
     return null;
   }
   if (p2 === "/ai-employees/employees/builder/build") return send("builder-build");
-  if (p2.startsWith("/agent-studio/vera/") && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard")) return send(p2 === "/agent-studio/vera/chat" ? "ai-drawing-build" : "ai-drawing-keep");
+  if (p2.startsWith("/agent-studio/vera/") && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard" && queryOf(path) === "")) return send(p2 === "/agent-studio/vera/chat" ? "ai-drawing-build" : "ai-drawing-keep");
   if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
   if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");

@@ -61665,7 +61665,7 @@
       "rail": "ai",
       "kind": "write",
       "summary": "Lend one bot to one chat widget, so that it can answer there.",
-      "note": "🔴 IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: \"Live_Chat\", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.",
+      "note": "🔴 IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Nobody has measured what happens when another bot already answers in that widget. Body {locationId, channel: \"Live_Chat\", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,

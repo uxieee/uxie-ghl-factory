@@ -203,13 +203,16 @@ const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /
 const isSitting = (value, email) => typeof value === 'string' && ((value.length === 36 && PLAIN_UUID.test(value)) || (email && value.length === 20 && GHL_ID.test(value)));
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && [STUDIO_CHAT, EMAIL_CHAT, BUILD_REVIEW].some((x) => x.test(args.path)) && isObject(args.body);
+/** The answer to a drawing names its build once, under the name of the app: `sessionId` and no second spelling beside it. */
+const namesOneBuild = (body) => Object.keys(body).filter((key) => /^session_?id$/i.test(key)).join() === 'sessionId';
 const withoutSitting = (body, email) => Object.fromEntries(Object.entries(body).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email))));
 /** The delete of a talk with the email editor's AI names the talk in its address (the app: DELETE /email-ai/chat?locationId=…&sessionId=…). For the look at secrets that one word goes out of the address: only DELETE, only this path,
- *  only `sessionId` written so and standing there once, and only in the form of such a name. */
+ *  only `sessionId` written so and standing there once, and only in the form of such a name. The names are read as the server reads them: `sess%69onId`, `session_id` and `sessionId[]` count as the same word. */
 const isTalkDelete = (args) => isObject(args) && typeof args.method === 'string' && /^\s*delete\s*$/i.test(args.method) && typeof args.path === 'string' && /^\/email-ai\/chat\?/.test(args.path);
+/** → the address without it, or null: a talk is named in another way, and then it counts as a secret. */
 function withoutTalk(path) {
-  const at = path.indexOf('?'), parts = path.slice(at + 1).split('&'), says = parts.filter((p) => /^session_?id=/i.test(p));
-  return says.length === 1 && says[0].startsWith('sessionId=') && isSitting(says[0].slice('sessionId='.length), true) ? `${path.slice(0, at + 1)}${parts.filter((p) => p !== says[0]).join('&')}` : path;
+  const at = path.indexOf('?'), parts = path.slice(at + 1).split('&'), nameOf = (p) => { const n = p.split('=')[0].replace(/\+/g, ' '); try { return decodeURIComponent(n); } catch { return n; } }, says = parts.filter((p) => /^session[-_ ]?id\s*(\[.*)?$/i.test(nameOf(p).trim()));
+  if (!says.length) return path; return says.length === 1 && says[0].startsWith('sessionId=') && isSitting(says[0].slice('sessionId='.length), true) ? `${path.slice(0, at + 1)}${parts.filter((p) => p !== says[0]).join('&')}` : null;
 }
 /** An answer of the email editor's AI names its talk, and the next request needs that name. So a reply shows it: only for these two addresses, only `sessionId` at the top of the answer or of its `data`, and only in the form of such a name.
  *  `shown`: the answer with its secrets hidden; `json`: as it came. */
@@ -316,7 +319,8 @@ export function containsSecrets(value, key = '', depth = 0) {
   // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
   if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
-  if (depth === 0 && isTalkDelete(value)) value = { ...value, path: withoutTalk(value.path) };
+  if (depth === 0 && isTalkDelete(value)) { const path = withoutTalk(value.path); if (path === null) return true; value = { ...value, path }; }
+  if (depth === 0 && isChatRequest(value) && BUILD_REVIEW.test(value.path) && !namesOneBuild(value.body) && Object.keys(value.body).some((key) => /^session_?id$/i.test(key))) return true;
   if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional

@@ -204,7 +204,7 @@ export function sendClassFor(method, path, wireBody) {
   // (c1) "Build with AI" of a voice agent in the flow editor (/agent-studio/vera). A message can store its drawing at once: the app sends any versionId with it and reads the state "applied" back
   // (public code of agent-studio, 30 December 2026: the chat panel VeraChatPanel). Only the browser keeps a live version read-only (its message "productionReadOnly", at the save); whether the server does was not measured, and
   // neither was a "keep" at a live agent. So a message, "keep" and "apply" ask; the exact word "discard" does not, and the two reads of the talks (history, session) do not. Any other request below it asks too.
-  if (p.startsWith('/agent-studio/vera/') && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p) && !(p === '/agent-studio/vera/review' && isPlainObject(wire) && wire.action === 'discard')) return send(p === '/agent-studio/vera/chat' ? 'ai-drawing-build' : 'ai-drawing-keep');
+  if (p.startsWith('/agent-studio/vera/') && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p) && !(p === '/agent-studio/vera/review' && isPlainObject(wire) && wire.action === 'discard' && queryOf(path) === '' /* an `action` in the address could be the one that counts */)) return send(p === '/agent-studio/vera/chat' ? 'ai-drawing-build' : 'ai-drawing-keep');
 
   // (c2) The test panel (final review M7): it runs on a real contact, and its success path — does an outbound test
   // send, is it logged — was never measured (corpus ai-agents/20-api/conversation-ai-builder.md). Unknown = send.
