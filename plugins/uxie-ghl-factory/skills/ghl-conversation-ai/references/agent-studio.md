@@ -222,7 +222,7 @@ Scope a run with an exact prompt, read each approval card, and diff a before/aft
 - **A wait in the test panel is only a trial** (30 December 2026): `wait_until` answers `kind: simulated` and says when the agent would go on. It does not show that a public agent wakes up.
 - **Affiliate program:** the default app has 17 skills `affiliate-manager--…`, 10 of them only read. Name the one that the agent needs, for example `affiliate-manager--list-campaigns`; `allSkills: true` also gives it the 7 that write.
 - **Flow agents (drawn in the app):** `{{global.<key>}}` puts a value of the drawing into a message. 🔴 The text that a text generation block has just written did not reach the next message, in two runs: that place stayed empty. Do not plan a message around it.
-- **Flow agents drawn by HighLevel's AI** (`POST /agent-studio/agents/anton/chat`, then `…/anton/apply`; seen live once, December 2026): One block of the drawing had a tool, although we had asked for no actions. We did not see which one: read the tools of each block before you publish it.
+- **Flow agents drawn by HighLevel's AI** ("Build with AI"; its helper has the name `anton`, and its "apply" puts the drawing into the draft; seen live once, December 2026): One block of the drawing had a tool, although we had asked for no actions. We did not see which one: read the tools of each block before you publish it.
 
 ## Ratings (feedback) on chat turns and Activity rows (proven live 2026-09-29)
 
