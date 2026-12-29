@@ -20,5 +20,5 @@ export function writeNewFile(path, text, rule) {
   if (failure) return { failure };
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text, { mode: 0o600, flag: there ? 'w' : 'wx' });      // wx: also not when it appears between the look and the write
-  return { writtenTo: path, bytes: Buffer.byteLength(text) };
+  return { writtenTo: path, bytes: Buffer.isBuffer(text) ? text.length : Buffer.byteLength(text) };
 }

@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { TOOLS } from '../core/tools.mjs';
 import { guardCall } from '../core/foreign-accounts.mjs';
 import { tempDir } from './_tmp.mjs';
+import { makeGateway } from '../core/gateway.mjs';
 
 const rows = (n) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
 function account({ json = { templates: rows(500), total: 500, next: null, page: { size: 500 } }, ok = true, status = 200, during = () => {} } = {}) {
@@ -69,4 +70,28 @@ test('the limit of the account goes before the file: an answer of another accoun
     const deps = { state, makeGw: () => ({ loc: MINE, uid: 'U', companyId: 'C', call: async (_m, p) => (p.startsWith('/locations/search') ? { ok: true, status: 200, json: { hit: [{ count: 2 }], locations: [{ _id: MINE }, { _id: OTHER }] } } : { ok: true, status: 200, json: structuredClone(json) }) }) };
     const guard = guardCall({ tool, args, deps, waits: { read: 60, write: 400, again: 60_000 } }), r = guard.before() ?? await guard.after(await tool.handler(args, guard.deps)); assert.equal(r.ok, !isTheirs, `${method} ${JSON.stringify(r).slice(0, 300)}`); assert.equal(existsSync(path), !isTheirs); assert.doesNotMatch(JSON.stringify(r), /their text/); if (isTheirs) assert.equal(r.code, 'LOCATION_FORBIDDEN');
   }
+});
+
+// ---- a file that is no text (a PDF, a picture) ----
+const PDF = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.from([0, 255, 254, 128, 10, 0xc3, 0x28]), Buffer.from('%%EOF')]);
+const online = (type, bytes, status = 200) => { const file = join(tempDir('raw-token-'), 'tok.txt'), part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); writeFileSync(file, `Bearer eyJhbGciOiJIUzI1NiJ9.${part({ authClassId: 'u-1', exp: Math.floor(Date.now() / 1000) + 3600 })}.${'s'.repeat(40)}\n`, { mode: 0o600 });
+  const gw = makeGateway({ tokenFile: file, loc: 'LOC', throttleMs: 0, jitterMs: 0, fetchImpl: async () => new Response(bytes, { status, headers: { 'content-type': type } }) }), ask = (args, state = {}) => TOOLS.find((t) => t.name === 'raw_request').handler({ locationId: 'LOC', method: 'GET', path: '/workflow/LOC/v3/ai/reports/w/r', ...args }, { state, makeGw: () => gw }); return { gw, ask }; };
+test('a PDF goes byte for byte into the new file, and the reply says what it is', async () => {
+  const path = fileIn('report.pdf'), r = await online('application/pdf', PDF).ask({ writeTo: path }); assert.equal(r.ok, true, JSON.stringify(r)); assert.deepEqual(readFileSync(path), PDF); assert.deepEqual(r.data, { status: 200, writtenTo: path, bytes: PDF.length, contentType: 'application/pdf' }); assert.equal(statSync(path).mode & 0o777, 0o600);
+});
+test('a file without writeTo does not come as broken text: the reply says how to get it', async () => {
+  const r = await online('image/png', PDF).ask({}); assert.deepEqual(r.data.file, { contentType: 'image/png', size: PDF.length }); assert.match(r.data.fileNote, /with writeTo/); assert.doesNotMatch(JSON.stringify(r), /%PDF/);
+  const w = await online('application/pdf', PDF).ask({ method: 'POST', body: { a: 1 }, confirm: true }); assert.match(w.data.fileNote, /do not send it again/);
+});
+test('a file never goes over something that stands there, also when it is an earlier export of ours', async () => {
+  const path = fileIn('there.pdf'); writeFileSync(path, 'notes of a person'); const r = await online('application/pdf', PDF).ask({ writeTo: path }); assert.equal(r.ok, false); assert.equal(readFileSync(path, 'utf8'), 'notes of a person');
+  const again = fileIn('export.json'); await online('application/json', '{"a":1}').ask({ writeTo: again }); const before = readFileSync(again, 'utf8'), over = await online('application/pdf', PDF).ask({ writeTo: again }); assert.match(over.data.fileNote, /was not written/); assert.equal(readFileSync(again, 'utf8'), before);
+});
+test('JSON stays JSON: with the type octet-stream, with a +json type, and for a caller that asks for no file; a refusal keeps its words', async () => {
+  for (const type of ['application/octet-stream', 'application/vnd.api+json', 'image/svg+xml', 'application/json']) assert.deepEqual((await online(type, '{"a":1}').ask({})).data.json, { a: 1 }, type);
+  assert.equal(typeof (await online('application/pdf', PDF).gw.call('GET', '/x')).json, 'string'); const no = await online('application/pdf', '{"message":"gone"}', 404).ask({ writeTo: fileIn() }); assert.equal(no.ok, false); assert.match(JSON.stringify(no), /gone/);
+});
+test('a server with a limit writes a file only when the address names the sub-account, or somebody has looked', async () => {
+  const state = { allowedLocations: new Set(['LOC']) }, one = fileIn('a.pdf'), r = await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download' }, state); assert.match(r.data.fileNote, /whose file it is/); assert.equal(existsSync(one), false);
+  assert.equal((await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download', ownerUnknown: 'checked' }, state)).data.writtenTo, one); const two = fileIn('b.pdf'); assert.equal((await online('application/pdf', PDF).ask({ writeTo: two }, state)).data.writtenTo, two);
 });

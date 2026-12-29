@@ -142441,7 +142441,7 @@ function writeNewFile(path, text4, rule2) {
   if (failure2) return { failure: failure2 };
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text4, { mode: 384, flag: there ? "w" : "wx" });
-  return { writtenTo: path, bytes: Buffer.byteLength(text4) };
+  return { writtenTo: path, bytes: Buffer.isBuffer(text4) ? text4.length : Buffer.byteLength(text4) };
 }
 
 // core/read-back.mjs
@@ -185514,10 +185514,22 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     return res;
   };
   const RETRYABLE_ON_401 = /* @__PURE__ */ new Set(["GET", "HEAD"]);
+  const FILE_TYPE = /^(?:application\/(?:pdf|zip|gzip|x-zip-compressed|x-gzip|octet-stream|msword|vnd\.(?![^;]*\+(?:json|xml)))|image\/(?!svg)|audio\/|video\/|font\/)/i;
   const call3 = async (method, path, body3, baseOrOptions) => {
     let res = await request(method, path, body3, baseOrOptions);
     if (res.status === 401 && RETRYABLE_ON_401.has(String(method).toUpperCase())) {
       res = await request(method, path, body3, baseOrOptions);
+    }
+    const type = res.ok && baseOrOptions?.asFile === true ? String(headerValue(res, "content-type") ?? "") : "";
+    if (FILE_TYPE.test(type) && typeof res.arrayBuffer === "function") {
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (/octet-stream/i.test(type)) {
+        try {
+          return { status: res.status, ok: res.ok, json: JSON.parse(bytes.toString("utf8")) };
+        } catch {
+        }
+      }
+      return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(";")[0].trim().toLowerCase() } };
     }
     const text4 = await res.text();
     let json3;
@@ -277870,12 +277882,26 @@ function outlineOf2(json3) {
   const all = Object.entries(json3);
   return { ...Object.fromEntries(all.slice(0, MOST_KEYS).map(([key, v]) => [key, kindOf4(v)])), ...all.length > MOST_KEYS ? { "\u2026": `${all.length - MOST_KEYS} more` } : {} };
 }
-function rawAnswer(writeTo, { locationId, method, path, body: body3 }) {
-  if (writeTo === void 0) return { fault: void 0, of: ({ status, json: json3 }) => ({ status, json: json3 }) };
+function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, unsure) {
+  const file2 = { contentType, size: bytes.length };
+  if (unsure) return { status, file: file2, fileNote: 'The file was not written: this server is limited to its sub-accounts, and neither the path nor the file says whose file it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
+  if (writeTo === void 0) return { status, file: file2, fileNote: `The answer is a file and no text, so it does not stand here. ${method === "GET" ? "Send the same request with writeTo: an absolute path of a new file." : "The request itself is done: do not send it again for the file."}` };
+  let written;
+  try {
+    written = writeNewFile(writeTo, bytes, { example: "/Users/you/project/report.pdf" });
+  } catch (e8) {
+    written = { failure: { detail: String(e8.code ?? e8.message) } };
+  }
+  return written.failure ? { status, file: file2, fileNote: `The file was not written (${written.failure.detail}). ${method === "GET" ? "Send it again with the path of a new file." : "The request itself is done: do not send it again for the file."}` } : { status, ...written, contentType };
+}
+function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound = false } = {}) {
+  const unsure = bound && !String(path).includes(locationId);
+  if (writeTo === void 0) return { fault: void 0, of: (r) => r.file ? fileAnswer(r, void 0, method, false) : { status: r.status, json: r.json } };
   const ids3 = { tool: "raw_request", locationId, method, path, ...body3 === void 0 ? {} : { body: fingerprint(body3) } };
   return {
     fault: exportFileFault(writeTo, ids3),
-    of: ({ status, json: json3 }) => {
+    of: ({ status, json: json3, file: file2 }) => {
+      if (file2) return fileAnswer({ status, file: file2 }, writeTo, method, unsure);
       let written;
       try {
         written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json: json3 }))))), ids3);
@@ -294786,7 +294812,7 @@ var TOOLS2 = [
       // POST/PUT/PATCH with {} / [] / no body is refused (EMPTY_WRITE_BODY) unless this is true —
       // for a route that really takes no body. core/raw-request-guards.mjs refuseEmptyWriteBody.
       allowEmptyBody: external_exports.boolean().default(false),
-      writeTo: external_exports.string().optional().describe("absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer"),
+      writeTo: external_exports.string().optional().describe("absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer, and for a file such as a PDF"),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: external_exports.string().optional(),
@@ -294848,7 +294874,7 @@ var TOOLS2 = [
       }
       const emptyRefusal = refuseEmptyWriteBody({ method, body: body3, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
-      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 });
+      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body: body3 }, { bound: Boolean(deps.state?.allowedLocations?.size) && args.ownerUnknown !== "checked" });
       if (answer.fault) return answer.fault;
       const route2 = cleanPath(args.path), look = ["POST", "PUT", "PATCH"].includes(method) && ACTION_ROUTE.test(route2) ? await actionRefusal([body3], statesFor(args, deps)) : await publishLook(method, route2, statesFor(args, deps)) ?? { notes: [] };
       if (look.refusal) return look.refusal;
@@ -294882,6 +294908,7 @@ var TOOLS2 = [
       const gw = deps.makeGw({ loc: args.locationId, state: deps.state, ...onAi ? { rail: "ai" } : {} });
       const callOpts = {
         ...onAi ? { base: "https://services.leadconnectorhq.com" } : {},
+        asFile: true,
         // The dashboards and reports of the app name the version of their service on every request, and without it a save
         // answers "outdated dashboard version" (seen live 2026-12-26). The value is the one in the public code of the app.
         headers: {

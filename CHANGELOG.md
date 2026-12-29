@@ -13,6 +13,10 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- `raw_request` saves a file: when HighLevel answers with a PDF, a picture or a zip, `writeTo` puts the bytes into a new file. Before, such an answer came back as broken text. It never writes over a file that stands there. On a server that is limited to its sub-accounts, the path of the request has to name the sub-account.
+
+
 ## [1.67.0] — 2026-12-29
 
 **The plugin describes five helps of HighLevel's own AI: an email text, a widget in words, a formula, questions about a workflow, and a brand voice.**

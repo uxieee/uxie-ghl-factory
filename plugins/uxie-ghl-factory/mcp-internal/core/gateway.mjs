@@ -257,10 +257,19 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
   // not a basis for replaying a write — silently double-posting is a worse failure than the one
   // being fixed. Writes keep the old behaviour and get the reworded remediation instead.
   const RETRYABLE_ON_401 = new Set(['GET', 'HEAD']);
+  // A PDF, a picture or a zip that is read as text is broken for good. Only a caller that asks for it (asFile) gets the bytes; every other caller sees what it saw before.
+  const FILE_TYPE = /^(?:application\/(?:pdf|zip|gzip|x-zip-compressed|x-gzip|octet-stream|msword|vnd\.(?![^;]*\+(?:json|xml)))|image\/(?!svg)|audio\/|video\/|font\/)/i;
   const call = async (method, path, body, baseOrOptions) => {
     let res = await request(method, path, body, baseOrOptions);
     if (res.status === 401 && RETRYABLE_ON_401.has(String(method).toUpperCase())) {
       res = await request(method, path, body, baseOrOptions);
+    }
+    const type = res.ok && baseOrOptions?.asFile === true ? String(headerValue(res, 'content-type') ?? '') : '';
+    if (FILE_TYPE.test(type) && typeof res.arrayBuffer === 'function') {
+      const bytes = Buffer.from(await res.arrayBuffer());
+      // "octet-stream" says only that nobody named the kind: JSON stays JSON.
+      if (/octet-stream/i.test(type)) { try { return { status: res.status, ok: res.ok, json: JSON.parse(bytes.toString('utf8')) }; } catch { /* a file */ } }
+      return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(';')[0].trim().toLowerCase() } };
     }
     const text = await res.text();
     let json; try { json = JSON.parse(text); } catch { json = text; }

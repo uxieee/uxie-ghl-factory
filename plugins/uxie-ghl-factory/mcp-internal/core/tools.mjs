@@ -10984,7 +10984,7 @@ export const TOOLS = [
       // POST/PUT/PATCH with {} / [] / no body is refused (EMPTY_WRITE_BODY) unless this is true —
       // for a route that really takes no body. core/raw-request-guards.mjs refuseEmptyWriteBody.
       allowEmptyBody: z.boolean().default(false),
-      writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer'),
+      writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer, and for a file such as a PDF'),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
       acknowledge: z.string().optional(),
@@ -11087,7 +11087,7 @@ export const TOOLS = [
       const emptyRefusal = refuseEmptyWriteBody({ method, body, allowEmptyBody: args.allowEmptyBody === true });
       if (emptyRefusal) return fail(CODES.EMPTY_WRITE_BODY, emptyRefusal.message, emptyRefusal.hint);
 
-      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body });
+      const answer = rawAnswer(args.writeTo, { locationId: args.locationId, method, path: args.path, body }, { bound: Boolean(deps.state?.allowedLocations?.size) && args.ownerUnknown !== 'checked' });
       if (answer.fault) return answer.fault;      // before anything is sent
 
       // The one door to change an action of an agent: the same two rules as in create_convai_agent, and as in the check of an agent.
@@ -11142,7 +11142,7 @@ export const TOOLS = [
       // catalogue. The gateway still strips authorization/token-id from overrides, so this cannot
       // reach the credential rails.
       const callOpts = {
-        ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}),
+        ...(onAi ? { base: 'https://services.leadconnectorhq.com' } : {}), asFile: true,
         // The dashboards and reports of the app name the version of their service on every request, and without it a save
         // answers "outdated dashboard version" (seen live 2026-12-26). The value is the one in the public code of the app.
         headers: { sourceid: args.locationId, ...(/^\/reporting\//i.test(args.path) ? { 'X-Reporting-API-Version': '3' } : {}),
