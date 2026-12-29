@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-29",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2500,
+  "count": 2499,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -37713,7 +37713,7 @@
       "kind": "read",
       "summary": "The open restaurant menu imports; include=failed shows the failed ones too.",
       "note": "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
-      "reach": "proven",
+      "reach": "source-only",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37729,7 +37729,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "proven",
+        "path": "resolved",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37748,7 +37748,7 @@
       "kind": "destructive",
       "summary": "Throw the draft of a restaurant menu import away.",
       "note": "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
-      "reach": "proven",
+      "reach": "source-only",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37768,7 +37768,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "proven",
+        "path": "resolved",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37787,7 +37787,7 @@
       "kind": "read",
       "summary": "The state and the draft of one restaurant menu import.",
       "note": "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
-      "reach": "proven",
+      "reach": "source-only",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37807,7 +37807,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "proven",
+        "path": "resolved",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37826,7 +37826,7 @@
       "kind": "write",
       "summary": "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
       "note": "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
-      "reach": "proven",
+      "reach": "source-only",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37846,7 +37846,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "proven",
+        "path": "resolved",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37865,7 +37865,7 @@
       "kind": "write",
       "summary": "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
       "note": "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
-      "reach": "proven",
+      "reach": "source-only",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37881,7 +37881,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "proven",
+        "path": "resolved",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -43813,40 +43813,6 @@
         "body": "unresolved",
         "returns": "unresolved"
       }
-    },
-    {
-      "id": "typed--generate_studio_site--vibe-ai-chat-models",
-      "method": "GET",
-      "url": "https://backend.leadconnectorhq.com/vibe-ai/chat-models",
-      "path": "/vibe-ai/chat-models",
-      "origin": "https://backend.leadconnectorhq.com",
-      "rail": "workflow",
-      "kind": "read",
-      "summary": "The AI models that one prompt to the AI Studio may choose now.",
-      "reach": "proven",
-      "coveredBy": [
-        "generate_studio_site"
-      ],
-      "rawCallable": true,
-      "transport": "json",
-      "responseMode": "json",
-      "extraHeaders": [],
-      "operation": null,
-      "service": "generate_studio_site",
-      "tree": "typed-tool",
-      "pathParams": [],
-      "query": [],
-      "body": null,
-      "returns": null,
-      "confidence": {
-        "path": "proven",
-        "query": "none-observed",
-        "body": "unresolved",
-        "returns": "unresolved"
-      },
-      "sources": [
-        "capability-manifest.json (generate_studio_site)"
-      ]
     },
     {
       "id": "ai-studio--get-folders",

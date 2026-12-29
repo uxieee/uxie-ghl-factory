@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-29",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2500,
+      count: 2499,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -37890,7 +37890,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           summary: "The open restaurant menu imports; include=failed shows the failed ones too.",
           note: "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
-          reach: "proven",
+          reach: "source-only",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37906,7 +37906,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "proven",
+            path: "resolved",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -37925,7 +37925,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "destructive",
           summary: "Throw the draft of a restaurant menu import away.",
           note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
-          reach: "proven",
+          reach: "source-only",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37945,7 +37945,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "proven",
+            path: "resolved",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -37964,7 +37964,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "read",
           summary: "The state and the draft of one restaurant menu import.",
           note: "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
-          reach: "proven",
+          reach: "source-only",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37984,7 +37984,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "proven",
+            path: "resolved",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -38003,7 +38003,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "write",
           summary: "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
           note: "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
-          reach: "proven",
+          reach: "source-only",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -38023,7 +38023,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "proven",
+            path: "resolved",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -38042,7 +38042,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           kind: "write",
           summary: "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
           note: "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
-          reach: "proven",
+          reach: "source-only",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -38058,7 +38058,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "proven",
+            path: "resolved",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -43990,40 +43990,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
             body: "unresolved",
             returns: "unresolved"
           }
-        },
-        {
-          id: "typed--generate_studio_site--vibe-ai-chat-models",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/vibe-ai/chat-models",
-          path: "/vibe-ai/chat-models",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          summary: "The AI models that one prompt to the AI Studio may choose now.",
-          reach: "proven",
-          coveredBy: [
-            "generate_studio_site"
-          ],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: null,
-          service: "generate_studio_site",
-          tree: "typed-tool",
-          pathParams: [],
-          query: [],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "proven",
-            query: "none-observed",
-            body: "unresolved",
-            returns: "unresolved"
-          },
-          sources: [
-            "capability-manifest.json (generate_studio_site)"
-          ]
         },
         {
           id: "ai-studio--get-folders",
@@ -105834,29 +105800,30 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Let AI write a brand voice from a description. Costs AI.",
           reach: "proven"
         },
-        "GET /vibe-ai/chat-models": {
-          summary: "The AI models that one prompt to the AI Studio may choose now.",
-          reach: "proven"
-        },
         "POST /restaurants/menus/import/uploads": {
           summary: "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
-          note: "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit."
+          note: "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
+          reach: "source-only"
         },
         "POST /restaurants/menus/import/jobs/{id}/start": {
           summary: "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
-          note: "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known."
+          note: "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
+          reach: "source-only"
         },
         "GET /restaurants/menus/import/jobs/{id}": {
           summary: "The state and the draft of one restaurant menu import.",
-          note: "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit."
+          note: "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
+          reach: "source-only"
         },
         "GET /restaurants/menus/import/jobs": {
           summary: "The open restaurant menu imports; include=failed shows the failed ones too.",
-          note: "Read in the app code, not run live yet. A draft goes away by itself after 14 days."
+          note: "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
+          reach: "source-only"
         },
         "DELETE /restaurants/menus/import/jobs/{id}": {
           summary: "Throw the draft of a restaurant menu import away.",
-          note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that."
+          note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
+          reach: "source-only"
         },
         "GET /agent-studio/agents/{agentId}/triggers/options": {
           summary: "The choices of one start of an agent, or the last events that a draft can be tested on.",
@@ -183707,7 +183674,7 @@ var CONSEQUENCE = {
   "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
   "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
   "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them.",
-  "reservation-notice": "This can tell the guest and the staff by email, by text and in the app. Read the notices first: GET /restaurants/reservations/notifications."
+  "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
 };
 var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 var WRITES_TO_PEOPLE = [
@@ -183720,12 +183687,13 @@ var WRITES_TO_PEOPLE = [
   ["POST", /^\/emails\/stats\/export$/, "email-numbers-mail"],
   ["POST", /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, "partners-from-contacts"],
   // A reservation at a restaurant. Most of its notices are on from the start (seen live, 30 December 2026). Which step sends which notice was
-  // not measured for a walk-in, for `unseat` and for `complete`: unknown counts as yes. /search reads, /blocks is a closed time and names nobody.
+  // not measured for a walk-in, for `unseat`, for the end of a visit and for the money of one (deposit, bill, refund): unknown counts as yes. /search reads, /blocks is a closed time and names nobody.
   ["POST", /^\/restaurants\/reservations(\/walk-ins)?$/, "reservation-notice"],
   ["PATCH", RESERVATION, "reservation-notice"],
   ["PUT", RESERVATION, "reservation-notice"],
   ["DELETE", RESERVATION, "reservation-notice"],
-  ["POST", /^\/restaurants\/reservations\/[^/]+\/(cancel|confirm|unconfirm|no-show|reopen|seat|unseat|complete)$/, "reservation-notice"]
+  ["PUT", /^\/restaurants\/reservations\/[^/]+\/visit\/status$/, "reservation-notice"],
+  ["POST", /^\/restaurants\/reservations\/[^/]+\/(cancel|confirm|unconfirm|confirmation-request|no-show|reopen|seat|unseat|complete|visit\/close|deposit|deposit\/skip|bill\/payments|refund)$/, "reservation-notice"]
 ];
 function sendClassFor(method, path, wireBody) {
   const m = normMethod(method);
@@ -268356,7 +268324,7 @@ async function menuFile(args, { loc: loc2, file: file2, about: about2, gw, sleep
   if (!asked.ok) return fromHttp(asked.status, asked.json);
   const job = inner4(asked.json), id = job.jobId ?? job.id ?? job._id, to = Array.isArray(job.uploads) && job.uploads.length === 1 ? job.uploads[0].uploadUrl : null;
   if (!SAFE_ID10.test(String(id ?? ""))) return fail(CODES.VERIFY_UNCLEAR, "HighLevel began an import, and its answer names no id for it. The file was not sent.", `Look at the open imports first: GET ${AT}/jobs?locationId=.`);
-  const path = `${AT}/jobs/${e6(id)}`, half = async (why) => {
+  const path = `${AT}/jobs/${e6(id)}`, half = async (why, begun2 = false) => {
     let gone = false;
     try {
       await gw.call("DELETE", `${path}?locationId=${e6(loc2)}`, void 0, host);
@@ -268364,7 +268332,11 @@ async function menuFile(args, { loc: loc2, file: file2, about: about2, gw, sleep
       gone = Boolean(rows3) && !rows3.some((x) => [x?.id, x?._id, x?.jobId].includes(id) && x?.status !== "discarded");
     } catch {
     }
-    return { ...fail(CODES.ENGINE_ABORT, `${why} The menu did not change. ${gone ? "The begun import was taken away again." : `The begun import ${id} may still stand among the drafts.`}`, gone ? "Try again once." : `Take it away with DELETE ${path}?locationId= before you try again.`), data: { importId: id, importStands: !gone } };
+    return { ...fail(
+      CODES.ENGINE_ABORT,
+      `${why} The menu did not change. ${gone ? "The begun import was taken away again." : `The begun import ${id} may still stand among the drafts.`}`,
+      begun2 ? `Do NOT send it again by yourself: HighLevel can have begun to read the file, and a reading can cost money. The import is ${id}. ${gone ? `Look at the open imports first: GET ${AT}/jobs?locationId=.` : `Read it with GET ${path}?locationId=, then take it away with DELETE on the same path.`}` : gone ? "Try again once." : `Take it away with DELETE ${path}?locationId= before you try again.`
+    ), data: { importId: id, importStands: !gone } };
   };
   if (typeof to !== "string") return half("HighLevel gave no place for the file, so it was not sent.");
   let sent;
@@ -268374,12 +268346,25 @@ async function menuFile(args, { loc: loc2, file: file2, about: about2, gw, sleep
     sent = { ok: false, status: "no answer" };
   }
   if (!sent.ok) return half(`The store of HighLevel did not take the file (${typeof sent.status === "number" ? `HTTP ${sent.status}` : sent.status}).`);
-  const begun = await gw.call("POST", `${path}/start`, { locationId: loc2 }, host);
-  if (!begun.ok) return half(`HighLevel did not begin to read the file (HTTP ${begun.status}).`);
-  let state2 = null;
+  let begun;
+  try {
+    begun = await gw.call("POST", `${path}/start`, { locationId: loc2 }, host);
+  } catch {
+    begun = { ok: false, status: "no answer" };
+  }
+  const cut3 = (a) => !a.ok && !(a.status >= 400 && a.status < 500), said5 = (a) => typeof a.status === "number" ? `HTTP ${a.status}` : a.status;
+  if (!begun.ok) return cut3(begun) ? half(`The start of the reading broke off (${said5(begun)}).`, true) : half(`HighLevel did not begin to read the file (${said5(begun)}).`);
+  let state2 = null, lost = 0;
   for (let i = 0; i < 20; i += 1) {
     await sleep(i ? 3e3 : 1500);
-    const a = await gw.call("GET", `${path}?locationId=${e6(loc2)}`, void 0, host);
+    let a;
+    try {
+      a = await gw.call("GET", `${path}?locationId=${e6(loc2)}`, void 0, host);
+    } catch {
+      a = { ok: false, status: "no answer" };
+    }
+    lost = cut3(a) ? lost + 1 : 0;
+    if (lost === 3) return half(`HighLevel began to read the file, and three reads after it broke off (${said5(a)}).`, true);
     state2 = a.ok ? inner4(a.json).status ?? null : null;
     if (["ready", "failed", "discarded"].includes(state2)) break;
   }
@@ -288543,10 +288528,6 @@ var StudioApi = class {
   getFolders() {
     return this.#vibe("GET", `/folders?${q4(this.loc)}`);
   }
-  /** The models that one prompt may choose now: {models: [{id, label, group}]}. */
-  chatModels() {
-    return this.#vibe("GET", `/chat-models?${q4(this.loc)}`);
-  }
   usagePolicy(id) {
     return this.#vibe("GET", `/projects/${id}/usage/policy?${q4(this.loc)}`);
   }
@@ -299085,19 +299066,17 @@ var TOOLS2 = [
     name: "generate_studio_site",
     description: describe3(
       "generate_studio_site",
-      "Send a prompt to the AI Studio builder and wait for the build. Preflights usage and reports what the turn cost. This SPENDS money on the sub-account, metered in USD. model: the exact id of a model that the account offers for one prompt; leave it out and HighLevel chooses"
+      "Send a prompt to the AI Studio builder and wait for the build. Preflights usage and reports what the turn cost. This SPENDS money on the sub-account, metered in USD"
     ),
     inputSchema: schema({
       locationId: external_exports.string(),
       projectId: external_exports.string(),
       prompt: external_exports.string(),
-      waitSeconds: external_exports.number().optional(),
-      model: external_exports.string().optional()
+      waitSeconds: external_exports.number().optional()
     }),
     capabilities: [
       { method: "GET", path: "/vibe-ai/projects/{projectId}" },
       { method: "GET", path: "/vibe-ai/projects/{projectId}/usage/policy" },
-      { method: "GET", path: "/vibe-ai/chat-models" },
       { method: "POST", path: "/vibe-ai/projects/{projectId}/chat" },
       { method: "POST", path: "/v1/projects/highlevel-backend/databases/vibe-platform/documents:runQuery" }
     ],
@@ -299113,13 +299092,6 @@ var TOOLS2 = [
           "Usage policy says no. Do not retry; resolve the plan or usage limit first."
         );
       }
-      const model = args.model === void 0 || args.model === "auto" ? null : args.model;
-      if (model !== null) {
-        const list8 = await api.chatModels(), offered2 = Array.isArray(list8.json?.models) ? list8.json.models.map((m) => m?.id).filter((id) => typeof id === "string") : null;
-        if (!list8.ok || !offered2) return fail(CODES.VALIDATION_FAILED, "The list of models could not be read, so nothing was sent", "Leave model out: then HighLevel chooses.");
-        if (!offered2.length) return fail(CODES.VALIDATION_FAILED, "This account offers no model to choose for one prompt. Nothing was sent", "Leave model out: then HighLevel chooses.");
-        if (!offered2.includes(model)) return fail(CODES.VALIDATION_FAILED, "This account does not offer a model with exactly that name for one prompt. Nothing was sent", `Choose one of: ${offered2.slice(0, 20).join(", ")}. Or leave model out: then HighLevel chooses.`);
-      }
       const before = await api.usageSnapshotUsd();
       const sessionId = sessionFor(deps.state, args.projectId);
       const started = await api.chat(args.projectId, {
@@ -299127,8 +299099,7 @@ var TOOLS2 = [
         session_id: sessionId,
         thread_id: "main",
         alt_id: args.locationId,
-        alt_type: "location",
-        ...model === null ? {} : { model }
+        alt_type: "location"
       });
       const messageId = started.json?.message_id ?? null;
       if (!messageId) {

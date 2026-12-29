@@ -17,7 +17,7 @@ Every path begins with `/visibility-ai/{locationId}`; the table writes `…` for
 | are the engines ready? | `GET …/ai-rank-tracking/setup-status?projectId=&domain=`: wait for `ready` |
 | how often are we named? | `GET …/ai-rank-tracking/top-metrics`; beside it `visibility-trend`, `engine-coverage`, `sentiment-breakdown` |
 | and the competitors? | `GET …/ai-rank-tracking/competitor-ranking`, `competitors/leaderboard` |
-| which websites do the engines use? | `GET …/ai-rank-tracking/sources/inventory?type=domain&limit=5`, `sources/summary` |
+| which websites do the engines use? (the list was empty, see below) | `GET …/ai-rank-tracking/sources/inventory?type=domain&limit=5`, `sources/summary` |
 | the questions and the answers | `GET …/ai-rank-tracking/prompts/metrics`, `prompts/answers?promptId=` |
 | other questions | `PUT …/ai-rank-tracking/settings?projectId=` with `{prompts, competitors, engines}`. 🔴 It is the whole list: a question that you leave out goes away |
 
@@ -26,4 +26,4 @@ Each read below `/ai-rank-tracking` takes `projectId=` and `domain=`.
 - **Say what the number is:** how often an engine named the business for these questions on that day. It is no rank and no promise of customers, and another day gives other answers.
 - **Write the questions as customers ask them,** without the name of the business.
 - A new round by request was taken, and no read showed it. The next round comes by itself.
-- **Not proven:** a repair of the website by HighLevel, a script on a site, WordPress, a file of questions, and the "AI search" page (its start answers 404).
+- **Not proven:** which websites the engines use (in both test projects no website was named as a source, so the list was empty), a repair of the website by HighLevel, a script on a site, WordPress, a file of questions, and the "AI search" page (its start answers 404).

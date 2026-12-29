@@ -316,7 +316,7 @@ for (const { key, tools, origin, owners, sibling } of wanted) {
     query: [],
     body: null,
     returns: null,
-    confidence: { path: 'proven', query: 'none-observed', body: 'unresolved', returns: 'unresolved' },
+    confidence: { path: extra.reach === 'source-only' ? 'resolved' : 'proven', query: 'none-observed', body: 'unresolved', returns: 'unresolved' },
     sources: [`capability-manifest.json (${[...tools].join(', ')})`],
   });
 }

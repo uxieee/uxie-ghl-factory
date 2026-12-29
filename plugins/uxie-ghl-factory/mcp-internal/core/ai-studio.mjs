@@ -336,8 +336,6 @@ export class StudioApi {
   getSecrets(id)      { return this.#vibe('GET', `/projects/${id}/secrets?${q(this.loc)}`); }
   getSandbox(id)      { return this.#vibe('GET', `/projects/${id}/sandbox?${q(this.loc)}`); }
   getFolders()        { return this.#vibe('GET', `/folders?${q(this.loc)}`); }
-  /** The models that one prompt may choose now: {models: [{id, label, group}]}. */
-  chatModels()        { return this.#vibe('GET', `/chat-models?${q(this.loc)}`); }
   usagePolicy(id)     { return this.#vibe('GET', `/projects/${id}/usage/policy?${q(this.loc)}`); }
 
   ensureSandbox(id)   { return this.#vibe('POST', `/projects/${id}/sandbox`, { alt_id: this.loc, alt_type: 'location' }); }

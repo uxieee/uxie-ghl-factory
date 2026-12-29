@@ -15,17 +15,16 @@ commit bodies carry the detail.
 
 ### Added
 - `raw_request` sends the name of a sitting (`session_id`, a plain uuid) with a message to the AI Studio builder and to the AI of the email editor. Every other session stays refused
-- `generate_studio_site` takes `model`, the exact id of a model that the account offers for one prompt; when it does not, nothing is sent
 - `upload_file_to_place`, place `menu_file`: the menu of a restaurant as a picture, a PDF or a table. HighLevel makes a draft; the menu does not change
-- The endpoint list has 75 more requests that ran live: AI visibility, reservations of a restaurant, the tracking code for outside websites, the AI of the blogs and agents
+- The endpoint list has 80 more requests. 75 of them ran live: AI visibility, reservations of a restaurant, the tracking code for outside websites, the AI of the blogs and agents. The other 5 (the menu out of a file) were read in the code of the app and say so
 - Pages: AI visibility (do AI engines name this business), reservations of a restaurant and who is told about them, the menu out of a file
 
 ### Changed
 - The pages say what December showed: an agent goes public and back with the official commands, a visit starts an agent, the workflow assistant can name a wrong setting, and the AI of a blog gives the whole post back
-- `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest and the staff. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
+- `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest by email and by text, and the staff in the app. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
 
 ### Not seen live
-- A chosen `model` (HighLevel offered our test account none), the menu file, and a sitting name sent by `raw_request`
+- The menu file, and a sitting name sent by `raw_request`
 
 ## [1.70.0] — 2026-12-29
 

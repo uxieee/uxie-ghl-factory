@@ -58,6 +58,8 @@ test('the compiled catalogue is the source artefact plus adopted typed-tool rows
     // live account, and until 0.64.0 those rows were the only ones in the catalogue that could not
     // carry one. Anything OTHER than those two is drift and still fails here.
     const key = `${e.method} ${e.path}`;
+    // One exception, and it has to be said by hand: a tool whose requests were only read in the code of the app, and never ran live. Its row says so in its note too.
+    if (e.reach === 'source-only') { assert.equal(overlay[key]?.reach, 'source-only', `${e.id}: no overlay row says that it never ran`); assert.match(overlay[key].note, /not run live yet/); continue; }
     assert.ok(['proven', 'proven-live'].includes(e.reach),
       `${e.id} is called by a shipped tool, so it is proven or better — got ${e.reach}`);
     if (e.reach !== 'proven') {

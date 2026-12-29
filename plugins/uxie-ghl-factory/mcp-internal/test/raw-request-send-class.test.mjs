@@ -164,7 +164,7 @@ test('a reservation of a restaurant: the preview names who is told, confirm alon
   for (const [method, p, b] of [['POST', at, body], ['PATCH', path, body], ['POST', `${at}/res_1/cancel`, { locationId: L, reason: 'x' }], ['POST', `${at}/walk-ins`, body], ['DELETE', path, undefined]]) {
     const f = fixture({ works: true }), args = { locationId: L, method, path: p, ...(b ? { body: b } : {}), ownerUnknown: 'checked' };
     const preview = await raw().handler(args, f.deps), sc = preview.data?.preview?.sendClass;
-    assert.equal(preview.code, 'CONFIRM_REQUIRED', `${method} ${p} ${JSON.stringify(preview)}`); assert.match(sc.consequence, /the guest and the staff by email, by text and in the app/);
+    assert.equal(preview.code, 'CONFIRM_REQUIRED', `${method} ${p} ${JSON.stringify(preview)}`); assert.match(sc.consequence, /the guest by email and by text, and the staff in the app/);
     const half = await raw().handler({ ...args, confirm: true }, f.deps); assert.equal(half.code, 'SEND_CLASS_ACK_REQUIRED', `${method} ${p}`); assert.equal(f.calls.length, 0);
     const out = await raw().handler({ ...args, confirm: true, acknowledge: sc.ackToken }, f.deps); assert.equal(out.ok, true, JSON.stringify(out)); assert.equal(f.calls.length, 1);
   }

@@ -274,18 +274,18 @@ test('(c5) what stands beside them and writes to nobody stays a plain confirm', 
 
 const RES = '/restaurants/reservations';
 const RESERVATION_WRITES = [['POST', RES], ['POST', `${RES}/walk-ins`], ['PATCH', `${RES}/res_1`], ['DELETE', `${RES}/res_1`],
-  ...['cancel', 'confirm', 'unconfirm', 'no-show', 'reopen', 'seat', 'unseat', 'complete'].map((v) => ['POST', `${RES}/res_1/${v}`])];
+  ...['cancel', 'confirm', 'unconfirm', 'no-show', 'reopen', 'seat', 'unseat', 'complete', 'visit/close', 'confirmation-request', 'deposit', 'deposit/skip', 'bill/payments', 'refund'].map((v) => ['POST', `${RES}/res_1/${v}`]), ['PUT', `${RES}/res_1/visit/status`]];
 test('(c5) every write of a reservation is send-class: without the acknowledge it stops, with it it goes on', () => {
   for (const [method, bare] of RESERVATION_WRITES) for (const path of [bare, `${bare}?locationId=loc_1`, bare.replace('/restaurants', '//Restaurants')]) {
     const wireBody = method === 'DELETE' ? undefined : { locationId: 'loc_1' }, r = sendClassFor(method, path, wireBody), at = { method, path, wireBody };
     assert.ok(isSend(r), `${method} ${path}`); assert.equal(r.rule, 'reservation-notice');
-    assert.equal(r.consequence, 'This can tell the guest and the staff by email, by text and in the app. Read the notices first: GET /restaurants/reservations/notifications.');
+    assert.equal(r.consequence, 'This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications.');
     assert.equal(requireSendAck({ confirm: true }, r, at).code, 'SEND_CLASS_ACK_REQUIRED');
     assert.equal(requireSendAck({ acknowledge: ackTokenFor(method, path, wireBody, r.rule) }, r, at), null);
   }
 });
 test('(c5) what tells nobody about a reservation stays a plain confirm: search, blocked times, the notices themselves, every read', () => {
   for (const [m, p] of [['POST', `${RES}/search`], ['POST', `${RES}/blocks`], ['PATCH', `${RES}/blocks/b1`], ['DELETE', `${RES}/blocks/b1`], ['PATCH', `${RES}/settings`], ['PUT', `${RES}/notifications/newReservation/inApp`],
-    ['POST', `${RES}/notifications/newReservation/inApp/reset`], ['GET', RES], ['GET', `${RES}/res_1`], ['GET', `${RES}/roster`], ['GET', `${RES}/res_1/cancel-preview`], ['POST', '/restaurants/floor/tables'], ['POST', '/restaurants/menus']])
+    ['POST', `${RES}/notifications/newReservation/inApp/reset`], ['GET', RES], ['GET', `${RES}/res_1`], ['GET', `${RES}/roster`], ['GET', `${RES}/res_1/cancel-preview`], ['GET', `${RES}/res_1/bill`], ['POST', `${RES}/count`], ['POST', '/restaurants/floor/tables'], ['POST', '/restaurants/menus']])
     assert.equal(sendClassFor(m, p, { locationId: 'loc_1' }), null, `${m} ${p}`);
 });

@@ -29,6 +29,16 @@ test('a step that fails: no success, the menu did not change, and the begun impo
   for (const how of [{ refuse: /uploads/ }, { answer: {} }]) { const gw = store(how); assert.equal((await run({ filePath, confirm: true }, gw)).ok, false); assert.equal(gw.calls.length, 1); }
   for (const state of ['failed', 'discarded']) { const r = await run({ filePath, confirm: true }, store({ states: [state] })); assert.equal(r.ok, false); assert.equal(r.data.importId, JOB); }
 }));
+test('the start or the read after it breaks off: the import is named and taken away, and the answer says do not send it again', () => inDir(async (put) => {
+  const filePath = put('menu.csv', CSV), broken = (at, how, stays) => { const gw = store({ stays, states: ['processing'] }), { call } = gw; let n = 0; gw.call = async (method, path, body, o) => { const a = await call(method, path, body, o); if (!at(method, path, ++n)) return a; if (how === 'throws') throw new Error('timeout'); return { ok: false, status: how, json: null }; }; return gw; };
+  const start = (m, p) => p.endsWith('/start'), read = (m, p) => m === 'GET' && !/jobs\?/.test(p);
+  for (const [what, at] of [['start', start], ['read', read]]) for (const how of ['throws', 0, 504]) for (const stays of [false, true]) {
+    const gw = broken(at, how, stays), r = await run({ filePath, confirm: true }, gw), why = `${what} ${how} ${stays}`; assert.equal(r.ok, false, why); assert.deepEqual(r.data, { importId: JOB, importStands: stays }, why); assert.match(r.remediation, /Do NOT send it again/, why); assert.match(r.remediation, new RegExp(JOB), why); assert.match(r.detail, /broke off/, why); assert.match(r.detail, /menu did not change/, why);
+    assert.deepEqual(steps(gw).slice(-2), [`DELETE ${AT}/jobs/${JOB}?locationId=${LOC}`, `GET ${AT}/jobs?locationId=${LOC}&include=failed`], why); assert.equal(steps(gw).filter((x) => x.startsWith('PUT') || x.endsWith('/uploads')).length, 2, why);
+  }
+  // One read that breaks off is no end: the next one says that the draft is ready.
+  const gw = store({ states: ['processing', 'ready'] }), { call } = gw; let n = 0; gw.call = async (method, path, body, o) => { const a = await call(method, path, body, o); if (read(method, path) && ++n === 1) throw new Error('timeout'); return a; }; const r = await run({ filePath, confirm: true }, gw); assert.deepEqual([r.ok, r.data.state], [true, 'ready']);
+}));
 test('another kind of file, and a part of another place, stay here', () => inDir(async (put) => {
   for (const more of [{ filePath: put('menu.gif', Buffer.from('474946383961', 'hex')) }, { filePath: put('menu.txt', CSV) }, { filePath: put('false.pdf', CSV) }, { filePath: put('menu.csv', CSV), menuItemId: 'x' }, { filePath: put('menu.csv', CSV), documentName: 'x' }, { filePath: put('menu.csv', CSV), fontRights: true }]) { const gw = store(); assert.equal((await run({ ...more, confirm: true }, gw)).ok, false, JSON.stringify(more)); assert.equal(gw.calls.length, 0); }
 }));

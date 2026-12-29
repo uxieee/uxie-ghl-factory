@@ -2128,11 +2128,6 @@
   },
   {
     "tool": "generate_studio_site",
-    "method": "GET",
-    "path": "/vibe-ai/chat-models"
-  },
-  {
-    "tool": "generate_studio_site",
     "method": "POST",
     "path": "/vibe-ai/projects/{projectId}/chat"
   },

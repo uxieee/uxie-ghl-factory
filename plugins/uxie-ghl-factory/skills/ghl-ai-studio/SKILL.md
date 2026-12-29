@@ -63,8 +63,7 @@ PNG. Do not paste one anywhere you would not paste the draft itself.
 
 `generate_studio_site` preflights usage, sends the prompt, waits for the build and returns the
 version, the diffs and **what it cost**. A generation still running can be stopped with
-`cancel_studio_generation` (a write: confirm with the user first). It is an AI Studio project tool: inputs `locationId`, `projectId` and `messageId`; the project must belong to that location, and it is checked before the cancel is sent. One prompt may choose its `model`: the exact id
-of a model that the account offers now, else the tool sends nothing and lists the ids (a dearer model costs more). Some accounts are offered none, ours was: then leave `model` out. It spends real money, metered in USD. Watch
+`cancel_studio_generation` (a write: confirm with the user first). It is an AI Studio project tool: inputs `locationId`, `projectId` and `messageId`; the project must belong to that location, and it is checked before the cancel is sent. It spends real money, metered in USD. Watch
 `sessionSpendUsd`, and read `spendMeter` beside it: the meter depends on the billing mode. Under
 `billingModeIfCharged: "agency_free_ai"` (the sandbox since 2026-10) the `AI_STUDIO` usage snapshot does
 not move per turn, so the tool reads the project policy's `fup.usedAmount` instead

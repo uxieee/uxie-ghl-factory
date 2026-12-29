@@ -31,7 +31,7 @@ Two reads that are not on the table above:
 
 ## Ask HighLevel's assistant what a workflow did
 
-Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each. On 30 December, with the condition of the If/Else in the request, it also named the right reason and the numbers of both workflows.
+Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each. On 30 December it also named the right reason and the numbers of both workflows.
 
 `raw_request` `POST /workflow/{locationId}/v3/ai/message` with the body of `../../create-ghl-workflow/references/ask-the-assistant.md`, and in `state`: `chatOnly: true`, `creationSource: "builder"`,
 the steps and triggers of the workflow in `workflow`, and `assistantSurface`, the page where the assistant stands:
