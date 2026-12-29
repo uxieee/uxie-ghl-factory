@@ -150,7 +150,23 @@ treat each as a write with side effects:
 | **Payments** | enable is a project write; a product shows in the catalogue only when `availableInStore` is true. Checkout options (two-step, required phone, hidden address) live in the generated **code** as component props, not in a record. Enabling writes five managed files. |
 | **Chat Widgets** | "Add a chat widget" pauses on an `integration_input` question; answering Connect **creates a real chat widget** on the location. |
 | **Git / GitHub** | the connect start returns a GitHub OAuth URL; nothing is stored until OAuth completes. Push/pull are source-only. |
-| **Analytics / SEO** | reads only; empty until the project is published. |
+| **Analytics** | five reads, see "The numbers of a site" below; every number is 0 until somebody opens the published site. |
+| **Title, description (SEO)** | the app's window saves only `index.html`. A new site has none (its head stands in `src/routes/__root`), so change the head there, with a build or `edit-code`. |
+| **Visual edits** | the save is a chat message with the changed files, so it can start the AI and cost money (code of the app; not tried). |
+
+### The numbers of a site
+
+"How many people saw my AI Studio site?" `raw_request`, `host: "ai"`, `GET`, each with `locationId`, `source=ai_studio`, `projectId`, `fromDate` and `toDate` (`YYYY-MM-DD`):
+
+| Path | Add | Answer |
+|---|---|---|
+| `/external-tracking/analytics/count` | `eventType=total_page_views`; for visitors also `unique=true`; for sent forms `eventType=responses` | `count` |
+| `/external-tracking/analytics/graph/data` | `eventType=total_page_views` or `traffic_source` | `xAxis`, `yAxis` |
+| `/external-tracking/analytics/average-time` | | `avgTimeSeconds`, `exitBefore30s` |
+| `/external-tracking/analytics/count/split` | | pages and devices |
+| `/external-tracking/analytics/top/user-data` | | browsers, countries, cities, regions, ip |
+
+Run live on 29 December 2026 on a new site of our own: all answered, each number was 0. The forms that HighLevel found on outside sites: `GET /external-tracking/forms/{locationId}`, same host; the list was empty.
 
 ## Out of scope here
 

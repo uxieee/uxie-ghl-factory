@@ -191,6 +191,7 @@ so do not read a missing list as "none".
 |---|---|---|
 | What apps are in the store? | `search_marketplace_apps` | `query`, `limit` (up to 50), `skip`; `filters:true` adds the category and business-type lists, whose values `category` and `businessTypes` take; `price` and `collection` narrow it too. Rows are summaries |
 | Tell me about one app | `get_marketplace_app` | `appId`; add `plans`, `versions`, `ratings`, `scopes` for those legs |
+| What is new in the live version of an app? | `get_marketplace_app` | `appId`, `releaseNotes: true`. A sub-account sees `subAccountNotes`, or `agencyNotes` when that is empty. The text is the vendor's |
 | What is installed in this sub-account, and does an update wait? | `list_installed_apps` | `query`, `limit`, `skip`, `companyId`; rows say `installedAt` and `isUpdateAvailable` where HighLevel does |
 | What private integrations does it have? | `list_private_integrations` | metadata only: scopes, dates, creator, whether a key exists. **The key is never returned** |
 | What does the agency's marketplace show and earn? | `get_agency_marketplace` | `apps`, `appsLimit`, `appsSkip`, `earnings` (counts) |

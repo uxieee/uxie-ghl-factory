@@ -111,14 +111,15 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
     },
     {
       name: 'get_marketplace_app',
-      description: describe('get_marketplace_app', 'Read one app-store app: its page (GET /marketplace/public/app/{appId}: description, vendor, rating, installs, the scopes it asks for, support links). Optional legs, one GET each unless noted: plans (payment plans for this sub-account), versions (the version list and the latest live version: two GETs), ratings (rating summary plus the caller\'s review-summary vote: two GETs), scopes (the scope catalogue, to label allowedScopes). A failed leg is reported null in `sources`, never as empty. Client keys, auth headers and any secret-named field are never returned. A read — risk: read.'),
-      inputSchema: schema({ locationId: z.string(), appId: z.string(), plans: z.boolean().default(false), versions: z.boolean().default(false), ratings: z.boolean().default(false), scopes: z.boolean().default(false) }),
+      description: describe('get_marketplace_app', 'Read one app-store app: its page (GET /marketplace/public/app/{appId}: description, vendor, rating, installs, the scopes it asks for, support links). Optional legs, one GET each unless noted: plans (payment plans for this sub-account), versions (the version list and the latest live version: two GETs), ratings (rating summary plus the caller\'s review-summary vote: two GETs), scopes (the scope catalogue, to label allowedScopes), releaseNotes (what is new in the live version: two GETs; a sub-account sees subAccountNotes, or agencyNotes when that is empty; the text is the vendor\'s). A failed leg is reported null in `sources`, never as empty. Client keys, auth headers and any secret-named field are never returned. A read — risk: read.'),
+      inputSchema: schema({ locationId: z.string(), appId: z.string(), plans: z.boolean().default(false), versions: z.boolean().default(false), ratings: z.boolean().default(false), scopes: z.boolean().default(false), releaseNotes: z.boolean().default(false) }),
       readOnly: true,
       capabilities: [
         { method: 'GET', path: '/marketplace/public/app/{appId}', origin: BACKEND },
         { method: 'GET', path: '/marketplace/public/app/{appId}/payment-plans', origin: BACKEND },
         { method: 'GET', path: '/marketplace/app/versions', origin: BACKEND },
         { method: 'GET', path: '/marketplace/app/{appId}/versions/latest', origin: BACKEND },
+        { method: 'GET', path: '/marketplace/app/{appId}/versions/{versionId}/releaseNotes', origin: BACKEND },
         { method: 'GET', path: '/marketplace/app/{appId}/rating', origin: BACKEND },
         { method: 'GET', path: '/marketplace/app/{appId}/review-summary/vote', origin: BACKEND },
         { method: 'GET', path: '/oauth/static/scopes', origin: BACKEND },
@@ -145,6 +146,13 @@ export function makeMarketplaceTools({ describe, schema, guard }) {
             list: list.status === 'ok' && Array.isArray(list.json) ? list.json.map((v) => pick(v, ['version', 'status', 'name', 'appCreatedAt'])) : null,
             latest: latest.status === 'ok' && latest.json ? pick(latest.json, ['version', 'isAppStudioApp', 'allowedScopes', 'hasExternalAuth', 'status']) : null,
           };
+        }
+        if (args.releaseNotes) {
+          const live = await leg(gw, `/marketplace/app/${app}/versions/latest?isLive=true`), id = live.json?._id;
+          const n = live.status === 'ok' && SAFE_ID.test(String(id ?? '')) ? await leg(gw, `/marketplace/app/${app}/versions/${id}/releaseNotes`) : null;
+          const fits = n?.status === 'ok' && n.json?.appId === app && n.json.versionId === id;
+          sources.releaseNotes = fits ? 'ok' : 'failed';
+          out.releaseNotes = fits ? pick(n.json, ['version', 'versionId', 'agencyNotes', 'subAccountNotes', 'updatedAt']) : null;
         }
         if (args.ratings) {
           const rt = await leg(gw, `/marketplace/app/${app}/rating?limit=10&skip=0&metadata=true&sort=desc&locationId=${loc}&isLocationView=true`);

@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-29",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2412,
+      count: 2419,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -25296,6 +25296,41 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--get-marketplace-app-versions-release-notes",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/marketplace/app/{appId}/versions/{versionId}/releaseNotes",
+          path: "/marketplace/app/{appId}/versions/{versionId}/releaseNotes",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "marketplace",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "appId"
+            },
+            {
+              name: "versionId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -75878,6 +75913,345 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           pathParams: [
             {
               name: "eventId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-analytics-average-time",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/analytics/average-time",
+          path: "/external-tracking/analytics/average-time",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "source",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "projectId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "fromDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "toDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-analytics-count",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/analytics/count",
+          path: "/external-tracking/analytics/count",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "source",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "projectId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "fromDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "toDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "eventType",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-analytics-count-split",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/analytics/count/split",
+          path: "/external-tracking/analytics/count/split",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "source",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "projectId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "fromDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "toDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-analytics-graph-data",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/analytics/graph/data",
+          path: "/external-tracking/analytics/graph/data",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "source",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "projectId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "fromDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "toDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "eventType",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-analytics-top-user-data",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/analytics/top/user-data",
+          path: "/external-tracking/analytics/top/user-data",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "source",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "projectId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "fromDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "toDate",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-forms",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/forms/{locationId}",
+          path: "/external-tracking/forms/{locationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          reach: "source-only",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
             }
           ],
           query: [],
@@ -266465,14 +266839,15 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
     },
     {
       name: "get_marketplace_app",
-      description: describe4("get_marketplace_app", "Read one app-store app: its page (GET /marketplace/public/app/{appId}: description, vendor, rating, installs, the scopes it asks for, support links). Optional legs, one GET each unless noted: plans (payment plans for this sub-account), versions (the version list and the latest live version: two GETs), ratings (rating summary plus the caller's review-summary vote: two GETs), scopes (the scope catalogue, to label allowedScopes). A failed leg is reported null in `sources`, never as empty. Client keys, auth headers and any secret-named field are never returned. A read \u2014 risk: read."),
-      inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false) }),
+      description: describe4("get_marketplace_app", "Read one app-store app: its page (GET /marketplace/public/app/{appId}: description, vendor, rating, installs, the scopes it asks for, support links). Optional legs, one GET each unless noted: plans (payment plans for this sub-account), versions (the version list and the latest live version: two GETs), ratings (rating summary plus the caller's review-summary vote: two GETs), scopes (the scope catalogue, to label allowedScopes), releaseNotes (what is new in the live version: two GETs; a sub-account sees subAccountNotes, or agencyNotes when that is empty; the text is the vendor's). A failed leg is reported null in `sources`, never as empty. Client keys, auth headers and any secret-named field are never returned. A read \u2014 risk: read."),
+      inputSchema: schema2({ locationId: external_exports.string(), appId: external_exports.string(), plans: external_exports.boolean().default(false), versions: external_exports.boolean().default(false), ratings: external_exports.boolean().default(false), scopes: external_exports.boolean().default(false), releaseNotes: external_exports.boolean().default(false) }),
       readOnly: true,
       capabilities: [
         { method: "GET", path: "/marketplace/public/app/{appId}", origin: BACKEND12 },
         { method: "GET", path: "/marketplace/public/app/{appId}/payment-plans", origin: BACKEND12 },
         { method: "GET", path: "/marketplace/app/versions", origin: BACKEND12 },
         { method: "GET", path: "/marketplace/app/{appId}/versions/latest", origin: BACKEND12 },
+        { method: "GET", path: "/marketplace/app/{appId}/versions/{versionId}/releaseNotes", origin: BACKEND12 },
         { method: "GET", path: "/marketplace/app/{appId}/rating", origin: BACKEND12 },
         { method: "GET", path: "/marketplace/app/{appId}/review-summary/vote", origin: BACKEND12 },
         { method: "GET", path: "/oauth/static/scopes", origin: BACKEND12 }
@@ -266502,6 +266877,13 @@ function makeMarketplaceTools({ describe: describe4, schema: schema2, guard: gua
             list: list8.status === "ok" && Array.isArray(list8.json) ? list8.json.map((v) => pick4(v, ["version", "status", "name", "appCreatedAt"])) : null,
             latest: latest.status === "ok" && latest.json ? pick4(latest.json, ["version", "isAppStudioApp", "allowedScopes", "hasExternalAuth", "status"]) : null
           };
+        }
+        if (args.releaseNotes) {
+          const live2 = await leg(gw, `/marketplace/app/${app}/versions/latest?isLive=true`), id = live2.json?._id;
+          const n = live2.status === "ok" && SAFE_ID14.test(String(id ?? "")) ? await leg(gw, `/marketplace/app/${app}/versions/${id}/releaseNotes`) : null;
+          const fits = n?.status === "ok" && n.json?.appId === app && n.json.versionId === id;
+          sources.releaseNotes = fits ? "ok" : "failed";
+          out.releaseNotes = fits ? pick4(n.json, ["version", "versionId", "agencyNotes", "subAccountNotes", "updatedAt"]) : null;
         }
         if (args.ratings) {
           const rt = await leg(gw, `/marketplace/app/${app}/rating?limit=10&skip=0&metadata=true&sort=desc&locationId=${loc2}&isLocationView=true`);

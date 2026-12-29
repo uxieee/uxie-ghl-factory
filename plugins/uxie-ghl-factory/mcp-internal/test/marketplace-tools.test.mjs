@@ -237,6 +237,20 @@ test('get_marketplace_app: the detail alone is one call, no location read, and c
   assert.equal(res.data.complete, true);
 });
 
+test('get_marketplace_app releaseNotes: the notes of the live version, only when the answer names this app and this version', async () => {
+  const run = async (notes, latest = { _id: 'V9', version: '1.2' }) => {
+    const { h } = fakeGw((m, p) => (p === '/marketplace/public/app/A1' ? okJson(DETAIL) : p === '/marketplace/app/A1/versions/latest?isLive=true' ? okJson(latest) : p === '/marketplace/app/A1/versions/V9/releaseNotes' && notes ? okJson(notes) : null));
+    return (await byName('get_marketplace_app').handler({ locationId: 'LOC', appId: 'A1', releaseNotes: true }, h)).data;
+  };
+  const good = await run({ appId: 'A1', version: '1.2', versionId: 'V9', agencyNotes: 'For agencies', subAccountNotes: '', updatedAt: '2026-12-01', other: 1 });
+  assert.deepEqual(good.releaseNotes, { version: '1.2', versionId: 'V9', agencyNotes: 'For agencies', subAccountNotes: '', updatedAt: '2026-12-01' });
+  assert.equal(good.sources.releaseNotes, 'ok');
+  for (const bad of [await run(null), await run({ appId: 'B2', versionId: 'V9', agencyNotes: 'x' }), await run({ appId: 'A1', versionId: 'V8', agencyNotes: 'x' }), await run({ appId: 'A1', versionId: 'V9' }, { version: '1.2' }), await run({ appId: 'A1', versionId: '../x' }, { _id: '../x', version: '1.2' })]) {
+    assert.equal(bad.releaseNotes, null); assert.equal(bad.sources.releaseNotes, 'failed'); assert.equal(bad.complete, false);
+  }
+  assert.equal((await byName('get_marketplace_app').handler({ locationId: 'LOC', appId: 'A1' }, fakeGw((m, p) => (p === '/marketplace/public/app/A1' ? okJson(DETAIL) : null)).h)).data.releaseNotes, undefined);
+});
+
 test('get_marketplace_app never returns a secret from the app record or the latest-version read', async () => {
   const latest = { appId: 'A1', version: '1.2', isAppStudioApp: false, allowedScopes: ['contacts.readonly'], externalAuthConfig: { requestConfig: { headers: [{ key: 'Authorization', value: 'HEADERSECRETVALUE' }] } }, clientSecret: 'CLIENTSECRETVALUE3' };
   const { h } = fakeGw((m, p) => (p === '/marketplace/public/app/A1' ? okJson(DETAIL) : p === '/marketplace/app/A1/versions/latest?isLive=true' ? okJson(latest) : p === '/marketplace/app/versions?appId=A1' ? okJson([{ version: '1.2', status: 'live' }]) : null));

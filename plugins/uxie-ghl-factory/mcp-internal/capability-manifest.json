@@ -4518,6 +4518,12 @@
   {
     "tool": "get_marketplace_app",
     "method": "GET",
+    "path": "/marketplace/app/{appId}/versions/{versionId}/releaseNotes",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "get_marketplace_app",
+    "method": "GET",
     "path": "/marketplace/app/{appId}/rating",
     "origin": "https://backend.leadconnectorhq.com"
   },
