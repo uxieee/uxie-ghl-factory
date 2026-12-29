@@ -494,7 +494,7 @@ write previews until `confirm:true` and reads back after.
 **No tool, do it in the GHL UI:** site settings, SEO and custom code, domain and advanced settings, deleting a blog
 site, migrating, the sitemap, previews, comments, imports from a web address or a feed, RSS feeds, moving a
 post, unarchiving a post, restoring or permanently deleting a deleted post (`delete_blog_post` is a soft delete), restoring a post version, and the AI writer (paid; never without the operator's yes).
-The AI writer by request: `raw_request`, host `ai`, a `POST` to `/blogs-backend/blog-ai/chat` with `{prompt, locationId, updateType: "global", existingContent, blogPostId}`; the text stands in `content_final.content`. 🔴 It gives the WHOLE post back, also for one small change, and it may change other sentences (seen live, December 2026): compare it with the old text before you store it. It saves nothing itself.
+The AI writer by request: `raw_request`, host `ai`, a `POST` to `/blogs-backend/blog-ai/chat` with `{prompt, locationId, updateType: "global", existingContent, blogPostId}`; the text stands in `content_final.content`. 🔴 It gives the WHOLE post back, also for one small change, and it may change other sentences (seen live, December 2026): compare it with the old text before you store it. It saves nothing itself. A picture can go along: `images: [{image: <data URL>, type: "reference", description}]` with `analyzeReferenceImages: true`; an answer to a question stands in `chat_response.message`.
 
 ## Which rail, per job
 

@@ -13,7 +13,7 @@ Use it when the user asks for HighLevel's own AI; else write the text yourself. 
 
 ## A whole email with its design, by the AI of the visual editor
 
-Seen live once (30 December 2026), with one headline and one sentence. All requests go out with `raw_request` (login of the app).
+Seen live twice (30 December 2026), with one headline and one sentence. All requests go out with `raw_request` (login of the app).
 
 1. Make an email template of the new editor.
 2. `POST /email-ai/chat/session` `{locationId, templateId}` opens a talk; the answer shows its name as `sessionId` (20 letters and digits).
@@ -22,4 +22,6 @@ Seen live once (30 December 2026), with one headline and one sentence. All reque
 4. `GET /email-ai/chat?locationId=&templateId=` shows the talk. `changeApplied: false` means that the AI did not change the email.
 
 - 🔴 **The design is not in the template after this.** In the app the browser stores it. Do not tell the user that the email is ready before a separate read of the template shows it. If you cannot store it, let the user open the editor and ask the AI there.
-- Not tried: a change of an email that stands already. The price is not known: HighLevel's AI meter did not move.
+- **Change an email:** send the next message in the same talk, with the design that stands now in `templateData`, word for word as the answer gave it. The AI does not read it from the template. Seen live once: it changed the headline and left the rest.
+- `DELETE /email-ai/chat?locationId=&sessionId=` deletes the talk.
+- The price is not known: HighLevel's AI meter did not move.
