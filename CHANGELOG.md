@@ -13,6 +13,16 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- Five helps of HighLevel's own AI that ran live are described, each with its request, the place of the answer and what nobody tried:
+  the text of an email (`ghl-social-email`), a dashboard widget in words and a formula for a column of a smart list (`ghl-orientation`),
+  questions about what a workflow did (`ghl-workflow-specialist`), and a brand voice from a description (`ghl-funnels-pages`).
+  The price of each is not known.
+- The endpoint list knows five more requests: the email text and its read, the widget in words, the formula, and the PDF of the workflow assistant.
+
+### Fixed
+- The README of the internal server said that a caller can pass `allowUnknownStepTypes`. Only a script that calls the engine can. `build_workflow` takes `marketplace: true` for a step of an app.
+
 ## [1.66.0] — 2026-12-29
 
 **A chat bot can give a talk to a person of the team, and a workflow can use the summary of a talk.**

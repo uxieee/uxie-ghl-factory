@@ -74,5 +74,10 @@ Look before you create: `contacts-v3__get-duplicate-contact`. Existing doubles: 
 | a report of a dashboard | `POST /reporting/reports` `{type: "dashboard", sourceId}` |
 | each week by email | `PUT /reporting/reports/{id}/schedule`: `frequency: "weekly"`, `frequencyConfig: {day: "monday", time: "10:00:00"}` (only full hours count), `dateRange: {operator: "last_7_days", value: null}`, `fromEmail`, `subject`, `recipients`. It mails people: ask first |
 
+**A widget in words, by HighLevel's AI** (`raw_request`; ran live once, for a widget with one number): `POST /reporting/dashboards/generate-widget-summary?locationId=` with
+`{identifier: "crm-opportunities-counts", dateProperty: "date_added", module: "crm-opportunities", group: "crm-opportunities-count", title, endpoint: "/dashboards/crm/opportunities", chartType: "numeric", options, externalDataConfig: null}`.
+`options` = `{aggregations: [{operator: "count", field: "id"}], filters: [{group: "AND", filters: [{field: "date_added", operator: "time_series", value: [<from ms>, <to ms>]}, {field: "source", operator: "eq", value: ["<source>"]}]}], timezone: "UTC"}`.
+The words stand in `summary`. For the number alone, without AI, send `chartType`, `options` and `externalDataConfig` to `POST /reporting/dashboards/crm/opportunities?locationId=`: `[{data: {value}}]`. Compare the two. The price of the AI is not known. A chart is not tried.
+
 - To answer a question about numbers, read the records (`numbers.md`). A dashboard is for people who look at it.
 - Do not change the start dashboard of the account without a yes: everybody sees it.

@@ -432,8 +432,12 @@ clone = get, then create from the copy. `list_brand_voices` / `create_brand_voic
 internal voice rail.
 
 **No tool, do it in the GHL UI:** uploading a font file, a board's typography fonts and variants,
-importing a board from a website URL, the missing-assets check, and generating a brand voice
-(paid AI; never trigger it without the operator's yes).
+importing a board from a website URL, and the missing-assets check.
+
+**A brand voice written by HighLevel's AI** from a description, when nobody has the answers ready (`create_brand_voice` makes an empty one). It is a paid AI and the price is not known, so ask first.
+`raw_request` with `host: "ai"`, `confirm: true`, `ownerUnknown: "checked"`: `POST /brand-boards/voices/` `{"name", "locationId", "isDefault": false, "type": "url", "description": "<what the business does, for whom, how it talks>"}`.
+Ran live once (30 November 2026, four seconds). Then `list_brand_voices` with the `id`: `answers` was filled with twelve texts, among them `toneOfVoice`, `targetAudience`, `brandPromise` and `customerPainPoints`. The list row alone does not show them.
+Show them to the user: the AI wrote them from the description. **From a website:** the app sends the address as `url` in the same body; this is read in the code of the app and not tried.
 
 <!-- rail-ledger:brand-kit -->
 _generated from the rail ledger (mcp-internal/catalog/rail-ledger.json) — do not edit; the whole ledger is `ghl-orientation/references/rail-ledger.md`._

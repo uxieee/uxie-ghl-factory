@@ -64,6 +64,18 @@ were already published go in too, and after its last post the queue starts again
 ## 3b. An email template
 `list_`, `get_`, `create_`, `update_`, `delete_email_template(s)` make one for later use. After a write, look for the text. A template of the block editor would lose its blocks: the tool stops, so make a second one or ask. No test email unless asked.
 
+## 3c. The text of an email, written by HighLevel's AI
+Use it when the user asks for HighLevel's own AI; else write the text yourself. Seen live once (29 December 2026). Both go out with `raw_request` (login of the app).
+
+1. `POST /content/posts` (`confirm: true`, `ownerUnknown: "checked"`): `{"type": "email_builder", "subType": "body", "emailContext": "promotional email", "title", "description", "keywords": ["rye bread"], "tone": "friendly",
+   "wordLimit": "small", "numberOfVariations": 1, "locationId", "userId", "companyId"}`. What the email is about goes into `description`. The answer names the id of the text.
+2. `GET /content/posts/<id>?locationId=<loc>`, again each few seconds until the text is there: `variations[0].response`.
+
+- It is only a text: no template and no campaign holds it. Show it, then put it into one (3b, 4).
+- It stays in the history of the AI writer; we know no request that deletes it.
+- It asks an AI, and the price is not known: HighLevel's AI meter did not move. Say so before you ask it.
+- Not tried: the subject or a button text (other values of `subType`), another `emailContext`, a text inside a stored template.
+
 ## 4. An email campaign
 
 Short names here start with `emails-v3__`.

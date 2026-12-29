@@ -29,6 +29,25 @@ Two reads that are not on the table above:
 - `list_account_entities` now lists its failed reads as `unreadable: [{key, status}]`. A key that is `[]` **and listed there** was not read. A key that is `[]` and not listed is genuinely empty. Before you tell the user that an account has no pipelines, calendars or similar, check that key is not in `unreadable`.
 - `find_workflows_using` (returns `workflows`) lists the workflows that contain a trigger type. Pass `kind: "trigger"`: the search index misses triggers of drafts and switched-off ones, and then each workflow's own list is read too. Use it for the trigger-overlap check below.
 
+## Ask HighLevel's assistant what a workflow did
+
+Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each.
+
+`raw_request` `POST /workflow/<locationId>/v3/ai/message` with the body of `../../create-ghl-workflow/references/ask-the-assistant.md`, and in `state`: `chatOnly: true`, `creationSource: "builder"`,
+the steps and triggers of the workflow in `workflow`, and `assistantSurface`, the page where the assistant stands:
+
+| `assistantSurface` | We asked | What came |
+|---|---|---|
+| `enrollment_history` | "How many contacts enrolled this week?" | three, which was right |
+| `execution_logs` | "Why did <person> go the way plain and not the way gold?" | the right way, **not the reason** (we had sent the If/Else without its condition) |
+| `builder` | "How does this workflow compare to <name of the second>? Give it to me also as a PDF" | the number of the first workflow, **not clearly the number of the second**, and a PDF |
+
+- **The words are not in the `text-delta` pieces.** Join `payload.delta` of the `data-workflow-event` pieces whose type is `workflow:assistant-text`. Lines with `~related:` are buttons of the app, not words.
+- 🔴 **Check each number and each reason with the logs** (`get_workflow_logs`, `get_workflow_step_counts`) before you tell it to somebody.
+- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `GET /workflow/<locationId>/v3/ai/reports/<workflowId>/<reportId>` (login) loads it. We did not read what it says.
+- It changes nothing in the workflow. HighLevel's AI meter did not move; the price is not known.
+- Not tried: a question about a published workflow (ours were switched off again), or about more than three people.
+
 ## Gated tools
 
 | Tool | Gate | Use it when | Why it is gated |

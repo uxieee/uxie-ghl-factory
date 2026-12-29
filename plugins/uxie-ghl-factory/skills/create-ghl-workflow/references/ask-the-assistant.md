@@ -29,7 +29,7 @@ Every question needs a workflow that exists (a draft is enough), and goes out wi
 
 - `actionConfigs` names the kinds of steps that it may use, with their empty settings. We sent these two; other kinds are not tried.
 - An empty `state.workflow` draws a new one. For a change, put the steps and triggers of the workflow there, with `creationSource: "builder"`.
-- `chatOnly: true` only talks: "Describe this workflow".
+- `chatOnly: true` only talks: "Describe this workflow". What a workflow **did** (how many, why this way, compare two) needs `assistantSurface` too, and its words come in other pieces: `../../ghl-workflow-specialist/references/diagnostics.md`.
 - One step alone: `state.pointAndEdit: {"triggerIds": [], "actionIds": ["<step id>"]}`.
 
 What to know:

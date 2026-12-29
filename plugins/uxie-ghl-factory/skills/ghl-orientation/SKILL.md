@@ -40,6 +40,9 @@ Ground rules for agents working GHL:
 
 **Smart lists.** A smart list silently drops a filter the contacts screen will not apply. `check_smart_lists` (read)
 audits the account's lists for those; `create_smart_list` (a write: confirm first) builds one whose filter the screen applies.
+**A formula for a column, written by HighLevel's AI** (`raw_request`, ran live once): `POST /contacts/smartlist/formula-ai/generate` with `{locationId, kind: "formula", mode: "create", prompt,
+fields: [{path: "row.custom.<field key>", label, type: "number"}], helpers: [{name: "round", signature: "round(value, digits)"}]}`. Name only the fields and helpers that it may use. The answer holds
+`suggestion: {name, format, readOut, script}`. It stores nothing. Not tried: to run the script, or to put it into a column; so read the script and say that. It asks an AI; the price is not known.
 
 **Custom fields, custom values, tags, tasks, the sub-account record, businesses.** The rail ledger routes fields,
 values and tags to the public MCP; use it when it is connected for that sub-account. The internal tools below cover
