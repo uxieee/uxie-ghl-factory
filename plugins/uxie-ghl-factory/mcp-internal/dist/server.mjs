@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-29",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2425,
+      count: 2500,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -38885,6 +38885,200 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-restaurants-reservations",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations",
+          path: "/restaurants/reservations",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a table reservation. It can tell the staff and the guest. Outside the hours it answers with warnings first.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--delete-restaurants-reservations-by-id",
+          method: "DELETE",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/{reservationId}",
+          path: "/restaurants/reservations/{reservationId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          summary: "Delete one table reservation.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "delete",
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-cancel",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/{reservationId}/cancel",
+          path: "/restaurants/reservations/{reservationId}/cancel",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Call a table reservation off. It can not be opened again, and it can tell the staff and the guest.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-complete",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/{reservationId}/complete",
+          path: "/restaurants/reservations/{reservationId}/complete",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Say that a visit at a restaurant table is over.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-confirm",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/{reservationId}/confirm",
+          path: "/restaurants/reservations/{reservationId}/confirm",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Confirm a table reservation.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-unconfirm",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/{reservationId}/unconfirm",
+          path: "/restaurants/reservations/{reservationId}/unconfirm",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Take the confirmation of a table reservation back.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-restaurants-reservations-blocks",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/reservations/blocks",
@@ -39050,6 +39244,78 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--put-restaurants-reservations-notifications-by-id",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/notifications/{type}/{channel}",
+          path: "/restaurants/reservations/notifications/{type}/{channel}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Set who of the staff gets a restaurant notice, and its words. After the first pick at least one person must stay picked.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "type"
+            },
+            {
+              name: "channel"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-notifications-reset",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/notifications/{type}/{channel}/reset",
+          path: "/restaurants/reservations/notifications/{type}/{channel}/reset",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Put the words of a restaurant notice back to the standard ones. The picked staff stays.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "type"
+            },
+            {
+              name: "channel"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-restaurants-reservations-search",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/reservations/search",
@@ -39105,6 +39371,35 @@ var init_define_ENDPOINT_CATALOG = __esm({
             path: "proven-live",
             query: "none-observed",
             body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-restaurants-reservations-walk-ins",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/restaurants/reservations/walk-ins",
+          path: "/restaurants/reservations/walk-ins",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Seat guests who come to the restaurant without a reservation.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
             returns: "none-observed"
           }
         },
@@ -62958,6 +63253,39 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--get-agent-studio-agents-triggers-options",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/agent-studio/agents/{agentId}/triggers/options",
+          path: "/agent-studio/agents/{agentId}/triggers/options",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The choices of one start of an agent, or the last events that a draft can be tested on.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--get-agent-studio-agents-versions-2",
           method: "GET",
           url: "https://services.leadconnectorhq.com/agent-studio/agents/{agentId}/versions",
@@ -62978,6 +63306,42 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           pathParams: [
             {
               name: "agentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-agent-studio-agents-versions-execute",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-studio/agents/{agentId}/versions/{versionId}/execute",
+          path: "/agent-studio/agents/{agentId}/versions/{versionId}/execute",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            },
+            {
+              name: "versionId"
             }
           ],
           query: [],
@@ -63974,6 +64338,105 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--get-agent-studio-super-agent-agents-routines",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/agent-studio/super-agent/agents/{agentId}/routines",
+          path: "/agent-studio/super-agent/agents/{agentId}/routines",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The routines of a Managed Agent: work that it does again and again.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-agent-studio-super-agent-agents-sessions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/agent-studio/super-agent/agents/{agentId}/sessions",
+          path: "/agent-studio/super-agent/agents/{agentId}/sessions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The talks of a Managed Agent.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-agent-studio-super-agent-agents-unpublish",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-studio/super-agent/agents/{agentId}/unpublish",
+          path: "/agent-studio/super-agent/agents/{agentId}/unpublish",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a public Managed Agent a draft again. Its starts stop.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -66679,6 +67142,68 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "documented",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--post-blogs-backend-blog-ai-chat",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/blogs-backend/blog-ai/chat",
+          path: "/blogs-backend/blog-ai/chat",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Ask the AI of the blog to write or change a post. It may give the whole post back, so compare before you save.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "blogs-backend",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-blogs-backend-blog-ai-history-by-id",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/blogs-backend/blog-ai/history/{postId}",
+          path: "/blogs-backend/blog-ai/history/{postId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "What the AI of the blog was asked about one post, and its answers.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "blogs-backend",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "postId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -76150,6 +76675,35 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--post-external-tracking",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/external-tracking/",
+          path: "/external-tracking/",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make the one tracking code for websites outside HighLevel. It stays: there is no delete.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--get-external-tracking-analytics-average-time",
           method: "GET",
           url: "https://services.leadconnectorhq.com/external-tracking/analytics/average-time",
@@ -76482,6 +77036,130 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           pathParams: [
             {
               name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-location",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/location/{locationId}",
+          path: "/external-tracking/location/{locationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The tracking code for outside websites; 404 when the account has none.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-settings-domains",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/settings/domains",
+          path: "/external-tracking/settings/domains",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Outside websites that send visits, with their switches and their forms.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--patch-external-tracking-settings-domains",
+          method: "PATCH",
+          url: "https://services.leadconnectorhq.com/external-tracking/settings/domains",
+          path: "/external-tracking/settings/domains",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Switch the page views, the form numbers or the sent forms of one outside website on or off.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--patch-external-tracking-settings-forms-by-id",
+          method: "PATCH",
+          url: "https://services.leadconnectorhq.com/external-tracking/settings/forms/{formId}",
+          path: "/external-tracking/settings/forms/{formId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Switch one form of an outside website on or off.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "formId"
             }
           ],
           query: [],
@@ -93019,6 +93697,39 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--get-restaurants-reservations-by-id",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/restaurants/reservations/{reservationId}",
+          path: "/restaurants/reservations/{reservationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Read one table reservation.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "reservationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--get-restaurants-reservations-free-slots",
           method: "GET",
           url: "https://services.leadconnectorhq.com/restaurants/reservations/free-slots",
@@ -96504,6 +97215,1802 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "users-v3__update-user",
             "users__update-user"
           ]
+        },
+        {
+          id: "live--get-visibility-ai-actions-fixed-by-issue",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/actions/fixed-by-issue",
+          path: "/visibility-ai/{locationId}/actions/fixed-by-issue",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how many points of the plan are done, by kind.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-actions-fixed-count",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/actions/fixed-count",
+          path: "/visibility-ai/{locationId}/actions/fixed-count",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how many points of the plan are done.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-actions-hierarchy",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/actions/hierarchy",
+          path: "/visibility-ai/{locationId}/actions/hierarchy",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the plan, the points to do on the website.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--patch-visibility-ai-actions-todos-status",
+          method: "PATCH",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/actions/todos/{todoId}/status",
+          path: "/visibility-ai/{locationId}/actions/todos/{todoId}/status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: set one point of the plan aside, or change its state.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "todoId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-actions-mentions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/actions/mentions",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/actions/mentions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: what to do at other websites to be named more often.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-actions-technical",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/actions/technical",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/actions/technical",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: what to do on the own website to be named more often.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-audits",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/audits",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/audits",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the rounds in which the AI engines were asked, and the next one.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-competitor-ranking",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/competitor-ranking",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/competitor-ranking",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the order of the competitors in the answers of the AI engines.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-competitors-categories",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/competitors/categories",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/competitors/categories",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the competitors by group.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-competitors-leaderboard",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/competitors/leaderboard",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/competitors/leaderboard",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the table of the competitors.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-competitors-mention-authority",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/competitors/mention-authority",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/competitors/mention-authority",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: who names the business and its competitors.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-engine-coverage",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/engine-coverage",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/engine-coverage",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: which AI engines, such as ChatGPT, name the business.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-onboarding-regions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/onboarding/regions",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/onboarding/regions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the regions of a country.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-onboarding-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/onboarding/status",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/onboarding/status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the questions, competitors and engines that are set.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-prompts-answers",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/prompts/answers",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/prompts/answers",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: what the AI engines answered to one question.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-prompts-metrics",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/prompts/metrics",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/prompts/metrics",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the numbers of the questions.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-prompts-rollups",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/prompts/rollups",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/prompts/rollups",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the sums of the questions.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-prompts-top",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/prompts/top",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/prompts/top",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the questions with the best results.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-prompts-topics-metrics",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/prompts/topics/metrics",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/prompts/topics/metrics",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the numbers of the questions by topic.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-sentiment-breakdown",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/sentiment-breakdown",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/sentiment-breakdown",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the tone in which the AI engines speak of the business.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-visibility-ai-ai-rank-tracking-settings",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/settings",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/settings",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: set the questions, the competitors and the engines. The whole list goes: what is left out goes away.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-setup-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/setup-status",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/setup-status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: are the first answers of the engines ready.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-sources-inventory",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/sources/inventory",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/sources/inventory",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the websites that the AI engines name as a source.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-sources-summary",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/sources/summary",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/sources/summary",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the sum of the sources.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-top-metrics",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/top-metrics",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/top-metrics",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the first numbers of the dashboard.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-ai-rank-tracking-visibility-trend",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/ai-rank-tracking/visibility-trend",
+          path: "/visibility-ai/{locationId}/ai-rank-tracking/visibility-trend",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how often the business is named, over time.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-audit-settings",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/audit-settings",
+          path: "/visibility-ai/{locationId}/audit-settings",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how a website is looked at, for example how many pages.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-visibility-ai-audit-settings",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/audit-settings",
+          path: "/visibility-ai/{locationId}/audit-settings",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: set how a website is looked at. The whole set goes.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-visibility-ai-chat-conversations",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/chat/conversations",
+          path: "/visibility-ai/{locationId}/chat/conversations",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: begin a talk with the assistant.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--delete-visibility-ai-chat-conversations-by-id",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/chat/conversations/{conversationId}",
+          path: "/visibility-ai/{locationId}/chat/conversations/{conversationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          summary: "AI visibility: delete one talk with the assistant.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "delete",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-chat-conversations-by-id",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/chat/conversations/{conversationId}",
+          path: "/visibility-ai/{locationId}/chat/conversations/{conversationId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: read one talk with the assistant.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-chat-conversations-messages",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/chat/conversations/{conversationId}/messages",
+          path: "/visibility-ai/{locationId}/chat/conversations/{conversationId}/messages",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the messages of one talk with the assistant.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "conversationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-visibility-ai-chat-message-stream",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/chat/message/stream",
+          path: "/visibility-ai/{locationId}/chat/message/stream",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: ask the assistant one question. It asks an AI model.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: false,
+          transport: "json",
+          responseMode: "sse",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-gsc-oauth-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/gsc/oauth/status",
+          path: "/visibility-ai/{locationId}/gsc/oauth/status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: is Google Search Console connected.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-projects",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects",
+          path: "/visibility-ai/{locationId}/projects",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the list of the projects.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-visibility-ai-projects",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects",
+          path: "/visibility-ai/{locationId}/projects",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: make a project for one website. HighLevel then asks the AI engines by itself, again and again.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--delete-visibility-ai-projects-by-id",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects/{projectId}",
+          path: "/visibility-ai/{locationId}/projects/{projectId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          summary: "AI visibility: delete a project, also the last one.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "delete",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-projects-by-id",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects/{projectId}",
+          path: "/visibility-ai/{locationId}/projects/{projectId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: read one project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-visibility-ai-projects-by-id",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects/{projectId}",
+          path: "/visibility-ai/{locationId}/projects/{projectId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: change a project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-projects-conversations",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects/{projectId}/conversations",
+          path: "/visibility-ai/{locationId}/projects/{projectId}/conversations",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the talks with the assistant about one project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-projects-regional-markets",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/projects/regional-markets",
+          path: "/visibility-ai/{locationId}/projects/regional-markets",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the countries that a project can be for.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-crawled-pages",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/crawled-pages",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/crawled-pages",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the pages that a look has read.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-found-links",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/found-links",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/found-links",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the links that a look has found.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-found-resources",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/found-resources",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/found-resources",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the files that a look has found.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-overview",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/overview",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/overview",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: a look at a website in short.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-report",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/report",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/report",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the report of one look.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-results",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/results",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/results",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the faults that a look has found, by kind.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/{auditRunId}/status",
+          path: "/visibility-ai/{locationId}/site-audit/{auditRunId}/status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how far a look is.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "auditRunId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-by-project-by-id",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/by-project/{projectId}",
+          path: "/visibility-ai/{locationId}/site-audit/by-project/{projectId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: the last look at the website of a project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-site-audit-by-project-reports",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/by-project/{projectId}/reports",
+          path: "/visibility-ai/{locationId}/site-audit/by-project/{projectId}/reports",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: all looks at the website of a project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "projectId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-visibility-ai-site-audit-start-for-project",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/site-audit/start-for-project",
+          path: "/visibility-ai/{locationId}/site-audit/start-for-project",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "AI visibility: start a look at the website of a project.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-usage",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/{locationId}/usage",
+          path: "/visibility-ai/{locationId}/usage",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: what is used of the projects and questions of the month.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-visibility-ai-status",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/visibility-ai/status",
+          path: "/visibility-ai/status",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: is the service up.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
         },
         {
           id: "ai-agents--voice-ai-actions",
@@ -103349,6 +105856,306 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "DELETE /restaurants/menus/import/jobs/{id}": {
           summary: "Throw the draft of a restaurant menu import away.",
           note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that."
+        },
+        "GET /agent-studio/agents/{agentId}/triggers/options": {
+          summary: "The choices of one start of an agent, or the last events that a draft can be tested on.",
+          reach: "proven"
+        },
+        "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
+          summary: "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+          reach: "proven"
+        },
+        "GET /agent-studio/super-agent/agents/{agentId}/routines": {
+          summary: "The routines of a Managed Agent: work that it does again and again.",
+          reach: "proven"
+        },
+        "GET /agent-studio/super-agent/agents/{agentId}/sessions": {
+          summary: "The talks of a Managed Agent.",
+          reach: "proven"
+        },
+        "POST /agent-studio/super-agent/agents/{agentId}/unpublish": {
+          summary: "Make a public Managed Agent a draft again. Its starts stop.",
+          reach: "proven"
+        },
+        "POST /blogs-backend/blog-ai/chat": {
+          summary: "Ask the AI of the blog to write or change a post. It may give the whole post back, so compare before you save.",
+          reach: "proven"
+        },
+        "GET /blogs-backend/blog-ai/history/{postId}": {
+          summary: "What the AI of the blog was asked about one post, and its answers.",
+          reach: "proven"
+        },
+        "POST /external-tracking/": {
+          summary: "Make the one tracking code for websites outside HighLevel. It stays: there is no delete.",
+          reach: "proven"
+        },
+        "GET /external-tracking/location/{locationId}": {
+          summary: "The tracking code for outside websites; 404 when the account has none.",
+          reach: "proven"
+        },
+        "GET /external-tracking/settings/domains": {
+          summary: "Outside websites that send visits, with their switches and their forms.",
+          reach: "proven"
+        },
+        "PATCH /external-tracking/settings/domains": {
+          summary: "Switch the page views, the form numbers or the sent forms of one outside website on or off.",
+          reach: "proven"
+        },
+        "PATCH /external-tracking/settings/forms/{formId}": {
+          summary: "Switch one form of an outside website on or off.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations": {
+          summary: "Make a table reservation. It can tell the staff and the guest. Outside the hours it answers with warnings first.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/walk-ins": {
+          summary: "Seat guests who come to the restaurant without a reservation.",
+          reach: "proven"
+        },
+        "GET /restaurants/reservations/{reservationId}": {
+          summary: "Read one table reservation.",
+          reach: "proven"
+        },
+        "DELETE /restaurants/reservations/{reservationId}": {
+          summary: "Delete one table reservation.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/{reservationId}/cancel": {
+          summary: "Call a table reservation off. It can not be opened again, and it can tell the staff and the guest.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/{reservationId}/complete": {
+          summary: "Say that a visit at a restaurant table is over.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/{reservationId}/confirm": {
+          summary: "Confirm a table reservation.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/{reservationId}/unconfirm": {
+          summary: "Take the confirmation of a table reservation back.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/status": {
+          summary: "AI visibility: is the service up.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/actions/fixed-by-issue": {
+          summary: "AI visibility: how many points of the plan are done, by kind.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/actions/fixed-count": {
+          summary: "AI visibility: how many points of the plan are done.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/actions/hierarchy": {
+          summary: "AI visibility: the plan, the points to do on the website.",
+          reach: "proven"
+        },
+        "PATCH /visibility-ai/{locationId}/actions/todos/{todoId}/status": {
+          summary: "AI visibility: set one point of the plan aside, or change its state.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/actions/mentions": {
+          summary: "AI visibility: what to do at other websites to be named more often.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/actions/technical": {
+          summary: "AI visibility: what to do on the own website to be named more often.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/audits": {
+          summary: "AI visibility: the rounds in which the AI engines were asked, and the next one.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/competitor-ranking": {
+          summary: "AI visibility: the order of the competitors in the answers of the AI engines.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/competitors/categories": {
+          summary: "AI visibility: the competitors by group.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/competitors/leaderboard": {
+          summary: "AI visibility: the table of the competitors.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/competitors/mention-authority": {
+          summary: "AI visibility: who names the business and its competitors.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/engine-coverage": {
+          summary: "AI visibility: which AI engines, such as ChatGPT, name the business.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/onboarding/regions": {
+          summary: "AI visibility: the regions of a country.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/onboarding/status": {
+          summary: "AI visibility: the questions, competitors and engines that are set.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/prompts/answers": {
+          summary: "AI visibility: what the AI engines answered to one question.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/prompts/metrics": {
+          summary: "AI visibility: the numbers of the questions.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/prompts/rollups": {
+          summary: "AI visibility: the sums of the questions.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/prompts/top": {
+          summary: "AI visibility: the questions with the best results.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/prompts/topics/metrics": {
+          summary: "AI visibility: the numbers of the questions by topic.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/sentiment-breakdown": {
+          summary: "AI visibility: the tone in which the AI engines speak of the business.",
+          reach: "proven"
+        },
+        "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
+          summary: "AI visibility: set the questions, the competitors and the engines. The whole list goes: what is left out goes away.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
+          summary: "AI visibility: are the first answers of the engines ready.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/sources/inventory": {
+          summary: "AI visibility: the websites that the AI engines name as a source.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/sources/summary": {
+          summary: "AI visibility: the sum of the sources.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/top-metrics": {
+          summary: "AI visibility: the first numbers of the dashboard.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/ai-rank-tracking/visibility-trend": {
+          summary: "AI visibility: how often the business is named, over time.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/audit-settings": {
+          summary: "AI visibility: how a website is looked at, for example how many pages.",
+          reach: "proven"
+        },
+        "PUT /visibility-ai/{locationId}/audit-settings": {
+          summary: "AI visibility: set how a website is looked at. The whole set goes.",
+          reach: "proven"
+        },
+        "POST /visibility-ai/{locationId}/chat/conversations": {
+          summary: "AI visibility: begin a talk with the assistant.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/chat/conversations/{conversationId}": {
+          summary: "AI visibility: read one talk with the assistant.",
+          reach: "proven"
+        },
+        "DELETE /visibility-ai/{locationId}/chat/conversations/{conversationId}": {
+          summary: "AI visibility: delete one talk with the assistant.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/chat/conversations/{conversationId}/messages": {
+          summary: "AI visibility: the messages of one talk with the assistant.",
+          reach: "proven"
+        },
+        "POST /visibility-ai/{locationId}/chat/message/stream": {
+          summary: "AI visibility: ask the assistant one question. It asks an AI model.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/gsc/oauth/status": {
+          summary: "AI visibility: is Google Search Console connected.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/projects": {
+          summary: "AI visibility: the list of the projects.",
+          reach: "proven"
+        },
+        "POST /visibility-ai/{locationId}/projects": {
+          summary: "AI visibility: make a project for one website. HighLevel then asks the AI engines by itself, again and again.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/projects/regional-markets": {
+          summary: "AI visibility: the countries that a project can be for.",
+          reach: "proven"
+        },
+        "PUT /visibility-ai/{locationId}/projects/{projectId}": {
+          summary: "AI visibility: change a project.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/projects/{projectId}": {
+          summary: "AI visibility: read one project.",
+          reach: "proven"
+        },
+        "DELETE /visibility-ai/{locationId}/projects/{projectId}": {
+          summary: "AI visibility: delete a project, also the last one.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/projects/{projectId}/conversations": {
+          summary: "AI visibility: the talks with the assistant about one project.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/by-project/{projectId}": {
+          summary: "AI visibility: the last look at the website of a project.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/by-project/{projectId}/reports": {
+          summary: "AI visibility: all looks at the website of a project.",
+          reach: "proven"
+        },
+        "POST /visibility-ai/{locationId}/site-audit/start-for-project": {
+          summary: "AI visibility: start a look at the website of a project.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/crawled-pages": {
+          summary: "AI visibility: the pages that a look has read.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/found-links": {
+          summary: "AI visibility: the links that a look has found.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/found-resources": {
+          summary: "AI visibility: the files that a look has found.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/overview": {
+          summary: "AI visibility: a look at a website in short.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/report": {
+          summary: "AI visibility: the report of one look.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/results": {
+          summary: "AI visibility: the faults that a look has found, by kind.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/site-audit/{auditRunId}/status": {
+          summary: "AI visibility: how far a look is.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/usage": {
+          summary: "AI visibility: what is used of the projects and questions of the month.",
+          reach: "proven"
+        },
+        "PUT /restaurants/reservations/notifications/{type}/{channel}": {
+          summary: "Set who of the staff gets a restaurant notice, and its words. After the first pick at least one person must stay picked.",
+          reach: "proven"
+        },
+        "POST /restaurants/reservations/notifications/{type}/{channel}/reset": {
+          summary: "Put the words of a restaurant notice back to the standard ones. The picked staff stays.",
+          reach: "proven"
         }
       }
     };

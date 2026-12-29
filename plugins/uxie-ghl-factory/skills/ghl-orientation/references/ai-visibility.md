@@ -2,7 +2,7 @@
 
 HighLevel asks AI engines the questions of customers, counts how often the business and its competitors are named, looks at the website and makes a list of what to do. There is no typed tool: use `raw_request` with `host: "ai"`. Seen live in December 2026 with a test project, each read twice. HighLevel says that it is free in the beta, and the AI meter did not move.
 
-Every path begins with `/visibility-ai/{locationId}`; the table writes `…` for it. A word without `…` stands in the same place as the request before it (`GET …/ai-rank-tracking/visibility-trend`). `search_endpoints` does not list these requests yet.
+Every path begins with `/visibility-ai/{locationId}`; the table writes `…` for it. A word without `…` stands in the same place as the request before it (`GET …/ai-rank-tracking/visibility-trend`). `search_endpoints` lists them too.
 
 **Order:** the limits of the look, the project, wait, read. A new project starts its first round by itself; for a site of two pages all was ready after 8 minutes. While a project stands, HighLevel asks the engines again by itself: tell the user before you make one.
 
