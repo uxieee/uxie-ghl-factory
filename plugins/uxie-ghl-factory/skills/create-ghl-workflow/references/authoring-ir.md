@@ -350,7 +350,9 @@ and needs an `inbound_webhook` trigger; Not Found is a branch (the step logs `sk
 - `only_unassigned_contact: true` on a contact that has an owner changes nothing.
 
 **A notice to the user that a contact field names** (`internal_notification`): the field is a custom field of the kind User
-(`dataType: "USER"`), and the contact holds the id of a user in it. Write the field where a user id would stand:
+(`dataType: "USER"`), and the contact holds the id of a user in it. To make one, `locations-v3__create-custom-field` needs
+`{name, dataType: "USER", model: "contact", userFieldConfig: {multiSelect: false}}`: without `userFieldConfig` HighLevel answers 400 (live), `true` is for
+several users, and this cannot change later. `manage_custom_field` makes text fields only. Write the field where a user id would stand:
 
 ```json
 { "kind": "action", "type": "internal_notification", "name": "Tell the account manager",
