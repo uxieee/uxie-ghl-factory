@@ -25307,7 +25307,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           reach: "source-only",
-          coveredBy: [],
+          coveredBy: [
+            "get_marketplace_app"
+          ],
           rawCallable: true,
           transport: "json",
           responseMode: "json",
