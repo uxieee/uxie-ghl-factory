@@ -197,13 +197,20 @@ export const isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/
  *  Its route (POST /workflow/{loc}/v3/ai/…) wants it under the key sessionId (bl-1716). Only this exact form; any other session stays refused. */
 const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
-/** The two chats of HighLevel that want the name of a sitting in their body: the builder of the AI Studio, and the AI of the email editor (bl-1726). Whoever calls makes that name up, or an answer gave it; it opens nothing.
- *  Only POST, only these two paths, only at the top of the body, and only the form that the chat knows: a plain uuid; for the email editor also an id of HighLevel, exactly 20 letters and digits (live 30 December 2026: it names its talks so, and never by a uuid). */
-const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;      // a key of Amazon has 20 signs too, and begins with one of these two words
+/** The three requests of HighLevel that want the name of a sitting in their body: the builder of the AI Studio, the AI of the email editor (bl-1726), and the answer to a drawing that "Build with AI" made of a voice agent (keep or discard). Whoever calls makes that name up, or an answer gave it; it opens nothing.
+ *  Only POST, only these three paths, only at the top of the body, and only the form that the chat knows: a plain uuid; for the email editor also an id of HighLevel, exactly 20 letters and digits (live 30 December 2026: it names its talks so, and never by a uuid). */
+const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/, BUILD_REVIEW = /^\/agent-studio\/vera\/review(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;      // a key of Amazon has 20 signs too, and begins with one of these two words
 const isSitting = (value, email) => typeof value === 'string' && ((value.length === 36 && PLAIN_UUID.test(value)) || (email && value.length === 20 && GHL_ID.test(value)));
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject(args.body);
+const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && [STUDIO_CHAT, EMAIL_CHAT, BUILD_REVIEW].some((x) => x.test(args.path)) && isObject(args.body);
 const withoutSitting = (body, email) => Object.fromEntries(Object.entries(body).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email))));
+/** The delete of a talk with the email editor's AI names the talk in its address (the app: DELETE /email-ai/chat?locationId=…&sessionId=…). For the look at secrets that one word goes out of the address: only DELETE, only this path,
+ *  only `sessionId` written so and standing there once, and only in the form of such a name. */
+const isTalkDelete = (args) => isObject(args) && typeof args.method === 'string' && /^\s*delete\s*$/i.test(args.method) && typeof args.path === 'string' && /^\/email-ai\/chat\?/.test(args.path);
+function withoutTalk(path) {
+  const at = path.indexOf('?'), parts = path.slice(at + 1).split('&'), says = parts.filter((p) => /^session_?id=/i.test(p));
+  return says.length === 1 && says[0].startsWith('sessionId=') && isSitting(says[0].slice('sessionId='.length), true) ? `${path.slice(0, at + 1)}${parts.filter((p) => p !== says[0]).join('&')}` : path;
+}
 /** An answer of the email editor's AI names its talk, and the next request needs that name. So a reply shows it: only for these two addresses, only `sessionId` at the top of the answer or of its `data`, and only in the form of such a name.
  *  `shown`: the answer with its secrets hidden; `json`: as it came. */
 export function showEmailTalk(shown, json, path) {
@@ -309,6 +316,7 @@ export function containsSecrets(value, key = '', depth = 0) {
   // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
   if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
+  if (depth === 0 && isTalkDelete(value)) value = { ...value, path: withoutTalk(value.path) };
   if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional

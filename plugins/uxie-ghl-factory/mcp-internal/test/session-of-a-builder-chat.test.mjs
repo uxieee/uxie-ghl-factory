@@ -1,5 +1,5 @@
 // The name of a sitting with the AI Studio builder or with the AI of the email editor (bl-1726): the caller makes it up, or an answer gave it. It opens nothing, and both chats want it.
-// So raw_request may send it: a plain uuid, in the body of these two requests only. HighLevel names a talk of the email editor with 20 letters and digits (live 30 December 2026), so that form goes to the email editor too. Every other session stays refused.
+// So raw_request may send it: a plain uuid, in the body of these requests only (a third one keeps or discards the drawing of a voice agent that an AI made). HighLevel names a talk of the email editor with 20 letters and digits (live 30 December 2026), so that form goes to the email editor too. Every other session stays refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { containsSecrets } from '../core/errors.mjs';
@@ -17,4 +17,14 @@ test('another request, another place or another shape is refused as before', () 
     ...[`${TALK}x`, TALK.slice(1), ` ${TALK}`, `${TALK}\n`, `${TALK.slice(1)}-`, `${TALK.slice(1)}_`, `${TALK.slice(1)}.`, `${TALK.slice(1)}=`, `${TALK.slice(1)}+`, `${TALK}.${TALK}`, TALK + TALK, [TALK], { a: TALK }, `Bearer ${TALK}`, `AKIA${TALK.slice(4)}`, `ASIA${TALK.slice(4)}`].map((sessionId) => ask({ path: MAIL, body: { query: 'x', sessionId } })),
     ask({ body: { session: ID } }), ask({ body: { session_token: ID } }), ask({ body: { session_id: ID, token: ID } }), ask({ body: { session_id: ID, message: `password: ${ID}` } }), ask({ body: { session_id: ID, sessionId: 'abc' } }),
   ]) assert.equal(containsSecrets(x), true, JSON.stringify(x));
+});
+test('the answer to a drawing of "Build with AI" names its build by a plain uuid, and nothing else goes there', () => {
+  const REVIEW = '/agent-studio/vera/review', say = (o = {}, body = { sessionId: ID, locationId: 'TestAccount000000001', action: 'keep' }) => ask({ path: REVIEW, body, ...o }); assert.equal(containsSecrets(say()), false); assert.equal(containsSecrets(say({ method: 'post', path: `${REVIEW}?x=1` })), false);
+  for (const x of [say({ method: 'PUT' }), say({ method: 'GET' }), say({ path: `${REVIEW}/x` }), say({ path: `${REVIEW}s` }), say({ path: `/x${REVIEW}` }), say({ path: '/agent-studio/vera/apply' }), say({ path: '/agent-studio/vera' }), say({ path: `/contacts/?next=${REVIEW}` }), ...[TALK, 'main', `${ID}x`, ` ${ID}`, `${ID}\n`, [ID], { a: ID }].map((sessionId) => say({}, { sessionId, action: 'keep' })), say({}, { session: ID }), say({}, { build: { sessionId: ID } }), say({}, { sessionId: ID, token: ID }), say({ sessionId: ID })]) assert.equal(containsSecrets(x), true, JSON.stringify(x));
+});
+test('the delete of a talk with the email editor names the talk in its address, in exactly its form', () => {
+  const Q = `${MAIL}?locationId=TestAccount000000001`, gone = (path, o = {}) => ({ locationId: 'TestAccount000000001', method: 'DELETE', path, confirm: true, ...o });
+  for (const x of [gone(`${Q}&sessionId=${TALK}`), gone(`${MAIL}?sessionId=${TALK}&locationId=TestAccount000000001`), gone(`${Q}&sessionId=${ID}`), gone(`${Q}&sessionId=${TALK}`, { method: 'delete' })]) assert.equal(containsSecrets(x), false, JSON.stringify(x));
+  for (const x of [...['GET', 'POST', 'PUT', 'PATCH', undefined].map((method) => gone(`${Q}&sessionId=${TALK}`, { method })), gone(`${MAIL}/session?sessionId=${TALK}`), gone(`${MAIL}/?sessionId=${TALK}`), gone(`/email-ai/session/TestAccount000000001/${TALK}`), gone(`/x${Q}&sessionId=${TALK}`), gone(`/contacts/?next=${Q}&sessionId=${TALK}`), gone(`https://example.com${Q}&sessionId=${TALK}`),
+    ...[`${TALK}x`, `${TALK}%20`, TALK.slice(1), `AKIA${TALK.slice(4)}`, `ASIA${TALK.slice(4)}`, `${TALK}#x`, `${TALK},${TALK}`, ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxIn0.c2lnbmF0dXJlLXg'].join('.')].map((v) => gone(`${Q}&sessionId=${v}`)), gone(`${Q}&sessionId=${TALK}&sessionId=${TALK}`), gone(`${Q}&sessionId=${TALK}&session_id=${TALK}`), gone(`${Q}&session_id=${TALK}`), gone(`${Q}&session=${TALK}`), gone(`${Q}&sessionId=${TALK}&token=${TALK}`), gone(`${Q}&sessionId=${TALK}`, { sessionId: TALK }), gone(`${Q}&sessionId=${TALK}`, { body: { sessionId: TALK } })]) assert.equal(containsSecrets(x), true, JSON.stringify(x));
 });

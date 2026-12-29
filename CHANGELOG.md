@@ -13,6 +13,12 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
+
+### Not seen live
+- Both requests under "Fixed" with this version: they were tested only with made-up answers
+
 ## [1.71.1] — 2026-12-30
 
 **A repair: the AI of the email editor can be reached.**

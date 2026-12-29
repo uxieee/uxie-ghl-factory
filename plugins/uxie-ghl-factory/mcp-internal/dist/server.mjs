@@ -145624,12 +145624,18 @@ var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
 var STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/;
 var EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/;
+var BUILD_REVIEW = /^\/agent-studio\/vera\/review(?:\?|$)/;
 var PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;
 var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
 var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject2(args.body);
+var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && [STUDIO_CHAT, EMAIL_CHAT, BUILD_REVIEW].some((x) => x.test(args.path)) && isObject2(args.body);
 var withoutSitting = (body3, email3) => Object.fromEntries(Object.entries(body3).filter(([key, value]) => !(/^session_?id$/i.test(key) && isSitting(value, email3))));
+var isTalkDelete = (args) => isObject2(args) && typeof args.method === "string" && /^\s*delete\s*$/i.test(args.method) && typeof args.path === "string" && /^\/email-ai\/chat\?/.test(args.path);
+function withoutTalk(path) {
+  const at4 = path.indexOf("?"), parts = path.slice(at4 + 1).split("&"), says = parts.filter((p2) => /^session_?id=/i.test(p2));
+  return says.length === 1 && says[0].startsWith("sessionId=") && isSitting(says[0].slice("sessionId=".length), true) ? `${path.slice(0, at4 + 1)}${parts.filter((p2) => p2 !== says[0]).join("&")}` : path;
+}
 function showEmailTalk(shown2, json3, path) {
   if (typeof path !== "string" || !/^\/email-ai\/chat(?:\/session)?(?:\?|$)/.test(path) || !isObject2(shown2) || !isObject2(json3)) return shown2;
   return { ...shown2, ...isSitting(json3.sessionId, true) ? { sessionId: json3.sessionId } : {}, ...isObject2(shown2.data) && isObject2(json3.data) && isSitting(json3.data.sessionId, true) ? { data: { ...shown2.data, sessionId: json3.data.sessionId } } : {} };
@@ -145686,6 +145692,7 @@ function containsSecrets(value, key = "", depth = 0) {
   if (value == null) return false;
   if (typeof value === "string") return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
+  if (depth === 0 && isTalkDelete(value)) value = { ...value, path: withoutTalk(value.path) };
   if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body, EMAIL_CHAT.test(value.path)) };
   if (typeof value === "object") {
     return Object.entries(value).some(([childKey, item]) => {
