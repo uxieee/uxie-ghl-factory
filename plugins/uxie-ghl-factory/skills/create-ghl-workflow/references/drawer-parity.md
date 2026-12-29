@@ -53,7 +53,7 @@
 | `add_to_affiliate_manager` | The drawer writes **no attributes at all** (`attributes = undefined` on save) — anything authored there is erased on the first human save. |
 | `remove_assigned_user` | Attributes are the literal `{type:'remove_assigned_user'}`; stored attributes discarded. |
 | `update_contact_field` | Constructor guard is `attributes && attributes.fields` — a payload without `fields` is thrown away wholesale and `actionType` reverts to `update_field_data`. Always emit `fields`. |
-| `internal_notification` | `attributes.type` = the channel; the nested channel object carries its own echo. `send_notification` is NOT a step type — it's the `notification` channel. |
+| `internal_notification` | `attributes.type` = the channel; the nested channel object carries its own echo. `send_notification` is NOT a step type — it's the `notification` channel. To the user that a contact field names, and the keys of the other steps with a user: `authoring-ir.md`, "The people of the team". |
 | `google_sheets` | `attributes.type` stamped only on a FRESH model; a stored step lacking it stays lacking it. Constructor replaces the object wholesale. |
 | `ai_agent` | `tools[].id` uuid-minted client-side; `mcpConnections[].selectedTools: []` means **ALL tools**, not none. |
 | IVR family | `ivr_say`/`ivr_gather` force-stamp their `attributes.type` on every save (including embedded copies inside the other IVR models); `ivr_connect_call` is the only IVR model with NO `type` echo. |

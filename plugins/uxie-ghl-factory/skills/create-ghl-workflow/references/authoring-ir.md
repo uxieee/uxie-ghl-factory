@@ -323,6 +323,48 @@ clearing a COMPANY field is accepted and not applied (the engine warns CLEAR_NOT
 `{type: "co_find_company_record", find: {filter_on?, filters: [{field: "business.name__TEXT", value}]}, onFound, onNotFound}`
 and needs an `inbound_webhook` trigger; Not Found is a branch (the step logs `skipped`), not an error.
 
+### The people of the team in a workflow — the exact keys
+
+`<user id>` is the id of a user of the sub-account. In an `action` step pass these as `attributes`; "app" means
+`marketplace: true` on the step. The keys are those that the app stores, read from its code.
+
+| Step | `attributes` |
+|---|---|
+| `assign_user` | `{user_list: ["<user id>"], only_unassigned_contact: false, traffic_split: "equally"}`; the engine fills `traffic_weightage`, `traffic_index` and `total_index` |
+| `remove_assigned_user` | `{}` |
+| `assign_to_user_tool` (app) | `{user_list: ["<user id>"], only_unassigned_contact: false}` |
+| `task-notification` | `{title, body, dueDate: 1, assignedTo: "<user id>"}`; `title` and `body` take merge tags |
+| `internal-add-contact-followers` (app) | `{users: ["<user id>"]}` |
+| `internal-remove-contact-followers` (app) | `{isRemoveAllOpportunityFollowers: true}` (all followers; the key has this name here too) |
+| `internal-add-opportunity-owner` | `{user: "<user id>", onlyUnAssigned: false}` (one text, no list) |
+| `internal-remove-opportunity-owner` | `{}` |
+| `internal-add-opportunities-followers` | `{users: ["<user id>"]}` |
+| `internal-remove-opportunities-followers` | `{isRemoveAllOpportunityFollowers: true}` or `{users: ["<user id>"]}` |
+| `internal_comment_action` (app) | `{message_rich_text: "<p>Please look @<user name>[[uid:<user id>]]</p>"}`: the named user becomes a follower of the contact |
+
+- The four `opportunity` steps need a deal in the run: a trigger of an opportunity, or a `create_opportunity_strict` or a
+  `find_opportunity` before them in the same workflow.
+- An If/Else on the task of step N: `conditionType: "task-notification"`, `conditionSubType: "1.title"`, `conditionOperator: "=="`.
+- `{{user.first_name}}`, `{{user.last_name}}` and `{{user.name}}` name the owner of the contact, so they are empty without one.
+- **Do not add the owner as a follower.** For a contact that skips the whole step, also for the other users in the list; for a deal only the owner is left out, without a word.
+- `only_unassigned_contact: true` on a contact that has an owner changes nothing.
+
+**A notice to the user that a contact field names** (`internal_notification`): the field is a custom field of the kind User
+(`dataType: "USER"`), and the contact holds the id of a user in it. Write the field where a user id would stand:
+
+```json
+{ "kind": "action", "type": "internal_notification", "name": "Tell the account manager",
+  "attributes": { "type": "notification", "notification": { "title": "New order", "body": "Please look at {{contact.first_name}}",
+    "redirectPage": "contact", "userType": "user", "selectedUser": "{{contact.account_manager}}" } } }
+```
+
+- For `notification`, `selectedUser` is one text. For `email`, `sms` and `whatsapp` it is a list, with the merge tag as an entry.
+- One merge tag and nothing else: two tags, or other words beside it, are an error in the editor.
+- A User field of an opportunity, a business or a custom object, a value of an inbound webhook, and the output of an earlier step can stand there too, when it holds a user ID.
+- `redirectPage`: `contact`, `conversation` or `opportunity`.
+- ⚠ **Not seen live**: this comes from the code of the app. We have not seen such a notice arrive, and we do not know what happens
+  when the field is empty. Say this to the user, and test with one contact first. An `If/Else` that the field is not empty before the step avoids the empty case.
+
 ### Step outputs — referencing what an earlier step PRODUCED
 
 `{{custom_webhook.N.response.…}}`, `{{chatgpt.N.response}}`, `{{custom_code.N.output.<key>}}`,
