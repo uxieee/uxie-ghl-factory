@@ -4174,6 +4174,26 @@
       "note": "A POST that only reads. Body {locationId, channel: \"Live_Chat\", identifiers: [the widgets]}.",
       "reach": "proven",
       "kind": "read"
+    },
+    "POST /email-ai/chat/session": {
+      "summary": "Open a talk with the AI of the email editor about one email template.",
+      "note": "Body {locationId, templateId}. The answer shows the name of the talk as sessionId.",
+      "reach": "proven"
+    },
+    "POST /email-ai/chat": {
+      "summary": "Ask the AI of the email editor to write the email of a template. It asks an AI model.",
+      "note": "Body {locationId, query, templateId, sessionId, documentFormat: \"block\"}. Leave transportVersion out: then the answer holds the design (templateData). With transportVersion 2 only a browser gets it. The design is NOT stored in the template by this.",
+      "reach": "proven"
+    },
+    "GET /email-ai/chat": {
+      "summary": "Read the talk with the AI of the email editor about one template.",
+      "note": "Query locationId and templateId. changeApplied false means that the AI did not change the email.",
+      "reach": "proven"
+    },
+    "DELETE /email-ai/chat": {
+      "summary": "Delete one talk with the AI of the email editor.",
+      "note": "Query locationId and sessionId. The template stays.",
+      "reach": "proven"
     }
   }
 }

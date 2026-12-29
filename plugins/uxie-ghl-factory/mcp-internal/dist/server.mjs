@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-29",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2503,
+      count: 2507,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -10543,6 +10543,92 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--delete-email-ai-chat",
+          method: "DELETE",
+          url: "https://backend.leadconnectorhq.com/email-ai/chat",
+          path: "/email-ai/chat",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "destructive",
+          summary: "Delete one talk with the AI of the email editor.",
+          note: "Query locationId and sessionId. The template stays.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "email-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "sessionId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-email-ai-chat",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/email-ai/chat",
+          path: "/email-ai/chat",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Read the talk with the AI of the email editor about one template.",
+          note: "Query locationId and templateId. changeApplied false means that the AI did not change the email.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "email-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "templateId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -75698,6 +75784,111 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--post-email-ai-chat",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/email-ai/chat",
+          path: "/email-ai/chat",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Ask the AI of the email editor to write the email of a template. It asks an AI model.",
+          note: 'Body {locationId, query, templateId, sessionId, documentFormat: "block"}. Leave transportVersion out: then the answer holds the design (templateData). With transportVersion 2 only a browser gets it. The design is NOT stored in the template by this.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "email-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "query",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "templateId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "sessionId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "documentFormat",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-email-ai-chat-session",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/email-ai/chat/session",
+          path: "/email-ai/chat/session",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Open a talk with the AI of the email editor about one email template.",
+          note: "Body {locationId, templateId}. The answer shows the name of the talk as sessionId.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "email-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "templateId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "conversations--feature-domain",
           method: "DELETE",
           url: "https://services.leadconnectorhq.com/email-isv/feature/domain/{domain}",
@@ -106357,6 +106548,26 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           note: 'A POST that only reads. Body {locationId, channel: "Live_Chat", identifiers: [the widgets]}.',
           reach: "proven",
           kind: "read"
+        },
+        "POST /email-ai/chat/session": {
+          summary: "Open a talk with the AI of the email editor about one email template.",
+          note: "Body {locationId, templateId}. The answer shows the name of the talk as sessionId.",
+          reach: "proven"
+        },
+        "POST /email-ai/chat": {
+          summary: "Ask the AI of the email editor to write the email of a template. It asks an AI model.",
+          note: 'Body {locationId, query, templateId, sessionId, documentFormat: "block"}. Leave transportVersion out: then the answer holds the design (templateData). With transportVersion 2 only a browser gets it. The design is NOT stored in the template by this.',
+          reach: "proven"
+        },
+        "GET /email-ai/chat": {
+          summary: "Read the talk with the AI of the email editor about one template.",
+          note: "Query locationId and templateId. changeApplied false means that the AI did not change the email.",
+          reach: "proven"
+        },
+        "DELETE /email-ai/chat": {
+          summary: "Delete one talk with the AI of the email editor.",
+          note: "Query locationId and sessionId. The template stays.",
+          reach: "proven"
         }
       }
     };
