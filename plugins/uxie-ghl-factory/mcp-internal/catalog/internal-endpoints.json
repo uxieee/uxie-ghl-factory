@@ -22879,7 +22879,8 @@
         "refresh_snapshot",
         "search_marketplace_apps",
         "set_location_calendar_language",
-        "update_location"
+        "update_location",
+        "upload_file_to_place"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -82044,7 +82045,8 @@
         "refresh_snapshot",
         "search_marketplace_apps",
         "set_location_calendar_language",
-        "update_location"
+        "update_location",
+        "upload_file_to_place"
       ],
       "rawCallable": true,
       "transport": "json",
@@ -82068,7 +82070,7 @@
         "returns": "unresolved"
       },
       "sources": [
-        "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
+        "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, upload_file_to_place, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
       ],
       "publicEquivalent": [
         "locations-v3__get-location",

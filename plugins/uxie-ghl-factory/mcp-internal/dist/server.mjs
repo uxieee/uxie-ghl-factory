@@ -23056,7 +23056,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "refresh_snapshot",
             "search_marketplace_apps",
             "set_location_calendar_language",
-            "update_location"
+            "update_location",
+            "upload_file_to_place"
           ],
           rawCallable: true,
           transport: "json",
@@ -82233,7 +82234,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             "refresh_snapshot",
             "search_marketplace_apps",
             "set_location_calendar_language",
-            "update_location"
+            "update_location",
+            "upload_file_to_place"
           ],
           rawCallable: true,
           transport: "json",
@@ -82257,7 +82259,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             returns: "unresolved"
           },
           sources: [
-            "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
+            "capability-manifest.json (copy_workflow_to_location, list_snapshots, get_snapshot_manifest, get_snapshot_contents, get_snapshot_loads, check_snapshot_conflicts, push_snapshot, create_snapshot, refresh_snapshot, manage_snapshot, create_funnel, edit_funnel, set_location_calendar_language, upload_file_to_place, get_location, update_location, search_marketplace_apps, list_installed_apps, get_agency_marketplace)"
           ],
           publicEquivalent: [
             "locations-v3__get-location",
@@ -269012,6 +269014,372 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// core/snapshots.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+async function resolveCompanyId(gw, locationId) {
+  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
+  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
+  if (!r.ok) return null;
+  const id = (r.json?.location ?? r.json ?? {}).companyId;
+  return typeof id === "string" && id ? id : null;
+}
+async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
+  const locations = [];
+  let skip = 0;
+  for (let page = 0; page < maxPages; page++) {
+    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
+    if (!r.ok) return { failure: { status: r.status, json: r.json } };
+    const rows3 = Array.isArray(r.json?.data) ? r.json.data : null;
+    if (!rows3) return { failure: { status: r.status, json: r.json } };
+    for (const row2 of rows3) {
+      const id = row2?.id ?? row2?._id;
+      if (id && row2.deleted !== true) locations.push({ id: String(id), name: row2.locationName ?? row2.name ?? null });
+    }
+    if (!r.json?.meta?.hasNext || rows3.length === 0) return { locations };
+    skip += rows3.length;
+  }
+  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
+}
+function resolveTargets(ids3, locations) {
+  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
+  const resolved = [];
+  const unknown2 = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const id of ids3 ?? []) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const hit = byId.get(id);
+    if (hit) resolved.push({ id: hit.id, name: hit.name });
+    else unknown2.push(id);
+  }
+  return { resolved, unknown: unknown2 };
+}
+function manifestIndex(prefetch) {
+  const out = {};
+  const idOf11 = (row2) => typeof row2 === "string" ? row2 : row2?.id ?? row2?._id ?? row2?.value ?? null;
+  const walk5 = (node, category) => {
+    if (Array.isArray(node)) {
+      for (const row2 of node) {
+        const id = idOf11(row2);
+        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
+        if (row2 && typeof row2 === "object") {
+          for (const [k, v] of Object.entries(row2)) if (Array.isArray(v)) walk5(v, category);
+        }
+      }
+      return;
+    }
+    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk5(v, category ?? k);
+  };
+  const root = prefetch?.data ?? prefetch ?? {};
+  for (const [category, node] of Object.entries(root)) walk5(node, category);
+  return out;
+}
+function checkSelection(selectedAssets, index, knownCategories) {
+  const unknownCategories = [];
+  const unknownIds = [];
+  let requested = 0;
+  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
+    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
+    const have = index[category];
+    for (const id of Array.isArray(ids3) ? ids3 : []) {
+      requested += 1;
+      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
+    }
+  }
+  return { requested, unknownCategories, unknownIds };
+}
+function diffStored(requested, storedIndex) {
+  const missing2 = [];
+  for (const [category, ids3] of Object.entries(requested ?? {})) {
+    const have = storedIndex[category];
+    for (const id of Array.isArray(ids3) ? ids3 : []) {
+      if (!have || !have.has(String(id))) missing2.push(`${category}/${id}`);
+    }
+  }
+  return missing2;
+}
+var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
+var PUSH_CATEGORIES = Object.freeze([
+  "agent_studio",
+  "teams",
+  "calendars",
+  "campaigns",
+  "chat_widget",
+  "custom_fields",
+  "custom_values",
+  "folders",
+  "knowledge_bases",
+  "membership_offers",
+  "membership_products",
+  "pipelines",
+  "sectionTemplates",
+  "social_planner",
+  "surveys",
+  "tags",
+  "text_templates",
+  "links",
+  "triggers",
+  "workflow"
+]);
+function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
+  const targets = [...targetLocationIds];
+  const assets = {};
+  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
+  for (const [c, ids3] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids3];
+  const tab = (ids3) => ({
+    selectedLocationIds: ids3,
+    excludedLocationIds: [],
+    isGlobalSelectChecked: false,
+    selectedLocationsCount: ids3.length
+  });
+  return {
+    selectedSnapshotAssets: assets,
+    snapshotType: "own",
+    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
+    selectedLocationIds: targets,
+    globalLocationConflictSelect: false,
+    shouldOverwriteAllConflicts: overwriteConflicts,
+    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
+  };
+}
+var q2 = (o) => new URLSearchParams(o).toString();
+var seg = (s) => encodeURIComponent(s);
+var ownRow = (s) => ({
+  id: s.id ?? s._id ?? null,
+  name: s.name ?? null,
+  status: s.status ?? null,
+  locationId: s.location_id ?? s.locationId ?? null,
+  updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+});
+var SNAPSHOT_LISTS = Object.freeze({
+  own: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "own" })}`,
+    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
+    row: ownRow
+  },
+  imported: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "imported" })}`,
+    rows: (j) => j?.snapshots ?? null,
+    row: ownRow
+  },
+  shared: {
+    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.shareAccounts ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      shareId: s._id ?? null,
+      name: s.name ?? null,
+      status: s.status ?? null,
+      locationId: s.sourceLocationId ?? null,
+      type: s.type ?? null,
+      version: s.snapshotVersion ?? s.version ?? null,
+      updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+    })
+  },
+  templates: {
+    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.data ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      templateId: s._id ?? null,
+      name: s.name ?? null,
+      category: s.category ?? null,
+      overview: s.overview ?? null,
+      version: s.version ?? null,
+      updatedAt: s.updatedAt ?? null
+    })
+  }
+});
+var SNAPSHOT_INCLUDES = Object.freeze({
+  details: {
+    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q2({ companyId })}`,
+    // assetDataPaths are internal storage paths: nothing a caller can use.
+    shape: (j) => {
+      const { assetDataPaths, ...rest } = j ?? {};
+      return rest;
+    }
+  },
+  versions: {
+    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q2({ companyId, page: "1", limit: "20" })}`,
+    shape: (j) => ({
+      total: j?.total ?? null,
+      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
+    })
+  },
+  restricted: {
+    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q2({ companyId })}`,
+    shape: (j) => j
+  },
+  dependencies: {
+    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q2({ companyId })}`,
+    shape: (j) => j
+  }
+});
+var pick2 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+var list2 = (v) => Array.isArray(v) ? v : null;
+var BATCH_FIELDS = [
+  "_id",
+  "snapshotId",
+  "status",
+  "snapshotVersion",
+  "compiledTitleData",
+  "totalLocations",
+  "completedLocations",
+  "failedLocations",
+  "totalProcessed",
+  "createdAt",
+  "updatedAt"
+];
+var SNAPSHOT_LOADS = Object.freeze({
+  targets: {
+    needs: ["snapshotId"],
+    rowLocation: "id",
+    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q2({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
+    shape: (j) => list2(j?.data) && {
+      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
+      total: j.meta?.itemCount ?? null,
+      hasNext: j.meta?.hasNext ?? null
+    },
+    note: "This list includes the snapshot's own source sub-account, so it is not the list of valid targets."
+  },
+  in_progress: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q2({ companyId: a.companyId })}`,
+    shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
+    note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
+  },
+  linked: {
+    needs: ["snapshotId"],
+    rowLocation: "locationId",
+    maxLimit: 50,
+    // read live 2026-12-03: more answers 400 "take must not be greater than 50"
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q2({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
+    shape: (j) => list2(j?.data) && {
+      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
+      meta: j.meta ?? null
+    },
+    note: `Pass a row's snapshotStatusId to what:"linked_versions".`
+  },
+  linked_versions: {
+    needs: ["snapshotId", "snapshotStatusId"],
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q2({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
+    shape: (j) => j?.snapshotAssets ? pick2(j, ["snapshotAssets", "selectedAssets"]) : null
+  },
+  batches: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q2({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
+    shape: (j) => list2(j?.batches) && {
+      rows: j.batches.map((b) => ({
+        batchId: b._id ?? null,
+        status: b.status ?? null,
+        version: b.snapshotVersion ?? null,
+        ...pick2(b, ["totalLocations", "completedLocations", "failedLocations", "totalProcessed", "createdAt"])
+      })),
+      total: j.totalCount ?? null
+    },
+    note: `Pass a row's batchId to what:"batch".`
+  },
+  batch: {
+    needs: ["batchId"],
+    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q2({ companyId: a.companyId })}`,
+    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
+    shape: (j) => j?._id ? { batch: pick2(j, BATCH_FIELDS) } : null
+  },
+  by_location: {
+    needs: ["targetLocationId"],
+    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q2({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
+    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  },
+  status_history: {
+    needs: ["snapshotId", "targetLocationId"],
+    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q2({ companyId: a.companyId, limit: a.limit })}`,
+    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  }
+});
+function withoutEmptyCategories(selectedAssets) {
+  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0));
+}
+function compareContents(selectedAssets, contents) {
+  const extra = [];
+  const notSeen = [];
+  const notChecked = [];
+  const held = {};
+  for (const [category, rows3] of Object.entries(contents ?? {})) {
+    if (!Array.isArray(rows3)) continue;
+    held[category] = new Set(rows3.map((r) => String(r?.id ?? r?._id ?? r)));
+    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
+    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
+  }
+  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
+    if (!held[category]) {
+      notChecked.push(category);
+      continue;
+    }
+    for (const id of ids3) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
+  }
+  return { extra: extra.sort(), notSeen, notChecked };
+}
+function nonEmptyCategories(selectedAssets) {
+  return Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0).map(([c]) => c);
+}
+async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
+  let seen = 0;
+  for (let page = 0; page < maxPages; page += 1) {
+    const r = await gw.call("GET", SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
+    if (!r.ok) return { failed: r };
+    const rows3 = SNAPSHOT_LISTS.own.rows(r.json);
+    if (!Array.isArray(rows3)) return { badBody: r.status };
+    const found = rows3.map(SNAPSHOT_LISTS.own.row).find((row2) => row2.id === snapshotId);
+    if (found) return { found };
+    seen += rows3.length;
+    const total = r.json?.totalCount;
+    if (typeof total === "number" ? seen >= total : rows3.length < pageSize) return { absent: true };
+    if (rows3.length === 0) break;
+  }
+  return { incomplete: true };
+}
+function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
+  if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
+  const flags = Object.values(assetStatus ?? {}).some((ids3) => Object.keys(ids3 ?? {}).length > 0);
+  if (action === "rename") {
+    if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
+    if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
+    if (newName === expectedName) return "newName is the current name";
+    return null;
+  }
+  if (action === "set_asset_status") {
+    if (newName !== void 0) return "set_asset_status takes assetStatus only, not newName";
+    return flags ? null : "set_asset_status needs assetStatus: {category: {assetId: true|false}}";
+  }
+  if (action === "delete") {
+    return newName === void 0 && assetStatus === void 0 ? null : "delete takes no newName or assetStatus";
+  }
+  return `unknown action: ${action}`;
+}
+function assetStatusDrift({ before, requested, after }) {
+  const mismatched = [];
+  const otherChanged = [];
+  for (const [category, ids3] of Object.entries(requested)) {
+    for (const [id, value] of Object.entries(ids3)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
+  }
+  const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  for (const category of categories) {
+    const ids3 = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
+    for (const id of ids3) {
+      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
+      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
+    }
+  }
+  return { mismatched, otherChanged };
+}
+
+// core/place-sound.mjs
 var SOUND_KINDS = { webm: ["audio/webm", /^1a45dfa3/], m4a: ["audio/mp4", /^.{8}66747970/], ogg: ["audio/ogg", /^4f676753/] };
 var AT2 = "/copilot/ask-ai/dictation/transcribe";
 var host2 = { base: "https://services.leadconnectorhq.com" };
@@ -269022,14 +269390,15 @@ async function questionSound(args, { loc: loc2, file: file2, about: about2, gw }
   if (!LANGUAGE.test(language)) return fail(CODES.VALIDATION_FAILED, 'language must look like "en" or "pt-BR"', "Nothing was sent.");
   const what = { ...about2, language };
   if (!args.confirm) return ok({ preview: true, ...what, note: "Nothing was sent. With confirm:true HighLevel turns the speech into words, and the answer holds the words. It asks Ask AI nothing. HighLevel names no price for it, and does not say if it keeps the sound. This tool did not listen to the file: make sure that the people who speak in it agree." });
-  if (typeof gw.companyId !== "string" || !gw.companyId) return fail(CODES.ENGINE_ABORT, "The login does not name its agency, and HighLevel asks for it here. Nothing was sent.", "Sign in again (internal-connect), then try again once.");
+  const companyId = await resolveCompanyId(gw, loc2);
+  if (!companyId) return fail(CODES.ENGINE_ABORT, "HighLevel asks for the agency here, and neither the login nor the sub-account names it. The sound was not sent.", "Read GET /locations/{locationId}: it has to answer with companyId.");
   const form2 = new FormData();
   form2.append("audio", new Blob([file2.bytes], { type: file2.contentType }), `dictation.${Object.keys(SOUND_KINDS).find((k) => SOUND_KINDS[k][0] === file2.contentType)}`);
   form2.append("provider", "deepgram");
   form2.append("language", language);
   let r;
   try {
-    r = await gw.call("POST", `${AT2}?${new URLSearchParams({ companyId: gw.companyId, locationId: loc2 })}`, form2, host2);
+    r = await gw.call("POST", `${AT2}?${new URLSearchParams({ companyId, locationId: loc2 })}`, form2, host2);
   } catch (error51) {
     if (/^TOKEN_/.test(String(error51?.code))) throw error51;
     r = { ok: false, status: "no answer" };
@@ -269080,7 +269449,8 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
       cap("GET", "/restaurants/menus/import/jobs/{id}"),
       cap("GET", "/restaurants/menus/import/jobs"),
       cap("DELETE", "/restaurants/menus/import/jobs/{id}"),
-      cap("POST", "/copilot/ask-ai/dictation/transcribe", SERVICES6)
+      cap("POST", "/copilot/ask-ai/dictation/transcribe", SERVICES6),
+      cap("GET", "/locations/{locationId}")
     ],
     handler: async (args, h) => guard2(async () => {
       const { locationId: loc2, place, menuItemId: dish } = args, isDish = place === "dish_photo", isTalk = place === "blog_comment", isForm2 = place === "form_picture", isPdf = place === "pdf_document", isPage2 = place === "page_font", isMenu = place === "menu_file", isSound = place === "question_sound";
@@ -269733,7 +270103,7 @@ var TIMES2 = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
 var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isEmpty7 = (v) => holds(null, v);
 var same6 = (a, b) => sameValue(a, b) || isEmpty7(a) && isEmpty7(b);
-var pick2 = (keys, valueOf3) => Object.fromEntries(keys.map((k) => [k, valueOf3(k)]));
+var pick3 = (keys, valueOf3) => Object.fromEntries(keys.map((k) => [k, valueOf3(k)]));
 var specOf = (table, route2) => {
   const spec = table[route2];
   if (!spec) throw new Error(`update-whole: no row for ${route2} in the table of saves`);
@@ -269754,28 +270124,28 @@ var plain6 = (v, inOrder2) => {
 };
 var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap6(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
 var alike = (a, b) => same6(plain6(a), plain6(b));
-var layOver2 = (stored2, given) => isMap6(stored2) && isMap6(given) ? { ...stored2, ...pick2(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
+var layOver2 = (stored2, given) => isMap6(stored2) && isMap6(given) ? { ...stored2, ...pick3(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
 var emptied = (stored2, given, path) => isMap6(stored2) && isMap6(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
 var noObject = (stored2, given, path) => !isMap6(given) ? null : isMap6(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row2 = specOf(table, route2), spec = { ...row2, ...row2.byType?.(before) };
   const { save, keys, names: names5 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
   const change2 = named3(asked), fields2 = Object.keys(change2);
-  const wanted = pick2(fields2, (k) => layOver2(before[k], change2[k]));
+  const wanted = pick3(fields2, (k) => layOver2(before[k], change2[k]));
   const changed2 = fields2.filter((k) => !same6(before[k], wanted[k]));
   const whole2 = save !== "merges";
   const kept = whole2 ? (keys ?? []).filter((k) => !fields2.includes(k) && before[k] !== void 0 && before[k] !== null) : [];
   const strange = keys ? fields2.filter((k) => !keys.includes(k)) : [];
   const ours = /* @__PURE__ */ new Set([...keys ?? [], ...fields2, ...keeps, ...fixed, ...follows, ...Object.keys(along), ...READ_NOISE]);
-  const values2 = { ...pick2(kept, (k) => before[k]), ...pick2(whole2 ? fields2 : changed2, (k) => wanted[k]) };
-  const body3 = { ...pick2(Object.keys(along), (k) => fill(`{${along[k]}}`, params, String)), ...Object.fromEntries(Object.entries(values2).map(([k, v]) => [names5[k] ?? k, v])) };
+  const values2 = { ...pick3(kept, (k) => before[k]), ...pick3(whole2 ? fields2 : changed2, (k) => wanted[k]) };
+  const body3 = { ...pick3(Object.keys(along), (k) => fill(`{${along[k]}}`, params, String)), ...Object.fromEntries(Object.entries(values2).map(([k, v]) => [names5[k] ?? k, v])) };
   const odd = fields2.map((k) => noObject(before[k], change2[k], k)).find(Boolean), mark = refuseMark(body3);
   const refuse6 = strange.length ? { why: `this save does not take ${strange.join(", ")}`, instead: `It takes: ${keys.join(", ")}.` } : odd ? { why: `${odd} is {}, but no object is stored there`, instead: 'To empty it, send null, "" or []. To keep it, leave it out.' } : mark ? { why: mark.detail.replace(/\.$/, ""), instead: mark.remediation } : spec.refuse?.(before, change2) ?? (save === "replaces" && !keys ? { why: "HighLevel empties what this save does not name, and it is not known which fields it takes, so the rest cannot be kept", instead: "Make this change in HighLevel." } : null);
   return {
     save,
     changed: changed2,
     kept,
-    changes: pick2(changed2, (k) => ({ from: before[k] ?? null, to: change2[k] })),
+    changes: pick3(changed2, (k) => ({ from: before[k] ?? null, to: change2[k] })),
     becomesEmpty: Object.assign({}, ...changed2.map((k) => emptied(before[k], change2[k], k))),
     notSent: whole2 ? Object.keys(before).filter((k) => !ours.has(k) && !TIMES2.test(k) && !isEmpty7(before[k])) : [],
     ...refuse6 ? { refuse: refuse6 } : {},
@@ -269829,7 +270199,7 @@ async function updateWhole({ gw, route: route2, params, change: change2, before,
   const others = [.../* @__PURE__ */ new Set([...Object.keys(still(stored2)), ...Object.keys(now)])].filter((k) => !plan2.changed.includes(k) && !alike(stored2[k], now[k]));
   const lost = [...others.filter((k) => !isEmpty7(stored2[k])), ...saved ? plan2.changed.filter((k) => !isEmpty7(stored2[k]) && !holds(plain6(plan2.wanted[k]), plain6(now[k]))) : []];
   const added = others.filter((k) => isEmpty7(stored2[k]));
-  return at4(!saved ? back.answer : lost.length ? "also-changed" : "saved", { back, now, added, readAge, ...lost.length ? { also: pick2(lost, (k) => ({ before: stored2[k], now: now[k] ?? null })) } : {} });
+  return at4(!saved ? back.answer : lost.length ? "also-changed" : "saved", { back, now, added, readAge, ...lost.length ? { also: pick3(lost, (k) => ({ before: stored2[k], now: now[k] ?? null })) } : {} });
 }
 var NOT_KNOWN = "It is not known if HighLevel keeps the fields that this save does not name. After the save every field is compared.";
 var NOT_SENT = "HighLevel empties what a save does not name, and this save cannot name the fields in notSent. After the save every field is compared.";
@@ -269838,8 +270208,8 @@ var agedNote = ({ readAge }) => readAge > SOME_SECONDS ? { note: `The object was
 function previewOf({ plan: plan2 }) {
   const note = plan2.notSent.length ? plan2.save === "unknown" ? NOT_KNOWN : NOT_SENT : null;
   return {
-    from: scrubSecrets(pick2(plan2.changed, (k) => plan2.changes[k].from)),
-    to: pick2(plan2.changed, (k) => plan2.changes[k].to),
+    from: scrubSecrets(pick3(plan2.changed, (k) => plan2.changes[k].from)),
+    to: pick3(plan2.changed, (k) => plan2.changes[k].to),
     ...plan2.kept.length ? { kept: plan2.kept } : {},
     ...Object.keys(plan2.becomesEmpty).length ? { becomesEmpty: scrubSecrets(plan2.becomesEmpty) } : {},
     ...plan2.notSent.length ? { notSent: plan2.notSent } : {},
@@ -269848,7 +270218,7 @@ function previewOf({ plan: plan2 }) {
 }
 function updateAnswer(result, { what, next, data: data2 = {} }) {
   const { answer, plan: plan2, response, back, also = {} } = result, moved = Object.keys(also);
-  const beside = () => ({ before: pick2(moved, (k) => also[k].before), now: pick2(moved, (k) => also[k].now) });
+  const beside = () => ({ before: pick3(moved, (k) => also[k].before), now: pick3(moved, (k) => also[k].now) });
   if (answer === "unread") {
     if (response && !response.ok) {
       const f = fromHttp(response.status, response.json);
@@ -269860,7 +270230,7 @@ function updateAnswer(result, { what, next, data: data2 = {} }) {
   if (answer === "nothing") return ok({ ...data2, unchanged: true });
   if (answer === "preview") return { ...fail(CODES.CONFIRM_REQUIRED, `the preview of the change of ${what} is ready; no write was sent.`, "Review data.preview, then repeat with confirm:true."), data: { preview: { ...data2, ...previewOf(result) } } };
   if (answer === "rejected") return fromHttp(response?.status, response?.json);
-  const applied = pick2(plan2.changed, (k) => plan2.changes[k].to);
+  const applied = pick3(plan2.changed, (k) => plan2.changes[k].to);
   if (answer === "saved") return ok({ ...data2, applied, readBacks: back.reads, ...agedNote(result), ...result.added.length ? { alsoNew: result.added } : {} });
   if (answer === "also-changed") {
     return {
@@ -270205,372 +270575,6 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-
-// core/snapshots.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-async function resolveCompanyId(gw, locationId) {
-  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
-  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
-  if (!r.ok) return null;
-  const id = (r.json?.location ?? r.json ?? {}).companyId;
-  return typeof id === "string" && id ? id : null;
-}
-async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
-  const locations = [];
-  let skip = 0;
-  for (let page = 0; page < maxPages; page++) {
-    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
-    if (!r.ok) return { failure: { status: r.status, json: r.json } };
-    const rows3 = Array.isArray(r.json?.data) ? r.json.data : null;
-    if (!rows3) return { failure: { status: r.status, json: r.json } };
-    for (const row2 of rows3) {
-      const id = row2?.id ?? row2?._id;
-      if (id && row2.deleted !== true) locations.push({ id: String(id), name: row2.locationName ?? row2.name ?? null });
-    }
-    if (!r.json?.meta?.hasNext || rows3.length === 0) return { locations };
-    skip += rows3.length;
-  }
-  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
-}
-function resolveTargets(ids3, locations) {
-  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
-  const resolved = [];
-  const unknown2 = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const id of ids3 ?? []) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const hit = byId.get(id);
-    if (hit) resolved.push({ id: hit.id, name: hit.name });
-    else unknown2.push(id);
-  }
-  return { resolved, unknown: unknown2 };
-}
-function manifestIndex(prefetch) {
-  const out = {};
-  const idOf11 = (row2) => typeof row2 === "string" ? row2 : row2?.id ?? row2?._id ?? row2?.value ?? null;
-  const walk5 = (node, category) => {
-    if (Array.isArray(node)) {
-      for (const row2 of node) {
-        const id = idOf11(row2);
-        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
-        if (row2 && typeof row2 === "object") {
-          for (const [k, v] of Object.entries(row2)) if (Array.isArray(v)) walk5(v, category);
-        }
-      }
-      return;
-    }
-    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk5(v, category ?? k);
-  };
-  const root = prefetch?.data ?? prefetch ?? {};
-  for (const [category, node] of Object.entries(root)) walk5(node, category);
-  return out;
-}
-function checkSelection(selectedAssets, index, knownCategories) {
-  const unknownCategories = [];
-  const unknownIds = [];
-  let requested = 0;
-  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
-    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
-    const have = index[category];
-    for (const id of Array.isArray(ids3) ? ids3 : []) {
-      requested += 1;
-      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
-    }
-  }
-  return { requested, unknownCategories, unknownIds };
-}
-function diffStored(requested, storedIndex) {
-  const missing2 = [];
-  for (const [category, ids3] of Object.entries(requested ?? {})) {
-    const have = storedIndex[category];
-    for (const id of Array.isArray(ids3) ? ids3 : []) {
-      if (!have || !have.has(String(id))) missing2.push(`${category}/${id}`);
-    }
-  }
-  return missing2;
-}
-var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
-var PUSH_CATEGORIES = Object.freeze([
-  "agent_studio",
-  "teams",
-  "calendars",
-  "campaigns",
-  "chat_widget",
-  "custom_fields",
-  "custom_values",
-  "folders",
-  "knowledge_bases",
-  "membership_offers",
-  "membership_products",
-  "pipelines",
-  "sectionTemplates",
-  "social_planner",
-  "surveys",
-  "tags",
-  "text_templates",
-  "links",
-  "triggers",
-  "workflow"
-]);
-function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
-  const targets = [...targetLocationIds];
-  const assets = {};
-  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
-  for (const [c, ids3] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids3];
-  const tab = (ids3) => ({
-    selectedLocationIds: ids3,
-    excludedLocationIds: [],
-    isGlobalSelectChecked: false,
-    selectedLocationsCount: ids3.length
-  });
-  return {
-    selectedSnapshotAssets: assets,
-    snapshotType: "own",
-    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
-    selectedLocationIds: targets,
-    globalLocationConflictSelect: false,
-    shouldOverwriteAllConflicts: overwriteConflicts,
-    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
-  };
-}
-var q2 = (o) => new URLSearchParams(o).toString();
-var seg = (s) => encodeURIComponent(s);
-var ownRow = (s) => ({
-  id: s.id ?? s._id ?? null,
-  name: s.name ?? null,
-  status: s.status ?? null,
-  locationId: s.location_id ?? s.locationId ?? null,
-  updatedAt: s.updatedAt ?? s.dateUpdated ?? null
-});
-var SNAPSHOT_LISTS = Object.freeze({
-  own: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "own" })}`,
-    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
-    row: ownRow
-  },
-  imported: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q2({ companyId, skip, limit, type: "imported" })}`,
-    rows: (j) => j?.snapshots ?? null,
-    row: ownRow
-  },
-  shared: {
-    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
-    rows: (j) => j?.shareAccounts ?? null,
-    row: (s) => ({
-      id: s.snapshotId ?? null,
-      shareId: s._id ?? null,
-      name: s.name ?? null,
-      status: s.status ?? null,
-      locationId: s.sourceLocationId ?? null,
-      type: s.type ?? null,
-      version: s.snapshotVersion ?? s.version ?? null,
-      updatedAt: s.updatedAt ?? s.dateUpdated ?? null
-    })
-  },
-  templates: {
-    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q2({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
-    rows: (j) => j?.data ?? null,
-    row: (s) => ({
-      id: s.snapshotId ?? null,
-      templateId: s._id ?? null,
-      name: s.name ?? null,
-      category: s.category ?? null,
-      overview: s.overview ?? null,
-      version: s.version ?? null,
-      updatedAt: s.updatedAt ?? null
-    })
-  }
-});
-var SNAPSHOT_INCLUDES = Object.freeze({
-  details: {
-    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q2({ companyId })}`,
-    // assetDataPaths are internal storage paths: nothing a caller can use.
-    shape: (j) => {
-      const { assetDataPaths, ...rest } = j ?? {};
-      return rest;
-    }
-  },
-  versions: {
-    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q2({ companyId, page: "1", limit: "20" })}`,
-    shape: (j) => ({
-      total: j?.total ?? null,
-      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
-    })
-  },
-  restricted: {
-    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q2({ companyId })}`,
-    shape: (j) => j
-  },
-  dependencies: {
-    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q2({ companyId })}`,
-    shape: (j) => j
-  }
-});
-var pick3 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-var list2 = (v) => Array.isArray(v) ? v : null;
-var BATCH_FIELDS = [
-  "_id",
-  "snapshotId",
-  "status",
-  "snapshotVersion",
-  "compiledTitleData",
-  "totalLocations",
-  "completedLocations",
-  "failedLocations",
-  "totalProcessed",
-  "createdAt",
-  "updatedAt"
-];
-var SNAPSHOT_LOADS = Object.freeze({
-  targets: {
-    needs: ["snapshotId"],
-    rowLocation: "id",
-    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q2({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
-    shape: (j) => list2(j?.data) && {
-      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
-      total: j.meta?.itemCount ?? null,
-      hasNext: j.meta?.hasNext ?? null
-    },
-    note: "This list includes the snapshot's own source sub-account, so it is not the list of valid targets."
-  },
-  in_progress: {
-    needs: ["snapshotId"],
-    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q2({ companyId: a.companyId })}`,
-    shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
-    note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
-  },
-  linked: {
-    needs: ["snapshotId"],
-    rowLocation: "locationId",
-    maxLimit: 50,
-    // read live 2026-12-03: more answers 400 "take must not be greater than 50"
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q2({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
-    shape: (j) => list2(j?.data) && {
-      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
-      meta: j.meta ?? null
-    },
-    note: `Pass a row's snapshotStatusId to what:"linked_versions".`
-  },
-  linked_versions: {
-    needs: ["snapshotId", "snapshotStatusId"],
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q2({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
-    shape: (j) => j?.snapshotAssets ? pick3(j, ["snapshotAssets", "selectedAssets"]) : null
-  },
-  batches: {
-    needs: ["snapshotId"],
-    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q2({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
-    shape: (j) => list2(j?.batches) && {
-      rows: j.batches.map((b) => ({
-        batchId: b._id ?? null,
-        status: b.status ?? null,
-        version: b.snapshotVersion ?? null,
-        ...pick3(b, ["totalLocations", "completedLocations", "failedLocations", "totalProcessed", "createdAt"])
-      })),
-      total: j.totalCount ?? null
-    },
-    note: `Pass a row's batchId to what:"batch".`
-  },
-  batch: {
-    needs: ["batchId"],
-    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q2({ companyId: a.companyId })}`,
-    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
-    shape: (j) => j?._id ? { batch: pick3(j, BATCH_FIELDS) } : null
-  },
-  by_location: {
-    needs: ["targetLocationId"],
-    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q2({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
-    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
-  },
-  status_history: {
-    needs: ["snapshotId", "targetLocationId"],
-    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q2({ companyId: a.companyId, limit: a.limit })}`,
-    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
-  }
-});
-function withoutEmptyCategories(selectedAssets) {
-  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0));
-}
-function compareContents(selectedAssets, contents) {
-  const extra = [];
-  const notSeen = [];
-  const notChecked = [];
-  const held = {};
-  for (const [category, rows3] of Object.entries(contents ?? {})) {
-    if (!Array.isArray(rows3)) continue;
-    held[category] = new Set(rows3.map((r) => String(r?.id ?? r?._id ?? r)));
-    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
-    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
-  }
-  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
-    if (!held[category]) {
-      notChecked.push(category);
-      continue;
-    }
-    for (const id of ids3) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
-  }
-  return { extra: extra.sort(), notSeen, notChecked };
-}
-function nonEmptyCategories(selectedAssets) {
-  return Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0).map(([c]) => c);
-}
-async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
-  let seen = 0;
-  for (let page = 0; page < maxPages; page += 1) {
-    const r = await gw.call("GET", SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
-    if (!r.ok) return { failed: r };
-    const rows3 = SNAPSHOT_LISTS.own.rows(r.json);
-    if (!Array.isArray(rows3)) return { badBody: r.status };
-    const found = rows3.map(SNAPSHOT_LISTS.own.row).find((row2) => row2.id === snapshotId);
-    if (found) return { found };
-    seen += rows3.length;
-    const total = r.json?.totalCount;
-    if (typeof total === "number" ? seen >= total : rows3.length < pageSize) return { absent: true };
-    if (rows3.length === 0) break;
-  }
-  return { incomplete: true };
-}
-function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
-  if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
-  const flags = Object.values(assetStatus ?? {}).some((ids3) => Object.keys(ids3 ?? {}).length > 0);
-  if (action === "rename") {
-    if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
-    if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
-    if (newName === expectedName) return "newName is the current name";
-    return null;
-  }
-  if (action === "set_asset_status") {
-    if (newName !== void 0) return "set_asset_status takes assetStatus only, not newName";
-    return flags ? null : "set_asset_status needs assetStatus: {category: {assetId: true|false}}";
-  }
-  if (action === "delete") {
-    return newName === void 0 && assetStatus === void 0 ? null : "delete takes no newName or assetStatus";
-  }
-  return `unknown action: ${action}`;
-}
-function assetStatusDrift({ before, requested, after }) {
-  const mismatched = [];
-  const otherChanged = [];
-  for (const [category, ids3] of Object.entries(requested)) {
-    for (const [id, value] of Object.entries(ids3)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
-  }
-  const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
-  for (const category of categories) {
-    const ids3 = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
-    for (const id of ids3) {
-      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
-      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
-    }
-  }
-  return { mismatched, otherChanged };
-}
-
-// core/marketplace-tools.mjs
 var BACKEND13 = "https://backend.leadconnectorhq.com";
 var SERVICES10 = "https://services.leadconnectorhq.com";
 var SAFE_ID15 = /^[A-Za-z0-9_-]{1,64}$/;

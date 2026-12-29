@@ -4060,6 +4060,12 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/locations/{locationId}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "add_file_to_knowledge_base",
     "method": "GET",
     "path": "/knowledge-base/{id}",
