@@ -33,6 +33,9 @@ function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, met
   return written.failure ? { status, file, fileNote: `The file was not written (${written.failure.detail}). ${method === 'GET' ? 'Send it again with the path of a new file.' : 'The request itself is done: do not send it again for the file.'}` } : { status, ...written, contentType };
 }
 
+/** Text that came under the name of a file (a CSV): the limit of the account finds no ids in it, so on a bound server it is held back in the same way. */
+const heldText = ({ status, textFile }, method) => ({ status, file: textFile, fileNote: `The text of this file stands nowhere here: this server is limited to its sub-accounts, and a file does not say whose it is. ${method === 'GET' ? 'Look first that it is of this sub-account, then send the same request with ownerUnknown:"checked".' : 'The request itself is done: do not send it again for the file.'}` });
+
 /**
  * @param request {locationId, method, path, body}: a file of the same request may be written again
  * @returns {fault, of(response)}: fault is the failure to answer before the request is sent. of() never fails after a write: an answer that
@@ -40,11 +43,12 @@ function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, met
  */
 export function rawAnswer(writeTo, { locationId, method, path, body }, { bound = false } = {}) {
   const unsure = bound;
-  if (writeTo === undefined) return { fault: undefined, of: (r) => (r.file ? fileAnswer(r, undefined, method, bound) : { status: r.status, json: r.json }) };
+  if (writeTo === undefined) return { fault: undefined, of: (r) => (r.textFile && bound ? heldText(r, method) : r.file ? fileAnswer(r, undefined, method, bound) : { status: r.status, json: r.json }) };
   const ids = { tool: 'raw_request', locationId, method, path, ...(body === undefined ? {} : { body: fingerprint(body) }) };
   return {
     fault: exportFileFault(writeTo, ids),
-    of: ({ status, json, file }) => {
+    of: ({ status, json, file, textFile }) => {
+      if (textFile && bound) return heldText({ status, textFile }, method);
       if (file) return fileAnswer({ status, file }, writeTo, method, unsure);
       let written;
       try { written = writeExportFile(writeTo, JSON.parse(hideTokens(JSON.stringify(redactUrlTokens(scrubSecrets({ status, json }))))), ids); }

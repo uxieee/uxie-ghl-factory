@@ -91,6 +91,10 @@ test('plain text under the name of a file stays text, and can still be saved as 
   for (const type of ['application/octet-stream', 'application/vnd.ms-excel', 'application/msword']) { const csv = 'name,town\nZoë,Köln\n', r = await online(type, csv).ask({}); assert.equal(r.data.json, csv, type); assert.equal('file' in r.data, false); const path = fileIn('list.csv'); assert.equal((await online(type, csv).ask({ writeTo: path })).data.writtenTo, path); assert.match(readFileSync(path, 'utf8'), /Köln/); }
   assert.equal((await online('application/vnd.ms-excel', PDF).ask({})).data.file.contentType, 'application/vnd.ms-excel');
 });
+test('a server with a limit holds the text of a file back too, in the reply and in the file, until somebody has looked', async () => {
+  const state = { allowedLocations: new Set(['LOC']) }, csv = 'name,town\nA person of somebody else,Bonn\n'; for (const writeTo of [undefined, fileIn('held.csv')]) { const r = await online('application/vnd.ms-excel', csv).ask({ ...(writeTo ? { writeTo } : {}), path: '/exports/42' }, state); assert.match(r.data.fileNote, /ownerUnknown:"checked"/); assert.doesNotMatch(JSON.stringify(r), /somebody else/); if (writeTo) assert.equal(existsSync(writeTo), false); }
+  assert.equal((await online('application/vnd.ms-excel', csv).ask({ path: '/exports/42', ownerUnknown: 'checked' }, state)).data.json, csv); assert.deepEqual((await online('application/octet-stream', '{"a":1}').ask({}, state)).data.json, { a: 1 }, 'JSON is read by the limit itself');
+});
 test('a file of more than 200 MB is not loaded', async () => {
   const gw = online('application/zip', PDF).gw, big = { status: 200, ok: true, headers: { get: (n) => ({ 'content-type': 'video/mp4', 'content-length': String(300 * 1024 * 1024) })[n.toLowerCase()] ?? null }, arrayBuffer: async () => assert.fail('it was loaded') }; assert.ok(gw);
   const file = join(tempDir('raw-token-'), 'tok.txt'), part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); writeFileSync(file, `Bearer eyJhbGciOiJIUzI1NiJ9.${part({ authClassId: 'u-1', exp: Math.floor(Date.now() / 1000) + 3600 })}.${'s'.repeat(40)}\n`, { mode: 0o600 });

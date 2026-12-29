@@ -271,7 +271,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
       if (said > MOST_FILE_BYTES) { try { await res.body?.cancel?.(); } catch { /* it is not read */ } return { status: res.status, ok: res.ok, json: null, file: { bytes: null, size: said, contentType: type.split(';')[0].trim().toLowerCase() } }; }
       const bytes = Buffer.from(await res.arrayBuffer());
       // "octet-stream" and "ms-excel" also stand over plain text, for example a CSV: what reads as text stays text, as for every other answer.
-      if (/octet-stream|msword|vnd\./i.test(type) && isText(bytes)) { const words = bytes.toString('utf8'); let json; try { json = JSON.parse(words); } catch { json = words; } return { status: res.status, ok: res.ok, json }; }
+      if (/octet-stream|msword|vnd\./i.test(type) && isText(bytes)) { const words = bytes.toString('utf8'); let json; try { json = JSON.parse(words); } catch { json = words; } return { status: res.status, ok: res.ok, json, ...(json === words ? { textFile: { contentType: type.split(';')[0].trim().toLowerCase(), size: bytes.length } } : {}) }; }
       return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(';')[0].trim().toLowerCase() } };
     }
     const text = await res.text();

@@ -185548,7 +185548,7 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
         } catch {
           json4 = words3;
         }
-        return { status: res.status, ok: res.ok, json: json4 };
+        return { status: res.status, ok: res.ok, json: json4, ...json4 === words3 ? { textFile: { contentType: type.split(";")[0].trim().toLowerCase(), size: bytes.length } } : {} };
       }
       return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(";")[0].trim().toLowerCase() } };
     }
@@ -277929,13 +277929,15 @@ function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, met
   }
   return written.failure ? { status, file: file2, fileNote: `The file was not written (${written.failure.detail}). ${method === "GET" ? "Send it again with the path of a new file." : "The request itself is done: do not send it again for the file."}` } : { status, ...written, contentType };
 }
+var heldText = ({ status, textFile }, method) => ({ status, file: textFile, fileNote: `The text of this file stands nowhere here: this server is limited to its sub-accounts, and a file does not say whose it is. ${method === "GET" ? 'Look first that it is of this sub-account, then send the same request with ownerUnknown:"checked".' : "The request itself is done: do not send it again for the file."}` });
 function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound = false } = {}) {
   const unsure = bound;
-  if (writeTo === void 0) return { fault: void 0, of: (r) => r.file ? fileAnswer(r, void 0, method, bound) : { status: r.status, json: r.json } };
+  if (writeTo === void 0) return { fault: void 0, of: (r) => r.textFile && bound ? heldText(r, method) : r.file ? fileAnswer(r, void 0, method, bound) : { status: r.status, json: r.json } };
   const ids3 = { tool: "raw_request", locationId, method, path, ...body3 === void 0 ? {} : { body: fingerprint(body3) } };
   return {
     fault: exportFileFault(writeTo, ids3),
-    of: ({ status, json: json3, file: file2 }) => {
+    of: ({ status, json: json3, file: file2, textFile }) => {
+      if (textFile && bound) return heldText({ status, textFile }, method);
       if (file2) return fileAnswer({ status, file: file2 }, writeTo, method, unsure);
       let written;
       try {
