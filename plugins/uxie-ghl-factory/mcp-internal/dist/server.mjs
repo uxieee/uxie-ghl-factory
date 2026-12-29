@@ -145625,7 +145625,7 @@ var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof va
 var STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/;
 var EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/;
 var PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-var GHL_ID = /^[A-Za-z0-9]{20}$/;
+var GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;
 var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
 var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 var isChatRequest = (args) => isObject2(args) && typeof args.method === "string" && /^\s*post\s*$/i.test(args.method) && typeof args.path === "string" && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject2(args.body);

@@ -199,7 +199,7 @@ const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$
 const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
 /** The two chats of HighLevel that want the name of a sitting in their body: the builder of the AI Studio, and the AI of the email editor (bl-1726). Whoever calls makes that name up, or an answer gave it; it opens nothing.
  *  Only POST, only these two paths, only at the top of the body, and only the form that the chat knows: a plain uuid; for the email editor also an id of HighLevel, exactly 20 letters and digits (live 30 December 2026: it names its talks so, and never by a uuid). */
-const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, GHL_ID = /^[A-Za-z0-9]{20}$/;
+const STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/, EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;      // a key of Amazon has 20 signs too, and begins with one of these two words
 const isSitting = (value, email) => typeof value === 'string' && ((value.length === 36 && PLAIN_UUID.test(value)) || (email && value.length === 20 && GHL_ID.test(value)));
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && (STUDIO_CHAT.test(args.path) || EMAIL_CHAT.test(args.path)) && isObject(args.body);

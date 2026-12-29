@@ -289,7 +289,7 @@ test('raw_request sends the name of an email talk as HighLevel gives it, and sho
   json = { data: { ...said } }; assert.equal((await go('GET', `/email-ai/chat?locationId=${L}`)).data.json.data.sessionId, S);
   // Another address, another place in the answer, another key and another form stay hidden.
   for (const path of ['/email-ai/chatter', '/email-ai/chat/session/x', '/vibe-ai/projects/p1/chat', '/contacts/?next=/email-ai/chat', '/x/email-ai/chat']) { json = said; assert.equal((await go('GET', path)).data.json.sessionId, '<redacted>', path); }
-  for (const x of [{ sessionId: `${S}x` }, { sessionId: 'eyJhbGciOiJIUzI1NiJ9' + '.eyJzdWIiOiIxIn0.c2lnbmF0dXJl' }, { session: S }, { sessionToken: S }, { conversations: [{ sessionId: S }] }, { data: { inner: { sessionId: S } } }, [{ sessionId: S }]]) { json = x; const r = JSON.stringify((await go('GET', `/email-ai/chat?locationId=${L}`)).data.json); assert.ok(!r.includes(S) && !r.includes('eyJ'), r); }
+  for (const x of [{ sessionId: `${S}x` }, { sessionId: `AKIA${S.slice(4)}` }, { sessionId: 'eyJhbGciOiJIUzI1NiJ9' + '.eyJzdWIiOiIxIn0.c2lnbmF0dXJl' }, { session: S }, { sessionToken: S }, { conversations: [{ sessionId: S }] }, { data: { inner: { sessionId: S } } }, [{ sessionId: S }]]) { json = x; const r = JSON.stringify((await go('GET', `/email-ai/chat?locationId=${L}`)).data.json); assert.ok(!r.includes(S) && !r.includes('eyJ') && !r.includes('AKIA'), r); }
 });
 
 test('raw_request names the workflow of a talk with the assistant in the header, as the builder does, and on no other route (bl-1716)', async () => {
