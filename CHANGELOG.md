@@ -22,7 +22,7 @@ commit bodies carry the detail.
 ### Fixed
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
 - "Build with AI" of a voice agent asks for a second yes (`acknowledge`): for each message (`POST /agent-studio/vera/chat`), for "keep" and for "apply". HighLevel can store the drawing at once, and nobody has measured what that does to an agent that is live. "Discard" goes with `confirm: true` alone
-- The same two rules hold for a chat agent that HighLevel's AI draws (`POST /agent-studio/agents/anton/chat`, then `apply` or `discard`): each message and "apply" ask for a second yes, "discard" does not, and the name of the build is no secret
+- The same two rules hold for a chat agent that HighLevel's AI draws (`POST /agent-studio/agents/anton/chat`, then `apply`): each message and "apply" ask for a second yes, and "apply" may name its build under `sessionId`
 
 ### What ran
 - Live in a test account, through this version: an AI drew a voice agent two times into an empty draft. The first drawing was discarded, and the draft was empty again. The second one was kept, and a discard after it did not take it away. A talk with the AI of the email editor was deleted. The tool asked for the second yes before each drawing and before the "keep"
@@ -30,6 +30,7 @@ commit bodies carry the detail.
 
 ### Not seen live
 - What "keep" does to a voice agent that is live. Our agent was a draft with no number
+- Drawing a chat agent and `apply` with this version
 - A bot in a chat widget that answers a visitor: the bot was off when it was lent
 - The design of an email by the AI in a stored template: a step of its own that we have not done
 

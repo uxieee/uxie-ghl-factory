@@ -22,6 +22,6 @@ Seen live twice (30 December 2026), with one headline and one sentence. All requ
 4. `GET /email-ai/chat?locationId=&templateId=` shows the talk. `changeApplied: false` means that the AI did not change the email.
 
 - 🔴 **The design is not in the template after this.** In the app the browser stores it. Do not tell the user that the email is ready before a separate read of the template shows it. If you cannot store it, let the user open the editor and ask the AI there.
-- **Change an email:** send the next message in the same talk, with the design that stands now in `templateData`, word for word as the answer gave it. The AI does not read it from the template. Seen live once: it changed the headline and left the rest.
+- **Change an email:** send the next message in the same talk, with the design that stands now in `templateData`, word for word as the answer gave it. The app sends the design along with each message. Seen live once: it changed the headline and left the rest.
 - `DELETE /email-ai/chat?locationId=&sessionId=` deletes the talk.
 - The price is not known: HighLevel's AI meter did not move.

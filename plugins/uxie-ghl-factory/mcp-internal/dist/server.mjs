@@ -146067,7 +146067,7 @@ var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
 var STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/;
 var EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/;
-var BUILD_REVIEW = /^\/agent-studio\/(?:vera\/review|agents\/anton\/(?:apply|discard))(?:\?|$)/;
+var BUILD_REVIEW = /^\/agent-studio\/(?:vera\/review|agents\/anton\/apply)(?:\?|$)/;
 var PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;
 var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
