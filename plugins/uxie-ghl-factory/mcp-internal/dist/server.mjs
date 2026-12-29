@@ -63326,7 +63326,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+          summary: "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -105862,7 +105862,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
-          summary: "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+          summary: "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
           reach: "proven"
         },
         "GET /agent-studio/super-agent/agents/{agentId}/routines": {

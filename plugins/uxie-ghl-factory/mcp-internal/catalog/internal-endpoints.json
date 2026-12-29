@@ -63137,7 +63137,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+      "summary": "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,

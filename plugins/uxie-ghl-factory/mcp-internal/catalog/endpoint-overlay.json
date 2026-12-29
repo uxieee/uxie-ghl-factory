@@ -3856,7 +3856,7 @@
       "reach": "proven"
     },
     "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
-      "summary": "Send one message to a version of a flow agent in its test chat. It asks an AI model.",
+      "summary": "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
       "reach": "proven"
     },
     "GET /agent-studio/super-agent/agents/{agentId}/routines": {
