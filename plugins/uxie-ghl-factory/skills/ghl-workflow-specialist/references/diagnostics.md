@@ -33,7 +33,7 @@ Two reads that are not on the table above:
 
 Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each.
 
-`raw_request` `POST /workflow/<locationId>/v3/ai/message` with the body of `../../create-ghl-workflow/references/ask-the-assistant.md`, and in `state`: `chatOnly: true`, `creationSource: "builder"`,
+`raw_request` `POST /workflow/{locationId}/v3/ai/message` with the body of `../../create-ghl-workflow/references/ask-the-assistant.md`, and in `state`: `chatOnly: true`, `creationSource: "builder"`,
 the steps and triggers of the workflow in `workflow`, and `assistantSurface`, the page where the assistant stands:
 
 | `assistantSurface` | We asked | What came |
@@ -44,7 +44,7 @@ the steps and triggers of the workflow in `workflow`, and `assistantSurface`, th
 
 - **The words are not in the `text-delta` pieces.** Join `payload.delta` of the `data-workflow-event` pieces whose type is `workflow:assistant-text`. Lines with `~related:` are buttons of the app, not words.
 - 🔴 **Check each number and each reason with the logs** (`get_workflow_logs`, `get_workflow_step_counts`) before you tell it to somebody.
-- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `GET /workflow/<locationId>/v3/ai/reports/<workflowId>/<reportId>` (login) loads it. We did not read what it says.
+- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` (login) loads it. We did not read what it says.
 - It changes nothing in the workflow. HighLevel's AI meter did not move; the price is not known.
 - Not tried: a question about a published workflow (ours were switched off again), or about more than three people.
 
