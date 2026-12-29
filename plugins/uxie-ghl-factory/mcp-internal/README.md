@@ -704,8 +704,10 @@ skipped when it was missing — an unrecognised type was never rejected. The cat
 complete (383 step types), so an unknown type is an authoring error.
 
 Fix: `compile()` now throws `STEP_TYPE_UNKNOWN`, naming the offending type and suggesting
-the nearest catalog slug, with an explicit `allowUnknownStepTypes` override for the
-documented "harvest a live example and extend the catalog" path. Four regression tests
+the nearest catalog slug. Only a script that calls the engine itself can pass
+`allowUnknownStepTypes` (for the documented "harvest a live example and extend the catalog"
+path); `build_workflow` does not take it. A step of an app goes into `build_workflow` with
+`marketplace: true` on the node. Four regression tests
 added to `engine/silent-failure.test.mjs`. Verified live: the bad type is now refused
 (`ENGINE_ABORT` / `STEP_TYPE_UNKNOWN: 'send_internal_notification' — did you mean
 'internal_notification'?`), and the correct type builds, renders and opens.
