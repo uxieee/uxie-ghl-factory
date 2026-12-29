@@ -326,11 +326,11 @@ and needs an `inbound_webhook` trigger; Not Found is a branch (the step logs `sk
 ### The people of the team in a workflow — the exact keys
 
 `<user id>` is the id of a user of the sub-account. In an `action` step pass these as `attributes`; "app" means
-`marketplace: true` on the step. The keys are those that the app stores, read from its code.
+`marketplace: true` on the step. The keys are those that the app stores. All of these steps ran live on 2026-12-29 with one user, also the ones that take somebody away; for followers of a deal only "all out" ran, not `{users: […]}`.
 
 | Step | `attributes` |
 |---|---|
-| `assign_user` | `{user_list: ["<user id>"], only_unassigned_contact: false, traffic_split: "equally"}`; the engine fills `traffic_weightage`, `traffic_index` and `total_index` |
+| `assign_user` | `{user_list: ["<user id>"], only_unassigned_contact: false, traffic_split: "equally"}`; the engine adds `traffic_weightage`, `traffic_index` and `total_index` empty |
 | `remove_assigned_user` | `{}` |
 | `assign_to_user_tool` (app) | `{user_list: ["<user id>"], only_unassigned_contact: false}` |
 | `task-notification` | `{title, body, dueDate: 1, assignedTo: "<user id>"}`; `title` and `body` take merge tags |
@@ -351,7 +351,7 @@ and needs an `inbound_webhook` trigger; Not Found is a branch (the step logs `sk
 
 **A notice to the user that a contact field names** (`internal_notification`): the field is a custom field of the kind User
 (`dataType: "USER"`), and the contact holds the id of a user in it. To make one, `locations-v3__create-custom-field` needs
-`{name, dataType: "USER", model: "contact", userFieldConfig: {multiSelect: false}}`: without `userFieldConfig` HighLevel answers 400 (live), `true` is for
+`{name, dataType: "USER", model: "contact", userFieldConfig: {multiSelect: false}}`: this made the field live; without `userFieldConfig` HighLevel answers 400; `true` is for
 several users, and this cannot change later. `manage_custom_field` makes text fields only. Write the field where a user id would stand:
 
 ```json
@@ -364,8 +364,8 @@ several users, and this cannot change later. `manage_custom_field` makes text fi
 - One merge tag and nothing else: two tags, or other words beside it, are an error in the editor.
 - A User field of an opportunity, a business or a custom object, a value of an inbound webhook, and the output of an earlier step can stand there too, when it holds a user ID.
 - `redirectPage`: `contact`, `conversation` or `opportunity`.
-- ⚠ **Not seen live**: this comes from the code of the app. We have not seen such a notice arrive, and we do not know what happens
-  when the field is empty. Say this to the user, and test with one contact first. An `If/Else` that the field is not empty before the step avoids the empty case.
+- **Ran live 2026-12-29** (`notification`, one normal user): the log said `success` and "resolved to" the name of the user. For a contact whose field was
+  empty the step was `skipped` ("has no active user"). Nobody saw the notice itself. `email`, `sms` and `whatsapp` in this form were not tried.
 
 ### Step outputs — referencing what an earlier step PRODUCED
 

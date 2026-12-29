@@ -13,11 +13,22 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.68.0] — 2026-12-29
+
+**A workflow can give contacts, tasks and deals to a person of the team, with the exact keys; and a raw request can save a file.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Added
 - `raw_request` saves a file: when HighLevel answers with a PDF, a picture or a zip, `writeTo` puts the bytes into a new file. Before, such an answer came back as broken text. It never writes over a file that stands there, and the name has to end as this kind of file ends (.pdf, .png, .zip). On a server that is limited to its sub-accounts it also needs `ownerUnknown: "checked"`, for a file does not say whose it is. This is new there for a CSV too, when HighLevel sends it under the name of a file. Not tried live yet: the bytes were tested with made-up answers.
 - `create-ghl-workflow` lists the exact keys of the steps with a person of the team: owner, task and followers of a contact and of a deal, and a mention in a comment.
-  It also says how a notice goes to the user that a contact field names. That one is read from the code of the app and not seen live.
+  It also says how a notice goes to the user that a contact field names. All of it ran live with one user; a contact whose field is empty is skipped.
 
+### What ran
+- Live in a test account with one user: owner, task and followers of a contact, owner and followers of a deal, a mention in a comment, and the notice to the user in a contact field.
+
+### Not seen live
+- More than one user in such a step (turns and weights), and the notice itself on the screen of the user.
+- A saved file: no request of a test account that answers with a file was free to try. The bytes were tested with made-up answers.
 
 ## [1.67.0] — 2026-12-29
 
