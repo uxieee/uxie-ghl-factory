@@ -13,6 +13,18 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- `raw_request` sends the name of a sitting (`session_id`, a plain uuid) with a message to the AI Studio builder and to the AI of the email editor. Every other session stays refused
+- `generate_studio_site` takes `model`, the exact id of a model that the account offers for one prompt; when it does not, nothing is sent
+- `upload_file_to_place`, place `menu_file`: the menu of a restaurant as a picture, a PDF or a table. HighLevel makes a draft; the menu does not change
+- Pages: AI visibility (do AI engines name this business), reservations of a restaurant and who is told about them, the menu out of a file
+
+### Changed
+- The pages say what December showed: an agent goes public and back with the official commands, a visit starts an agent, the workflow assistant can name a wrong setting, and the AI of a blog gives the whole post back
+
+### Not seen live
+- A chosen `model`, the menu file, and a sitting name sent by `raw_request`
+
 ## [1.70.0] — 2026-12-29
 
 **How many people saw the AI Studio site, and what is new in an app of the store.**

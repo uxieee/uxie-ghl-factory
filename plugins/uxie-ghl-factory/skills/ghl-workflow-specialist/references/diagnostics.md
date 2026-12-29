@@ -31,7 +31,7 @@ Two reads that are not on the table above:
 
 ## Ask HighLevel's assistant what a workflow did
 
-Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each.
+Use it for a second opinion, or when the user asks for HighLevel's assistant. The tools above come first: they give the records. Seen live on 28 December 2026, three questions, about half a minute each. On 30 December, with the condition of the If/Else in the request, it also named the right reason and the numbers of both workflows.
 
 `raw_request` `POST /workflow/{locationId}/v3/ai/message` with the body of `../../create-ghl-workflow/references/ask-the-assistant.md`, and in `state`: `chatOnly: true`, `creationSource: "builder"`,
 the steps and triggers of the workflow in `workflow`, and `assistantSurface`, the page where the assistant stands:
@@ -44,7 +44,8 @@ the steps and triggers of the workflow in `workflow`, and `assistantSurface`, th
 
 - **The words are not in the `text-delta` pieces.** Join `payload.delta` of the `data-workflow-event` pieces whose type is `workflow:assistant-text`. Lines with `~related:` are buttons of the app, not words.
 - 🔴 **Check each number and each reason with the logs** (`get_workflow_logs`, `get_workflow_step_counts`) before you tell it to somebody.
-- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `raw_request` `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` with `writeTo: "<a new path>.pdf"` saves it (1.68; another PDF was saved live in this way, this one was not tried); or the user opens it in the app. We did not read what it says.
+- 🔴 **It can name a wrong setting.** On the page Settings it said that people may enter the workflow again, and the stored workflow said that they may not (30 December 2026). Read each setting that it names in the workflow itself.
+- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `raw_request` `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` with `writeTo: "<a new path>.pdf"` saves it (1.68; seen live on 30 December 2026); or the user opens it in the app. We did not read what it says.
 - It changes nothing in the workflow. It asks an AI, and the price is not known: say so before you ask it. Send `confirm: true`.
 - Not tried: a question about a published workflow (ours were switched off again), or about more than three people.
 

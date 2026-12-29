@@ -17,6 +17,7 @@ The second part of `problem-index.md`. **Read that page first:** its rules (exam
 | 32 | Everybody counts in his own spreadsheet | one dashboard with the numbers that matter, and a report each week | staff who keep deals and appointments up to date | `ghl-orientation` (dashboards) | proven |
 | 33 | We have good reviews, and nobody sees them on our website | a review widget on the page, with the stars that search engines read | reviews in the account; access to the website | `ghl-orientation` (reviews) | proven |
 | 34 | We want to write regularly, and it always stops | blog posts written ahead and planned; an email each month out of the feed of the blog | a person who approves each text | `ghl-funnels-pages`; `ghl-social-email` | proven |
+| 35 | People ask ChatGPT for a shop like ours, and it names others | AI visibility: how often AI engines name you and your competitors, which websites they use, and a list of what to do | the questions of your customers; the website | `ghl-orientation` (AI visibility) | proven |
 
 ## When to choose something else, and what we have not seen
 
@@ -33,3 +34,4 @@ The second part of `problem-index.md`. **Read that page first:** its rules (exam
 32. If nobody keeps the records, the dashboard shows guesses: row 21. Not seen: the email of the report in an inbox.
 33. Show reviews as they are: leaving out the bad ones misleads people. The stars in the search results are the choice of the search engine.
 34. A blog helps slowly. If you need customers this month, use rows 13 and 4. Not seen: the monthly email going out (it waited as planned, then we called it off).
+35. The numbers show where you stand; the work on the website and on other sites is yours. If few people know the shop at all, start with reviews and the Google profile (row 5). Not seen: numbers that rose after a change.

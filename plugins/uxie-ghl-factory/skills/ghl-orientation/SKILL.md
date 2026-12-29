@@ -10,11 +10,12 @@ Read the reference that matches your gap; don't load them all by default:
   names no feature: which features help, what they need, their limits, and what builds them. Examples, not the menu: look
   further and combine features when that helps more
 - references/problem-index-more.md — the second part of that page (friends who bring customers, flyers, regulars, vouchers, spam folder,
-  spreadsheets of cars or pets, who clicked, doubles, dashboards, reviews on the website, blog): read it too when no row fits
+  spreadsheets of cars or pets, who clicked, doubles, dashboards, reviews on the website, blog, AI engines that name others): read it too when no row fits
 - references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
   widgets and dashboards, which have no skill of their own
 - references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
   how to count in the account's time zone, and what the number leaves out. No tool reads a dashboard
+- references/ai-visibility.md — do ChatGPT and other AI engines name this business: the project, the look at the website, the numbers, what to do
 - references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account
 - references/api-worlds.md — public vs internal API: capabilities, risk, choosing
 - references/domain-gotchas.md — calendars, forms, custom fields, tags, snapshots
@@ -165,7 +166,7 @@ connecting the Meta account is the owner's own sign-in.
 Do not open the reputation screens expecting no change: Settings creates a default Reviews AI agent, the widget editor
 creates a preview configuration, and Overview and Reviews start a create and a paid AI call. A review request or a reply
 reaches a real person: get a yes to the recipient and the text first, and ask before switching on automatic requests or
-AI auto-replies.
+AI auto-replies. **AI visibility** (do ChatGPT and other AI engines name the business, and what holds the website back): `references/ai-visibility.md`.
 
 ## Files
 

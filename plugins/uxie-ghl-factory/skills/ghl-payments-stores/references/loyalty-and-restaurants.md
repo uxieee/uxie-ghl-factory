@@ -43,9 +43,28 @@ What stands here was run in a test account in December 2026 and read back, unles
 | a floor plan with tables | `POST /restaurants/floor/plans/quick-setup` with `planName`, `tableCount`, `labelPrefix`, `startingNumber`, `defaultCapacity` |
 | the menu or the hours on another website | `/restaurants/locations/{locationId}/widgets` (services host): `POST`, `PUT` with the whole body, `DELETE` |
 
+### A menu out of a picture, a PDF or a table
+
+`upload_file_to_place` with `place: "menu_file"` sends the file, and HighLevel makes a draft. The menu does not change before you add the draft: `POST …/commit` on the import (`/restaurants/menus/import/jobs/{id}`) with `locationId`, `draft`. Show the user the dishes and the prices first, for a machine has read them. **Not run live yet:** the requests come from the code of the app, and the price of the reading is not known.
+
+### Reservations: `/restaurants/reservations` (seen live, 30 December 2026)
+
+| Job | Request, with `?locationId=` (`…` is the path above) |
+|---|---|
+| make | `POST` on that path itself, with `partySize`, `startDateTime`, `contactId`, `contact: {firstName, lastName}`, `notes`, `tableIds`, `durationMinutes`. It is confirmed at once |
+| read one, the day, search | `GET …/{id}`; `GET …/roster?date=YYYY-MM-DD`; `POST …/search` with `locationId`, `pageSize` |
+| confirmation away and back | `POST …/{id}/unconfirm`, `POST …/{id}/confirm` |
+| call off, delete | `POST …/{id}/cancel` with `reason`; `DELETE …/{id}` |
+| guests without a reservation | `POST …/walk-ins` with `locationId`, `partySize`, `notes`, `tableIds`, `idempotencyKey`: they sit at once; `POST …/{id}/complete` ends the visit |
+
+- **Outside the hours** the first try answers 409 with `warnings`. Show them to the user. Only after a yes send the same body again with `force: true`.
+- 🔴 **A reservation that is called off can not be opened again.** Ask before you call one off. `reopen` is for a visit that is over.
+- A change can answer `SLOT_TAKEN`: the time is not free for that many guests.
+- 🔴 **The two notices to the staff in the app can never go back to "nobody picked".** While nobody was ever picked, HighLevel tells the admins. `PUT …/notifications/newReservation/inApp` (or `cancellation`) with `recipients: {mode: "ASSIGNED_USERS", userIds}` picks who is told. After that an empty list is refused (422), and the reset changes nothing. Tell the owner BEFORE the first pick that it stays.
+
 - **Can be read:** `/restaurants/online-presence`, `/restaurants/orders`, `/restaurants/orders/counts`, `/restaurants/fulfillment/pickup-settings`, `/restaurants/fulfillment/delivery-settings`, `/restaurants/fulfillment/dine-in-settings`, `/restaurants/payments-settings`, `/restaurants/reservations/settings`, `/restaurants/reservations/notifications`, `/restaurants/overview/metrics`, `/restaurants/menus/publish-state`, `/restaurants/menus/qr-code`.
 - **A reservation writes to the staff** by email, text and in the app, and these notices are on from the start. Read `/restaurants/reservations/notifications` and get a yes before you make or cancel one, also a test.
-- **Not proven:** reservations, orders, the public page, a publish of the menu, coupons, and everything with money.
+- **Not proven:** a guest who books on the public page, a deposit, orders, the public page, a publish of the menu, coupons, and everything with money.
 
 ## Field services (jobs, visits, staff)
 

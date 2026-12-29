@@ -48,6 +48,8 @@ The detail is in the sections below and in the corpus research page.
 | `GET` | `/agent-studio/super-agent/agents/:id/activity?locationId=` | Trigger/chat run log |
 | `POST` | `/agent-studio/super-agent/agents/:id/publish` | `{locationId}` → `status: "published"`; arms the triggers, mints a `triggerId` on each (proven live) |
 | `POST` | `/agent-studio/super-agent/agents/:id/unpublish` | `{locationId}` → back to `draft`, `hasPublishedVersion: false`; triggers stop (proven live) |
+| official | `agent-studio-v3__publish-managed-agent`, `agent-studio-v3__unpublish-managed-agent` | the same two steps with the official server (proven live 2026-12-29). 🔴 The official read finds only a PUBLIC agent: before the publish and after the unpublish it says "not found", so read a draft with the internal server. A new agent has one start that is on, the chat inside the app: take it away before the publish when nothing may start the agent |
+| official | `agent-studio-v3__execute-managed-agent` | runs a public agent once and answers `finalText`, `sessionId`, `toolsFired`, `success` (proven live 2026-12-30, an agent without a tool). It costs AI; three small runs moved the meter by 6 cents |
 | `POST` | `/agent-studio/super-agent/agents/:id/test` | test panel: `{message, locationId, sessionId?, contactId?}` → SSE `reasoning_delta` / `tool_started` / `tool_completed` / `text_delta` / `completed {finalText, sessionId}`; **works on a DRAFT**; uses one of 30 test runs a month, no USD (proven live) |
 | `POST` | `/agent-studio/super-agent/agents/:id/execute` | the agent view's chat: `{message, locationId}` → SSE `session` … `completed`; runs a draft too, is listed in activity (`kind: chat`) and sessions, and **bills USD** (US$0.039 for one short reply) (proven live) |
 | `POST` | `/agent-studio/super-agents/build` + `existingAgentId` | "Edit this agent with chat": the AI builder edits AND SAVES the agent itself (proven live) — see Traps |
@@ -130,7 +132,7 @@ Auth: **`token-id`** header — same as Conversation AI and Voice AI, NOT the wo
   `custom_value_updated` (`customValueIds`) and `media_upload` (`folderIds`, `events: ["added"]`,
   `mediaKinds: ["image"]`, `includeSystemUploads: true`: send all four, nobody knows what fewer do)
   each started one run of a public agent (live 2026-12-29); `meeting_starting_soon` and `meeting_ended` (`calendarIds`,
-  `offsetMinutes`) were stored and read back, and no run was seen. Each needs at least one id (`BAD_TRIGGER_CONFIG`).
+  `offsetMinutes`) each started one run for one visit, and the log names the visit and its calendar (live 2026-12-30). Each needs at least one id (`BAD_TRIGGER_CONFIG`).
   🔴 HighLevel refuses the publish (400) while a meeting trigger looks at a calendar that is off. The engine refuses any other type
   (`BAD_TRIGGER`). **The one rule the server enforces**: chat alone, OR a combination of non-chat triggers — and
   `workflows` and `api` combine with either; the engine refuses a mix with `TRIGGER_MIX` before any write. Everything else the editor requires (a form picked, a calendar, a page) is client-only: the server stores a
