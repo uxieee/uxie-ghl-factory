@@ -24,7 +24,7 @@ commit bodies carry the detail.
 - The pages say what December showed: an agent goes public and back with the official commands, a visit starts an agent, the workflow assistant can name a wrong setting, and the AI of a blog gives the whole post back
 
 ### Not seen live
-- A chosen `model`, the menu file, and a sitting name sent by `raw_request`
+- A chosen `model` (HighLevel offered our test account none), the menu file, and a sitting name sent by `raw_request`
 
 ## [1.70.0] — 2026-12-29
 

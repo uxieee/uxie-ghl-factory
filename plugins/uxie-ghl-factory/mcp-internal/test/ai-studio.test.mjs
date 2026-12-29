@@ -776,7 +776,7 @@ test('generate_studio_site sends the chosen model only when the account offers e
   assert.equal((await go({ model: 'fast-one-2' })).ok, true); assert.equal(sent[1].model, 'fast-one-2'); assert.match(asked[0], /alt_id=LOC&alt_type=location/);
   assert.equal((await go({ model: 'auto' })).ok, true); assert.equal('model' in sent[2], false, 'auto is the choice of HighLevel: the app sends no name then');
   for (const model of ['Fast One', 'fast-one', 'FAST-ONE-2', 'other']) { const r = await go({ model }); assert.equal(r.ok, false); assert.match(r.detail, /does not offer/); assert.match(r.remediation, /fast-one-2, big-one-5/); }
-  models = { models: [] }; assert.equal((await go({ model: 'fast-one-2' })).ok, false); models = {}; status = 403; const shut = await go({ model: 'fast-one-2' }); assert.equal(shut.ok, false); assert.match(shut.detail, /could not be read/); assert.equal(sent.length, 3, 'nothing was sent and nothing was paid');
+  models = { models: [] }; const none = await go({ model: 'fast-one-2' }); assert.equal(none.ok, false); assert.match(none.detail, /offers no model to choose/, 'an empty list, as our test account gave it on 30 December 2026'); models = {}; status = 403; const shut = await go({ model: 'fast-one-2' }); assert.equal(shut.ok, false); assert.match(shut.detail, /could not be read/); assert.equal(sent.length, 3, 'nothing was sent and nothing was paid');
 });
 
 // 28 December 2026: the prompt was taken and paid, and then the look at its state failed. The answer said "unclear" and no name of the turn, so nobody could stop it, and a second try would pay twice.

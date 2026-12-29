@@ -11768,7 +11768,8 @@ export const TOOLS = [
       if (model !== null) {
         const list = await api.chatModels(), offered = Array.isArray(list.json?.models) ? list.json.models.map((m) => m?.id).filter((id) => typeof id === 'string') : null;
         if (!list.ok || !offered) return fail(CODES.VALIDATION_FAILED, 'The list of models could not be read, so nothing was sent', 'Leave model out: then HighLevel chooses.');
-        if (!offered.includes(model)) return fail(CODES.VALIDATION_FAILED, 'This account does not offer a model with exactly that name for one prompt. Nothing was sent', offered.length ? `Choose one of: ${offered.slice(0, 20).join(', ')}. Or leave model out: then HighLevel chooses.` : 'It offers none now. Leave model out: then HighLevel chooses.');
+        if (!offered.length) return fail(CODES.VALIDATION_FAILED, 'This account offers no model to choose for one prompt. Nothing was sent', 'Leave model out: then HighLevel chooses.');
+        if (!offered.includes(model)) return fail(CODES.VALIDATION_FAILED, 'This account does not offer a model with exactly that name for one prompt. Nothing was sent', `Choose one of: ${offered.slice(0, 20).join(', ')}. Or leave model out: then HighLevel chooses.`);
       }
       const before = await api.usageSnapshotUsd();
       const sessionId = sessionFor(deps.state, args.projectId);
