@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.71.0] — 2026-12-30
+
+**Do AI engines name this business, the reservations of a restaurant, and a menu out of a file.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Added
 - `raw_request` sends the name of a sitting (`session_id`, a plain uuid) with a message to the AI Studio builder and to the AI of the email editor. Every other session stays refused
 - `upload_file_to_place`, place `menu_file`: the menu of a restaurant as a picture, a PDF or a table. HighLevel makes a draft; the menu does not change
@@ -22,6 +27,11 @@ commit bodies carry the detail.
 ### Changed
 - The pages say what December showed: an agent goes public and back with the official commands, a visit starts an agent, the workflow assistant can name a wrong setting, and the AI of a blog gives the whole post back
 - `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest by email and by text, and the staff in the app. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
+
+### What ran
+- Live in a test account: one project of AI visibility was made, read and deleted, also the last one. One reservation was made, confirmed, called off and deleted. One tracking code counted one visit and one form of an outside page after one second.
+- A table with two dishes became a draft of a menu; the menu did not change, and the draft went away. A reservation without the second yes was stopped by the tool.
+- The AI Studio builder asked, waited, and went on with our answer in the same turn.
 
 ### Not seen live
 - A menu out of a picture or a PDF (a table ran), the last step that adds a draft to the menu, and a message to the AI of the email editor
