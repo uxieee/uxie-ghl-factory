@@ -60,10 +60,10 @@ A wrong value shape can answer **201 with zero rows**. Always run a baseline and
   Associated objects tab shows "No association found" for a card that has two contacts. To list an
   opportunity's contacts, use the search row's `relations[]` (`includeTopRelations:true`). The
   definition allows 25 contacts; the form stops at 10.
-- **Add a second person to a card, and take them off** (run live on 29 December 2026, with the login: `raw_request`): `POST /associations/relations` with
+- **Add a second person to a card, and take them off** (run live on 29 December 2026, with the login: `raw_request`, `host: "ai"`): `POST /associations/relations` with
   `associationId: "OPPORTUNITIES_CONTACTS_ADDITIONAL_ASSOCIATION"`, `firstRecordId: <card>`, `secondRecordId: <contact>`, `pipelineId`, `locationId`.
   With the plain key `OPPORTUNITIES_CONTACTS_ASSOCIATION` some accounts answer 400 "Max relation limit[1]". Take off: `DELETE /associations/relations/{relationId}?locationId=`.
-  The first person stays. Read it back from the contact and from the card.
+  The first person stays. Read it back with `GET /associations/relations/{recordId}`: that route shows the link from the contact and from the card.
 - **A note on an opportunity also belongs to its primary contact, so it fires the contact's
   "Note added" workflow trigger.** Check the published `note_add` triggers before writing notes
   from a script.
