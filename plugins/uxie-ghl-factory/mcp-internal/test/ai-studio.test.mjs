@@ -764,6 +764,21 @@ test('generate_studio_site returns the chat-started message id when the turn tim
     'the pending path must fall back to the chat-started message id, never null');
 });
 
+// One prompt may choose its model. The dear ones cost more, so the exact name has to stand in the list of the account now: no guess, no near name, and nothing is sent when it does not.
+test('generate_studio_site sends the chosen model only when the account offers exactly that name, and asks for the list only then', async () => {
+  const tool = TOOLS.find((t) => t.name === 'generate_studio_site'), sent = [], asked = []; let models = { models: [{ id: 'fast-one-2', label: 'Fast One', group: 'A' }, { id: 'big-one-5', label: 'Big One', group: 'A' }] }, status = 200;
+  const gw = { call: async (method, path, body) => {
+    if (method === 'GET' && /\/projects\/P1(\?|$)/.test(path)) return { status: 200, ok: true, json: { id: 'P1', alt_id: 'LOC' } }; if (path.includes('/usage/policy')) return { status: 200, ok: true, json: { allowed: true } }; if (path.includes('/ai-wrapper/usage')) return { status: 200, ok: true, json: { snapshots: [] } };
+    if (method === 'GET' && path.startsWith('/vibe-ai/chat-models?')) { asked.push(path); return { status, ok: status === 200, json: models }; }
+    if (method === 'POST' && path.includes('/chat')) { sent.push(body); return { status: 202, ok: true, json: { message_id: 'M1' } }; } throw new Error(`unexpected call: ${method} ${path}`);
+  } }, go = (more = {}) => tool.handler({ locationId: 'LOC', projectId: 'P1', prompt: 'one page', waitSeconds: 0, ...more }, { state: {}, makeGw: () => gw });
+  assert.equal((await go()).ok, true); assert.deepEqual([asked.length, 'model' in sent[0]], [0, false], 'no model: as before');
+  assert.equal((await go({ model: 'fast-one-2' })).ok, true); assert.equal(sent[1].model, 'fast-one-2'); assert.match(asked[0], /alt_id=LOC&alt_type=location/);
+  assert.equal((await go({ model: 'auto' })).ok, true); assert.equal('model' in sent[2], false, 'auto is the choice of HighLevel: the app sends no name then');
+  for (const model of ['Fast One', 'fast-one', 'FAST-ONE-2', 'other']) { const r = await go({ model }); assert.equal(r.ok, false); assert.match(r.detail, /does not offer/); assert.match(r.remediation, /fast-one-2, big-one-5/); }
+  models = { models: [] }; assert.equal((await go({ model: 'fast-one-2' })).ok, false); models = {}; status = 403; const shut = await go({ model: 'fast-one-2' }); assert.equal(shut.ok, false); assert.match(shut.detail, /could not be read/); assert.equal(sent.length, 3, 'nothing was sent and nothing was paid');
+});
+
 // 28 December 2026: the prompt was taken and paid, and then the look at its state failed. The answer said "unclear" and no name of the turn, so nobody could stop it, and a second try would pay twice.
 test('generate_studio_site gives the name of the turn when its state cannot be read', async () => {
   const tool = TOOLS.find((t) => t.name === 'generate_studio_site'); let chats = 0;

@@ -11740,12 +11740,14 @@ export const TOOLS = [
     name: 'generate_studio_site',
     description: describe('generate_studio_site',
       'Send a prompt to the AI Studio builder and wait for the build. Preflights usage and reports '
-      + 'what the turn cost. This SPENDS money on the sub-account, metered in USD'),
+      + 'what the turn cost. This SPENDS money on the sub-account, metered in USD. model: the exact '
+      + 'id of a model that the account offers for one prompt; leave it out and HighLevel chooses'),
     inputSchema: schema({ locationId: z.string(), projectId: z.string(), prompt: z.string(),
-      waitSeconds: z.number().optional() }),
+      waitSeconds: z.number().optional(), model: z.string().optional() }),
     capabilities: [
       { method: 'GET', path: '/vibe-ai/projects/{projectId}' },
       { method: 'GET', path: '/vibe-ai/projects/{projectId}/usage/policy' },
+      { method: 'GET', path: '/vibe-ai/chat-models' },
       { method: 'POST', path: '/vibe-ai/projects/{projectId}/chat' },
       { method: 'POST', path: '/v1/projects/highlevel-backend/databases/vibe-platform/documents:runQuery' },
     ],
@@ -11761,11 +11763,18 @@ export const TOOLS = [
           `AI Studio refused this generation: ${policy.reasonCode ?? 'not allowed'}`,
           'Usage policy says no. Do not retry; resolve the plan or usage limit first.');
       }
+      // The price depends on the model, so a name is never guessed: it stands in the list of the account, or nothing is sent.
+      const model = args.model === undefined || args.model === 'auto' ? null : args.model;
+      if (model !== null) {
+        const list = await api.chatModels(), offered = Array.isArray(list.json?.models) ? list.json.models.map((m) => m?.id).filter((id) => typeof id === 'string') : null;
+        if (!list.ok || !offered) return fail(CODES.VALIDATION_FAILED, 'The list of models could not be read, so nothing was sent', 'Leave model out: then HighLevel chooses.');
+        if (!offered.includes(model)) return fail(CODES.VALIDATION_FAILED, 'This account does not offer a model with exactly that name for one prompt. Nothing was sent', offered.length ? `Choose one of: ${offered.slice(0, 20).join(', ')}. Or leave model out: then HighLevel chooses.` : 'It offers none now. Leave model out: then HighLevel chooses.');
+      }
       const before = await api.usageSnapshotUsd();
       const sessionId = sessionFor(deps.state, args.projectId);
       const started = await api.chat(args.projectId, {
         message: args.prompt, session_id: sessionId, thread_id: 'main',
-        alt_id: args.locationId, alt_type: 'location',
+        alt_id: args.locationId, alt_type: 'location', ...(model === null ? {} : { model }),
       });
       const messageId = started.json?.message_id ?? null;
       // Without a message_id there is nothing to resume with: get_studio_generation_status
