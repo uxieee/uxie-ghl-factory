@@ -44,7 +44,7 @@ the steps and triggers of the workflow in `workflow`, and `assistantSurface`, th
 
 - **The words are not in the `text-delta` pieces.** Join `payload.delta` of the `data-workflow-event` pieces whose type is `workflow:assistant-text`. Lines with `~related:` are buttons of the app, not words.
 - 🔴 **Check each number and each reason with the logs** (`get_workflow_logs`, `get_workflow_step_counts`) before you tell it to somebody.
-- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `raw_request` `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` with `writeTo: "<a new path>.pdf"` saves it (built in 1.68, not tried live by this plugin); or the user opens it in the app. We did not read what it says.
+- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `raw_request` `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` with `writeTo: "<a new path>.pdf"` saves it (1.68; another PDF was saved live in this way, this one was not tried); or the user opens it in the app. We did not read what it says.
 - It changes nothing in the workflow. It asks an AI, and the price is not known: say so before you ask it. Send `confirm: true`.
 - Not tried: a question about a published workflow (ours were switched off again), or about more than three people.
 
