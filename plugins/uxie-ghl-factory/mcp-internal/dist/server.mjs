@@ -266966,6 +266966,12 @@ var SERVICES11 = "https://services.leadconnectorhq.com";
 var SAFE_ID17 = /^[A-Za-z0-9_-]{1,64}$/;
 var THREAD_ROW = ["id", "conversationId", "contactId", "contactName", "fullName", "lastMessageBody", "lastMessageDate", "lastMessageType", "lastMessageDirection", "unreadCount", "assignedTo", "type", "subject"];
 var MATCHED = ["id", "messageId", "emailMessageId", "type", "source", "subject", "body", "snippet", "createdAt"];
+var TEXT_MAX = 500;
+var matched = (m) => {
+  const out = pick6(m, MATCHED), long = ["body", "snippet"].filter((k) => typeof out[k] === "string" && out[k].length > TEXT_MAX);
+  for (const k of long) out[k] = out[k].slice(0, TEXT_MAX);
+  return long.length ? { ...out, textCutAt: TEXT_MAX } : out;
+};
 var pick6 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
 var badId = (v, name) => SAFE_ID17.test(String(v ?? "")) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === "locationId" ? "Pass the sub-account id." : `Take ${name} from the previous page.`);
 var arr = (v) => Array.isArray(v) ? v : null;
@@ -267255,7 +267261,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
   return [
     {
       name: "search_messages",
-      description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns one row for each thread (conversationId, contact, and matchedMessage: the message that matched) and the totals. A chat of the team has no contact. To list or read threads and messages, use the public MCP \u2014 risk: read."),
+      description: describe4("search_messages", "Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns one row for each thread (conversationId, contact, and matchedMessage: the message that matched, its text cut at 500 characters) and the totals. A chat of the team has no contact. To list or read threads and messages, use the public MCP \u2014 risk: read."),
       inputSchema: schema2({ locationId: external_exports.string(), text: external_exports.string().min(1).max(200), limit: external_exports.number().int().min(1).max(50).default(20) }),
       readOnly: true,
       capabilities: [{ method: "POST", path: "/conversations/message-search", origin: SERVICES11 }],
@@ -267266,7 +267272,7 @@ function makeConversationTools({ describe: describe4, schema: schema2, guard: gu
         if (!r.ok) return fromHttp(r.status, r.json);
         const list8 = arr(r.json?.conversations);
         if (!list8) return fail(CODES.ENGINE_ABORT, "the message search answered with no conversations array.", "Nothing was concluded; retry.");
-        return ok({ totalConversations: r.json.totalConversations ?? list8.length, totalMessages: r.json.totalMessages ?? null, conversations: list8.map((c) => ({ ...pick6(c, THREAD_ROW), ...c?.matchedMessage && typeof c.matchedMessage === "object" ? { matchedMessage: pick6(c.matchedMessage, MATCHED) } : {} })) });
+        return ok({ totalConversations: r.json.totalConversations ?? list8.length, totalMessages: r.json.totalMessages ?? null, conversations: list8.map((c) => ({ ...pick6(c, THREAD_ROW), ...c?.matchedMessage && typeof c.matchedMessage === "object" ? { matchedMessage: matched(c.matchedMessage) } : {} })) });
       }, args)
     },
     {
@@ -289691,8 +289697,8 @@ var TOOLS2 = [
           const q5 = new URLSearchParams({ triggerId: trig.id, locationId: args.locationId, fromDate: String(window.fromDate), toDate: String(window.toDate), recordId: "", dateType: "custom" });
           const r = await gw.call("GET", `/workflows/trigger/logs/count-by-triggerId?${q5}`);
           const row2 = Array.isArray(r.json) ? r.json[0] ?? null : r.json && typeof r.json === "object" ? r.json : null;
-          const attempted = Number(row2?.total ?? 0), matched = Number(row2?.matched ?? 0);
-          triggers.push({ id: trig.id, name: trig.name ?? null, type: trig.type, active: trig.active ?? null, attempted, matched, unmatched: Math.max(0, attempted - matched), ...r.ok ? {} : { error: { status: r.status } } });
+          const attempted = Number(row2?.total ?? 0), matched2 = Number(row2?.matched ?? 0);
+          triggers.push({ id: trig.id, name: trig.name ?? null, type: trig.type, active: trig.active ?? null, attempted, matched: matched2, unmatched: Math.max(0, attempted - matched2), ...r.ok ? {} : { error: { status: r.status } } });
         }
       }
       let contactsPerStep = null;
@@ -290791,8 +290797,8 @@ var TOOLS2 = [
             triggerCounts.push({ workflowId: id, attempted: null, matched: null, unmatched: null, neverMatches: false, error: { status: r.status } });
             continue;
           }
-          const attempted = Number(row2.total ?? 0), matched = Number(row2.matched ?? 0);
-          triggerCounts.push({ workflowId: id, attempted, matched, unmatched: Math.max(0, attempted - matched), neverMatches: attempted > 0 && matched === 0 });
+          const attempted = Number(row2.total ?? 0), matched2 = Number(row2.matched ?? 0);
+          triggerCounts.push({ workflowId: id, attempted, matched: matched2, unmatched: Math.max(0, attempted - matched2), neverMatches: attempted > 0 && matched2 === 0 });
         }
       }
       let triggerCountsFiltered = null;
@@ -290824,8 +290830,8 @@ var TOOLS2 = [
         const row2 = Array.isArray(r.json) ? r.json[0] : null;
         const { locationId: _l, dateType: _d, fromDate, toDate, ...filters } = body3;
         triggerCountsFiltered = !r.ok || !row2 ? { filters, window: { days, fromDate: Number(fromDate), toDate: Number(toDate) }, attempted: null, matched: null, unmatched: null, error: { status: r.status } } : (() => {
-          const attempted = Number(row2.total ?? 0), matched = Number(row2.matched ?? 0);
-          return { filters, window: { days, fromDate: Number(fromDate), toDate: Number(toDate) }, attempted, matched, unmatched: Math.max(0, attempted - matched) };
+          const attempted = Number(row2.total ?? 0), matched2 = Number(row2.matched ?? 0);
+          return { filters, window: { days, fromDate: Number(fromDate), toDate: Number(toDate) }, attempted, matched: matched2, unmatched: Math.max(0, attempted - matched2) };
         })();
       }
       return ok({
@@ -297507,10 +297513,10 @@ var TOOLS2 = [
         return { count: Number.isFinite(count4) ? count4 : null, failure: r.ok ? null : fromHttp(r.status, r.json) };
       };
       const [ofFilter, ofAccount] = [await countMatching(groups.length > 1 ? filterSpecs.filters : filterSpecs.filters[0].filters), await countMatching([])];
-      const matched = ofFilter.count, accountTotal = ofAccount.count, blind = matched === null || accountTotal === null;
-      const everybody = !blind && accountTotal > 0 && matched >= accountTotal;
-      const problem = everybody ? `this filter matches everybody: ${matched} of ${accountTotal} contacts` : blind ? `${matched === null ? "the contacts that this filter matches" : "the contacts of the account"} could not be counted, so nobody knows if this list would show everybody` : null;
-      const differential = { matched, accountTotal, ...problem ? { warning: problem } : {} };
+      const matched2 = ofFilter.count, accountTotal = ofAccount.count, blind = matched2 === null || accountTotal === null;
+      const everybody = !blind && accountTotal > 0 && matched2 >= accountTotal;
+      const problem = everybody ? `this filter matches everybody: ${matched2} of ${accountTotal} contacts` : blind ? `${matched2 === null ? "the contacts that this filter matches" : "the contacts of the account"} could not be counted, so nobody knows if this list would show everybody` : null;
+      const differential = { matched: matched2, accountTotal, ...problem ? { warning: problem } : {} };
       if (blind || everybody && args.allowEverybody !== true) {
         const failure2 = ofFilter.failure ?? ofAccount.failure;
         const next = everybody ? "A list with this filter looks like a list without one, so check the condition. In a small or new account this can be right: ask the user, then allowEverybody:true." : failure2?.code === CODES.TOKEN_EXPIRED ? failure2.remediation : failure2?.code === CODES.ACCESS_DENIED ? "This login may not search the contacts of this account, and asking again does not help. Sign in as a user who may, or make the list in HighLevel (Contacts, Smart Lists)." : [400, 422].includes(ofFilter.failure?.status) ? "Correct the condition: HighLevel refuses it, and the text above says why." : "Send the same call again in a minute.";
@@ -297519,7 +297525,7 @@ var TOOLS2 = [
           { differential }
         );
       }
-      const nobodyYet = matched === 0 ? `This filter matches nobody now: 0 of ${accountTotal} contacts.` : "";
+      const nobodyYet = matched2 === 0 ? `This filter matches nobody now: 0 of ${accountTotal} contacts.` : "";
       const nobody = nobodyYet ? { matchesNobody: `${nobodyYet} That is right only for a list that fills up later.` } : {};
       const body3 = { locationId: args.locationId, listName: args.listName, filterSpecs, columns };
       const campaigns = "This list belongs to the signed-in user. The official campaign commands, with the public token, did not find such lists (seen 2026-12-23, four lists: SMART_LIST_NOT_FOUND). For a campaign use a tag, or a list that emails-v3__list-audience-options really shows.";

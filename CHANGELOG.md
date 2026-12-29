@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Fixed
-- `search_messages` says which conversation it found and which message matched. Before, HighLevel sent both and the command left them out, so a found chat of the team was an empty row
+- `search_messages` says which conversation it found and which message matched. Before, HighLevel sent both and the command left them out, so a found chat of the team was an empty row. A long text is cut at 500 characters
 
 ## [1.68.0] — 2026-12-29
 

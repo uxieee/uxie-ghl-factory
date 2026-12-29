@@ -32,6 +32,12 @@ test('search_messages says which conversation it found and which message matched
     { id: 'cv3' }]);
 });
 
+test('search_messages cuts a long text of a matched message and says so', async () => {
+  const res = await tool('search_messages').handler({ locationId: 'LOC1', text: 'a' }, deps([[/message-search/, { conversations: [
+    { conversationId: 'cv1', matchedMessage: { id: 'm1', body: 'a'.repeat(501), snippet: 'b'.repeat(500) } }] }, 201]]));
+  assert.deepEqual(res.data.conversations[0].matchedMessage, { id: 'm1', body: 'a'.repeat(500), snippet: 'b'.repeat(500), textCutAt: 500 });
+});
+
 test('search_messages: an answer with no conversations array is a failure, not zero matches', async () => {
   const res = await tool('search_messages').handler({ locationId: 'LOC1', text: 'x' }, deps([[/message-search/, { traceId: 't' }, 201]]));
   assert.equal(res.ok, false);
