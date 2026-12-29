@@ -271073,10 +271073,107 @@ var opened = (text5) => {
 var plainCss = (text5) => text5.replace(/\\([0-9a-f]{1,6})[ \t\r\n\f]?/gi, (_, h) => letter(parseInt(h, 16)));
 var RUNS = [/<\s*(?:script|iframe|frame|frameset|object|embed|applet|form|base|meta|link)\b/i, /[\s/"'`]on[a-z]+\s*=/i];
 var LEADS = /(?:javascript|vbscript):|data:text\/html/i;
-var FIELD2 = /\{\{!--[\s\S]*?--~?\}\}|\{\{\{?[\s\S]*?\}?\}\}/g;
+var MOST_FIELD = 500;
+var MOST_REMARK = 5e3;
+function fieldsOf2(text5) {
+  const out = [];
+  let at4 = text5.indexOf("{{");
+  while (at4 >= 0) {
+    const from = at4, long = text5.startsWith("{{!--", at4);
+    let i = at4 + (long ? 5 : 2);
+    if (long) {
+      const end = text5.slice(i, i + MOST_REMARK).search(/--~?\}\}/);
+      if (end < 0) return null;
+      i = text5.indexOf("}}", i + end) + 2;
+    } else {
+      for (let quote = ""; ; i += 1) {
+        if (i - from > MOST_FIELD || i >= text5.length) return null;
+        const c = text5[i];
+        if (quote) {
+          if (c === quote) quote = "";
+        } else if ((c === '"' || c === "'") && text5[from + 2] !== "!") quote = c;
+        else if (text5.startsWith("}}", i)) break;
+      }
+      i += 2;
+      if (text5[i] === "}") i += 1;
+    }
+    out.push({ from, to: i, says: text5.slice(from, i).replace(/^\{+~?\s*|\s*~?\}+$/g, "") });
+    at4 = text5.indexOf("{{", i);
+  }
+  return out;
+}
+var LINKS = /^(?:href|src|xlink:href|action|formaction|data|poster|background)$/i;
+var isName2 = (c) => c !== void 0 && /[\w:-]/.test(c);
+var hasQuote = (says) => /["']/.test(says);
+function fieldFault(text5, fields2) {
+  const odd = (f) => text5.slice(Math.max(0, f.from - 12), Math.min(text5.length, f.from + 40));
+  let state2 = "text", name = "", quote = "", open2 = false, value = "", n = 0;
+  for (let i = 0; i < text5.length; ) {
+    const f = fields2[n]?.from === i ? fields2[n] : null, c = text5[i];
+    if (f) {
+      n += 1;
+      i = f.to;
+      const next = text5[f.to], before = text5[f.from - 1], opens = /^#/.test(f.says), closes = /^\//.test(f.says), plain9 = !opens && !closes && !/^(?:!|\^|else\b)/.test(f.says);
+      if (/^#\s*with\s+["']/.test(f.says)) return odd(f);
+      if (state2 === "name") {
+        const l = fields2.slice(n), depth = (k) => l.slice(0, k + 1).reduce((d, x) => d + (/^#/.test(x.says) ? 1 : /^\//.test(x.says) ? -1 : 0), 1), end = l.findIndex((x, k) => /^\//.test(x.says) && depth(k) === 0);
+        if (!opens || !/\s/.test(next ?? "") || end < 0 || l.slice(0, end).some((x) => /^(?:else\b|\^)/.test(x.says)) || isName2(text5[l[end].to]) || text5.startsWith("{{", l[end].to)) return odd(f);
+      } else if (state2 === "in" && (plain9 || opens && isName2(before) || closes && !(next === void 0 || /[\s>/{]/.test(next)))) return odd(f);
+      else if (state2 === "value" && LINKS.test(name) && !/[/?#]/.test(value)) {
+        if (hasQuote(f.says)) return odd(f);
+        if (plain9) open2 = true;
+      }
+      continue;
+    }
+    if (state2 === "text") {
+      if (c === "<" && (/[a-z/]/i.test(text5[i + 1] ?? "") || fields2[n]?.from === i + 1)) state2 = "name";
+    } else if (state2 === "name") {
+      if (c === ">") state2 = "text";
+      else if (/\s/.test(c)) {
+        state2 = "in";
+        name = "";
+      }
+    } else if (state2 === "in") {
+      if (c === ">") state2 = "text";
+      else if (c === "=") {
+        let k = i + 1;
+        while (/\s/.test(text5[k] ?? "")) k += 1;
+        quote = ['"', "'"].includes(text5[k]) ? text5[k] : "";
+        state2 = "value";
+        value = "";
+        open2 = false;
+        i = quote ? k + 1 : k;
+        continue;
+      } else if (/[\s/"']/.test(c)) name = /\s/.test(c) && /^\s*=/.test(text5.slice(i, i + 20)) ? name : "";
+      else name += c;
+    } else {
+      if (quote ? c === quote : /[\s>]/.test(c)) {
+        state2 = c === ">" ? "text" : "in";
+        name = "";
+      } else {
+        if (c === ":" && open2 && LINKS.test(name) && !/[/?#]/.test(value)) return text5.slice(Math.max(0, i - 40), i + 1);
+        value += c;
+      }
+    }
+    i += 1;
+  }
+  return null;
+}
 function activeIn(text5) {
   if (typeof text5 !== "string" || !text5) return null;
-  const looks = [text5, text5.replace(FIELD2, ""), text5.replace(FIELD2, " ")].flatMap((t) => {
+  const fields2 = fieldsOf2(text5);
+  if (!fields2) return "a field {{ that does not end, or that is too long";
+  const wrong = fieldFault(text5, fields2);
+  if (wrong) return wrong.replace(/\s+/g, " ").trim().slice(0, 60);
+  const without = (put) => {
+    let out = "", at4 = 0;
+    for (const f of fields2) {
+      out += text5.slice(at4, f.from) + put;
+      at4 = f.to;
+    }
+    return out + text5.slice(at4);
+  };
+  const looks = [text5, without(""), without(" ")].flatMap((t) => {
     const wide = opened(t);
     return [t, wide, plainCss(wide)];
   });
@@ -276944,7 +277041,7 @@ init_define_TOOL_CATALOG();
 var hasIdForm = (v) => typeof v === "string" && /^(?:[A-Za-z0-9]{20,24}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(v);
 var WORDS = { user: /^[a-z]+(?:\.[a-z]+)?(?:_[a-z]+)+$/, bot: /^keep-same$/ };
 var OPERATOR = /^(?:not_)?(?:eq|contains|exists)$|^[lg]t$/;
-var isName2 = (kind, v) => typeof v === "string" && v.trim() !== "" && !v.includes("{{") && !hasIdForm(v) && !WORDS[kind]?.test(v);
+var isName3 = (kind, v) => typeof v === "string" && v.trim() !== "" && !v.includes("{{") && !hasIdForm(v) && !WORDS[kind]?.test(v);
 var STORED = /* @__PURE__ */ Symbol("the stored step");
 var PIPELINE = ["pipelineId", "pipeline_id"];
 var STAGE = ["stageId", "pipelineStageId", "stage_id", "pipeline_stage_id"];
@@ -276999,7 +277096,7 @@ function namesInNode(node, ask, unresolved) {
   const put = (place, pipeline) => {
     const { kind, where } = place, name = place.get();
     if (hasIdForm(name)) return name;
-    if (!isName2(kind, name) || place.isRow && kept?.has(name)) return void 0;
+    if (!isName3(kind, name) || place.isRow && kept?.has(name)) return void 0;
     const alone = kind === "stage" && !pipeline, hit = alone && pipeline === null ? {} : ask(kind, name, alone ? {} : { pipeline });
     if (hit.id === name || hit.id && !alone) {
       place.set(hit.id);
@@ -277018,7 +277115,7 @@ function namesInNode(node, ask, unresolved) {
   };
   const own = all(fieldPlaces(type, a), stored2 ? pipelineOf(stored2) : void 0);
   for (const group of rowGroups(type, node, a)) all([...rowPlaces(type, group)].sort((x, y) => (x.kind === "stage") - (y.kind === "stage")), own);
-  for (const c of stageConditions(node, a)) for (const place of placesOf(c, "conditionValue", "stage", "if_else opportunities stage", true)) put(place, isName2("stage", place.get()) && c.pipeline !== void 0 ? put({ kind: "pipeline", where: "if_else opportunities pipeline", get: () => c.pipeline, set: () => {
+  for (const c of stageConditions(node, a)) for (const place of placesOf(c, "conditionValue", "stage", "if_else opportunities stage", true)) put(place, isName3("stage", place.get()) && c.pipeline !== void 0 ? put({ kind: "pipeline", where: "if_else opportunities pipeline", get: () => c.pipeline, set: () => {
   } }) : void 0);
 }
 var attributesOf = (step) => isMap8(step?.attributes) ? step.attributes : {};
