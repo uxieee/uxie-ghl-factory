@@ -275,6 +275,13 @@ test('raw_request names the version of the reports service on its own routes, an
   assert.deepEqual(seen, [{ sourceid: 'LOC', 'X-Reporting-API-Version': '3' }, { sourceid: 'LOC' }]);
 });
 
+test('raw_request sends the name of a sitting with the AI Studio builder and with the AI of the email editor, and refuses any other session (bl-1726)', async () => {
+  const seen = [], L = 'TestAccount000000001', S = '6b2ec1ff-6cdc-4e2f-81f6-000000000001', deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, path, body) => { seen.push([path, body]); return { status: 202, ok: true, json: { message_id: 'm' } }; } }) };
+  const go = (path, body) => rawRequestTool().handler({ locationId: L, method: 'POST', path, body, confirm: true, ownerUnknown: 'checked' }, deps), studio = { message: 'x', session_id: S, thread_id: 'main', alt_id: L, alt_type: 'location' }, mail = { locationId: L, query: 'x', sessionId: S };
+  assert.equal((await go('/vibe-ai/projects/p1/chat', studio)).ok, true); assert.equal((await go('/email-ai/chat', mail)).ok, true); assert.deepEqual(seen, [['/vibe-ai/projects/p1/chat', studio], ['/email-ai/chat', mail]], 'word for word');
+  for (const [path, body] of [['/vibe-ai/projects/p1/chat', { ...studio, session_id: 'a-name' }], ['/vibe-ai/projects/p1/edit-code', studio], ['/email-ai/chat', { ...mail, token: S }]]) { const r = await go(path, body); assert.equal(r.ok, false); assert.match(r.detail, /credential-looking/); assert.ok(!JSON.stringify(r).includes(S)); } assert.equal(seen.length, 2);
+});
+
 test('raw_request names the workflow of a talk with the assistant in the header, as the builder does, and on no other route (bl-1716)', async () => {
   const seen = [], W = '6b2ec1ff-6cdc-4e2f-81f6-000000000001', L = 'TestAccount000000001', S = `v3-${W}-${L}`, deps = { state: { tokenFile: '/fixture/token.txt' }, makeGw: () => ({ loc: L, uid: 'U', call: async (_m, _p, _b, opts) => { seen.push(opts.headers['x-workflow-id']); return { status: 200, ok: true, json: {} }; } }) };
   const go = (path, body) => rawRequestTool().handler({ locationId: L, method: 'POST', path, body, confirm: true, ownerUnknown: 'checked' }, deps);

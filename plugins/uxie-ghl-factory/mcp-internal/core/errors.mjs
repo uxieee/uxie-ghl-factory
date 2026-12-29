@@ -197,6 +197,12 @@ export const isSecretKey = (key) => SECRET_KEYS.has(String(key).replace(/[-_\s]/
  *  Its route (POST /workflow/{loc}/v3/ai/…) wants it under the key sessionId (bl-1716). Only this exact form; any other session stays refused. */
 const TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 const nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === 'string' && TALK.test(value);
+/** The two chats of HighLevel that want the name of a sitting in their body: the builder of the AI Studio, and the AI of the email editor (bl-1726). Whoever calls makes that name up, or an answer gave it; it opens nothing.
+ *  Only POST, only these two paths, only at the top of the body, and only a plain uuid. */
+const CHAT_PATH = /^\/(?:vibe-ai\/projects\/[\w-]+|email-ai)\/chat(?:\?|$)/, PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isChatRequest = (args) => isObject(args) && typeof args.method === 'string' && /^\s*post\s*$/i.test(args.method) && typeof args.path === 'string' && CHAT_PATH.test(args.path) && isObject(args.body);
+const withoutSitting = (body) => Object.fromEntries(Object.entries(body).filter(([key, value]) => !(/^session_?id$/i.test(key) && typeof value === 'string' && value.length === 36 && PLAIN_UUID.test(value))));
 /** The workflow that such a talk is about, or undefined. */
 export const workflowOfTalk = (value) => (typeof value === 'string' ? TALK.exec(value)?.[1] : undefined);
 /** The sub-account that the name of a talk holds, or undefined. */
@@ -296,6 +302,7 @@ export function containsSecrets(value, key = '', depth = 0) {
   // Page code is read as code: `document.cookie = …`, a comment, a font (code-secrets.mjs).
   if (typeof value === 'string') return CODE_KEYS.has(key) ? codeHasSecret(codeOf(value, key)) : hasSecretText(value);
   if (Array.isArray(value)) return value.some((item) => containsSecrets(item, key, depth + 1));
+  if (depth === 0 && isChatRequest(value)) value = { ...value, body: withoutSitting(value.body) };
   if (typeof value === 'object') {
     // AI Studio project secrets are a user-supplied NAME→VALUE map, and the names are conventional
     // env-var names the operator does not control: API_KEY, SESSION_TOKEN, DATABASE_PASSWORD. The
