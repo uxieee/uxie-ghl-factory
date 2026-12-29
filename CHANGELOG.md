@@ -13,6 +13,8 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.69.0] — 2026-12-29
+
 **The search in messages says which conversation it found, and which message matched.**
 The release text names what we have not seen in a live account. Say it to the client before you count on it.
 
