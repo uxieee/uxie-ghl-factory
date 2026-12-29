@@ -3774,6 +3774,30 @@
     "PUT /countdown-timer/{locationId}/archive/{timerId}": {
       "summary": "Put a countdown timer into the archive.",
       "reach": "proven"
+    },
+    "POST /content/posts": {
+      "summary": "Let the AI writer write a text, for example the body of an email (type email_builder). Costs AI.",
+      "reach": "proven"
+    },
+    "GET /content/posts/{id}": {
+      "summary": "Read a text of the AI writer: variations[].response.",
+      "reach": "proven"
+    },
+    "POST /reporting/dashboards/generate-widget-summary": {
+      "summary": "Say in words what a dashboard widget shows. Costs AI.",
+      "reach": "proven"
+    },
+    "POST /contacts/smartlist/formula-ai/generate": {
+      "summary": "Let AI write the formula of a smart list column. Stores nothing. Costs AI.",
+      "reach": "proven"
+    },
+    "GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}": {
+      "summary": "Load the PDF that the workflow assistant made.",
+      "reach": "proven"
+    },
+    "POST /brand-boards/voices/": {
+      "summary": "Let AI write a brand voice from a description. Costs AI.",
+      "reach": "proven"
     }
   }
 }
