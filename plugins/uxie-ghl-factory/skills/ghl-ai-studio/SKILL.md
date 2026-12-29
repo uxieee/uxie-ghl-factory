@@ -150,8 +150,8 @@ treat each as a write with side effects:
 | **Payments** | enable is a project write; a product shows in the catalogue only when `availableInStore` is true. Checkout options (two-step, required phone, hidden address) live in the generated **code** as component props, not in a record. Enabling writes five managed files. |
 | **Chat Widgets** | "Add a chat widget" pauses on an `integration_input` question; answering Connect **creates a real chat widget** on the location. |
 | **Git / GitHub** | the connect start returns a GitHub OAuth URL; nothing is stored until OAuth completes. Push/pull are source-only. |
-| **Analytics** | five reads, see "The numbers of a site" below; every number is 0 until somebody opens the published site. |
-| **Title, description (SEO)** | the app's window saves only `index.html`. A new site has none (its head stands in `src/routes/__root`), so change the head there, with a build or `edit-code`. |
+| **Analytics** | five reads, see "The numbers of a site" below. Every number was 0 on a new site that nobody had opened; that a visit is counted was not seen. |
+| **Title, description (SEO)** | the app's window saves only `index.html`. A new site of ours had none; its head should stand in `src/routes/__root`. Changing it there, with a build or `edit-code`, was not tried. |
 | **Visual edits** | the save is a chat message with the changed files, so it can start the AI and cost money (code of the app; not tried). |
 
 ### The numbers of a site
