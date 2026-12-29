@@ -45,7 +45,7 @@ What stands here was run in a test account in December 2026 and read back, unles
 
 ### A menu out of a picture, a PDF or a table
 
-`upload_file_to_place` with `place: "menu_file"` sends the file, and HighLevel makes a draft. The menu does not change before you add the draft: `POST …/commit` on the import (`/restaurants/menus/import/jobs/{id}`) with `locationId`, `draft`. Show the user the dishes and the prices first, for a machine has read them. **Not run live yet:** the requests come from the code of the app, and the price of the reading is not known.
+`upload_file_to_place` with `place: "menu_file"` sends the file, and HighLevel makes a draft. The menu does not change before you add the draft: `POST …/commit` on the import (`/restaurants/menus/import/jobs/{id}`) with `locationId`, `draft`. Show the user the dishes and the prices first, for a machine has read them. **Seen live on 30 December 2026** with a table (xlsx): the draft held both dishes with their prices, the menu stayed as it was, and the draft went away again; the AI meter did not move. A picture, a PDF and the last step (`commit`) did not run, and the price of reading a picture is not known.
 
 ### Reservations: `/restaurants/reservations` (seen live, 30 December 2026)
 

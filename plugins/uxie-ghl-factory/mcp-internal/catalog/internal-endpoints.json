@@ -37712,8 +37712,8 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The open restaurant menu imports; include=failed shows the failed ones too.",
-      "note": "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
-      "reach": "source-only",
+      "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. A draft goes away by itself after 14 days.",
+      "reach": "proven",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37729,7 +37729,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "resolved",
+        "path": "proven",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37747,8 +37747,8 @@
       "rail": "workflow",
       "kind": "destructive",
       "summary": "Throw the draft of a restaurant menu import away.",
-      "note": "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
-      "reach": "source-only",
+      "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. It does not take dishes away that a commit has added; undo does that.",
+      "reach": "proven",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37768,7 +37768,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "resolved",
+        "path": "proven",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37786,8 +37786,8 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The state and the draft of one restaurant menu import.",
-      "note": "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
-      "reach": "source-only",
+      "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. A machine has read the prices: show the draft to the user before a commit.",
+      "reach": "proven",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37807,7 +37807,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "resolved",
+        "path": "proven",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37825,8 +37825,8 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
-      "note": "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
-      "reach": "source-only",
+      "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. A picture or a PDF is read by AI; the price is not known.",
+      "reach": "proven",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37846,7 +37846,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "resolved",
+        "path": "proven",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
@@ -37864,8 +37864,8 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
-      "note": "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
-      "reach": "source-only",
+      "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
+      "reach": "proven",
       "coveredBy": [
         "upload_file_to_place"
       ],
@@ -37881,7 +37881,7 @@
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "resolved",
+        "path": "proven",
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"

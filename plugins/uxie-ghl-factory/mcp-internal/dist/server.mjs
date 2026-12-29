@@ -37889,8 +37889,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The open restaurant menu imports; include=failed shows the failed ones too.",
-          note: "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
-          reach: "source-only",
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A draft goes away by itself after 14 days.",
+          reach: "proven",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37906,7 +37906,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "resolved",
+            path: "proven",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -37924,8 +37924,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           summary: "Throw the draft of a restaurant menu import away.",
-          note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
-          reach: "source-only",
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. It does not take dishes away that a commit has added; undo does that.",
+          reach: "proven",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37945,7 +37945,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "resolved",
+            path: "proven",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -37963,8 +37963,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The state and the draft of one restaurant menu import.",
-          note: "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
-          reach: "source-only",
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A machine has read the prices: show the draft to the user before a commit.",
+          reach: "proven",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -37984,7 +37984,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "resolved",
+            path: "proven",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -38002,8 +38002,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
-          note: "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
-          reach: "source-only",
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A picture or a PDF is read by AI; the price is not known.",
+          reach: "proven",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -38023,7 +38023,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "resolved",
+            path: "proven",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -38041,8 +38041,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
-          note: "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
-          reach: "source-only",
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
+          reach: "proven",
           coveredBy: [
             "upload_file_to_place"
           ],
@@ -38058,7 +38058,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           body: null,
           returns: null,
           confidence: {
-            path: "resolved",
+            path: "proven",
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
@@ -105802,28 +105802,28 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /restaurants/menus/import/uploads": {
           summary: "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
-          note: "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
-          reach: "source-only"
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
+          reach: "proven"
         },
         "POST /restaurants/menus/import/jobs/{id}/start": {
           summary: "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
-          note: "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known.",
-          reach: "source-only"
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A picture or a PDF is read by AI; the price is not known.",
+          reach: "proven"
         },
         "GET /restaurants/menus/import/jobs/{id}": {
           summary: "The state and the draft of one restaurant menu import.",
-          note: "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit.",
-          reach: "source-only"
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A machine has read the prices: show the draft to the user before a commit.",
+          reach: "proven"
         },
         "GET /restaurants/menus/import/jobs": {
           summary: "The open restaurant menu imports; include=failed shows the failed ones too.",
-          note: "Read in the app code, not run live yet. A draft goes away by itself after 14 days.",
-          reach: "source-only"
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. A draft goes away by itself after 14 days.",
+          reach: "proven"
         },
         "DELETE /restaurants/menus/import/jobs/{id}": {
           summary: "Throw the draft of a restaurant menu import away.",
-          note: "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that.",
-          reach: "source-only"
+          note: "Ran live in December 2026 with a table; a picture and a PDF did not run. It does not take dishes away that a commit has added; undo does that.",
+          reach: "proven"
         },
         "GET /agent-studio/agents/{agentId}/triggers/options": {
           summary: "The choices of one start of an agent, or the last events that a draft can be tested on.",
@@ -268388,7 +268388,7 @@ function makePlaceFileTools({ describe: describe4, schema: schema2, guard: guard
   const cap = (method, path, origin = BACKEND11) => ({ method, path, origin });
   return [{
     name: "upload_file_to_place",
-    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "page_font": a font for funnel and website pages (ttf, otf, woff or woff2, up to 5 MB); then build_funnel_page takes it as typography {headlineFont: {customFontId: fontId}}. place "brand_font": the same kinds, for the brand kit; a page does not find it there, so send it to both when both need it. For a font pass fontRights: true only when the user said that they may use it on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. place "form_picture": a picture for a form, a survey or a quiz (formId or surveyId; formPart picture, header or background; up to 10 MB); the answer gives the address that the form has to name, and the form itself does not change. place "pdf_document": a PDF (up to 15 MB) becomes a new draft under Documents & Contracts, one page for each page of the PDF (documentName, or the name of the file); nobody gets it. place "menu_file": the menu of a restaurant as a pdf, jpg, png, webp, csv or xlsx (up to 50 MB); HighLevel reads it and makes a draft, and nothing stands in the menu before the draft is added. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (Seen live, December 2026: each place but menu_file, which comes from the code of the app; of a form only the picture between the questions.)'),
+    description: describe4("upload_file_to_place", 'Put a file of this computer in the one place of HighLevel that does not take it from the media library. place "dish_photo": the photo of a dish of a restaurant menu (menuItemId; png, jpg, gif or webp, up to 10 MB); a photo that stands there is replaced, and guests see the new one at once when the dish is on. place "page_font": a font for funnel and website pages (ttf, otf, woff or woff2, up to 5 MB); then build_funnel_page takes it as typography {headlineFont: {customFontId: fontId}}. place "brand_font": the same kinds, for the brand kit; a page does not find it there, so send it to both when both need it. For a font pass fontRights: true only when the user said that they may use it on websites. place "blog_comment": a picture for a comment of the team under a blog post (png, jpg, gif or webp, up to 5 MB); the answer gives attachments, ready for the body of POST /blogs/comments. place "form_picture": a picture for a form, a survey or a quiz (formId or surveyId; formPart picture, header or background; up to 10 MB); the answer gives the address that the form has to name, and the form itself does not change. place "pdf_document": a PDF (up to 15 MB) becomes a new draft under Documents & Contracts, one page for each page of the PDF (documentName, or the name of the file); nobody gets it. place "menu_file": the menu of a restaurant as a pdf, jpg, png, webp, csv or xlsx (up to 50 MB); HighLevel reads it and makes a draft, and nothing stands in the menu before the draft is added. The answer says what a read after it shows, or that no read can show it yet. Without confirm:true it says what would go out and sends nothing. For the media library take upload_media_file; for a field of a contact, an opportunity or a record take attach_file_to_field. (Seen live, December 2026: each place, menu_file with a table alone; of a form only the picture between the questions.)'),
     inputSchema: schema2({ locationId: external_exports.string(), place: external_exports.enum(["dish_photo", "brand_font", "page_font", "blog_comment", "form_picture", "pdf_document", "menu_file"]), filePath: external_exports.string(), menuItemId: external_exports.string().optional(), formId: external_exports.string().optional(), surveyId: external_exports.string().optional(), formPart: external_exports.enum(FORM_PARTS).optional(), documentName: external_exports.string().optional(), fontRights: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/restaurants/menus/items/{id}/photo"),

@@ -16,7 +16,7 @@ commit bodies carry the detail.
 ### Added
 - `raw_request` sends the name of a sitting (`session_id`, a plain uuid) with a message to the AI Studio builder and to the AI of the email editor. Every other session stays refused
 - `upload_file_to_place`, place `menu_file`: the menu of a restaurant as a picture, a PDF or a table. HighLevel makes a draft; the menu does not change
-- The endpoint list has 80 more requests. 75 of them ran live: AI visibility, reservations of a restaurant, the tracking code for outside websites, the AI of the blogs and agents. The other 5 (the menu out of a file) were read in the code of the app and say so
+- The endpoint list has 80 more requests, and all of them ran live: AI visibility, reservations of a restaurant, the tracking code for outside websites, the menu out of a file, the AI of the blogs and agents
 - Pages: AI visibility (do AI engines name this business), reservations of a restaurant and who is told about them, the menu out of a file
 
 ### Changed
@@ -24,7 +24,7 @@ commit bodies carry the detail.
 - `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest by email and by text, and the staff in the app. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
 
 ### Not seen live
-- The menu file, and a sitting name sent by `raw_request`
+- A menu out of a picture or a PDF (a table ran), the last step that adds a draft to the menu, and a message to the AI of the email editor
 
 ## [1.70.0] — 2026-12-29
 

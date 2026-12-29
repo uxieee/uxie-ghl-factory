@@ -1,4 +1,4 @@
-// The menu of a restaurant out of a file: one more place of upload_file_to_place (read in the public code of the app on 2026-12-30; not run live yet):
+// The menu of a restaurant out of a file: one more place of upload_file_to_place (read in the public code of the app on 2026-12-30; a table ran live on the same day, a picture and a PDF did not):
 //   POST /restaurants/menus/import/uploads {locationId, files: [{name, bytes, contentType}]}  → the job and one signed address for each file
 //   PUT the bytes to that address, POST …/jobs/{id}/start {locationId}, GET …/jobs/{id} until HighLevel has read the file
 // The menu itself does not change: the job is a draft until somebody commits it (POST …/jobs/{id}/commit with the draft). A file that does not arrive takes its job away again.
