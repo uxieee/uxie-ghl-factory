@@ -34,6 +34,7 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 `manage_document_layouts`: `list` (also the kinds of documents and their merge fields), `get`, `create`, `update`, `publish`, `delete`. The page is Handlebars HTML plus CSS.
 - A new layout is a draft. Only `publish` makes a numbered version that bills can use, and a change after that is a draft until the next publish.
 - **A bill names its layout itself:** `PUT /invoices/{id}` on the internal rail with the whole bill and `documentLayout: {layoutId}`; read the bill again. The paper and the public page of such a bill were not looked at, so open the preview with the user before the bill goes out.
+- `draft_with_ai` asks HighLevel's AI for the page (`prompt`, up to 1000 letters; with `html` and `css` it changes that page). It gives back html and css, or questions, and stores nothing: show the page to the user, then `create` or `update`. HighLevel names no price, and the talk stays there. Not seen live yet.
 - An estimate has no layout of its own: its look is one setting for the whole account.
 
 ## Store tools: shipping and pickup

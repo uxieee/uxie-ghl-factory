@@ -2,6 +2,7 @@
 // header discipline, throttling, and response normalization. `call` returns
 // { status, ok, json } — the exact contract engine/orchestrate.mjs expects,
 // so engines drop in with no adapter.
+import { FRAMES_TYPE, MOST_FRAME_BYTES, frameOf, framesOf } from './connect-frames.mjs';
 import { readCredentials, requireAiCredentials } from './auth.mjs';
 import { CODES } from './errors.mjs';
 import { readBack } from './read-back.mjs';
@@ -233,10 +234,13 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
     // A file goes out as form data. fetch writes the content type itself, for only it knows the boundary between the parts.
     const isForm = !signedUpload && typeof FormData !== 'undefined' && body instanceof FormData;
     if (isForm) { for (const name of Object.keys(requestHeaders)) if (name.toLowerCase() === 'content-type') delete requestHeaders[name]; }
+    // One message of a Connect stream goes out as one frame (core/connect-frames.mjs). Only a caller that asks for it (frames) sends or gets frames.
+    const isFrames = !signedUpload && !isForm && options.frames === true && body !== undefined;
+    if (isFrames) { requestHeaders['content-type'] = FRAMES_TYPE; requestHeaders['connect-protocol-version'] = '1'; requestHeaders.accept = FRAMES_TYPE; }
     const res = await fetchImpl(signedTarget ?? (base + path), {
       method,
       headers: requestHeaders,
-      body: body === undefined ? undefined : (signedUpload || isForm ? body : JSON.stringify(body)),
+      body: body === undefined ? undefined : (signedUpload || isForm ? body : isFrames ? frameOf(body) : JSON.stringify(body)),
     });
     return res;
   };
@@ -260,11 +264,19 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
   // A PDF, a picture or a zip that is read as text is broken for good. Only a caller that asks for it (asFile) gets the bytes; every other caller sees what it saw before.
   const MOST_FILE_BYTES = 200 * 1024 * 1024, isText = (bytes) => { if (bytes.includes(0)) return false; try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); return true; } catch { return false; } };
   const FILE_TYPE = /^(?:application\/(?:pdf|zip|gzip|x-zip-compressed|x-gzip|octet-stream|msword|vnd\.(?![^;]*\+(?:json|xml)))|image\/(?!svg)|audio\/|video\/|font\/)/i;
+  /** The bytes of a stream up to its end, then its messages. A larger answer is given up while it comes in. */
+  const readFrames = async (res) => {
+    if (!String(headerValue(res, 'content-type') ?? '').toLowerCase().startsWith(FRAMES_TYPE)) { try { await res.body?.cancel?.(); } catch { /* it is not read */ } return { fault: 'the answer is no stream of messages' }; }
+    const parts = []; let size = 0;
+    try { for await (const part of res.body) { size += part.byteLength; if (size > MOST_FRAME_BYTES) return { fault: `the answer is larger than ${MOST_FRAME_BYTES / 1e6} MB` }; parts.push(part); } } catch { return { fault: 'the answer was cut off' }; }
+    return framesOf(Buffer.concat(parts));
+  };
   const call = async (method, path, body, baseOrOptions) => {
     let res = await request(method, path, body, baseOrOptions);
     if (res.status === 401 && RETRYABLE_ON_401.has(String(method).toUpperCase())) {
       res = await request(method, path, body, baseOrOptions);
     }
+    if (res.ok && baseOrOptions?.frames === true) return { status: res.status, ok: true, json: null, frames: await readFrames(res) };
     const type = res.ok && baseOrOptions?.asFile === true ? String(headerValue(res, 'content-type') ?? '') : '';
     if (FILE_TYPE.test(type) && typeof res.arrayBuffer === 'function') {
       const said = Number(headerValue(res, 'content-length'));

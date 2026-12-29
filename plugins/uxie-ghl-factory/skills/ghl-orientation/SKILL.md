@@ -176,6 +176,7 @@ AI auto-replies. **AI visibility** (do ChatGPT and other AI engines name the bus
 | a contract, a photo or a paper for one contact, one deal or one record | `attach_file_to_field`: a field of the kind "file upload" |
 | a file or a price list that the chat or voice agent has to know | `add_file_to_knowledge_base` |
 | the photo of a dish, a font for the brand kit, a picture for a blog comment or a form, a PDF that becomes a draft document | `upload_file_to_place` |
+| a recording of speech that has to become words | `upload_file_to_place`, place `question_sound` (not seen live yet) |
 | a CSV with products, orders, payments, invoices, blog posts, partners, reviews or QR codes | `import_csv` |
 
 Each one says first what would go out, and sends only with `confirm:true`. The address of a file is open for everybody who has it.

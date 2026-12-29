@@ -4649,7 +4649,7 @@
     ]
   },
   "upload_file_to_place": {
-    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document, a menu file of a restaurant (not run live yet) — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
+    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document, a menu file of a restaurant; or a recording of speech, which comes back as words (not seen live yet) — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",
@@ -4789,7 +4789,7 @@
     ]
   },
   "manage_document_layouts": {
-    "description": "List, read, make, change, publish and delete the document layouts for invoices — proof: external-receipt-required; risk: destructive",
+    "description": "List, read, make, change, publish and delete the document layouts for invoices, or let the AI of HighLevel draft one (not seen live yet) — proof: external-receipt-required; risk: destructive",
     "risk": "destructive",
     "proof": "external-receipt-required",
     "proofFloor": "external-receipt-required",

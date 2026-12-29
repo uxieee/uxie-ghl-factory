@@ -4054,6 +4054,12 @@
     "origin": "https://backend.leadconnectorhq.com"
   },
   {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/copilot/ask-ai/dictation/transcribe",
+    "origin": "https://services.leadconnectorhq.com"
+  },
+  {
     "tool": "add_file_to_knowledge_base",
     "method": "GET",
     "path": "/knowledge-base/{id}",
@@ -4717,6 +4723,12 @@
     "tool": "manage_document_layouts",
     "method": "POST",
     "path": "/layout-management/layout_management.v1.LayoutService/DeleteLayout",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "manage_document_layouts",
+    "method": "POST",
+    "path": "/layout-management/layout_management.v1.AIService/Chat",
     "origin": "https://backend.leadconnectorhq.com"
   },
   {

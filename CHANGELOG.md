@@ -18,6 +18,8 @@ commit bodies carry the detail.
 - The texts about agents say what a test in December showed: a wait in the test panel is only a trial, an agent can read the affiliate program with one named skill, HighLevel's AI can draw a voice agent into an empty draft, and the text that a block of a flow agent has just written does not reach its next message
 - The endpoint list has 4 more requests for the AI of the email editor: open a talk, send a message, read the talk, delete it. All of them ran live
 - The endpoint list has 4 more requests that ran live: lend one bot to one chat widget, take it back, and ask who answers in one widget or in several. The first two change who answers the visitors of a website. All four need `confirm: true`, as every POST of `raw_request`. The skill `ghl-conversation-ai` said that this choice can be made only in the app: that was wrong, and it names the four requests now
+- `upload_file_to_place` has the place `question_sound`: a recording of speech (webm, m4a or ogg) goes to HighLevel, and the answer holds the words, as the microphone of Ask AI does. Ask AI is asked nothing
+- `manage_document_layouts` has the action `draft_with_ai`: HighLevel's AI writes the page of a bill, and the tool gives back its html and css, or the questions of the AI. Nothing is stored before `create` or `update`. HighLevel names no price for it, and the talk with the AI stays at HighLevel
 
 ### Fixed
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
@@ -31,6 +33,7 @@ commit bodies carry the detail.
 ### Not seen live
 - What "keep" does to a voice agent that is live. Our agent was a draft with no number
 - Drawing a chat agent and `apply` with this version
+- `question_sound` and `draft_with_ai`: both are built from the code of the app
 - A bot in a chat widget that answers a visitor: the bot was off when it was lent
 - The design of an email by the AI in a stored template: a step of its own that we have not done
 

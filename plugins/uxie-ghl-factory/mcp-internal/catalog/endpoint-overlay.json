@@ -3827,6 +3827,16 @@
       "summary": "Let AI write a brand voice from a description. Costs AI.",
       "reach": "proven"
     },
+    "POST /copilot/ask-ai/dictation/transcribe": {
+      "summary": "Turn a recording of speech into words, as the microphone of Ask AI does. Ask AI is asked nothing.",
+      "note": "Read in the code of the app in December 2026, not seen live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
+      "reach": "source-only"
+    },
+    "POST /layout-management/layout_management.v1.AIService/Chat": {
+      "summary": "HighLevel's AI writes the page of a document layout (html and css), or asks questions. It stores no layout.",
+      "note": "Read in the code of the app in December 2026, not seen live yet. It is a Connect stream with frames, so raw_request cannot send it: use manage_document_layouts, action draft_with_ai. HighLevel names no price, and the talk stays there.",
+      "reach": "source-only"
+    },
     "POST /restaurants/menus/import/uploads": {
       "summary": "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
       "note": "Ran live in December 2026 with a table; a picture and a PDF did not run. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit.",
