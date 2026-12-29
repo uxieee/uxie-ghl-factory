@@ -27,7 +27,7 @@ The release text names what we have not seen in a live account. Say it to the cl
 
 ### Not seen live
 - The first request of a menu file that breaks off: it was tested only with made-up answers
-- The email that the AI makes: it gave one short answer, and the design could not be read from the template. Look at the email in the editor before you use it
+- A finished email by this AI: it answered in the talk, but we saw the whole email neither there nor in the stored template. A second message in the same talk was not sent
 
 ## [1.71.0] — 2026-12-30
 
