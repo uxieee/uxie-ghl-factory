@@ -7,7 +7,9 @@ import { ok, fail, fromHttp, CODES } from './errors.mjs';
 const BACKEND = 'https://backend.leadconnectorhq.com';
 const SERVICES = 'https://services.leadconnectorhq.com';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const THREAD_ROW = ['id', 'contactId', 'contactName', 'fullName', 'lastMessageBody', 'lastMessageDate', 'lastMessageType', 'lastMessageDirection', 'unreadCount', 'assignedTo', 'type'];
+const THREAD_ROW = ['id', 'conversationId', 'contactId', 'contactName', 'fullName', 'lastMessageBody', 'lastMessageDate', 'lastMessageType', 'lastMessageDirection', 'unreadCount', 'assignedTo', 'type', 'subject'];
+// the message that the search matched. A row of the search names its thread in conversationId, not in id
+const MATCHED = ['id', 'messageId', 'emailMessageId', 'type', 'source', 'subject', 'body', 'snippet', 'createdAt'];
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== undefined).map((k) => [k, o[k]]));
 const badId = (v, name) => (SAFE_ID.test(String(v ?? '')) ? null : fail(CODES.VALIDATION_FAILED, `${name} must be a plain id`, name === 'locationId' ? 'Pass the sub-account id.' : `Take ${name} from the previous page.`));
 const arr = (v) => (Array.isArray(v) ? v : null);
@@ -263,7 +265,7 @@ export function makeConversationTools({ describe, schema, guard }) {
   return [
     {
       name: 'search_messages',
-      description: describe('search_messages', 'Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns thread rows (contact, last message) and the totals. To list or read threads and messages, use the public MCP — risk: read.'),
+      description: describe('search_messages', 'Find the conversations whose MESSAGE TEXT matches (POST /conversations/message-search on services; a search, nothing is written). The public inbox search matches contact fields, not what a message said. Returns one row for each thread (conversationId, contact, and matchedMessage: the message that matched) and the totals. A chat of the team has no contact. To list or read threads and messages, use the public MCP — risk: read.'),
       inputSchema: schema({ locationId: z.string(), text: z.string().min(1).max(200), limit: z.number().int().min(1).max(50).default(20) }),
       readOnly: true,
       capabilities: [{ method: 'POST', path: '/conversations/message-search', origin: SERVICES }],
@@ -273,7 +275,7 @@ export function makeConversationTools({ describe, schema, guard }) {
         if (!r.ok) return fromHttp(r.status, r.json);
         const list = arr(r.json?.conversations);
         if (!list) return fail(CODES.ENGINE_ABORT, 'the message search answered with no conversations array.', 'Nothing was concluded; retry.');
-        return ok({ totalConversations: r.json.totalConversations ?? list.length, totalMessages: r.json.totalMessages ?? null, conversations: list.map((c) => pick(c, THREAD_ROW)) });
+        return ok({ totalConversations: r.json.totalConversations ?? list.length, totalMessages: r.json.totalMessages ?? null, conversations: list.map((c) => ({ ...pick(c, THREAD_ROW), ...(c?.matchedMessage && typeof c.matchedMessage === 'object' ? { matchedMessage: pick(c.matchedMessage, MATCHED) } : {}) })) });
       }, args),
     },
     {

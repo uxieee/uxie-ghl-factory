@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Fixed
+- `search_messages` says which conversation it found and which message matched. Before, HighLevel sent both and the command left them out, so a found chat of the team was an empty row
+
 ## [1.68.0] — 2026-12-29
 
 **A workflow can give contacts, tasks and deals to a person of the team, with the exact keys; and a raw request can save a file.**

@@ -21,6 +21,17 @@ test('search_messages posts the proven body to message-search on the ai rail and
   assert.deepEqual(res.data.conversations, [{ id: 'c1', contactId: 'k1', lastMessageBody: 'hello there' }]);
 });
 
+test('search_messages says which conversation it found and which message matched', async () => {
+  const row = { conversationId: 'cv1', contactId: 'k1', contactName: 'Ana', type: 'TYPE_PHONE', subject: 'Quote', starred: false, profilePhoto: null, participants: [{ id: 'u1' }],
+    matchedMessage: { id: 'm1', messageId: 'm1', body: 'hello there', type: 'TYPE_SMS', createdAt: '2026-12-01T00:00:00Z', source: 'MESSAGE', junk: 1 } };
+  const team = { conversationId: 'cv2', type: 'TYPE_INTERNAL_CHAT', matchedMessage: { snippet: 'hello', emailMessageId: 'e1' } };
+  const res = await tool('search_messages').handler({ locationId: 'LOC1', text: 'hello' }, deps([[/message-search/, { conversations: [row, team, { id: 'cv3', matchedMessage: null }], totalConversations: 3 }, 201]]));
+  assert.deepEqual(res.data.conversations, [
+    { conversationId: 'cv1', contactId: 'k1', contactName: 'Ana', type: 'TYPE_PHONE', subject: 'Quote', matchedMessage: { id: 'm1', messageId: 'm1', body: 'hello there', type: 'TYPE_SMS', source: 'MESSAGE', createdAt: '2026-12-01T00:00:00Z' } },
+    { conversationId: 'cv2', type: 'TYPE_INTERNAL_CHAT', matchedMessage: { emailMessageId: 'e1', snippet: 'hello' } },
+    { id: 'cv3' }]);
+});
+
 test('search_messages: an answer with no conversations array is a failure, not zero matches', async () => {
   const res = await tool('search_messages').handler({ locationId: 'LOC1', text: 'x' }, deps([[/message-search/, { traceId: 't' }, 201]]));
   assert.equal(res.ok, false);
