@@ -10,3 +10,16 @@ Use it when the user asks for HighLevel's own AI; else write the text yourself. 
 - It stays in the history of the AI writer; we know no request that deletes it.
 - It asks an AI, and the price is not known: HighLevel's AI meter did not move. Say so before you ask it.
 - Not tried: the subject or a button text (other values of `subType`), another `emailContext`, a text inside a stored template.
+
+## A whole email with its design, by the AI of the visual editor
+
+Seen live once (30 December 2026), with one headline and one sentence. All requests go out with `raw_request` (login of the app).
+
+1. Make an email template of the new editor.
+2. `POST /email-ai/chat/session` `{locationId, templateId}` opens a talk; the answer shows its name as `sessionId` (20 letters and digits).
+3. `POST /email-ai/chat` `{locationId, query, templateId, sessionId, documentFormat: "block"}`. **Leave `transportVersion` out:** then the answer holds the design (`templateData`). With `transportVersion: 2`, as the app sends it, the answer
+   is a bare 202 and only a browser gets the design.
+4. `GET /email-ai/chat?locationId=&templateId=` shows the talk. `changeApplied: false` means that the AI did not change the email.
+
+- 🔴 **The design is not in the template after this.** In the app the browser stores it. Do not tell the user that the email is ready before a separate read of the template shows it. If you cannot store it, let the user open the editor and ask the AI there.
+- Not tried: a change of an email that stands already. The price is not known: HighLevel's AI meter did not move.

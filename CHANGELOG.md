@@ -14,6 +14,8 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
+- A page tells how HighLevel's AI writes a whole email with its design, and which word to leave out so that the design comes in the answer. The design is not stored in the template by this: the page says so
+- The texts about agents say what a test in December showed: a wait in the test panel is only a trial, an agent can read the affiliate program with one named skill, HighLevel's AI can draw a voice agent into an empty draft, and the text that a block of a flow agent has just written does not reach its next message
 - The endpoint list has 4 more requests that ran live: lend one bot to one chat widget, take it back, and ask who answers in one widget or in several. The first two change who answers the visitors of a website. All four need `confirm: true`, as every POST of `raw_request`. The skill `ghl-conversation-ai` said that this choice can be made only in the app: that was wrong, and it names the four requests now
 
 ### Fixed

@@ -219,6 +219,9 @@ Scope a run with an exact prompt, read each approval card, and diff a before/aft
 - **A trigger with no `triggerMessage` gets a per-type default** from GHL (chat: "A new chat conversation has started
   with a contact. Begin the intake flow."). `create_studio_agent` leaves it to GHL and does not verify it.
 - **The test panel does not need a publish** — keep test agents as drafts.
+- **A wait in the test panel is only a trial** (30 December 2026): `wait_until` answers `kind: simulated` and says when the agent would go on. It does not show that a public agent wakes up.
+- **Affiliate program:** the default app has 17 skills `affiliate-manager--…`, 10 of them only read. Name the one that the agent needs, for example `affiliate-manager--list-campaigns`; `allSkills: true` also gives it the 7 that write.
+- **Flow agents (drawn in the app):** `{{global.<key>}}` puts a value of the drawing into a message. 🔴 The text that a text generation block has just written did not reach the next message, in two runs: that place stayed empty. Do not plan a message around it.
 
 ## Ratings (feedback) on chat turns and Activity rows (proven live 2026-09-29)
 

@@ -216,7 +216,7 @@ If the user wants one of these, **GHL can do it** — say so and point to the UI
 
 | Capability | Where in GHL | Why not here |
 |---|---|---|
-| Flow-builder voice agents (node graph, `CUSTOM_LLM` over agent-execution) | Voice AI → Create Agent → Flow Builder | legacy flow-builder generation, not engine-authored |
+| Flow-builder voice agents (node graph, `CUSTOM_LLM` over agent-execution) | Voice AI → Create Agent → Flow Builder | not engine-authored. HighLevel's AI can draw a first draft from a description: `raw_request` `POST /agent-studio/vera/chat` `{message, locationId, versionId, autoBuild: true}` on an EMPTY draft stored a start and one speaking block (30 December 2026; no number, no call). Never on an agent that is live: nobody has measured that |
 | Custom Action 2.0 variants beyond `customApi` (Send Email / SMS / WhatsApp) | Voice agent → Actions → New Action | source-derived only so far |
 | An MCP server or Custom Action 2.0 that needs a credential (header / API key) | Voice agent → Actions → New Action → Add MCP / Custom Action 2.0 | the internal tool refuses a credential in its arguments and GHL redacts it on read; do it in the editor (reads and credential-free writes work through `raw_request`, `references/voice-ai.md`) |
 | Prompt Optimizer / Prompt Evaluator | Voice agent → Prompt Optimizer (Labs); the Evaluator and Edit with AI exist only in the legacy editor | billed, Labs-gated |
