@@ -3829,12 +3829,12 @@
     },
     "POST /copilot/ask-ai/dictation/transcribe": {
       "summary": "Turn a recording of speech into words, as the microphone of Ask AI does. Ask AI is asked nothing.",
-      "note": "Read in the code of the app in December 2026, not seen live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
+      "note": "Read in the code of the app in December 2026, not run live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
       "reach": "source-only"
     },
     "POST /layout-management/layout_management.v1.AIService/Chat": {
       "summary": "HighLevel's AI writes the page of a document layout (html and css), or asks questions. It stores no layout.",
-      "note": "Read in the code of the app in December 2026, not seen live yet. It is a Connect stream with frames, so raw_request cannot send it: use manage_document_layouts, action draft_with_ai. HighLevel names no price, and the talk stays there.",
+      "note": "Read in the code of the app in December 2026, not run live yet. It is a Connect stream with frames, so raw_request cannot send it: use manage_document_layouts, action draft_with_ai. HighLevel names no price, and the talk stays there.",
       "reach": "source-only"
     },
     "POST /restaurants/menus/import/uploads": {
