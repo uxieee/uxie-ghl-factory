@@ -20,7 +20,7 @@ The release text names what we have not seen in a live account. Say it to the cl
 
 ### Added
 - `get_marketplace_app` with `releaseNotes: true` gives the vendor's notes of the live version of an app. A sub-account sees `subAccountNotes`, or `agencyNotes` when that is empty
-- `ghl-ai-studio` lists the five questions about the visitors of a site (views, visitors, graph, time, pages and devices, places), and what a save of the title or a visual edit really does
+- `ghl-ai-studio` lists the five questions about the visitors of a site (views, visitors, graph, time, pages and devices, places), and what the code of the app says about a save of the title and about a visual edit
 - Seven more requests stand in the endpoint list: these five, the forms that HighLevel found on outside websites, and the release notes
 
 ### What ran

@@ -25306,7 +25306,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "What the vendor says is new in one version of an app of the store.",
+          reach: "proven",
           coveredBy: [
             "get_marketplace_app"
           ],
@@ -75935,7 +75936,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "How long visitors stay on an AI Studio site, and how many leave within 30 seconds.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -75994,7 +75996,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "How many views, visitors or sent forms an AI Studio site had between two dates.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -76059,7 +76062,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The views of an AI Studio site by page and by device.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -76118,7 +76122,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The views or the traffic sources of an AI Studio site, day by day.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -76183,7 +76188,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The browsers, places and IP addresses of the visitors of an AI Studio site.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -76242,7 +76248,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The forms that HighLevel found on websites outside HighLevel.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -103060,6 +103067,34 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /contacts/smartlist/formula-ai/generate": {
           summary: "Let AI write the formula of a smart list column; the script stands in the answer. Costs AI.",
+          reach: "proven"
+        },
+        "GET /external-tracking/analytics/count": {
+          summary: "How many views, visitors or sent forms an AI Studio site had between two dates.",
+          reach: "proven"
+        },
+        "GET /external-tracking/analytics/graph/data": {
+          summary: "The views or the traffic sources of an AI Studio site, day by day.",
+          reach: "proven"
+        },
+        "GET /external-tracking/analytics/average-time": {
+          summary: "How long visitors stay on an AI Studio site, and how many leave within 30 seconds.",
+          reach: "proven"
+        },
+        "GET /external-tracking/analytics/count/split": {
+          summary: "The views of an AI Studio site by page and by device.",
+          reach: "proven"
+        },
+        "GET /external-tracking/analytics/top/user-data": {
+          summary: "The browsers, places and IP addresses of the visitors of an AI Studio site.",
+          reach: "proven"
+        },
+        "GET /external-tracking/forms/{locationId}": {
+          summary: "The forms that HighLevel found on websites outside HighLevel.",
+          reach: "proven"
+        },
+        "GET /marketplace/app/{appId}/versions/{versionId}/releaseNotes": {
+          summary: "What the vendor says is new in one version of an app of the store.",
           reach: "proven"
         },
         "GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}": {
