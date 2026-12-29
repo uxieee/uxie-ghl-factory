@@ -17,7 +17,7 @@ export function outlineOf(json) {
 }
 
 // The content comes from outside and the path from the caller. So the name has to end as this kind of file ends: no script, no settings file and no name that begins with a dot can come out of it.
-const PICTURE = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic', 'avif', 'ico'], SOUND = ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'], FILM = ['mp4', 'mov', 'webm', 'm4v', 'mpeg'], ZIP = ['zip', 'gz'], OFFICE = ['docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'odt', 'ods'], FONT = ['ttf', 'otf', 'woff', 'woff2'];
+const PICTURE = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tif', 'tiff', 'heic', 'avif', 'ico'], SOUND = ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'], FILM = ['mp4', 'mov', 'webm', 'm4v', 'mpeg'], ZIP = ['zip', 'gz'], OFFICE = ['docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'odt', 'ods', 'csv'], FONT = ['ttf', 'otf', 'woff', 'woff2'];
 const endingsOf = (type) => (type === 'application/pdf' ? ['pdf'] : type.startsWith('image/') ? PICTURE : type.startsWith('audio/') ? SOUND : type.startsWith('video/') ? FILM : type.startsWith('font/') ? FONT : /zip/.test(type) ? ZIP : /msword|vnd\./.test(type) ? OFFICE : ['pdf', ...PICTURE, ...SOUND, ...FILM, ...ZIP, ...OFFICE, ...FONT]);
 const nameFault = (path, type) => { const name = basename(String(path)), end = extname(name).slice(1).toLowerCase(), good = endingsOf(type); return !name.startsWith('.') && good.includes(end) ? null : `the name of a file of the kind ${type} has to end in .${good.slice(0, 4).join(', .')}${good.length > 4 ? ' or the like' : ''}, and may not begin with a dot`; };
 

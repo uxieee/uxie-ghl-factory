@@ -277908,7 +277908,7 @@ var PICTURE = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic"
 var SOUND = ["mp3", "wav", "ogg", "m4a", "aac", "flac", "webm"];
 var FILM = ["mp4", "mov", "webm", "m4v", "mpeg"];
 var ZIP = ["zip", "gz"];
-var OFFICE = ["docx", "xlsx", "pptx", "doc", "xls", "ppt", "odt", "ods"];
+var OFFICE = ["docx", "xlsx", "pptx", "doc", "xls", "ppt", "odt", "ods", "csv"];
 var FONT = ["ttf", "otf", "woff", "woff2"];
 var endingsOf = (type) => type === "application/pdf" ? ["pdf"] : type.startsWith("image/") ? PICTURE : type.startsWith("audio/") ? SOUND : type.startsWith("video/") ? FILM : type.startsWith("font/") ? FONT : /zip/.test(type) ? ZIP : /msword|vnd\./.test(type) ? OFFICE : ["pdf", ...PICTURE, ...SOUND, ...FILM, ...ZIP, ...OFFICE, ...FONT];
 var nameFault = (path, type) => {
