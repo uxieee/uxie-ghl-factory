@@ -3826,6 +3826,30 @@
     "POST /brand-boards/voices/": {
       "summary": "Let AI write a brand voice from a description. Costs AI.",
       "reach": "proven"
+    },
+    "GET /vibe-ai/chat-models": {
+      "summary": "The AI models that one prompt to the AI Studio may choose now.",
+      "reach": "proven"
+    },
+    "POST /restaurants/menus/import/uploads": {
+      "summary": "Begin a restaurant menu import from a picture, PDF or table: gives the import and one upload address for each file.",
+      "note": "Read in the app code, not run live yet. upload_file_to_place (place menu_file) does all steps. The menu changes only with commit."
+    },
+    "POST /restaurants/menus/import/jobs/{id}/start": {
+      "summary": "HighLevel begins to read the uploaded menu file and makes a draft of the menu.",
+      "note": "Read in the app code, not run live yet. A picture or a PDF is read by AI; the price is not known."
+    },
+    "GET /restaurants/menus/import/jobs/{id}": {
+      "summary": "The state and the draft of one restaurant menu import.",
+      "note": "Read in the app code, not run live yet. A machine has read the prices: show the draft to the user before a commit."
+    },
+    "GET /restaurants/menus/import/jobs": {
+      "summary": "The open restaurant menu imports; include=failed shows the failed ones too.",
+      "note": "Read in the app code, not run live yet. A draft goes away by itself after 14 days."
+    },
+    "DELETE /restaurants/menus/import/jobs/{id}": {
+      "summary": "Throw the draft of a restaurant menu import away.",
+      "note": "Read in the app code, not run live yet. It does not take dishes away that a commit has added; undo does that."
     }
   }
 }

@@ -4029,6 +4029,36 @@
     "origin": "https://services.leadconnectorhq.com"
   },
   {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/restaurants/menus/import/uploads",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "POST",
+    "path": "/restaurants/menus/import/jobs/{id}/start",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/restaurants/menus/import/jobs/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "GET",
+    "path": "/restaurants/menus/import/jobs",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
+    "tool": "upload_file_to_place",
+    "method": "DELETE",
+    "path": "/restaurants/menus/import/jobs/{id}",
+    "origin": "https://backend.leadconnectorhq.com"
+  },
+  {
     "tool": "add_file_to_knowledge_base",
     "method": "GET",
     "path": "/knowledge-base/{id}",

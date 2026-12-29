@@ -4649,7 +4649,7 @@
     ]
   },
   "upload_file_to_place": {
-    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
+    "description": "Put a file of this computer in a place that does not take it from the media library: the photo of a dish, a font of the brand kit, a picture for a blog comment, a picture for a form, a PDF that becomes a draft document, a menu file of a restaurant (not run live yet) — proof: live-runtime (2026-12-27), floor: source-derived; risk: write",
     "risk": "write",
     "proof": "live-runtime (2026-12-27)",
     "proofFloor": "source-derived",

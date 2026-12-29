@@ -38,6 +38,7 @@ test('every tool that deletes something has a case here', () => {
   const elsewhere = ['edit_funnel',            // funnel-writes.test.mjs
     'import_csv',                              // import-tools.test.mjs: it takes away only its own file that HighLevel refused
     'edit_workflow', 'restore_workflow_version', // the triggers of a workflow: read as one list with the workflow
+    'upload_file_to_place',                    // place-menu.test.mjs: it takes away only the import that it began itself
     'set_course_access'];                      // stop-tools.test.mjs: the member's own access is read
   const deletes = TOOLS.filter((t) => (t.capabilities ?? []).some((c) => c.method === 'DELETE')).map((t) => t.name);
   assert.ok(deletes.length > 14);
