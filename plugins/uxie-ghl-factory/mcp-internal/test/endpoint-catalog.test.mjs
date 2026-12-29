@@ -231,7 +231,10 @@ test('describe_endpoint suggests the raw_request host that dials the url it show
     const { ok, data } = await describeEndpoint.handler({ id: row.id }, deps);
     assert.equal(ok, true, row.id);
     const shown = new URL(data.url).origin;
-    const callable = row.rawCallable !== false && Object.values(dialled).includes(shown);
+    // Since 1.68 a route that answers with a file works too (writeTo), but never a fenced one.
+    const file = row.responseMode === 'blob' && row.transport === 'json' && !(row.extraHeaders ?? []).length && !/^FENCED/.test(row.note ?? '');
+    const callable = (row.rawCallable !== false || file) && Object.values(dialled).includes(shown);
+    if (file && callable && !data.callWith?.writeTo) bad.push(`${row.id} answers with a file and names no writeTo`);
     const right = callable ? dialled[data.callWith?.host] === shown : !data.callWith && Boolean(data.notRawCallable);
     if (!right) bad.push(`${row.id} url ${shown} callWith ${data.callWith?.host ?? '-'}`);
   }
