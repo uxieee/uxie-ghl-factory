@@ -29,12 +29,12 @@ The release text names what we have not seen in a live account. Say it to the cl
 - `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest by email and by text, and the staff in the app. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
 
 ### What ran
-- Live in a test account: one project of AI visibility was made, read and deleted, also the last one. One reservation was made, confirmed, called off and deleted. One tracking code counted one visit and one form of an outside page after one second.
+- Live in a test account: two projects of AI visibility were made, read and deleted, one after the other. HighLevel deletes the last project of an account too. One reservation was made, confirmed, called off and deleted. One tracking code counted one visit and one form of an outside page after one second.
 - A table with two dishes became a draft of a menu; the menu did not change, and the draft went away. A reservation without the second yes was stopped by the tool.
-- The AI Studio builder asked, waited, and went on with our answer in the same turn.
+- The AI Studio builder waited for our answer, and went on with it in the same turn.
 
 ### Not seen live
-- A menu out of a picture or a PDF (a table ran), the last step that adds a draft to the menu, and a message to the AI of the email editor
+- A menu out of a picture or a PDF (a table ran), the last step that adds a draft to the menu, a message to the AI of the email editor, a change of a reservation, guests who sit down on a reservation, and a no-show
 
 ## [1.70.0] — 2026-12-29
 
