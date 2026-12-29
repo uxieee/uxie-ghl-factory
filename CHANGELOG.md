@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.67.0] — 2026-12-29
+
+**The plugin describes five helps of HighLevel's own AI: an email text, a widget in words, a formula, questions about a workflow, and a brand voice.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Added
 - Five helps of HighLevel's own AI that ran live are described, each with its request, the place of the answer and what nobody tried:
   the text of an email (`ghl-social-email`), a dashboard widget in words and a formula for a column of a smart list (`ghl-orientation`),
@@ -22,6 +27,14 @@ commit bodies carry the detail.
 
 ### Fixed
 - The README of the internal server said that a caller can pass `allowUnknownStepTypes`. Only a script that calls the engine can. `build_workflow` takes `marketplace: true` for a step of an app.
+
+### What ran
+- Live in a test account, asked through this plugin: the text of an email, the summary of a widget with one number, the formula, and three questions about a workflow.
+- The brand voice ran live in November, asked by a script and not by this plugin.
+
+### Not seen live
+- What stands in the PDF of the workflow assistant. The plugin cannot load it: the user opens it in the app.
+- A summary of a chart, and a formula in a column. A brand voice from a website address.
 
 ## [1.66.0] — 2026-12-29
 

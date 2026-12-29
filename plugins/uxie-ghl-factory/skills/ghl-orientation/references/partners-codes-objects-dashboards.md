@@ -77,7 +77,7 @@ Look before you create: `contacts-v3__get-duplicate-contact`. Existing doubles: 
 **A widget in words, by HighLevel's AI** (`raw_request`; ran live once, for a widget with one number): `POST /reporting/dashboards/generate-widget-summary?locationId=` with
 `{identifier: "crm-opportunities-counts", dateProperty: "date_added", module: "crm-opportunities", group: "crm-opportunities-count", title, endpoint: "/dashboards/crm/opportunities", chartType: "numeric", options, externalDataConfig: null}`.
 `options` = `{aggregations: [{operator: "count", field: "id"}], filters: [{group: "AND", filters: [{field: "date_added", operator: "time_series", value: [<from ms>, <to ms>]}, {field: "source", operator: "eq", value: ["<source>"]}]}], timezone: "UTC"}`.
-The words stand in `summary`. For the number alone, without AI, send `chartType`, `options` and `externalDataConfig` to `POST /reporting/dashboards/crm/opportunities?locationId=`: `[{data: {value}}]`. Compare the two. The price of the AI is not known. A chart is not tried.
+The words stand in `summary`. For the number alone, without AI, send `chartType`, `options` and `externalDataConfig` to `POST /reporting/dashboards/crm/opportunities?locationId=`: `[{data: {value}}]`. Compare the two. The AI's price is not known: say so first, then send `confirm: true`. A chart is not tried.
 
 - To answer a question about numbers, read the records (`numbers.md`). A dashboard is for people who look at it.
 - Do not change the start dashboard of the account without a yes: everybody sees it.

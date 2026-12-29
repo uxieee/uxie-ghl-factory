@@ -436,7 +436,8 @@ importing a board from a website URL, and the missing-assets check.
 
 **A brand voice written by HighLevel's AI** from a description, when nobody has the answers ready (`create_brand_voice` makes an empty one). It is a paid AI and the price is not known, so ask first.
 `raw_request` with `host: "ai"`, `confirm: true`, `ownerUnknown: "checked"`: `POST /brand-boards/voices/` `{"name", "locationId", "isDefault": false, "type": "url", "description": "<what the business does, for whom, how it talks>"}`.
-Ran live once (30 November 2026, four seconds). Then `list_brand_voices` with the `id`: `answers` was filled with twelve texts, among them `toneOfVoice`, `targetAudience`, `brandPromise` and `customerPainPoints`. The list row alone does not show them.
+🔴 **The call stores the new voice in the account at once** (not as the default); the user can delete it. The app refuses a description under 50 words; ours had 62.
+Ran live once, by a script and not by this plugin (30 November 2026, four seconds). Then `list_brand_voices` with the `id`: `answers` was filled with twelve texts, among them `toneOfVoice`, `targetAudience`, `brandPromise` and `customerPainPoints`. The list row alone does not show them.
 Show them to the user: the AI wrote them from the description. **From a website:** the app sends the address as `url` in the same body; this is read in the code of the app and not tried.
 
 <!-- rail-ledger:brand-kit -->

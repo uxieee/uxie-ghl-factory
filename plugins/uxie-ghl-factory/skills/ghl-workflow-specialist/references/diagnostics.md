@@ -44,8 +44,8 @@ the steps and triggers of the workflow in `workflow`, and `assistantSurface`, th
 
 - **The words are not in the `text-delta` pieces.** Join `payload.delta` of the `data-workflow-event` pieces whose type is `workflow:assistant-text`. Lines with `~related:` are buttons of the app, not words.
 - 🔴 **Check each number and each reason with the logs** (`get_workflow_logs`, `get_workflow_step_counts`) before you tell it to somebody.
-- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}` (login) loads it. We did not read what it says.
-- It changes nothing in the workflow. HighLevel's AI meter did not move; the price is not known.
+- The PDF: the answer holds a card `{kind: "pdf-report", reportId, workflowId, fileName}`. `raw_request` cannot load this file: the user opens it in the app, in the talk with the assistant. We did not read what it says.
+- It changes nothing in the workflow. It asks an AI, and the price is not known: say so before you ask it. Send `confirm: true`.
 - Not tried: a question about a published workflow (ours were switched off again), or about more than three people.
 
 ## Gated tools

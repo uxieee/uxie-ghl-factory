@@ -3788,11 +3788,11 @@
       "reach": "proven"
     },
     "POST /contacts/smartlist/formula-ai/generate": {
-      "summary": "Let AI write the formula of a smart list column. Stores nothing. Costs AI.",
+      "summary": "Let AI write the formula of a smart list column; the script stands in the answer. Costs AI.",
       "reach": "proven"
     },
     "GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}": {
-      "summary": "Load the PDF that the workflow assistant made.",
+      "summary": "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
       "reach": "proven"
     },
     "POST /brand-boards/voices/": {

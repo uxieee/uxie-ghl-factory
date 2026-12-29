@@ -7378,7 +7378,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Let AI write the formula of a smart list column. Stores nothing. Costs AI.",
+          summary: "Let AI write the formula of a smart list column; the script stands in the answer. Costs AI.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -52667,7 +52667,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Load the PDF that the workflow assistant made.",
+          summary: "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
           reach: "proven",
           coveredBy: [],
           rawCallable: false,
@@ -102683,11 +102683,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /contacts/smartlist/formula-ai/generate": {
-          summary: "Let AI write the formula of a smart list column. Stores nothing. Costs AI.",
+          summary: "Let AI write the formula of a smart list column; the script stands in the answer. Costs AI.",
           reach: "proven"
         },
         "GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}": {
-          summary: "Load the PDF that the workflow assistant made.",
+          summary: "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
           reach: "proven"
         },
         "POST /brand-boards/voices/": {
