@@ -13,6 +13,26 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.70.0] — 2026-12-29
+
+**How many people saw the AI Studio site, and what is new in an app of the store.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
+### Added
+- `get_marketplace_app` with `releaseNotes: true` gives the vendor's notes of the live version of an app. A sub-account sees `subAccountNotes`, or `agencyNotes` when that is empty
+- `ghl-ai-studio` lists the five questions about the visitors of a site (views, visitors, graph, time, pages and devices, places), and what a save of the title or a visual edit really does
+- Seven more requests stand in the endpoint list: these five, the forms that HighLevel found on outside websites, and the release notes
+
+### What ran
+- Live in a test account: one site that no AI made went public, our own browser opened it once, and one second later HighLevel counted one view. The site was taken down and deleted.
+- The release notes of the live version of one app, by our command, with a separate read beside it.
+
+### Not seen live
+- A site with many visitors, a form that a visitor sent, and a visitor from a search page.
+- Title and description of a new site: the window of the app saves them in a file that our new site did not have. A visual edit was not tried, because it can start the AI.
+- The release notes of an older version.
+
+
 ## [1.69.0] — 2026-12-29
 
 **The search in messages says which conversation it found, and which message matched.**
