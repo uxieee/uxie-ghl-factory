@@ -14,7 +14,7 @@ commit bodies carry the detail.
 ## [Unreleased]
 
 ### Added
-- `raw_request` saves a file: when HighLevel answers with a PDF, a picture or a zip, `writeTo` puts the bytes into a new file. Before, such an answer came back as broken text. It never writes over a file that stands there. On a server that is limited to its sub-accounts, the path of the request has to name the sub-account.
+- `raw_request` saves a file: when HighLevel answers with a PDF, a picture or a zip, `writeTo` puts the bytes into a new file. Before, such an answer came back as broken text. It never writes over a file that stands there, and the name has to end as this kind of file ends (.pdf, .png, .zip). On a server that is limited to its sub-accounts it also needs `ownerUnknown: "checked"`, for a file does not say whose it is.
 
 
 ## [1.67.0] — 2026-12-29

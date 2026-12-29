@@ -85,13 +85,17 @@ test('a file without writeTo does not come as broken text: the reply says how to
 });
 test('a file never goes over something that stands there, also when it is an earlier export of ours', async () => {
   const path = fileIn('there.pdf'); writeFileSync(path, 'notes of a person'); const r = await online('application/pdf', PDF).ask({ writeTo: path }); assert.equal(r.ok, false); assert.equal(readFileSync(path, 'utf8'), 'notes of a person');
-  const again = fileIn('export.json'); await online('application/json', '{"a":1}').ask({ writeTo: again }); const before = readFileSync(again, 'utf8'), over = await online('application/pdf', PDF).ask({ writeTo: again }); assert.match(over.data.fileNote, /was not written/); assert.equal(readFileSync(again, 'utf8'), before);
+  const again = fileIn('export.pdf'); await online('application/json', '{"a":1}').ask({ writeTo: again }); const before = readFileSync(again, 'utf8'), over = await online('application/pdf', PDF).ask({ writeTo: again }); assert.match(over.data.fileNote, /was not written/); assert.equal(readFileSync(again, 'utf8'), before);
 });
 test('JSON stays JSON: with the type octet-stream, with a +json type, and for a caller that asks for no file; a refusal keeps its words', async () => {
   for (const type of ['application/octet-stream', 'application/vnd.api+json', 'image/svg+xml', 'application/json']) assert.deepEqual((await online(type, '{"a":1}').ask({})).data.json, { a: 1 }, type);
   assert.equal(typeof (await online('application/pdf', PDF).gw.call('GET', '/x')).json, 'string'); const no = await online('application/pdf', '{"message":"gone"}', 404).ask({ writeTo: fileIn() }); assert.equal(no.ok, false); assert.match(JSON.stringify(no), /gone/);
 });
-test('a server with a limit writes a file only when the address names the sub-account, or somebody has looked', async () => {
-  const state = { allowedLocations: new Set(['LOC']) }, one = fileIn('a.pdf'), r = await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download' }, state); assert.match(r.data.fileNote, /whose file it is/); assert.equal(existsSync(one), false);
-  assert.equal((await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download', ownerUnknown: 'checked' }, state)).data.writtenTo, one); const two = fileIn('b.pdf'); assert.equal((await online('application/pdf', PDF).ask({ writeTo: two }, state)).data.writtenTo, two);
+test('a server with a limit writes a file only when somebody has looked, whatever the address says', async () => {
+  const state = { allowedLocations: new Set(['LOC']) }, one = fileIn('a.pdf'), r = await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download' }, state); assert.match(r.data.fileNote, /whose it is/); assert.equal(existsSync(one), false);
+  assert.equal((await online('application/pdf', PDF).ask({ writeTo: one, path: '/files/42/download', ownerUnknown: 'checked' }, state)).data.writtenTo, one); const two = fileIn('b.pdf'); for (const path of ['/workflow/LOC/v3/ai/reports/w/r', '/files/42?of=LOC']) assert.match((await online('application/pdf', PDF).ask({ writeTo: two, path }, state)).data.fileNote, /whose it is/); assert.equal(existsSync(two), false);
+});
+test('the name has to end as the kind of file ends: no script, no settings file, no name with a dot in front', async () => {
+  for (const [type, name] of [['application/pdf', 'run.sh'], ['application/pdf', '.zshenv'], ['application/pdf', '.report.pdf'], ['application/pdf', 'report'], ['application/pdf', 'report.png'], ['application/octet-stream', 'start.command'], ['application/octet-stream', 'a.plist'], ['image/png', 'a.html'], ['application/zip', 'a.js']]) { const path = fileIn(name), r = await online(type, PDF).ask({ writeTo: path }); assert.match(r.data.fileNote ?? '', /has to end in/, `${type} ${name}`); assert.equal(existsSync(path), false); }
+  for (const [type, name] of [['application/pdf', 'A.PDF'], ['image/jpeg', 'a.jpg'], ['application/octet-stream', 'a.pdf'], ['application/zip', 'a.zip'], ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'a.xlsx'], ['audio/mpeg', 'a.mp3']]) { const path = fileIn(name); assert.equal((await online(type, PDF).ask({ writeTo: path })).data.writtenTo, path, `${type} ${name}`); }
 });

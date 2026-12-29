@@ -277875,6 +277875,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+import { basename as basename3, extname as extname3 } from "node:path";
 var MOST_KEYS = 20;
 var kindOf4 = (v) => v === null ? "null" : Array.isArray(v) ? `list of ${v.length}` : typeof v;
 function outlineOf2(json3) {
@@ -277882,20 +277883,32 @@ function outlineOf2(json3) {
   const all = Object.entries(json3);
   return { ...Object.fromEntries(all.slice(0, MOST_KEYS).map(([key, v]) => [key, kindOf4(v)])), ...all.length > MOST_KEYS ? { "\u2026": `${all.length - MOST_KEYS} more` } : {} };
 }
+var PICTURE = ["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff", "heic", "avif", "ico"];
+var SOUND = ["mp3", "wav", "ogg", "m4a", "aac", "flac", "webm"];
+var FILM = ["mp4", "mov", "webm", "m4v", "mpeg"];
+var ZIP = ["zip", "gz"];
+var OFFICE = ["docx", "xlsx", "pptx", "doc", "xls", "ppt", "odt", "ods"];
+var FONT = ["ttf", "otf", "woff", "woff2"];
+var endingsOf = (type) => type === "application/pdf" ? ["pdf"] : type.startsWith("image/") ? PICTURE : type.startsWith("audio/") ? SOUND : type.startsWith("video/") ? FILM : type.startsWith("font/") ? FONT : /zip/.test(type) ? ZIP : /msword|vnd\./.test(type) ? OFFICE : ["pdf", ...PICTURE, ...SOUND, ...FILM, ...ZIP, ...OFFICE, ...FONT];
+var nameFault = (path, type) => {
+  const name = basename3(String(path)), end = extname3(name).slice(1).toLowerCase(), good = endingsOf(type);
+  return !name.startsWith(".") && good.includes(end) ? null : `the name of a file of the kind ${type} has to end in .${good.slice(0, 4).join(", .")}${good.length > 4 ? " or the like" : ""}, and may not begin with a dot`;
+};
 function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, unsure) {
   const file2 = { contentType, size: bytes.length };
-  if (unsure) return { status, file: file2, fileNote: 'The file was not written: this server is limited to its sub-accounts, and neither the path nor the file says whose file it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
+  if (unsure) return { status, file: file2, fileNote: 'The file was not written: this server is limited to its sub-accounts, and a file does not say whose it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
   if (writeTo === void 0) return { status, file: file2, fileNote: `The answer is a file and no text, so it does not stand here. ${method === "GET" ? "Send the same request with writeTo: an absolute path of a new file." : "The request itself is done: do not send it again for the file."}` };
+  const wrong = nameFault(writeTo, contentType);
   let written;
   try {
-    written = writeNewFile(writeTo, bytes, { example: "/Users/you/project/report.pdf" });
+    written = wrong ? { failure: { detail: wrong } } : writeNewFile(writeTo, bytes, { example: "/Users/you/project/report.pdf" });
   } catch (e8) {
     written = { failure: { detail: String(e8.code ?? e8.message) } };
   }
   return written.failure ? { status, file: file2, fileNote: `The file was not written (${written.failure.detail}). ${method === "GET" ? "Send it again with the path of a new file." : "The request itself is done: do not send it again for the file."}` } : { status, ...written, contentType };
 }
 function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound = false } = {}) {
-  const unsure = bound && !String(path).includes(locationId);
+  const unsure = bound;
   if (writeTo === void 0) return { fault: void 0, of: (r) => r.file ? fileAnswer(r, void 0, method, false) : { status: r.status, json: r.json } };
   const ids3 = { tool: "raw_request", locationId, method, path, ...body3 === void 0 ? {} : { body: fingerprint(body3) } };
   return {
@@ -279654,7 +279667,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 import { accessSync, constants, statSync as statSync3 } from "node:fs";
-import { extname as extname3, isAbsolute as isAbsolute4, resolve as resolve2 } from "node:path";
+import { extname as extname4, isAbsolute as isAbsolute4, resolve as resolve2 } from "node:path";
 
 // ../skills/ghl-memberships/engine/credentials.mjs
 init_define_BUILDER_VALIDATORS();
@@ -279929,7 +279942,7 @@ function validateCourseSpec(spec, { requireAbsoluteMediaPaths = false } = {}) {
         const path = lesson[key];
         if (path === void 0 || path === null || path === "") continue;
         if (typeof path !== "string" || !path) errors.push(`${at4}.${key} must be the path of one file, as a text`);
-        else if (!endings.includes(extname3(path).toLowerCase())) errors.push(`${at4}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(", ")}`);
+        else if (!endings.includes(extname4(path).toLowerCase())) errors.push(`${at4}.${key}: "${path}" is no ${key} file that this command knows; it takes ${endings.join(", ")}`);
       }
       for (const file2 of Array.isArray(lesson.files) ? lesson.files : []) {
         if (typeof file2 !== "string" || !materialKind(file2)) errors.push(`${at4}.files: a lesson takes no file like ${JSON.stringify(file2)}; it takes ${MATERIAL_ENDINGS.join(", ")}. Put another file in a media library and link it in the text`);
