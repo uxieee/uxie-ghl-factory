@@ -158,3 +158,22 @@ test('C1 control: canonical paths (query, encoded %2F, trailing /) are not refus
     assert.equal(f.calls.length, 1);
   }
 });
+
+test('a reservation of a restaurant: the preview names who is told, confirm alone stops, the acknowledge sends once', async () => {
+  const at = '/restaurants/reservations', path = `${at}/res_1?locationId=${L}`, body = { locationId: L, partySize: 2 };
+  for (const [method, p, b] of [['POST', at, body], ['PATCH', path, body], ['POST', `${at}/res_1/cancel`, { locationId: L, reason: 'x' }], ['POST', `${at}/walk-ins`, body], ['DELETE', path, undefined]]) {
+    const f = fixture({ works: true }), args = { locationId: L, method, path: p, ...(b ? { body: b } : {}), ownerUnknown: 'checked' };
+    const preview = await raw().handler(args, f.deps), sc = preview.data?.preview?.sendClass;
+    assert.equal(preview.code, 'CONFIRM_REQUIRED', `${method} ${p} ${JSON.stringify(preview)}`); assert.match(sc.consequence, /the guest and the staff by email, by text and in the app/);
+    const half = await raw().handler({ ...args, confirm: true }, f.deps); assert.equal(half.code, 'SEND_CLASS_ACK_REQUIRED', `${method} ${p}`); assert.equal(f.calls.length, 0);
+    const out = await raw().handler({ ...args, confirm: true, acknowledge: sc.ackToken }, f.deps); assert.equal(out.ok, true, JSON.stringify(out)); assert.equal(f.calls.length, 1);
+  }
+});
+
+test('CONTROL: the search of reservations asks for no acknowledge, and a staff notice says in its preview what can not come back', async () => {
+  const f = fixture({ works: true }), at = '/restaurants/reservations', args = { locationId: L, method: 'POST', path: `${at}/search`, body: { locationId: L, pageSize: 5 } };
+  assert.equal((await raw().handler(args, f.deps)).data?.preview?.sendClass, undefined);
+  assert.equal((await raw().handler({ ...args, confirm: true }, f.deps)).ok, true); assert.equal(f.calls.length, 1);
+  const put = await raw().handler({ locationId: L, method: 'PUT', path: `${at}/notifications/newReservation/inApp`, body: { locationId: L, recipients: { mode: 'ASSIGNED_USERS', userIds: ['user_1'] } }, ownerUnknown: 'checked' }, f.deps);
+  assert.equal(put.code, 'CONFIRM_REQUIRED', JSON.stringify(put)); assert.equal(put.data.preview.sendClass, undefined); assert.match(put.data.preview.trap.note, /NEVER GO BACK TO 'NOBODY PICKED'/);
+});

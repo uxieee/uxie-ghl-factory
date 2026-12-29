@@ -22,6 +22,7 @@ commit bodies carry the detail.
 
 ### Changed
 - The pages say what December showed: an agent goes public and back with the official commands, a visit starts an agent, the workflow assistant can name a wrong setting, and the AI of a blog gives the whole post back
+- `raw_request` asks for a second yes (`acknowledge`) before each write of a restaurant reservation: HighLevel can tell the guest and the staff. A search and a blocked time stay as they were. The preview of a staff notice says that "nobody picked" can not come back
 
 ### Not seen live
 - A chosen `model` (HighLevel offered our test account none), the menu file, and a sitting name sent by `raw_request`

@@ -39075,6 +39075,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Set who of the staff gets a restaurant notice, and its words. After the first pick at least one person must stay picked.",
+      "note": "🔴 A NOTICE TO THE STAFF CAN NEVER GO BACK TO 'NOBODY PICKED'. While nobody was ever picked, HighLevel tells the admins. After the first pick an empty list is refused (422), and the reset changes nothing. Tell the owner before the first pick that it stays. Live 2026-12-29.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,

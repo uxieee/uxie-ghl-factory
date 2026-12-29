@@ -140,7 +140,11 @@ const CONSEQUENCE = {
   'gift-card-issue': 'This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.',
   'email-numbers-mail': 'This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.',
   'partners-from-contacts': 'This makes a partner out of every contact that is named here, and HighLevel can write to them.',
+  'reservation-notice': 'This can tell the guest and the staff by email, by text and in the app. Read the notices first: GET /restaurants/reservations/notifications.',
 };
+
+/** One reservation by its id: not one of the fixed words that stand in the same place of the path. */
+const RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 
 /** Requests that write to people as soon as they are taken (bl-1695). One method, one exact path. */
 const WRITES_TO_PEOPLE = [
@@ -152,6 +156,13 @@ const WRITES_TO_PEOPLE = [
   ['POST', /^\/products\/gift-cards\/bulk$/, 'gift-card-issue'],
   ['POST', /^\/emails\/stats\/export$/, 'email-numbers-mail'],
   ['POST', /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, 'partners-from-contacts'],
+  // A reservation at a restaurant. Most of its notices are on from the start (seen live, 30 December 2026). Which step sends which notice was
+  // not measured for a walk-in, for `unseat` and for `complete`: unknown counts as yes. /search reads, /blocks is a closed time and names nobody.
+  ['POST', /^\/restaurants\/reservations(\/walk-ins)?$/, 'reservation-notice'],
+  ['PATCH', RESERVATION, 'reservation-notice'],
+  ['PUT', RESERVATION, 'reservation-notice'],
+  ['DELETE', RESERVATION, 'reservation-notice'],
+  ['POST', /^\/restaurants\/reservations\/[^/]+\/(cancel|confirm|unconfirm|no-show|reopen|seat|unseat|complete)$/, 'reservation-notice'],
 ];
 
 /**
