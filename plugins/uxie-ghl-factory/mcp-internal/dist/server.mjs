@@ -146067,7 +146067,7 @@ var TALK = /^v3-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})-[A-Za-z0-9]{20}$/;
 var nameOfTalk = (key, value) => /^session_?id$/i.test(String(key)) && typeof value === "string" && TALK.test(value);
 var STUDIO_CHAT = /^\/vibe-ai\/projects\/[\w-]+\/chat(?:\?|$)/;
 var EMAIL_CHAT = /^\/email-ai\/chat(?:\?|$)/;
-var BUILD_REVIEW = /^\/agent-studio\/vera\/review(?:\?|$)/;
+var BUILD_REVIEW = /^\/agent-studio\/(?:vera\/review|agents\/anton\/(?:apply|discard))(?:\?|$)/;
 var PLAIN_UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 var GHL_ID = /^(?!(?:AKIA|ASIA))[A-Za-z0-9]{20}$/;
 var isSitting = (value, email3) => typeof value === "string" && (value.length === 36 && PLAIN_UUID.test(value) || email3 && value.length === 20 && GHL_ID.test(value));
@@ -184133,8 +184133,8 @@ var CONSEQUENCE = {
   "outbound-write": "This write changes an agent's outbound setup, which decides whether the agent starts conversations with contacts on its own.",
   "bulk-message-send": "This bulk action sends messages (or starts an AI agent conversation) to every contact it selects, at once.",
   "builder-build": "Build with AI saves the agent mid-chat and can set its mode and outbound triggers, so one turn can arm it to text contacts.",
-  "ai-drawing-keep": "Keep stores the drawing of the AI in this voice agent. When the agent is live, callers can get the new version: nobody has measured that.",
-  "ai-drawing-build": "The AI draws this voice agent anew, and HighLevel can store the drawing at once. When the version is live, callers can get it: nobody has measured that.",
+  "ai-drawing-keep": "This stores the drawing of the AI in this voice or chat agent. When the agent is live, callers or visitors can get the new version: nobody has measured that.",
+  "ai-drawing-build": "The AI draws this voice or chat agent anew, and HighLevel can store the drawing at once. When the version is live, callers or visitors can get it: nobody has measured that.",
   "builder-test": "The test panel runs this agent against a REAL contact (the location's business-email contact), and whether an outbound test sends a message is unmeasured.",
   "employee-mode-on": "Setting an agent's mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.",
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
@@ -184187,7 +184187,7 @@ function sendClassFor(method, path, wireBody) {
     return null;
   }
   if (p2 === "/ai-employees/employees/builder/build") return send("builder-build");
-  if (p2.startsWith("/agent-studio/vera/") && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard" && queryOf(path) === "")) return send(p2 === "/agent-studio/vera/chat" ? "ai-drawing-build" : "ai-drawing-keep");
+  if (/^\/agent-studio\/(vera|agents\/anton)\//.test(p2) && !/^\/agent-studio\/(vera|agents\/anton)\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard" && queryOf(path) === "")) return send(/^\/agent-studio\/(vera|agents\/anton)\/chat$/.test(p2) ? "ai-drawing-build" : "ai-drawing-keep");
   if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
   if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");

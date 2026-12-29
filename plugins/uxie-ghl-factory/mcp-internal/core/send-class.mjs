@@ -128,8 +128,8 @@ const CONSEQUENCE = {
   'outbound-write': 'This write changes an agent\'s outbound setup, which decides whether the agent starts conversations with contacts on its own.',
   'bulk-message-send': 'This bulk action sends messages (or starts an AI agent conversation) to every contact it selects, at once.',
   'builder-build': 'Build with AI saves the agent mid-chat and can set its mode and outbound triggers, so one turn can arm it to text contacts.',
-  'ai-drawing-keep': 'Keep stores the drawing of the AI in this voice agent. When the agent is live, callers can get the new version: nobody has measured that.',
-  'ai-drawing-build': 'The AI draws this voice agent anew, and HighLevel can store the drawing at once. When the version is live, callers can get it: nobody has measured that.',
+  'ai-drawing-keep': 'This stores the drawing of the AI in this voice or chat agent. When the agent is live, callers or visitors can get the new version: nobody has measured that.',
+  'ai-drawing-build': 'The AI draws this voice or chat agent anew, and HighLevel can store the drawing at once. When the version is live, callers or visitors can get it: nobody has measured that.',
   'builder-test': 'The test panel runs this agent against a REAL contact (the location\'s business-email contact), and whether an outbound test sends a message is unmeasured.',
   'employee-mode-on': 'Setting an agent\'s mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.',
   // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
@@ -204,7 +204,8 @@ export function sendClassFor(method, path, wireBody) {
   // (c1) "Build with AI" of a voice agent in the flow editor (/agent-studio/vera). A message can store its drawing at once: the app sends any versionId with it and reads the state "applied" back
   // (public code of agent-studio, 30 December 2026: the chat panel VeraChatPanel). Only the browser keeps a live version read-only (its message "productionReadOnly", at the save); whether the server does was not measured, and
   // neither was a "keep" at a live agent. So a message, "keep" and "apply" ask; the exact word "discard" does not, and the two reads of the talks (history, session) do not. Any other request below it asks too.
-  if (p.startsWith('/agent-studio/vera/') && !/^\/agent-studio\/vera\/(history|session|discard)$/.test(p) && !(p === '/agent-studio/vera/review' && isPlainObject(wire) && wire.action === 'discard' && queryOf(path) === '' /* an `action` in the address could be the one that counts */)) return send(p === '/agent-studio/vera/chat' ? 'ai-drawing-build' : 'ai-drawing-keep');
+  // A chat agent is drawn by another helper (/agent-studio/agents/anton): the same rules, and its "apply" stores the drawing.
+  if (/^\/agent-studio\/(vera|agents\/anton)\//.test(p) && !/^\/agent-studio\/(vera|agents\/anton)\/(history|session|discard)$/.test(p) && !(p === '/agent-studio/vera/review' && isPlainObject(wire) && wire.action === 'discard' && queryOf(path) === '' /* an `action` in the address could be the one that counts */)) return send(/^\/agent-studio\/(vera|agents\/anton)\/chat$/.test(p) ? 'ai-drawing-build' : 'ai-drawing-keep');
 
   // (c2) The test panel (final review M7): it runs on a real contact, and its success path — does an outbound test
   // send, is it logged — was never measured (corpus ai-agents/20-api/conversation-ai-builder.md). Unknown = send.
