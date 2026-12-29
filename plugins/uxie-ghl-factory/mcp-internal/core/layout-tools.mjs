@@ -9,13 +9,12 @@ import { z } from 'zod';
 import { ok, fail, fromHttp, CODES } from './errors.mjs';
 import { draftWithAi } from './layout-draft.mjs';
 import { readBack } from './read-back.mjs';
+import { activeIn } from './still-page.mjs';
 
 const BACKEND = 'https://backend.leadconnectorhq.com', SERVICE = '/layout-management/layout_management.v1.';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/, WAITS = [0, 1500, 3000];
 const PAPERS = { A4: 'PAPER_SIZE_A4', LETTER: 'PAPER_SIZE_LETTER' };
 const SHOWN = 'LAYOUT_STATUS_PUBLISHED';
-/** What a page may not hold. HighLevel makes a PDF and a web page of it that customers open, so nothing in it may run or load from elsewhere without the user knowing. */
-const ACTIVE = /<\s*(script|iframe|object|embed|form|base|meta|link)\b|\son[a-z]+\s*=|javascript:/i;
 const stateOf = (o) => (o.status === SHOWN ? 'published' : String(o.status ?? '').replace('LAYOUT_STATUS_', '').toLowerCase() || null);
 const short = (o) => ({ id: o.id, name: o.name, state: stateOf(o), version: o.latestVersion ?? 0, documentTypeId: o.documentTypeId, updatedAt: o.updatedAt ?? null });
 const whole = (o) => ({ ...short(o), description: o.description ?? '', paper: o.print?.paperSize?.replace('PAPER_SIZE_', '') ?? null, html: o.handlebarsSource ?? '', css: o.cssSource ?? '' });
@@ -50,7 +49,7 @@ export function makeLayoutTools(deps) {
       if (args.prompt !== undefined && action !== 'draft_with_ai') return bad('prompt belongs to draft_with_ai only', 'Leave it out. Nothing was sent.');
       /** The kind of document that the user named, or the invoice. → {kind} or {error} */
       const kindOf = async () => { const k = await kinds(); if (k.error) return k; const key = args.documentKind ?? 'invoice', kind = k.rows.find((x) => x.key === key) ?? (args.documentKind ? undefined : k.rows.find((x) => x.key === 'internal-dt-invoice')); return kind ? { kind } : { error: bad(`this sub-account has no kind of document "${key}"`, `It has: ${k.rows.map((x) => x.key).join(', ') || 'none'}.`) }; };
-      if (action === 'draft_with_ai') return draftWithAi(args, { gw, at: `${SERVICE}AIService/Chat`, kindOf, preview, bad, paper: PAPERS[args.paper ?? 'A4'], active: ACTIVE });
+      if (action === 'draft_with_ai') return draftWithAi(args, { gw, at: `${SERVICE}AIService/Chat`, kindOf, preview, bad, paper: PAPERS[args.paper ?? 'A4'] });
       if (action !== 'create' && !SAFE_ID.test(String(args.layoutId ?? ''))) return bad('layoutId must be a plain id', 'Take it from action list.');
       if (action === 'get') {
         const l = await all(); if (l.error) return l.error; if (!l.rows.some((x) => x.id === args.layoutId)) return bad('no layout of this sub-account has that id', 'Take it from action list.');
@@ -58,7 +57,8 @@ export function makeLayoutTools(deps) {
         const o = await one(args.layoutId); if (o.error) return o.error; const v = await ask('LayoutService/ListLayoutVersions', { layoutId: args.layoutId, pageSize: 50 }); if (!v.ok) return fromHttp(v.status, v.json);
         return ok({ layout: whole(o.row), versions: (v.json?.layoutVersions ?? []).map((x) => ({ version: x.version, changeNote: x.changeNote ?? '', createdAt: x.createdAt ?? null })) });
       }
-      const wild = [args.html, args.css].find((x) => ACTIVE.test(x ?? '')); if (wild !== undefined) return bad(`the page holds "${ACTIVE.exec(wild)[0].trim()}". A layout is a picture of a document: customers open it, and nothing in it may run.`, 'Take it out. Nothing was sent.');
+      // HighLevel makes a PDF and a web page of it that customers open, so nothing in it may run.
+      const wild = activeIn(args.html) ?? activeIn(args.css); if (wild) return bad(`the page holds "${wild}". A layout is a picture of a document: customers open it, and nothing in it may run.`, 'Take it out. Nothing was sent.');
 
       if (action === 'create') {
         if (!args.name || !args.html) return bad('create needs name and html', 'Pass both; css and paper are optional.');

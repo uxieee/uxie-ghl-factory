@@ -16,10 +16,15 @@ test('one message goes out with its length in bytes, and comes back the same', (
 });
 test('a stream that nobody can read as a whole is a fault, and gives back nothing of it', () => {
   const b = frameOf(PAGE), bad = { 'no end': b, 'nothing at all': Buffer.alloc(0), 'half a head': Buffer.concat([b, Buffer.from([0, 0])]), 'half a frame': b.subarray(0, 20), 'half an end': Buffer.concat([b, flagged(2, { a: 1 }).subarray(0, 7)]), 'a compressed frame': Buffer.concat([flagged(1, PAGE), END]), 'a compressed end': Buffer.concat([b, flagged(3, {})]), 'an unknown flag': Buffer.concat([flagged(64, PAGE), END]),
+    'no clean UTF-8': Buffer.concat([Buffer.from([0, 0, 0, 0, 9]), Buffer.from('{"a":"'), Buffer.from([0xff]), Buffer.from('"}'), END]), 'no clean UTF-8 in the end': Buffer.concat([b, Buffer.from([2, 0, 0, 0, 9]), Buffer.from('{"a":"'), Buffer.from([0xff]), Buffer.from('"}')]),
     'behind the end': Buffer.concat([b, END, b]), 'no JSON': Buffer.concat([Buffer.from([0, 0, 0, 0, 1, 123]), END]), 'a list': Buffer.concat([frameOf([]), END]) };
   for (const [why, bytes] of Object.entries(bad)) { const r = framesOf(bytes); assert.equal(typeof r.fault, 'string', why); assert.deepEqual(Object.keys(r), ['fault'], why); }
 });
 test('an error in the last frame is an error', () => assert.deepEqual(framesOf(Buffer.concat([frameOf(PAGE), flagged(2, { error: { code: 'resource_exhausted', message: 'later' } })])).error, { code: 'resource_exhausted', message: 'later' }));
+test('whatever stands in the last frame beside "metadata" is an error, in each form', () => {
+  const end = (o) => framesOf(Buffer.concat([frameOf(PAGE), flagged(2, o)])).error; assert.equal(end({ metadata: { a: ['b'] } }), undefined); assert.equal(end({}), undefined);
+  for (const [o, want] of [[{ error: 'quota' }, { code: 'unknown', message: 'quota' }], [{ code: 'internal' }, { code: 'internal', message: '' }], [{ error: ['x'] }, { code: 'unknown', message: '' }], [{ error: null }, { code: 'unknown', message: '' }], [{ error: {} }, { code: 'unknown', message: '' }], [{ error: { code: 7 }, metadata: {} }, { code: 'unknown', message: '' }], [{ anything: 1 }, { code: 'unknown', message: '' }]]) assert.deepEqual(end(o), want, JSON.stringify(o));
+});
 
 const inDir = async (go) => { const dir = plainDir('frames'); try { const file = join(dir, 'token.txt'), part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); writeFileSync(file, `Bearer ${part({ alg: 'none' })}.${part({ exp: 4_000_000_000, authClassId: 'U1' })}.x\n`); return await go(file); } finally { rmSync(dir, { recursive: true, force: true }); } };
 const web = (answer) => { const sent = []; return { sent, fetchImpl: async (url, o) => { sent.push({ url, ...o }); return answer(); } }; };
