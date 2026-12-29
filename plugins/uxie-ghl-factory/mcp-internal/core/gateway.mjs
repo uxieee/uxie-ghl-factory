@@ -258,6 +258,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
   // being fixed. Writes keep the old behaviour and get the reworded remediation instead.
   const RETRYABLE_ON_401 = new Set(['GET', 'HEAD']);
   // A PDF, a picture or a zip that is read as text is broken for good. Only a caller that asks for it (asFile) gets the bytes; every other caller sees what it saw before.
+  const MOST_FILE_BYTES = 200 * 1024 * 1024, isText = (bytes) => { if (bytes.includes(0)) return false; try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); return true; } catch { return false; } };
   const FILE_TYPE = /^(?:application\/(?:pdf|zip|gzip|x-zip-compressed|x-gzip|octet-stream|msword|vnd\.(?![^;]*\+(?:json|xml)))|image\/(?!svg)|audio\/|video\/|font\/)/i;
   const call = async (method, path, body, baseOrOptions) => {
     let res = await request(method, path, body, baseOrOptions);
@@ -266,9 +267,11 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
     }
     const type = res.ok && baseOrOptions?.asFile === true ? String(headerValue(res, 'content-type') ?? '') : '';
     if (FILE_TYPE.test(type) && typeof res.arrayBuffer === 'function') {
+      const said = Number(headerValue(res, 'content-length'));
+      if (said > MOST_FILE_BYTES) { try { await res.body?.cancel?.(); } catch { /* it is not read */ } return { status: res.status, ok: res.ok, json: null, file: { bytes: null, size: said, contentType: type.split(';')[0].trim().toLowerCase() } }; }
       const bytes = Buffer.from(await res.arrayBuffer());
-      // "octet-stream" says only that nobody named the kind: JSON stays JSON.
-      if (/octet-stream/i.test(type)) { try { return { status: res.status, ok: res.ok, json: JSON.parse(bytes.toString('utf8')) }; } catch { /* a file */ } }
+      // "octet-stream" and "ms-excel" also stand over plain text, for example a CSV: what reads as text stays text, as for every other answer.
+      if (/octet-stream|msword|vnd\./i.test(type) && isText(bytes)) { const words = bytes.toString('utf8'); let json; try { json = JSON.parse(words); } catch { json = words; } return { status: res.status, ok: res.ok, json }; }
       return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(';')[0].trim().toLowerCase() } };
     }
     const text = await res.text();

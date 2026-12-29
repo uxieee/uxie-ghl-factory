@@ -22,11 +22,12 @@ const endingsOf = (type) => (type === 'application/pdf' ? ['pdf'] : type.startsW
 const nameFault = (path, type) => { const name = basename(String(path)), end = extname(name).slice(1).toLowerCase(), good = endingsOf(type); return !name.startsWith('.') && good.includes(end) ? null : `the name of a file of the kind ${type} has to end in .${good.slice(0, 4).join(', .')}${good.length > 4 ? ' or the like' : ''}, and may not begin with a dot`; };
 
 /** A PDF, a picture or a zip: the bytes go to a new file as they came, and never over a file that stands there. Without writeTo the reply says only what came. */
-function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, unsure) {
-  const file = { contentType, size: bytes.length };
+function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, method, unsure) {
+  const file = { contentType, size: bytes?.length ?? size };
+  if (!bytes) return { status, file, fileNote: 'The file is too large for this tool (more than 200 MB), so it was not loaded. The user can load it in the app.' };
   // The limit of the account reads the ids in an answer. Bytes name nobody, and an id in the address proves nothing about the other ids there: on a bound server somebody has to have looked.
-  if (unsure) return { status, file, fileNote: 'The file was not written: this server is limited to its sub-accounts, and a file does not say whose it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
-  if (writeTo === undefined) return { status, file, fileNote: `The answer is a file and no text, so it does not stand here. ${method === 'GET' ? 'Send the same request with writeTo: an absolute path of a new file.' : 'The request itself is done: do not send it again for the file.'}` };
+  if (unsure && writeTo !== undefined) return { status, file, fileNote: 'The file was not written: this server is limited to its sub-accounts, and a file does not say whose it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
+  if (writeTo === undefined) return { status, file, fileNote: `The answer is a file and no text, so it does not stand here. ${method === 'GET' ? `Send the same request with writeTo: an absolute path of a new file.${unsure ? ' This server is limited to its sub-accounts, and a file does not say whose it is: look first that it is of this one, and send ownerUnknown:"checked" too.' : ''}` : 'The request itself is done: do not send it again for the file.'}` };
   const wrong = nameFault(writeTo, contentType);
   let written; try { written = wrong ? { failure: { detail: wrong } } : writeNewFile(writeTo, bytes, { example: '/Users/you/project/report.pdf' }); } catch (e) { written = { failure: { detail: String(e.code ?? e.message) } }; }
   return written.failure ? { status, file, fileNote: `The file was not written (${written.failure.detail}). ${method === 'GET' ? 'Send it again with the path of a new file.' : 'The request itself is done: do not send it again for the file.'}` } : { status, ...written, contentType };
@@ -39,7 +40,7 @@ function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, u
  */
 export function rawAnswer(writeTo, { locationId, method, path, body }, { bound = false } = {}) {
   const unsure = bound;
-  if (writeTo === undefined) return { fault: undefined, of: (r) => (r.file ? fileAnswer(r, undefined, method, false) : { status: r.status, json: r.json }) };
+  if (writeTo === undefined) return { fault: undefined, of: (r) => (r.file ? fileAnswer(r, undefined, method, bound) : { status: r.status, json: r.json }) };
   const ids = { tool: 'raw_request', locationId, method, path, ...(body === undefined ? {} : { body: fingerprint(body) }) };
   return {
     fault: exportFileFault(writeTo, ids),

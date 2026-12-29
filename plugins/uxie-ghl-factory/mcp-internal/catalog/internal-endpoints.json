@@ -52480,7 +52480,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
+      "summary": "The PDF that the workflow assistant made (a file: save it with writeTo).",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": false,

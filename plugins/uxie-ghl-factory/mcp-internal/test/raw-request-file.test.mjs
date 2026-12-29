@@ -87,6 +87,20 @@ test('a file never goes over something that stands there, also when it is an ear
   const path = fileIn('there.pdf'); writeFileSync(path, 'notes of a person'); const r = await online('application/pdf', PDF).ask({ writeTo: path }); assert.equal(r.ok, false); assert.equal(readFileSync(path, 'utf8'), 'notes of a person');
   const again = fileIn('export.pdf'); await online('application/json', '{"a":1}').ask({ writeTo: again }); const before = readFileSync(again, 'utf8'), over = await online('application/pdf', PDF).ask({ writeTo: again }); assert.match(over.data.fileNote, /was not written/); assert.equal(readFileSync(again, 'utf8'), before);
 });
+test('plain text under the name of a file stays text, and can still be saved as .csv (it was so before 1.68)', async () => {
+  for (const type of ['application/octet-stream', 'application/vnd.ms-excel', 'application/msword']) { const csv = 'name,town\nZoë,Köln\n', r = await online(type, csv).ask({}); assert.equal(r.data.json, csv, type); assert.equal('file' in r.data, false); const path = fileIn('list.csv'); assert.equal((await online(type, csv).ask({ writeTo: path })).data.writtenTo, path); assert.match(readFileSync(path, 'utf8'), /Köln/); }
+  assert.equal((await online('application/vnd.ms-excel', PDF).ask({})).data.file.contentType, 'application/vnd.ms-excel');
+});
+test('a file of more than 200 MB is not loaded', async () => {
+  const gw = online('application/zip', PDF).gw, big = { status: 200, ok: true, headers: { get: (n) => ({ 'content-type': 'video/mp4', 'content-length': String(300 * 1024 * 1024) })[n.toLowerCase()] ?? null }, arrayBuffer: async () => assert.fail('it was loaded') }; assert.ok(gw);
+  const file = join(tempDir('raw-token-'), 'tok.txt'), part = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'); writeFileSync(file, `Bearer eyJhbGciOiJIUzI1NiJ9.${part({ authClassId: 'u-1', exp: Math.floor(Date.now() / 1000) + 3600 })}.${'s'.repeat(40)}\n`, { mode: 0o600 });
+  const r = await TOOLS.find((t) => t.name === 'raw_request').handler({ locationId: 'LOC', method: 'GET', path: '/x', writeTo: fileIn('a.mp4') }, { state: {}, makeGw: () => makeGateway({ tokenFile: file, loc: 'LOC', throttleMs: 0, jitterMs: 0, fetchImpl: async () => big }) }); assert.match(r.data.fileNote, /too large/); assert.equal(r.data.file.size, 300 * 1024 * 1024);
+});
+test('describe_endpoint: a route that answers with a file names writeTo; a fenced one stays fenced', async () => {
+  const rows = JSON.parse(readFileSync(new URL('../catalog/internal-endpoints.json', import.meta.url), 'utf8')).endpoints, tell = async (id) => JSON.stringify((await TOOLS.find((t) => t.name === 'describe_endpoint').handler({ id }, { state: {} })).data);
+  const pdf = rows.find((e) => e.path.includes('/v3/ai/reports/')), fenced = rows.find((e) => e.path === '/workflow/{locationId}/{workflowId}/download'); assert.match(await tell(pdf.id), /"writeTo":"<absolute path/); assert.doesNotMatch(await tell(pdf.id), /notRawCallable/); assert.match(await tell(fenced.id), /notRawCallable/); assert.doesNotMatch(await tell(fenced.id), /"writeTo"/);
+});
+test('a server with a limit says at the first try all that the second one needs', async () => { const r = await online('application/pdf', PDF).ask({}, { allowedLocations: new Set(['LOC']) }); assert.match(r.data.fileNote, /writeTo/); assert.match(r.data.fileNote, /ownerUnknown:"checked"/); });
 test('JSON stays JSON: with the type octet-stream, with a +json type, and for a caller that asks for no file; a refusal keeps its words', async () => {
   for (const type of ['application/octet-stream', 'application/vnd.api+json', 'image/svg+xml', 'application/json']) assert.deepEqual((await online(type, '{"a":1}').ask({})).data.json, { a: 1 }, type);
   assert.equal(typeof (await online('application/pdf', PDF).gw.call('GET', '/x')).json, 'string'); const no = await online('application/pdf', '{"message":"gone"}', 404).ask({ writeTo: fileIn() }); assert.equal(no.ok, false); assert.match(JSON.stringify(no), /gone/);

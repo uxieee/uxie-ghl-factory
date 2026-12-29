@@ -11330,7 +11330,10 @@ export const TOOLS = [
         // Absent, not empty, when raw_request cannot make the call — an instruction that cannot
         // work is worse than silence. 17 rows are multipart, blob, or need a header raw_request
         // has no way to set.
-        ...(hit.rawCallable === false
+        // A route that answers with a file works too: raw_request saves the bytes (writeTo). A fenced route stays fenced.
+        ...(hit.rawCallable === false && hit.responseMode === 'blob' && hit.transport === 'json' && !(hit.extraHeaders ?? []).length && rawHost && !/^FENCED/.test(hit.note ?? '')
+          ? { callWith: { tool: 'raw_request', host: rawHost, path: `${hit.path}${qs}`, writeTo: '<absolute path of a new file, with the ending of its kind>', note: 'The answer is a file: writeTo saves it. path is the FULL wire path. Auth and the marketplace headers are added for you — do not set them.' } }
+          : hit.rawCallable === false
           ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}`
               + `${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(', ')}` : ''}.` }
           : !rawHost

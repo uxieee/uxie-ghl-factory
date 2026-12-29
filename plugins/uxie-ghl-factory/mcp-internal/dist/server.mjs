@@ -52667,7 +52667,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
+          summary: "The PDF that the workflow assistant made (a file: save it with writeTo).",
           reach: "proven",
           coveredBy: [],
           rawCallable: false,
@@ -102687,7 +102687,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /workflow/{locationId}/v3/ai/reports/{workflowId}/{reportId}": {
-          summary: "The PDF that the workflow assistant made (a file: raw_request cannot read it).",
+          summary: "The PDF that the workflow assistant made (a file: save it with writeTo).",
           reach: "proven"
         },
         "POST /brand-boards/voices/": {
@@ -185514,6 +185514,15 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     return res;
   };
   const RETRYABLE_ON_401 = /* @__PURE__ */ new Set(["GET", "HEAD"]);
+  const MOST_FILE_BYTES = 200 * 1024 * 1024, isText = (bytes) => {
+    if (bytes.includes(0)) return false;
+    try {
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      return true;
+    } catch {
+      return false;
+    }
+  };
   const FILE_TYPE = /^(?:application\/(?:pdf|zip|gzip|x-zip-compressed|x-gzip|octet-stream|msword|vnd\.(?![^;]*\+(?:json|xml)))|image\/(?!svg)|audio\/|video\/|font\/)/i;
   const call3 = async (method, path, body3, baseOrOptions) => {
     let res = await request(method, path, body3, baseOrOptions);
@@ -185522,12 +185531,24 @@ function makeGateway({ tokenFile, loc: loc2, rail = "jwt", fetchImpl = fetch, sl
     }
     const type = res.ok && baseOrOptions?.asFile === true ? String(headerValue(res, "content-type") ?? "") : "";
     if (FILE_TYPE.test(type) && typeof res.arrayBuffer === "function") {
-      const bytes = Buffer.from(await res.arrayBuffer());
-      if (/octet-stream/i.test(type)) {
+      const said5 = Number(headerValue(res, "content-length"));
+      if (said5 > MOST_FILE_BYTES) {
         try {
-          return { status: res.status, ok: res.ok, json: JSON.parse(bytes.toString("utf8")) };
+          await res.body?.cancel?.();
         } catch {
         }
+        return { status: res.status, ok: res.ok, json: null, file: { bytes: null, size: said5, contentType: type.split(";")[0].trim().toLowerCase() } };
+      }
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (/octet-stream|msword|vnd\./i.test(type) && isText(bytes)) {
+        const words3 = bytes.toString("utf8");
+        let json4;
+        try {
+          json4 = JSON.parse(words3);
+        } catch {
+          json4 = words3;
+        }
+        return { status: res.status, ok: res.ok, json: json4 };
       }
       return { status: res.status, ok: res.ok, json: null, file: { bytes, contentType: type.split(";")[0].trim().toLowerCase() } };
     }
@@ -277894,10 +277915,11 @@ var nameFault = (path, type) => {
   const name = basename3(String(path)), end = extname3(name).slice(1).toLowerCase(), good = endingsOf(type);
   return !name.startsWith(".") && good.includes(end) ? null : `the name of a file of the kind ${type} has to end in .${good.slice(0, 4).join(", .")}${good.length > 4 ? " or the like" : ""}, and may not begin with a dot`;
 };
-function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, unsure) {
-  const file2 = { contentType, size: bytes.length };
-  if (unsure) return { status, file: file2, fileNote: 'The file was not written: this server is limited to its sub-accounts, and a file does not say whose it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
-  if (writeTo === void 0) return { status, file: file2, fileNote: `The answer is a file and no text, so it does not stand here. ${method === "GET" ? "Send the same request with writeTo: an absolute path of a new file." : "The request itself is done: do not send it again for the file."}` };
+function fileAnswer({ status, file: { bytes, size, contentType } }, writeTo, method, unsure) {
+  const file2 = { contentType, size: bytes?.length ?? size };
+  if (!bytes) return { status, file: file2, fileNote: "The file is too large for this tool (more than 200 MB), so it was not loaded. The user can load it in the app." };
+  if (unsure && writeTo !== void 0) return { status, file: file2, fileNote: 'The file was not written: this server is limited to its sub-accounts, and a file does not say whose it is. When you know from elsewhere that it is of this sub-account, send ownerUnknown:"checked" with it.' };
+  if (writeTo === void 0) return { status, file: file2, fileNote: `The answer is a file and no text, so it does not stand here. ${method === "GET" ? `Send the same request with writeTo: an absolute path of a new file.${unsure ? ' This server is limited to its sub-accounts, and a file does not say whose it is: look first that it is of this one, and send ownerUnknown:"checked" too.' : ""}` : "The request itself is done: do not send it again for the file."}` };
   const wrong = nameFault(writeTo, contentType);
   let written;
   try {
@@ -277909,7 +277931,7 @@ function fileAnswer({ status, file: { bytes, contentType } }, writeTo, method, u
 }
 function rawAnswer(writeTo, { locationId, method, path, body: body3 }, { bound = false } = {}) {
   const unsure = bound;
-  if (writeTo === void 0) return { fault: void 0, of: (r) => r.file ? fileAnswer(r, void 0, method, false) : { status: r.status, json: r.json } };
+  if (writeTo === void 0) return { fault: void 0, of: (r) => r.file ? fileAnswer(r, void 0, method, bound) : { status: r.status, json: r.json } };
   const ids3 = { tool: "raw_request", locationId, method, path, ...body3 === void 0 ? {} : { body: fingerprint(body3) } };
   return {
     fault: exportFileFault(writeTo, ids3),
@@ -295078,7 +295100,8 @@ var TOOLS2 = [
         // Absent, not empty, when raw_request cannot make the call — an instruction that cannot
         // work is worse than silence. 17 rows are multipart, blob, or need a header raw_request
         // has no way to set.
-        ...hit.rawCallable === false ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(", ")}` : ""}.` } : !rawHost ? { notRawCallable: `raw_request cannot make this call: it dials ${Object.keys(RAW_REQUEST_HOST_BY_ORIGIN).join(" and ")} only, and this route is on ${hit.origin}.` } : { callWith: {
+        // A route that answers with a file works too: raw_request saves the bytes (writeTo). A fenced route stays fenced.
+        ...hit.rawCallable === false && hit.responseMode === "blob" && hit.transport === "json" && !(hit.extraHeaders ?? []).length && rawHost && !/^FENCED/.test(hit.note ?? "") ? { callWith: { tool: "raw_request", host: rawHost, path: `${hit.path}${qs}`, writeTo: "<absolute path of a new file, with the ending of its kind>", note: "The answer is a file: writeTo saves it. path is the FULL wire path. Auth and the marketplace headers are added for you \u2014 do not set them." } } : hit.rawCallable === false ? { notRawCallable: `raw_request cannot make this call: transport=${hit.transport}, response=${hit.responseMode}${(hit.extraHeaders ?? []).length ? `, needs headers ${hit.extraHeaders.join(", ")}` : ""}.` } : !rawHost ? { notRawCallable: `raw_request cannot make this call: it dials ${Object.keys(RAW_REQUEST_HOST_BY_ORIGIN).join(" and ")} only, and this route is on ${hit.origin}.` } : { callWith: {
           tool: "raw_request",
           host: rawHost,
           path: `${hit.path}${qs}`,
