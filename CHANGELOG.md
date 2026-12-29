@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- The endpoint list has 4 more requests that ran live: lend one bot to one chat widget, take it back, and ask who answers in one widget or in several. The first two change who answers the visitors of a website, so they need `confirm: true` like every write
+
 ### Fixed
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
 

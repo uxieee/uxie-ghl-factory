@@ -4152,6 +4152,28 @@
     "POST /restaurants/reservations/notifications/{type}/{channel}/reset": {
       "summary": "Put the words of a restaurant notice back to the standard ones. The picked staff stays.",
       "reach": "proven"
+    },
+    "POST /agent-deployment/routing-config/assignments/assign": {
+      "summary": "Lend one bot to one chat widget, so that it can answer there.",
+      "note": "\ud83d\udd34 IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: \"Live_Chat\", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.",
+      "reach": "proven"
+    },
+    "POST /agent-deployment/routing-config/assignments/unassign": {
+      "summary": "Take a bot back from one chat widget: it answers there no more.",
+      "note": "It changes who answers the visitors of a website: after it nobody may answer there. Same body as assignments/assign.",
+      "reach": "proven"
+    },
+    "POST /agent-deployment/routing-config/assignments/detail": {
+      "summary": "Who answers in one chat widget: matches holds each bot.",
+      "note": "A POST that only reads. Body {locationId, channel: \"Live_Chat\", identifier: the widget}.",
+      "reach": "proven",
+      "kind": "read"
+    },
+    "POST /agent-deployment/routing-config/assignments/summary": {
+      "summary": "Who answers in several chat widgets: one entry for each, with agentIds.",
+      "note": "A POST that only reads. Body {locationId, channel: \"Live_Chat\", identifiers: [the widgets]}.",
+      "reach": "proven",
+      "kind": "read"
     }
   }
 }

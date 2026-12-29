@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-29",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2499,
+      count: 2503,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -61846,6 +61846,216 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--post-routing-assignments-assign",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-deployment/routing-config/assignments/assign",
+          path: "/agent-deployment/routing-config/assignments/assign",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Lend one bot to one chat widget, so that it can answer there.",
+          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "ai-agents",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "channel",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "identifier",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "agentId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-routing-assignments-detail",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-deployment/routing-config/assignments/detail",
+          path: "/agent-deployment/routing-config/assignments/detail",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Who answers in one chat widget: matches holds each bot.",
+          note: 'A POST that only reads. Body {locationId, channel: "Live_Chat", identifier: the widget}.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "ai-agents",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "channel",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "identifier",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-routing-assignments-summary",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-deployment/routing-config/assignments/summary",
+          path: "/agent-deployment/routing-config/assignments/summary",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Who answers in several chat widgets: one entry for each, with agentIds.",
+          note: 'A POST that only reads. Body {locationId, channel: "Live_Chat", identifiers: [the widgets]}.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "ai-agents",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "channel",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "identifiers",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-routing-assignments-unassign",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-deployment/routing-config/assignments/unassign",
+          path: "/agent-deployment/routing-config/assignments/unassign",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Take a bot back from one chat widget: it answers there no more.",
+          note: "It changes who answers the visitors of a website: after it nobody may answer there. Same body as assignments/assign.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "ai-agents",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "channel",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "identifier",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "agentId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "ai-agents--routing-config-configs",
           method: "GET",
           url: "https://services.leadconnectorhq.com/agent-deployment/routing-config/configs",
@@ -106125,6 +106335,28 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /restaurants/reservations/notifications/{type}/{channel}/reset": {
           summary: "Put the words of a restaurant notice back to the standard ones. The picked staff stays.",
           reach: "proven"
+        },
+        "POST /agent-deployment/routing-config/assignments/assign": {
+          summary: "Lend one bot to one chat widget, so that it can answer there.",
+          note: '\u{1F534} IT CHANGES WHO ANSWERS THE VISITORS OF A WEBSITE. Ask first who answers there now (assignments/detail). It ran live with one bot that was switched off, and no visitor wrote to it. Body {locationId, channel: "Live_Chat", identifier: the widget, agentId: the bot}. Way back: assignments/unassign with the same body.',
+          reach: "proven"
+        },
+        "POST /agent-deployment/routing-config/assignments/unassign": {
+          summary: "Take a bot back from one chat widget: it answers there no more.",
+          note: "It changes who answers the visitors of a website: after it nobody may answer there. Same body as assignments/assign.",
+          reach: "proven"
+        },
+        "POST /agent-deployment/routing-config/assignments/detail": {
+          summary: "Who answers in one chat widget: matches holds each bot.",
+          note: 'A POST that only reads. Body {locationId, channel: "Live_Chat", identifier: the widget}.',
+          reach: "proven",
+          kind: "read"
+        },
+        "POST /agent-deployment/routing-config/assignments/summary": {
+          summary: "Who answers in several chat widgets: one entry for each, with agentIds.",
+          note: 'A POST that only reads. Body {locationId, channel: "Live_Chat", identifiers: [the widgets]}.',
+          reach: "proven",
+          kind: "read"
         }
       }
     };
