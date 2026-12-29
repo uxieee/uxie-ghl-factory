@@ -13,12 +13,21 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.71.1] — 2026-12-30
+
+**A repair: the AI of the email editor can be reached.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Fixed
 - 1.71.0 said that `raw_request` reaches the AI of the email editor, and it did not: HighLevel names such a talk with 20 letters and digits, and the tool let only a uuid through. Now it takes the name as HighLevel gives it, for this one request, and the answers of the email editor's AI show it, so that the next message can name the talk
 - `upload_file_to_place`, place `menu_file`: when the very first request breaks off, the tool says that an import may have begun all the same, and where to look before a second try
 
+### What ran
+- Live in a test account: our tool showed the name of a new talk, HighLevel took one message with that name, and a separate read of the talk showed the message
+
 ### Not seen live
 - The first request of a menu file that breaks off: it was tested only with made-up answers
+- The email that the AI makes: it gave one short answer, and the design could not be read from the template. Look at the email in the editor before you use it
 
 ## [1.71.0] — 2026-12-30
 
