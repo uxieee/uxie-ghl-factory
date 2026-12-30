@@ -15,7 +15,7 @@ commit bodies carry the detail.
 
 ## [1.72.0] — 2026-12-30
 
-**HighLevel's AI writes emails, bill pages and agents, and the check of a bill page finds hidden code.**
+**HighLevel's AI writes emails, bill pages and agents, and the check of a bill page finds more hidden code.**
 The release text names what we have not seen in a live account. Say it to the client before you count on it.
 
 ### Added
