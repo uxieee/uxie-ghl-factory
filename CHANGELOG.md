@@ -15,7 +15,7 @@ commit bodies carry the detail.
 
 ## [1.72.0] — 2026-12-30
 
-**HighLevel's AI writes emails, bill pages and agents, and a bill page can not hide code any more.**
+**HighLevel's AI writes emails, bill pages and agents, and the check of a bill page finds hidden code.**
 The release text names what we have not seen in a live account. Say it to the client before you count on it.
 
 ### Added
@@ -31,7 +31,7 @@ The release text names what we have not seen in a live account. Say it to the cl
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
 - "Build with AI" of a voice agent asks for a second yes (`acknowledge`): for each message (`POST /agent-studio/vera/chat`), for "keep" and for "apply". HighLevel can store the drawing at once, and nobody has measured what that does to an agent that is live. "Discard" goes with `confirm: true` alone
 - The same two rules hold for a chat agent that HighLevel's AI draws (`POST /agent-studio/agents/anton/chat`, then `apply`): each message and "apply" ask for a second yes, and "apply" may name its build under `sessionId`
-- `manage_document_layouts`: a page that customers open could hold code that runs, when the code was written in an unusual way (`<svg/onload=…>`, `<img src="x"onerror=…>`, a link with `java&#115;cript:`, or a field in the middle of the word, as in `<scr{{!x}}ipt>`, or a field that writes the name of a tag, of an attribute or the start of a link). `create` and `update` let such a page through. Now the tool reads the page as a browser does, also with its fields empty, and refuses it. We know of no layout that was made this way. A page with an `{{else}}` inside a link or inside a tag can be refused; put the `{{#if}}` around the whole tag
+- `manage_document_layouts`: a page that customers open could hold code that runs, when the code was written in an unusual way (`<svg/onload=…>`, `<img src="x"onerror=…>`, a link with `java&#115;cript:`, or a field in the middle of the word, as in `<scr{{!x}}ipt>`, or a field that writes the name of a tag, of an attribute or the start of a link). `create` and `update` let such a page through. Now the tool reads the page as a browser does, also with its fields empty, and refuses it. We know of no layout that was made this way. The check does not see every trick: a page from somebody whom you do not trust still needs a person who reads it. A page with an `{{else}}` inside a link or inside a tag can be refused; put the `{{#if}}` around the whole tag
 
 ### What ran
 - Live in a test account, through this version: an AI drew a voice agent two times into an empty draft. The first drawing was discarded, and the draft was empty again. The second one was kept, and a discard after it did not take it away. A talk with the AI of the email editor was deleted. The tool asked for the second yes before each drawing and before the "keep"
