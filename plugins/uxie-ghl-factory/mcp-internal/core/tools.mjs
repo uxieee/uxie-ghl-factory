@@ -8,6 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ok, fail, fromHttp, isValidationBody, CODES, containsSecrets, explainSecret, scrubSecrets, isSecretKey, accountOfTalk, workflowOfTalk, REDACTED } from './errors.mjs';
 import { answerWithoutSent, resultWithoutSent } from './sent-tokens.mjs';
+import { indexOf, questionOf, scoreOf } from './find-words.mjs';
 import { writeExportFile } from './export-file.mjs';
 import { rawSaveNote, rawSaveRefusal } from './raw-saves.mjs';
 import { adviceForRefusal } from './refused-fields.mjs';
@@ -462,62 +463,42 @@ const intentVerbs = (terms) => ({
   destructive: terms.some((t) => DESTRUCTIVE_VERBS.has(t)),
 });
 
-const scoreEndpoint = (e, terms, verbs = intentVerbs(terms)) => {
-  if (!terms.length) return 0;
-  const path = String(e.path || '').toLowerCase();
-  const segs = new Set(path.split(/[^a-z0-9]+/).filter(Boolean));
-  // The overlay's own words are part of the haystack. GHL names a route `/{loc}/list` and a caller
-  // asks for "workflow folders" -- no path token matches, so the right row lost to copyWorkflow rows
-  // that merely share the word "workflow". Indexing the human sentence is the single thing that
-  // makes the public rail's search work, and it costs nothing here.
-  const words = endpointWords(e);
-  // `serviceClass` is indexed alongside `service` because they answer different questions. The
-  // catalogue used to put a mined TypeScript class name in `service` (WorkflowService,
-  // AssessmentServiceService); it now carries a real surface there and keeps the class in
-  // `serviceClass`. Indexing only `service` would have made those 508 rows unfindable by the
-  // name an agent reading recovered source actually has in front of it — and 105 of them have
-  // no surface at all, so the class is the only handle they have.
-  const hay = `${e.method} ${e.origin ?? e.base ?? ''} ${e.path} ${e.service ?? ''} ${e.serviceClass ?? ''} ${words.summary ?? ''} ${words.note ?? ''}`.toLowerCase();
-  let score = 0, segHits = 0;
-  for (const t of terms) {
-    // Match on a STEM, not the whole word. GHL names the path segment `error-notification` while
-    // a caller asks about "erroring workflows" — exact-word matching returned neither, and put
-    // unrelated marketplace rows on top instead.
-    const stem = t.length > 4 ? t.replace(/(ing|ed|es|s)$/, '') : t;
-    const hit = (v) => v === t || v === stem || v.startsWith(stem);
-    if ([...segs].some(hit)) { score += 25; segHits++; }
-    else if (path.includes(stem)) { score += 10; segHits++; }
-    if (hay.includes(stem)) score += 3;
-    if ((words.summary ?? '').toLowerCase().includes(stem)) { score += 12; segHits++; }
-  }
-  score += segHits * segHits * 8;
-  // A path with fewer parameters is the more general entry point for the same noun —
-  // /workflow/:locationId/list should outrank /workflow/:locationId/:workflowId/logs for "list".
-  score -= (path.match(/:/g) ?? []).length;
-  // Prefer the builder's own service over the resolver endpoints it merely reads from.
-  if (String(e.origin ?? e.base ?? '').includes('backend.') && e.path.startsWith('/workflow')) score += 5;
+// The weights of the words live in find-words.mjs. The fields: the human sentence first, because GHL names a route
+// `/{loc}/list` and a caller asks for "workflow folders"; then the path; the typed tools that cover the row; the
+// surface; and `serviceClass`, the only handle that rows from recovered source have.
+let ENDPOINT_INDEX = null;
+const endpointIndex = () => ENDPOINT_INDEX ??= indexOf(endpoints(), (e) => {
+  const w = endpointWords(e);
+  return [[w.summary, 3], [e.path, 2], [(e.coveredBy ?? []).join(' '), 1.5], [e.service, 1.5], [e.serviceClass, 1], [w.note, 0.7]];
+});
+// The words with which a caller says that something shall CHANGE. Read from the whole question, so "add" and "set" count
+// here although CARD_STOP strips them for the older scorer of the step types.
+const CHANGES = /\b(add|set|put|turn|switch|write|give|take|save|mark|assign|connect|upload|import|schedule|generate|copy|clone|duplicate|rename|cancel|approve|reply|answer|book|sell|share|invite|allow|block|hide|charge|refund|erase)\b/i;
+const DESTROYS = /\b(cancel|erase|take (it |them )?(away|out|down|off)|get rid of|throw away|refund|revoke|disconnect)\b/i;
+const readQuestion = (intent) => {
+  const verbs = intentVerbs(cardWords(intent));
+  return { words: questionOf(intent), verbs: { mutating: verbs.mutating || CHANGES.test(intent), destructive: verbs.destructive || DESTROYS.test(intent) } };
+};
 
-  // A0 measured what this fixes. Across ten read-shaped intents, 18 of 30 top-3 slots were writes
-  // and only one intent had a clean read-only top 3. "which contacts are sitting at step X right
-  // now" -- a pure read -- returned remove-stuck-statuses and requeue-stuck-statuses at #1 and #2,
-  // both destructive runtime mutations. "read the email deliverability posture" put send-test-email
-  // at #2, which sends a real message. The scorer had no notion of what a row DOES.
+const scoreEndpoint = (doc, { words, verbs }) => {
+  const e = doc.row; let score = scoreOf(endpointIndex(), doc, words);
+  if (!score) return 0;
+  // A path with fewer parameters is the more general entry point for the same noun.
+  score *= 1 - 0.02 * Math.min(5, (e.path.match(/[:{]/g) ?? []).length);
+
+  // A0 measured what this fixes. Across ten read-shaped intents, 18 of 30 top-3 slots were writes. "which contacts are
+  // sitting at step X right now" -- a pure read -- returned remove-stuck-statuses and requeue-stuck-statuses at #1 and
+  // #2, both destructive runtime mutations. "read the email deliverability posture" put send-test-email at #2, which
+  // sends a real message. The scorer had no notion of what a row DOES.
   const kind = endpointKind(e);
   if (kind === 'destructive' && !verbs.destructive) return 0;
-  if (kind === 'write' && !verbs.mutating) score -= 40;
+  if (kind === 'write' && !verbs.mutating) score *= 0.6;
 
-  // A row proven to 401 from this rail is a guaranteed wasted turn. The whole /flowguard/* family
-  // is exactly that -- live-proven 2026-08-22, a location-user Bearer never gets through -- and
-  // those rows were ranking FIRST for several read-shaped questions because their paths carry
-  // "workflow", "step" and "contact". Demoted, not hidden: the path is real, and a caller with a
-  // higher credential class may still want it.
-  //
-  // 🔴 "A caller with a higher credential class may still want it" used to be a comment with no
-  // field behind it, and it cost six rows: routes an agency-admin credential provably reaches were
-  // carrying the overlay's LOCATION-USER refusal, taking -60, and hiding from the tool whose job is
-  // finding routes (console bl-152). Those now resolve to `proven` + `refusedFor` in the catalogue
-  // build, so they are not penalised here — and a row that no credential has reached still is.
-  if (endpointWords(e).reach === 'refused') score -= 60;
+  // A row proven to 401 from this rail is a guaranteed wasted turn. The whole /flowguard/* family is exactly that --
+  // live-proven 2026-08-22, a location-user Bearer never gets through. Demoted, not hidden: the path is real, and a
+  // caller with a higher credential class may still want it. Rows that an agency-admin credential provably reaches
+  // resolve to `proven` + `refusedFor` in the catalogue build, so they are not penalised here (console bl-152).
+  if (endpointWords(e).reach === 'refused') score *= 0.4;
   return score;
 };
 
@@ -584,31 +565,15 @@ const endpointStub = (e, callerClass = null) => {
 const CARD_STOP = new Set(['a','an','the','to','of','for','and','or','in','on','with','my','me','i','it','is','that','this','when','how','do','does','add','set','use']);
 const cardWords = (s) => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 1 && !CARD_STOP.has(w));
 
-// Ranking rewards COVERAGE of the caller's terms, not one strong hit. "update a contact field"
-// must return `update_contact_field` above `contact`: the short slug matches one term exactly
-// and would otherwise win on the exact-match bonus alone, while the type the caller actually
-// wants matches three.
-const scoreCard = (card, terms) => {
-  if (!terms.length) return 0;
-  const type = String(card.type || '').toLowerCase();
-  const slug = new Set(type.split(/[^a-z0-9]+/).filter(Boolean));
-  const hay = [card.type, card.title, card.summary, card.family, card.validator,
-               ...(card.fields ?? []).map(f => f.name)].join(' ').toLowerCase();
-  let score = 0, slugHits = 0;
-  for (const t of terms) {
-    if (slug.has(t)) { score += 25; slugHits++; }
-    else if (type.includes(t)) { score += 10; slugHits++; }
-    if (hay.includes(t)) score += 4;
-  }
-  if (type === terms.join('_') || type === terms.join('')) score += 200;  // they named the slug
-  score += slugHits * slugHits * 8;              // covering more of the intent compounds
-  if (slugHits === slug.size && slug.size > 1) score += 15;  // every word of the slug was asked for
-  if (card.fields?.length) score += 2;
-  // Native before third-party. "send an sms" means GHL's SMS step, not a marketplace app that
-  // happens to have "sms" in its slug — and without this the two tie and sort alphabetically,
-  // which put `manual-sms` above `sms`.
-  if (!card.family?.includes('marketplace')) score += 6;
-  return score;
+// The words weigh as in search_endpoints (find-words.mjs). A type that is named exactly comes first. Native goes before
+// third-party: "send an sms" means GHL's SMS step, not a marketplace app that happens to have "sms" in its slug.
+let CARD_INDEX = null;
+const cardIndex = () => CARD_INDEX ??= indexOf(typeCards(), (c) => [[c.type, 3], [c.title, 2], [c.summary, 2], [c.family, 0.3],
+  [(c.fields ?? []).map((f) => f.name).join(' '), 0.4]]);
+const scoreCard = (doc, question, named) => {
+  const c = doc.row, score = scoreOf(cardIndex(), doc, question);
+  if (named.includes(String(c.type).toLowerCase())) return score + 1000;
+  return c.family?.includes('marketplace') ? score * 0.8 : score;
 };
 
 const cardStub = (card) => ({
@@ -9207,12 +9172,13 @@ export const TOOLS = [
     }, { ignores: ['locationId'] }),
     capabilities: [],
     handler: async (args) => guard(async () => {
-      const terms = cardWords(args.intent);
-      let pool = typeCards();
-      if (args.family) pool = pool.filter(c => c.family === args.family);
-      const ranked = pool
-        .map(c => ({ c, score: scoreCard(c, terms) }))
-        .filter(x => x.score > 0)
+      const question = questionOf(args.intent), said = String(args.intent ?? '').trim().toLowerCase(), named = [said, said.replace(/[^a-z0-9]+/g, '_'), said.replace(/[^a-z0-9]+/g, '-'), cardWords(said).join('_')];
+      let pool = typeCards().length ? cardIndex().docs : [];
+      if (args.family) pool = pool.filter(d => d.row.family === args.family);
+      const hits = pool
+        .map(d => ({ c: d.row, score: scoreCard(d, question, named) }))
+        .filter(x => x.score > 0);
+      const ranked = hits
         .sort((a, b) => b.score - a.score
           || a.c.type.length - b.c.type.length          // the plainer slug is usually the one meant
           || a.c.type.localeCompare(b.c.type))
@@ -9229,7 +9195,7 @@ export const TOOLS = [
         ok: true,
         data: {
           results: ranked.map(x => cardStub(x.c)),
-          total: pool.filter(c => scoreCard(c, terms) > 0).length,
+          total: hits.length,
           next: 'describe_step_type with the type you want — the stub is not enough to build from',
         },
       };
@@ -11223,8 +11189,8 @@ export const TOOLS = [
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
-      const terms = cardWords(args.intent);
-      let pool = endpoints();
+      const question = readQuestion(args.intent);
+      let pool = endpoints().length ? endpointIndex().docs : [];
       if (!pool.length) {
         return fail(CODES.VALIDATION_FAILED,
           'the internal endpoint catalog is missing or unreadable',
@@ -11233,11 +11199,11 @@ export const TOOLS = [
       // One method, some ("GET, POST"), or no filter ("any").
       const methods = String(args.method ?? '').toUpperCase().split(/[^A-Z]+/).filter((m) => m && m !== 'ANY' && m !== 'ALL');
       const wanted = methods.length ? methods.join(', ') : null;
-      if (wanted) pool = pool.filter((e) => methods.includes(e.method));
-      const verbs = intentVerbs(terms);
-      const ranked = pool
-        .map((e) => ({ e, score: scoreEndpoint(e, terms, verbs) }))
-        .filter((x) => x.score > 0)
+      if (wanted) pool = pool.filter((d) => methods.includes(d.row.method));
+      const hits = pool
+        .map((d) => ({ e: d.row, score: scoreEndpoint(d, question) }))
+        .filter((x) => x.score > 0);
+      const ranked = hits
         .sort((a, b) => b.score - a.score || a.e.path.length - b.e.path.length)
         .slice(0, args.limit ?? 10);
       if (!ranked.length) {
@@ -11251,7 +11217,7 @@ export const TOOLS = [
         // Reach is per credential class. A result carries `reachForYou` only where the evidence
         // does NOT already cover this class: refused for it, or reached only by other classes.
         ...(callerClass ? { yourCredentialClass: callerClass } : {}),
-        total: pool.filter((e) => scoreEndpoint(e, terms, verbs) > 0).length,
+        total: hits.length,
         next: 'describe_endpoint with the method and path you want',
       } };
     }),
