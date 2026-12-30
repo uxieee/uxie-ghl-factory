@@ -1764,6 +1764,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "note": "Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host \"ai\", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.",
       "reach": "source-only",
       "coveredBy": [
         "update_convai_agent"
@@ -67749,6 +67750,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "note": "Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host \"ai\", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.",
       "reach": "source-only",
       "coveredBy": [
         "update_convai_agent"

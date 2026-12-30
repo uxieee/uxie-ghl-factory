@@ -1941,6 +1941,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.',
           reach: "source-only",
           coveredBy: [
             "update_convai_agent"
@@ -67938,6 +67939,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.',
           reach: "source-only",
           coveredBy: [
             "update_convai_agent"
@@ -110570,6 +110572,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /calendars/bookings/create": {
           note: "Three bookings of a rental with productId '' in the row of the listing answered HTTP 500, and nothing was booked (live, 30 December 2026). In the code of the app, not run yet: the row holds the product id of the listing. Without a form the booking goes as JSON; with a filled-in form it goes as form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData. HighLevel can write to the person who is booked."
+        },
+        "PUT /ai-employees/employees/{employeeId}": {
+          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.'
         }
       }
     };
