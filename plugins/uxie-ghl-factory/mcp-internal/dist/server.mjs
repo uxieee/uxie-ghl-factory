@@ -588,6 +588,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one partner (affiliate): name, address, company, state and campaigns.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -872,7 +873,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change an affiliate campaign.",
+          summary: "Change an affiliate campaign: the share as a percent or a fixed sum, shares over several levels (tiers), the products it is bound to with their own share, auto-approve, and the welcome email and email templates.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -1364,6 +1365,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Performance AI: read the evaluation agent, the copy of an agent that the tests register and run on.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -1920,6 +1922,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read the AI plan of the sub-account.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           proof: "executed",
           reach: "proven",
@@ -2263,6 +2266,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "How much AI was used and what it cost in this period, product by product (the meter).",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -2631,6 +2635,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The audit log: who changed what and when, for one contact or for the whole sub-account.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -5330,6 +5335,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The install code (embed code) of the chat widget for a website.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -5416,6 +5422,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Save the settings of a chat widget. It holds the whole builder: chat type (live chat, SMS or email, WhatsApp, voice AI web call, all in one), theme colours and typography, placement, position and size, chat icon and avatar, title and welcome text, contact form, legal consent, HIPAA checkbox and A2P compliance notice, voice AI avatar (visualiser), redirect button (call to action), agency branding and support contact, notification sound, voice notes and attachments, language, deferred loading.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -6677,6 +6684,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out.",
           note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
           reach: "proven",
           provenFor: [
@@ -6928,6 +6936,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Add a note to a contact. Reading, editing and deleting notes go by the id of the note.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -7346,6 +7355,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a smart list of contacts: filters, columns, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -7499,7 +7509,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Let the AI writer write a text, for example the body of an email (type email_builder). Costs AI.",
+          summary: "Let the AI writer write a text for a place in the app: a social post, the body of an email (type email_builder), or a new wording of a text that stands already. Costs AI.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -7761,6 +7771,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Numbers of the emails that a workflow, a campaign or a bulk action sends: sent, delivered, opened, clicked, bounced.",
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
           reach: "proven",
           provenFor: [
@@ -7954,6 +7965,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -8109,6 +8121,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -11504,7 +11517,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make an email campaign (scheduled email).",
+          summary: "Make an email campaign, from a template or from the feed of a blog (RSS). It is a draft until it starts.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -11666,7 +11679,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Cancel a scheduled email campaign.",
+          summary: "Cancel a scheduled email campaign, so that nothing more goes out.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -12123,7 +12136,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send or schedule an email campaign. It goes to real contacts.",
+          summary: "Send an email campaign now, on a day, in parts (batches), or at the best hour for each person (smart send). It goes to real contacts.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -22474,6 +22487,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the trigger links of the sub-account with their addresses.",
           reach: "proven",
           coveredBy: [
             "list_account_entities"
@@ -22511,6 +22525,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one trigger link.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -22718,6 +22733,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The smart lists (saved views) of a custom object or of opportunities, with their filters and columns.",
           note: "objectKey=opportunity lists the board's saved views. objectKey is NOT validated: a nonsense key answers the same empty 200, so an empty list is not evidence. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -22791,6 +22807,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Save a view of a custom object or of opportunities: filters, columns, and what a card of the board shows (up to 8 fields, quick actions, compact).",
           note: "Saved board view: {name, columns, sort, pageLimit, objectKey:'opportunity', filters, pipelineIds, viewType, cardConfig?}; pipelineIds scopes where it shows. Board card customisation lives only here: cardConfig {mode:'Default'|'Compact'|'Unlabeled', quickAction:[{title, checked}]}, with the card fields as `columns`; the Customize card drawer's Apply saves nothing on its own. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api) Workflow list views too: objectKey:'workflow', body {name, filters:[{group:'OR',filters:[]}], sort:[], pageLimit:20, columns:[], objectKey:'workflow'}. A saved view is LOCATION-WIDE \u2014 every user sees the tab (proven live 2026-09-29, create\u2192read\u2192delete, workflows batch e).",
           reach: "proven",
           provenFor: [
@@ -23333,6 +23350,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign.",
           reach: "source-only",
           coveredBy: [
             "create_custom_field_folder",
@@ -26385,6 +26403,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Put several files or folders of the media library into the bin (status trashed), or bring them back.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -29611,6 +29630,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Find companies, for example the ones that look alike before you make a new one.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -30165,6 +30185,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Find opportunities in one or all pipelines: the rows of the list view and the cards of the board (kanban), with stage, value and state.",
           note: "Answers 201 for a read. A wrong value shape can answer 201 with ZERO rows: name contains needs a scalar; source matches only the exact full value; numbers need operator:'range' {gt|gte|lt|lte} (operator 'gt' is 422). page with searchAfter is 400. The index lags a write ~2 s: read back through GET /opportunities/{id}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -30691,6 +30712,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a coupon: code, amount or percent, days, and what it counts for: products, or the tickets of an event.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -33307,6 +33329,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a template of a document (proposal, contract).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -33335,6 +33358,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a document template: its pages with texts, pictures, tables and fields to sign.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -33367,6 +33391,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List and search the QR codes of the sub-account, and read what each one opens.",
           reach: "proven",
           coveredBy: [
             "import_csv"
@@ -33400,6 +33425,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, a funnel page, or a business card (profile card). Set its colours, shape, logo and frame, and an end after a number of scans or on a day.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -34353,7 +34379,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a dashboard.",
+          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter, look), or embed a page or a table from outside.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35002,7 +35028,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Data of a dashboard widget about opportunities.",
+          summary: "Read the numbers of a dashboard widget about opportunities.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35277,7 +35303,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make a custom report.",
+          summary: "Create a custom report, blank or out of a dashboard.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35364,7 +35390,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Plan the emails of a custom report: when, and to whom.",
+          summary: "Plan the emails of a custom report: send it on a day of each week or month, and to whom.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35890,7 +35916,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a design of a review picture or poster.",
+          summary: "Change the print template of a review QR code, picture or poster, or bring the standard design back.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35977,7 +36003,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "List: designs of review pictures and posters.",
+          summary: "List the designs of review QR codes, pictures and posters.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -37053,7 +37079,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change or publish a review widget.",
+          summary: "Save a review widget and make it live: create it from a layout template, change its layout (grid, carousel, column, slider, masonry), its look and its rating markup for search engines.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -42616,6 +42642,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The numbers of websites, funnels, forms, surveys and calendars as the sites analytics dashboard shows them: visits, views, opt-ins, sales.",
           reach: "source-only",
           coveredBy: [
             "get_funnel"
@@ -42749,6 +42776,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Webinar analytics: how many registered for a webinar funnel, for one webinar or a recurring one.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -44053,6 +44081,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them (limits: chat in messages, voice in seconds).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -59739,6 +59768,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The state of a download of the workflow logs as a table (CSV), and its file when it is ready.",
           note: "NO TASK NEEDS THIS \u2014 operator decision 2026-09-23: emailing a CSV of execution logs. get_workflow_logs reads the same logs directly, and an export EMAILS people, which is outward-facing. The agent is told where the UI does it (the workflow's execution History page, Export). IF THE USER WANTS IT: GHL can do it. The workflow's execution History page has an Export button that emails the CSV.\n\u2014 PRIOR NOTE: IDENTIFIED 2026-09-21. The POLL rail for the async log-export job (POST /workflows/logs/export starts it). workflowId is REQUIRED (400 'workflowId is required' without it, even with locationId). With it -> 200 {exports:[]} on the sandbox, which has run no export. Corpus page exists: workflows/50-runtime/log-export.md. Pairs with the POST; neither is covered by a tool. A log-export tool would be the POST + this poll + the download of the result, and the task is 'get the raw execution log off the platform', which get_workflow_logs does not do (it reads the live rail, it does not export). Candidate, not yet proposed \u2014 the export FORMAT and what the finished job's row looks like are unmeasured because nothing has been exported here. Lists exports {createdAt, status, rows, size, recipientCount} \u2014 proven 2026-09-29.",
           reach: "proven",
           provenFor: [
@@ -63518,7 +63548,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Saved Metrics dashboard layouts for the location.",
+          summary: 'The saved dashboards of the agent logs with their widgets. The widget catalogue of the "Add widget" drawer is a fixed list in the app.',
           note: "Live-proven read 2026-09-03 on the designated sandbox (agency Bearer OR token-id alone \u2014 either credential reaches this surface). Returns {layouts: []} when none exist \u2014 and the UI reacts to that by POSTing a default layout, so opening the Metrics tab in a browser WRITES. The populated shape is unproven. requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -63711,6 +63741,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Create a flow agent: the flow builder for a chat bot, or for a voice agent (productId). The first version is an empty draft.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -63998,7 +64029,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Let an AI draw or change the blocks of a chat agent. It asks an AI model.",
+          summary: "Build or edit the flow of a chat agent with AI (Anton) from a wish in plain words. Costs AI. It shows a drawing; a second request applies it to the draft.",
           note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven",
           coveredBy: [],
@@ -64331,6 +64362,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node (standard), capture text, email, phone or a single choice, text generation, router, API call (external API), bot transfer, appointment booking (find, book, move and call off a visit), a step that works without speaking. An exported agent JSON is imported this way.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -64524,6 +64556,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Save a skill (Markdown) to the skill library of the AI agents, for example one that an AI chat drafted.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -64591,6 +64624,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The plugins (apps) and their skills that an AI agent can use, as the plugin browser shows them.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -65299,6 +65333,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Test a draft of a Managed Agent, also on a real record (test on record). It asks an AI model.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -65419,6 +65454,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Build a voice flow with AI (Vera) from a description in plain words. Costs AI. The drawing stays a draft until you keep it.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -66822,6 +66858,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Test your bot: one question to a chat bot in the trial chat. It asks an AI model; nobody gets a message.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67008,6 +67045,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read the AI plan of the sub-account.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -67163,7 +67201,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "AI usage and cost per day.",
+          summary: "How much AI the sub-account used and what it cost, by day, by product and by person.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -67257,6 +67295,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "How much AI was used and what it cost in this period, product by product (the meter).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -67415,6 +67454,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a kind of link (association) between two kinds of records, with a label, for example a contact in several companies.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67561,6 +67601,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Link two records with each other: contact, company, opportunity or a record of a custom object.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67593,6 +67634,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
+          summary: "Take away (delete) the link between two records. Both records stay.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67629,6 +67671,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Link an opportunity with several records at once: contacts, companies, custom objects.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67661,6 +67704,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "What a record is linked to, for example the opportunities that the page of a contact shows in its panel.",
           note: "For OPPORTUNITIES_CONTACTS_ASSOCIATION this answers EMPTY from the opportunity side even when the card has contacts; read from the contact side, or use the search row's relations[] (includeTopRelations:true). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -67764,6 +67808,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The audit log: who changed what and when, for one contact or for the whole sub-account.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67960,6 +68005,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change a blog site: title, description, and blog-wide tracking code, favicon, chat widget and GDPR-compliant fonts.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -68411,6 +68457,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List, search and filter the comments of the blogs.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -68495,6 +68542,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Choose who gets an email when a new blog comment comes (the recipients), and if a comment has to be approved first.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -69339,6 +69387,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
+          summary: "Delete a blog import from the list of imports, or also the posts that it brought in.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -69469,6 +69518,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Choose which posts of a scanned blog feed to import, and if they are published or stay drafts.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -71056,6 +71106,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Start a bulk action for many chosen contacts, for example add or update an opportunity for each of them.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -73542,6 +73593,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out.",
           note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
           reach: "proven",
           provenFor: [
@@ -74574,6 +74626,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read a chat: each message with its channel, direction, state and attachments (files, pictures, voice notes), and the activity entries (invoices, payments, opportunities, appointments).",
           reach: "source-only",
           coveredBy: [
             "manage_internal_chat"
@@ -75014,6 +75067,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75129,6 +75183,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Which contacts, opportunities and other records a message is linked to (associations).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75284,6 +75339,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75420,6 +75476,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Send a test email of an email campaign or template to one address.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -77183,7 +77240,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Export the attendees of an event.",
+          summary: "Download the list of the guests (attendees) of an event as a file.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -80374,6 +80431,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The services of one trade (vertical and industry), for ready AI agents. The list of the trades itself is fixed in the app.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -82718,6 +82776,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign.",
           reach: "source-only",
           coveredBy: [
             "create_custom_field_folder",
@@ -90142,6 +90201,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change a custom object: its names (one and many), its description, and the fields that a search looks in.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -90241,6 +90301,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Find tasks, also the tasks at one record of a custom object.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -91532,6 +91593,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Find opportunities in one or all pipelines: the rows of the list view and the cards of the board (kanban), with stage, value and state.",
           note: "Answers 201 for a read. A wrong value shape can answer 201 with ZERO rows: name contains needs a scalar; source matches only the exact full value; numbers need operator:'range' {gt|gte|lt|lte} (operator 'gt' is 422). page with searchAfter is 400. The index lags a write ~2 s: read back through GET /opportunities/{id}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93211,7 +93273,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "The contents of the document library that were used last.",
+          summary: "Ready templates and contents of the document library of HighLevel that were used last.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -93240,7 +93302,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Publish a document template.",
+          summary: "Open the public form of a document template: a page where anybody can fill it in and sign.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -95564,6 +95626,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List which outside accounts are connected for social posts (Facebook, Instagram, Google, LinkedIn, TikTok, and more), with their groups.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -99853,6 +99916,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change one action in the actions list of a voice agent (call transfer, SMS, workflow, booking, custom API).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -101644,6 +101708,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Check that a greeting of a voice agent holds the AI disclosure for outbound calls.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -102955,7 +103020,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /agent-logs/metrics-layouts": {
           kind: "read",
           reach: "proven",
-          summary: "Saved Metrics dashboard layouts for the location.",
+          summary: 'The saved dashboards of the agent logs with their widgets. The widget catalogue of the "Add widget" drawer is a fixed list in the app.',
           note: "Live-proven read 2026-09-03 on the designated sandbox (agency Bearer OR token-id alone \u2014 either credential reaches this surface). Returns {layouts: []} when none exist \u2014 and the UI reacts to that by POSTing a default layout, so opening the Metrics tab in a browser WRITES. The populated shape is unproven. requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           requiredQuery: [
             "locationId"
@@ -102994,7 +103059,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: "Read the AI plan of the sub-account."
         },
         "GET /ai-wrapper/usage/v2/fup-status": {
           reach: "proven",
@@ -103075,7 +103141,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /contacts/{contactId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
-          note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200."
+          note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out."
         },
         "GET /contacts/{contactId}/appointments": {
           reach: "proven",
@@ -103095,7 +103162,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source."
+          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
+          summary: "Numbers of the emails that a workflow, a campaign or a bulk action sends: sent, delivered, opened, clicked, bounced."
         },
         "GET /conversations-reporting/messages": {
           requiredQuery: [
@@ -103909,7 +103977,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "GET /workflows/logs/export/status": {
           note: "NO TASK NEEDS THIS \u2014 operator decision 2026-09-23: emailing a CSV of execution logs. get_workflow_logs reads the same logs directly, and an export EMAILS people, which is outward-facing. The agent is told where the UI does it (the workflow's execution History page, Export). IF THE USER WANTS IT: GHL can do it. The workflow's execution History page has an Export button that emails the CSV.\n\u2014 PRIOR NOTE: IDENTIFIED 2026-09-21. The POLL rail for the async log-export job (POST /workflows/logs/export starts it). workflowId is REQUIRED (400 'workflowId is required' without it, even with locationId). With it -> 200 {exports:[]} on the sandbox, which has run no export. Corpus page exists: workflows/50-runtime/log-export.md. Pairs with the POST; neither is covered by a tool. A log-export tool would be the POST + this poll + the download of the result, and the task is 'get the raw execution log off the platform', which get_workflow_logs does not do (it reads the live rail, it does not export). Candidate, not yet proposed \u2014 the export FORMAT and what the finished job's row looks like are unmeasured because nothing has been exported here. Lists exports {createdAt, status, rows, size, recipientCount} \u2014 proven 2026-09-29.",
           reach: "proven",
-          kind: "read"
+          kind: "read",
+          summary: "The state of a download of the workflow logs as a table (CSV), and its file when it is ready."
         },
         "GET /workflows/logs/v2": {
           note: "dateType=custom is REQUIRED whenever fromDate/toDate are sent, or the window is IGNORED and you get a day-snapped ~30-day default behind a 200. action=first/next drives the cursor. fromDate=0 for true full history. Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
@@ -104884,7 +104953,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "read",
-          note: "Answers 201 for a read. A wrong value shape can answer 201 with ZERO rows: name contains needs a scalar; source matches only the exact full value; numbers need operator:'range' {gt|gte|lt|lte} (operator 'gt' is 422). page with searchAfter is 400. The index lags a write ~2 s: read back through GET /opportunities/{id}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Answers 201 for a read. A wrong value shape can answer 201 with ZERO rows: name contains needs a scalar; source matches only the exact full value; numbers need operator:'range' {gt|gte|lt|lte} (operator 'gt' is 422). page with searchAfter is 400. The index lags a write ~2 s: read back through GET /opportunities/{id}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Find opportunities in one or all pipelines: the rows of the list view and the cards of the board (kanban), with stage, value and state."
         },
         "POST /opportunities/": {
           reach: "proven",
@@ -104962,13 +105032,15 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "read",
-          note: "objectKey=opportunity lists the board's saved views. objectKey is NOT validated: a nonsense key answers the same empty 200, so an empty list is not evidence. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "objectKey=opportunity lists the board's saved views. objectKey is NOT validated: a nonsense key answers the same empty 200, so an empty list is not evidence. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "The smart lists (saved views) of a custom object or of opportunities, with their filters and columns."
         },
         "POST /lists/dynamic/{locationId}/": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Saved board view: {name, columns, sort, pageLimit, objectKey:'opportunity', filters, pipelineIds, viewType, cardConfig?}; pipelineIds scopes where it shows. Board card customisation lives only here: cardConfig {mode:'Default'|'Compact'|'Unlabeled', quickAction:[{title, checked}]}, with the card fields as `columns`; the Customize card drawer's Apply saves nothing on its own. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api) Workflow list views too: objectKey:'workflow', body {name, filters:[{group:'OR',filters:[]}], sort:[], pageLimit:20, columns:[], objectKey:'workflow'}. A saved view is LOCATION-WIDE \u2014 every user sees the tab (proven live 2026-09-29, create\u2192read\u2192delete, workflows batch e)."
+          note: "Saved board view: {name, columns, sort, pageLimit, objectKey:'opportunity', filters, pipelineIds, viewType, cardConfig?}; pipelineIds scopes where it shows. Board card customisation lives only here: cardConfig {mode:'Default'|'Compact'|'Unlabeled', quickAction:[{title, checked}]}, with the card fields as `columns`; the Customize card drawer's Apply saves nothing on its own. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api) Workflow list views too: objectKey:'workflow', body {name, filters:[{group:'OR',filters:[]}], sort:[], pageLimit:20, columns:[], objectKey:'workflow'}. A saved view is LOCATION-WIDE \u2014 every user sees the tab (proven live 2026-09-29, create\u2192read\u2192delete, workflows batch e).",
+          summary: "Save a view of a custom object or of opportunities: filters, columns, and what a card of the board shows (up to 8 fields, quick actions, compact)."
         },
         "DELETE /lists/dynamic/{locationId}/{smartListId}": {
           reach: "proven",
@@ -104986,7 +105058,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "read",
-          note: "For OPPORTUNITIES_CONTACTS_ASSOCIATION this answers EMPTY from the opportunity side even when the card has contacts; read from the contact side, or use the search row's relations[] (includeTopRelations:true). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "For OPPORTUNITIES_CONTACTS_ASSOCIATION this answers EMPTY from the opportunity side even when the card has contacts; read from the contact side, or use the search row's relations[] (includeTopRelations:true). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "What a record is linked to, for example the opportunities that the page of a contact shows in its panel."
         },
         "POST /invoices/finalize": {
           reach: "proven",
@@ -105121,7 +105194,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
-          summary: "Change an affiliate campaign.",
+          summary: "Change an affiliate campaign: the share as a percent or a fixed sum, shares over several levels (tiers), the products it is bound to with their own share, auto-approve, and the welcome email and email templates.",
           reach: "proven"
         },
         "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
@@ -105169,7 +105242,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /ai-wrapper/usage/time-series": {
-          summary: "AI usage and cost per day.",
+          summary: "How much AI the sub-account used and what it cost, by day, by product and by person.",
           reach: "proven"
         },
         "GET /ai-wrapper/usage/transactions": {
@@ -105316,11 +105389,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule": {
-          summary: "Make an email campaign (scheduled email).",
+          summary: "Make an email campaign, from a template or from the feed of a blog (RSS). It is a draft until it starts.",
           reach: "proven"
         },
         "PUT /emails/schedule/action/cancel/{locationId}/{scheduleId}": {
-          summary: "Cancel a scheduled email campaign.",
+          summary: "Cancel a scheduled email campaign, so that nothing more goes out.",
           reach: "proven"
         },
         "PUT /emails/schedule/action/toggle-archive/{locationId}/{scheduleId}": {
@@ -105356,7 +105429,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule/start": {
-          summary: "Send or schedule an email campaign. It goes to real contacts.",
+          summary: "Send an email campaign now, on a day, in parts (batches), or at the best hour for each person (smart send). It goes to real contacts.",
           reach: "proven"
         },
         "DELETE /emails/schedule/{locationId}/{scheduleId}": {
@@ -105404,7 +105477,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /events-management/attendees/export": {
-          summary: "Export the attendees of an event.",
+          summary: "Download the list of the guests (attendees) of an event as a file.",
           reach: "proven"
         },
         "PATCH /events-management/attendees/visibility": {
@@ -105735,11 +105808,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /proposals/templates/content-library/recent": {
-          summary: "The contents of the document library that were used last.",
+          summary: "Ready templates and contents of the document library of HighLevel that were used last.",
           reach: "proven"
         },
         "POST /proposals/templates/publish": {
-          summary: "Publish a document template.",
+          summary: "Open the public form of a document template: a page where anybody can fill it in and sign.",
           reach: "proven"
         },
         "POST /proposals/templates/to-proposal/{locationId}/{templateId}": {
@@ -105809,7 +105882,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read"
         },
         "POST /reporting/dashboards/crm/opportunities": {
-          summary: "Data of a dashboard widget about opportunities.",
+          summary: "Read the numbers of a dashboard widget about opportunities.",
           reach: "proven",
           kind: "read"
         },
@@ -105830,7 +105903,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reporting/dashboards/{dashboardId}": {
-          summary: "Change a dashboard.",
+          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter, look), or embed a page or a table from outside.",
           reach: "proven"
         },
         "POST /reporting/dashboards/{dashboardId}/breadcrumb-widgets": {
@@ -105899,7 +105972,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "read"
         },
         "POST /reporting/reports": {
-          summary: "Make a custom report.",
+          summary: "Create a custom report, blank or out of a dashboard.",
           reach: "proven"
         },
         "DELETE /reporting/reports/{reportId}": {
@@ -105915,7 +105988,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reporting/reports/{reportId}/schedule": {
-          summary: "Plan the emails of a custom report: when, and to whom.",
+          summary: "Plan the emails of a custom report: send it on a day of each week or month, and to whom.",
           reach: "proven"
         },
         "POST /reporting/reports/{reportId}/schedule/test": {
@@ -105971,7 +106044,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/builder/template": {
-          summary: "Change a design of a review picture or poster.",
+          summary: "Change the print template of a review QR code, picture or poster, or bring the standard design back.",
           reach: "proven"
         },
         "GET /reputation/builder/template/default": {
@@ -106087,7 +106160,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/widgets/configs": {
-          summary: "Change or publish a review widget.",
+          summary: "Save a review widget and make it live: create it from a layout template, change its layout (grid, carousel, column, slider, masonry), its look and its rating markup for search engines.",
           reach: "proven"
         },
         "GET /reputation/widgets/configs/all": {
@@ -106409,7 +106482,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /reputation/builder/templates": {
-          summary: "List: designs of review pictures and posters.",
+          summary: "List the designs of review QR codes, pictures and posters.",
           reach: "proven"
         },
         "GET /reputation/settings/review-request/email/templates": {
@@ -106576,7 +106649,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /content/posts": {
-          summary: "Let the AI writer write a text, for example the body of an email (type email_builder). Costs AI.",
+          summary: "Let the AI writer write a text for a place in the app: a social post, the body of an email (type email_builder), or a new wording of a text that stands already. Costs AI.",
           reach: "proven"
         },
         "GET /content/posts/{id}": {
@@ -107016,7 +107089,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/anton/chat": {
-          summary: "Let an AI draw or change the blocks of a chat agent. It asks an AI model.",
+          summary: "Build or edit the flow of a chat agent with AI (Anton) from a wish in plain words. Costs AI. It shows a drawing; a second request applies it to the draft.",
           note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven"
         },
@@ -107039,6 +107112,153 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Change a draft email campaign, for example into an A/B test with two subjects.",
           note: 'Body {type: "abtest", abTestInfo: {\u2026, variations: [{documentId, subject}, \u2026]}}. It ran on a draft without a list.',
           reach: "proven"
+        },
+        "GET /affiliate-manager/{locationId}/affiliates/{id}": {
+          summary: "Read one partner (affiliate): name, address, company, state and campaigns."
+        },
+        "POST /ai-employees/interactions/trial": {
+          summary: "Test your bot: one question to a chat bot in the trial chat. It asks an AI model; nobody gets a message."
+        },
+        "POST /agent-studio/agents": {
+          summary: "Create a flow agent: the flow builder for a chat bot, or for a voice agent (productId). The first version is an empty draft."
+        },
+        "PUT /chat-widget/data/{locationId}/{widgetId}": {
+          summary: "Save the settings of a chat widget. It holds the whole builder: chat type (live chat, SMS or email, WhatsApp, voice AI web call, all in one), theme colours and typography, placement, position and size, chat icon and avatar, title and welcome text, contact form, legal consent, HIPAA checkbox and A2P compliance notice, voice AI avatar (visualiser), redirect button (call to action), agency branding and support contact, notification sound, voice notes and attachments, language, deferred loading."
+        },
+        "GET /chat-widget/code/{locationId}": {
+          summary: "The install code (embed code) of the chat widget for a website."
+        },
+        "GET /industry-agents/template-services": {
+          summary: "The services of one trade (vertical and industry), for ready AI agents. The list of the trades itself is fixed in the app."
+        },
+        "GET /agents/{perfAgentId}": {
+          summary: "Performance AI: read the evaluation agent, the copy of an agent that the tests register and run on."
+        },
+        "GET /usage/prompt-optimizer/daily": {
+          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them (limits: chat in messages, voice in seconds)."
+        },
+        "GET /agent-studio/plugins/default": {
+          summary: "The plugins (apps) and their skills that an AI agent can use, as the plugin browser shows them."
+        },
+        "PATCH /agent-studio/agents/versions/{versionId}": {
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node (standard), capture text, email, phone or a single choice, text generation, router, API call (external API), bot transfer, appointment booking (find, book, move and call off a visit), a step that works without speaking. An exported agent JSON is imported this way."
+        },
+        "POST /agent-studio/vera/chat": {
+          summary: "Build a voice flow with AI (Vera) from a description in plain words. Costs AI. The drawing stays a draft until you keep it."
+        },
+        "PUT /voice-ai/actions/{actionId}": {
+          summary: "Change one action in the actions list of a voice agent (call transfer, SMS, workflow, booking, custom API)."
+        },
+        "POST /voice-ai/consent/validate-greeting-disclaimer": {
+          summary: "Check that a greeting of a voice agent holds the AI disclosure for outbound calls."
+        },
+        "POST /agent-studio/super-agent/agents/{id}/test": {
+          summary: "Test a draft of a Managed Agent, also on a real record (test on record). It asks an AI model."
+        },
+        "GET /ai-wrapper/usage/v2/snapshots": {
+          summary: "How much AI was used and what it cost in this period, product by product (the meter)."
+        },
+        "PUT /blogs/{kind}/{id}": {
+          summary: "Change a blog site: title, description, and blog-wide tracking code, favicon, chat widget and GDPR-compliant fonts."
+        },
+        "GET /blogs/comments/admin": {
+          summary: "List, search and filter the comments of the blogs."
+        },
+        "PUT /blogs/comments/settings": {
+          summary: "Choose who gets an email when a new blog comment comes (the recipients), and if a comment has to be approved first."
+        },
+        "PUT /blogs/site/import/link/{id}": {
+          summary: "Choose which posts of a scanned blog feed to import, and if they are published or stay drafts."
+        },
+        "DELETE /blogs/site/import/{id}": {
+          summary: "Delete a blog import from the list of imports, or also the posts that it brought in."
+        },
+        "GET /conversations/messages/{messageId}/relations": {
+          summary: "Which contacts, opportunities and other records a message is linked to (associations)."
+        },
+        "GET /conversations/messages/email/{id}": {
+          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked."
+        },
+        "GET /conversations/{conversationId}/messages": {
+          summary: "Read a chat: each message with its channel, direction, state and attachments (files, pictures, voice notes), and the activity entries (invoices, payments, opportunities, appointments)."
+        },
+        "PUT /objects/{objectKey}": {
+          summary: "Change a custom object: its names (one and many), its description, and the fields that a search looks in."
+        },
+        "POST /associations/relations/": {
+          summary: "Link two records with each other: contact, company, opportunity or a record of a custom object."
+        },
+        "DELETE /associations/relations/{relationId}": {
+          summary: "Take away (delete) the link between two records. Both records stay."
+        },
+        "POST /objects/task/records/search": {
+          summary: "Find tasks, also the tasks at one record of a custom object."
+        },
+        "POST /proposals/templates": {
+          summary: "Create a template of a document (proposal, contract)."
+        },
+        "PUT /proposals/templates/{id}": {
+          summary: "Change a document template: its pages with texts, pictures, tables and fields to sign."
+        },
+        "POST /conversations/messages/test": {
+          summary: "Send a test email of an email campaign or template to one address."
+        },
+        "POST /payments/coupon": {
+          summary: "Create a coupon: code, amount or percent, days, and what it counts for: products, or the tickets of an event."
+        },
+        "GET /stats/": {
+          summary: "The numbers of websites, funnels, forms, surveys and calendars as the sites analytics dashboard shows them: visits, views, opt-ins, sales."
+        },
+        "GET /stats/count/webinar": {
+          summary: "Webinar analytics: how many registered for a webinar funnel, for one webinar or a recurring one."
+        },
+        "GET /social-media-posting/{locationId}/accounts": {
+          summary: "List which outside accounts are connected for social posts (Facebook, Instagram, Google, LinkedIn, TikTok, and more), with their groups."
+        },
+        "PUT /medias/delete-files": {
+          summary: "Put several files or folders of the media library into the bin (status trashed), or bring them back."
+        },
+        "POST /bulk-actions/request": {
+          summary: "Start a bulk action for many chosen contacts, for example add or update an opportunity for each of them."
+        },
+        "POST /associations/relations/bulk": {
+          summary: "Link an opportunity with several records at once: contacts, companies, custom objects."
+        },
+        "POST /locations/{locationId}/customFields": {
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign."
+        },
+        "GET /audit/search/v2": {
+          summary: "The audit log: who changed what and when, for one contact or for the whole sub-account."
+        },
+        "PUT /contacts/smartlist/{id}": {
+          summary: "Change a smart list of contacts: filters, columns, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
+        },
+        "POST /associations/": {
+          summary: "Make a kind of link (association) between two kinds of records, with a label, for example a contact in several companies."
+        },
+        "POST /objects/business/records/search": {
+          summary: "Find companies, for example the ones that look alike before you make a new one."
+        },
+        "POST /qr-code/": {
+          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, a funnel page, or a business card (profile card). Set its colours, shape, logo and frame, and an end after a number of scans or on a day."
+        },
+        "GET /links/id/{linkId}": {
+          summary: "Read one trigger link."
+        },
+        "POST /agent-studio/plugins/custom-skills": {
+          summary: "Save a skill (Markdown) to the skill library of the AI agents, for example one that an AI chat drafted."
+        },
+        "POST /conversations/messages": {
+          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person."
+        },
+        "GET /qr-code/": {
+          summary: "List and search the QR codes of the sub-account, and read what each one opens."
+        },
+        "GET /links/": {
+          summary: "List the trigger links of the sub-account with their addresses."
+        },
+        "POST /contacts/{id}/notes": {
+          summary: "Add a note to a contact. Reading, editing and deleting notes go by the id of the note."
         }
       }
     };
