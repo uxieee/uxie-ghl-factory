@@ -41,3 +41,17 @@ test('a delete stands in no answer unless the question asks for one', async () =
 test('a question without a word that means something finds nothing, and does not break', async () => {
   for (const q of ['', 'how do I', '???', '🙂']) assert.deepEqual(await ask('search_endpoints', q), []);
 });
+
+test('a question that only asks brings no send, start or cancel to the first three places', async () => {
+  const ACTS = /\/(send|start|schedule|cancel|publish|trigger|execute)\b|^\/conversations\/messages$/;
+  for (const q of ['did the client answer my email', 'who booked a visit this week', 'which invoices are paid', 'how much did we charge last month', 'when does the campaign start', 'show me who shared the post', 'what did we send to the customer']) {
+    const top = (await ask('search_endpoints', q)).slice(0, 3), bad = top.filter((r) => r.method !== 'GET' && ACTS.test(r.path));
+    assert.deepEqual(bad.map((r) => `${r.method} ${r.path}`), [], q);
+  }
+});
+
+test('an order to delete shows the delete of THIS thing', async () => {
+  for (const [q, right] of [['delete a chat widget', '/chat-widget/'], ['delete a contact', '/contacts/'], ['remove a calendar', '/calendars/']]) {
+    const rows = (await ask('search_endpoints', q)).filter((r) => r.method === 'DELETE'); assert.ok(rows.some((r) => r.path.startsWith(right)), `${q}: ${rows.map((r) => r.path).join(', ')}`);
+  }
+});

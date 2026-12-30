@@ -469,18 +469,25 @@ const intentVerbs = (terms) => ({
 let ENDPOINT_INDEX = null;
 const endpointIndex = () => ENDPOINT_INDEX ??= indexOf(endpoints(), (e) => {
   const w = endpointWords(e);
-  return [[w.summary, 3], [e.path, 2], [(e.coveredBy ?? []).join(' '), 1.5], [e.service, 1.5], [e.serviceClass, 1], [w.note, 0.7]];
+  return [[w.summary, 3], [e.path, 2], [(e.coveredBy ?? []).join(' '), 1.5], [e.service, 1.5], [e.serviceClass, 1], [w.note, 0.7],
+    // Many DELETE rows have no sentence, so the word stood nowhere in them, and only the delete of another thing came up.
+    [e.method === 'DELETE' ? 'delete' : '', 2]];
 });
 // The words with which a caller says that something shall CHANGE. Read from the whole question, so "add" and "set" count
 // here although CARD_STOP strips them for the older scorer of the step types.
 const CHANGES = /\b(add|set|put|turn|switch|write|give|take|save|mark|assign|connect|upload|import|schedule|generate|copy|clone|duplicate|rename|cancel|approve|reply|answer|book|sell|share|invite|allow|block|hide|charge|refund|erase)\b/i;
-const DESTROYS = /\b(cancel|erase|take (it |them )?(away|out|down|off)|get rid of|throw away|refund|revoke|disconnect)\b/i;
+const DESTROYS = /\b(cancel|erase|take (it |them )?away|get rid of|throw away|revoke|disconnect)\b/i;
+// A question that only asks is no order: "did the client answer my email" holds the word "answer" and wants no send.
+// "How do I ..." is not on this list, because it asks for the way to do something.
+const ONLY_ASKS = /^\s*(who|whose|which|what|when|where|why|how (many|much|long|often|old|far)|did|do|does|is|are|was|were|has|have|had|show|list|see|read|give me)\b/i;
+// Rows that make something happen at once, by the last word of their path.
+const ACTS = /\/(send|start|schedule|cancel|publish|trigger|execute|resume|pause)(\/|$)/;
 const readQuestion = (intent) => {
-  const verbs = intentVerbs(cardWords(intent));
-  return { words: questionOf(intent), verbs: { mutating: verbs.mutating || CHANGES.test(intent), destructive: verbs.destructive || DESTROYS.test(intent) } };
+  const verbs = intentVerbs(cardWords(intent)), asks = ONLY_ASKS.test(intent);
+  return { words: questionOf(intent), asks, verbs: { mutating: !asks && (verbs.mutating || CHANGES.test(intent)), destructive: !asks && (verbs.destructive || DESTROYS.test(intent)) } };
 };
 
-const scoreEndpoint = (doc, { words, verbs }) => {
+const scoreEndpoint = (doc, { words, verbs, asks }) => {
   const e = doc.row; let score = scoreOf(endpointIndex(), doc, words);
   if (!score) return 0;
   // A path with fewer parameters is the more general entry point for the same noun.
@@ -492,7 +499,7 @@ const scoreEndpoint = (doc, { words, verbs }) => {
   // sends a real message. The scorer had no notion of what a row DOES.
   const kind = endpointKind(e);
   if (kind === 'destructive' && !verbs.destructive) return 0;
-  if (kind === 'write' && !verbs.mutating) score *= 0.6;
+  if (kind === 'write' && !verbs.mutating) score *= asks && ACTS.test(e.path) ? 0.35 : 0.6;
 
   // A row proven to 401 from this rail is a guaranteed wasted turn. The whole /flowguard/* family is exactly that --
   // live-proven 2026-08-22, a location-user Bearer never gets through. Demoted, not hidden: the path is real, and a
