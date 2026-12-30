@@ -13,6 +13,28 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.73.0] — 2026-12-30
+
+**Claude finds the right request more often, also when you use your own words.**
+The search for requests and for workflow steps is new. The release text names what we have not seen in a live account.
+
+### Changed
+- `search_endpoints` and `search_step_types` weigh the words of a question in a new way. A rare word counts more than a common one, only whole words count, and the word of an owner also finds HighLevel's word: "bill" finds an invoice, "quote" an estimate, "newsletter" an email campaign
+- We measured it with 74 questions in the words of an owner. Somebody who did not build the search wrote them, and the builder did not read them. The right request stands under the first ten answers for 43 of them; with 1.72.0 it was 18. These questions are harder than most work, because Claude also reads the guides and can ask again
+- By the name of a feature alone, the right way is found for 925 of 1,101 features (1.72.0: 700). "Found" means that the right row is in sight. It does not mean that Claude takes it
+- A question that only asks ("did the client answer my email") no longer shows a request that sends or starts something on top. A question for a delete shows the delete of that thing. Before, "delete a chat widget" showed only the delete of a review widget
+
+### Added
+- 37 step and start types of workflows have a card: loyalty, client portal, access roles, events, live chat, records of a deal, companies. A card says what we only stored and did not see run. The loyalty steps were skipped by HighLevel in our test account: "not included in the agency plan"
+- 45 more requests that ran live stand in the endpoint list, for example: send an email campaign again to those who did not open it, pause it and let it go on, steps of an email sequence, pictures and texts with AI, the blocked words of a community group
+
+### Fixed
+- 51 sentences in the endpoint list said more than our records show, or were wrong. They are corrected
+- Four requests that send emails to many people now ask for a second yes (`acknowledge`): send a campaign again, let a campaign go on, start an email sequence, let a sequence go on
+
+### Not proven
+- A few features are still not found by their name, because they are one setting inside a bigger tool
+
 ## [1.72.0] — 2026-12-30
 
 **HighLevel's AI writes emails, bill pages and agents, and the check of a bill page finds more hidden code.**

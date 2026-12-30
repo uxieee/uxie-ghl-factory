@@ -9169,7 +9169,7 @@ export const TOOLS = [
   {
     name: 'search_step_types',
     description: `${describe('search_step_types', 'Search workflow step and trigger types — risk: read')}. `
-      + 'Ranked search over all 524 documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact '
+      + `Ranked search over all ${typeCards().length} documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact `
       + 'STUBS — type, family, one-line summary, field count. Call describe_step_type on the ONE type '
       + 'you pick to get its field table. Do not build a step from a stub, and do not copy a captured '
       + 'example without checking the card: an example pins one value of every discriminator field. '
