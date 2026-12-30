@@ -11,6 +11,7 @@
       "origin": "https://api.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The public page of a form: its share link, and the address in its embed code.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -217,6 +218,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the Facebook pages for adverts.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -614,6 +616,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the affiliate campaigns of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -1210,6 +1213,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The partners and campaigns that a workflow can filter by.",
       "note": "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
       "reach": "proven",
       "provenFor": [
@@ -1663,6 +1667,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If the test features of the chat bots are on.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -1816,6 +1821,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the chat bots (Conversation AI agents).",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -1937,6 +1943,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The limits for the use of AI in an account.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -2012,6 +2019,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If more AI use than the plan is allowed, and how much.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -2087,6 +2095,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The wishes for a higher AI limit.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -2162,6 +2171,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If an AI product has reached the fair use limit.",
       "note": "requiredQuery proven live 2026-09-10: product.",
       "proof": "executed",
       "reach": "proven",
@@ -2248,6 +2258,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If HighLevel's old chat bot (Eliza) is on for an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -2495,6 +2506,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The kinds of links between an object and others, for example contact and company.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "proven",
       "provenFor": [
@@ -3803,6 +3815,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings for all calendars of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -4169,6 +4182,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the groups of calendars.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -6090,6 +6104,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings of the client portal: name, look and address.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -6351,6 +6366,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the community groups of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -6405,6 +6421,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Make a community group.",
       "note": "Executed on the designated sandbox 2026-09-10, read back on a separate request. Body {name, description, locationId, slug}. 🔴 `slug` is REQUIRED and is announced in the MONGOOSE dialect — {\"errors\":{\"slug\":{\"message\":\"Path `slug` is required.\"}}} — with no `message` array, so a reader parsing only the NestJS shape sees nothing. Proven by differential: 0 -> 1 group, found by name.",
       "reach": "proven",
       "coveredBy": [],
@@ -6546,6 +6563,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the community groups of the signed-in user.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -6588,6 +6606,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The community settings of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -7062,6 +7081,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Find contacts by filters: name, email, phone, tag, field, day and more. It only reads.",
       "note": "Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. A READ-shaped POST. Body {locationId, page, pageLimit, filters:[]} returns {contacts:[...]} — an empty filters array is accepted and means \"no filter\", unlike scheduler-trigger/preview which refuses one.",
       "reach": "proven",
       "coveredBy": [],
@@ -8057,6 +8077,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The old goals (intents) of the chat bot.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -8342,7 +8363,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
+      "summary": "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a voice note), custom values, and the text of a snippet. It goes to a real person.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -8760,6 +8781,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The Mailgun domain that sends the emails, when the account uses Mailgun.",
       "note": "🔴 A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {\"message\":\"No MailgunAccount found\",\"canonicalCode\":\"CONVERSATIONS_SOMETHING_WENT_WRONG\"} — which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts — backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.",
       "reach": "proven",
       "coveredBy": [],
@@ -9768,6 +9790,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The results of quizzes and assignments of a course, as an export.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows.",
       "reach": "proven",
       "provenFor": [
@@ -10035,6 +10058,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The own data that is stored for the inbox.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -10731,6 +10755,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The DNS records of a domain.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -11351,6 +11376,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the email templates and their folders.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -11681,6 +11707,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings of the email editor for an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -13920,7 +13947,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Make an event attendee (guest).",
+      "summary": "Add a guest (attendee) to an event by hand. HighLevel can write to the guest.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -14138,6 +14165,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "How many guests an event has, and how many came.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -14298,6 +14326,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The colours for the event pages.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -15542,6 +15571,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the tickets of an event.",
       "note": "Executed 2026-09-10 — returns {tickets, traceId}; empty on the sandbox.",
       "reach": "proven",
       "provenFor": [
@@ -16096,6 +16126,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The names of some forms, by their ids.",
       "note": "Live-proven 2026-09-06: formIds MUST be one comma-joined string (formIds=a,b) — repeated or bracketed params 422 \"formIds must be a string\"; locationId is rejected (\"property locationId should not exist\"). Returns list rows without formData. The row id says get-form-by-id but the by-id read is GET /forms/{id} (unknown id → 400 \"Form does not exist\", not 404).",
       "reach": "proven",
       "coveredBy": [],
@@ -16244,6 +16275,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the ready looks (themes) for a form.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -17177,6 +17209,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the ready sections for a page.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -17566,6 +17599,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "One ready section of the kind \"hero\" (the top of a page).",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -21014,6 +21048,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the pages of a funnel.",
       "note": "requiredQuery proven live 2026-09-10: funnelId, limit, offset. 🔴 This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND — the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
       "reach": "proven",
       "coveredBy": [],
@@ -21261,6 +21296,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the products on the pages of a funnel.",
       "note": "requiredQuery proven live 2026-09-10: funnelId, limit, offset. 🔴 This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND — the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
       "reach": "proven",
       "coveredBy": [],
@@ -21623,6 +21659,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the connected Facebook ad accounts.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -21681,6 +21718,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If Facebook is connected.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -21716,6 +21754,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the connected Facebook pages.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -22017,6 +22056,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Read an app that can be connected.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -22088,6 +22128,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If TikTok is connected.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -23471,6 +23512,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Find a trigger link (a link that counts clicks) by its name.",
       "note": "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
       "reach": "proven",
       "provenFor": [
@@ -23742,6 +23784,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "destructive",
+      "summary": "Delete a saved contact list (smart list). There is no way back.",
       "note": "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -23784,6 +23827,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Read one saved list with its filters and columns.",
       "note": "One saved view by id; 404 'Smartlist does not exist' after a delete. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -23823,6 +23867,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change a saved list: name, filters, columns.",
       "note": "Same body WITHOUT objectKey (422 'property objectKey should not exist'). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n— PRIOR NOTE: FENCED by the operator-approved plan of 2026-09-19, not probed: smart lists belong to another surface's tool.",
       "reach": "proven",
       "provenFor": [
@@ -25557,6 +25602,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Find an account (sub-account) by its name.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "proven",
       "provenFor": [
@@ -26868,6 +26914,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The groups of apps in the marketplace.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -29116,6 +29163,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings of the course editor.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -29215,6 +29263,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "How many people have an offer of a course.",
       "note": "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both.",
       "reach": "proven",
       "provenFor": [
@@ -29427,6 +29476,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The offers and courses that a workflow step can choose.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -29475,6 +29525,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The published offers that can be given to a person or taken away.",
       "note": "The offer list the membership grant/revoke drawers use: PUBLISHED offers only; a draft offer is refused by GHL's asset check with a plain not-found (proven 2026-09-29, workflows wave26).",
       "reach": "proven",
       "provenFor": [
@@ -29541,6 +29592,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The signed-in user, as the courses know them.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -29696,6 +29748,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The outside accounts that are connected through one app.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -30383,6 +30436,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Read one record of an own object (custom object).",
       "reach": "source-only",
       "coveredBy": [
         "attach_file_to_field"
@@ -30942,6 +30996,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Add a reason why a deal was lost.",
       "note": "Creates a lost reason (the edit form's 'Type to create'); the public API has only the list. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n— PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. Body {name, locationId}; locationId is also required in the QUERY. Proven by differential: 7 -> 8 reasons, found by name. Returns {lostReason:{_id,...}}.",
       "reach": "proven",
       "provenFor": [
@@ -30978,6 +31033,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the pipelines with their stages and positions.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -31199,6 +31255,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Make a smart tag: a coloured mark on the deals that fit a filter.",
       "note": "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[…]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. 🔴 A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it — repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])",
       "reach": "proven",
       "provenFor": [
@@ -31439,6 +31496,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "A payment link for one person, with name, email and phone filled in.",
       "note": "Returns a PLAIN TEXT body (a short /l/{code} URL), not JSON. The short link resolves to the standard link with firstName/lastName/email/phone query parameters, which is all the checkout prefill is -- so a workflow message can prefill by appending those params itself, with no API call. A '+' in a phone must arrive as %2B.",
       "reach": "proven",
       "coveredBy": [],
@@ -31609,6 +31667,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings for payment links.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: altId, altType. 🔴 This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND — the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
       "reach": "proven",
       "provenFor": [
@@ -31872,6 +31931,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Which payment providers are connected.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -31904,6 +31964,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Which payment providers are connected (Stripe, PayPal and others), and how.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -32005,6 +32066,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If a payment provider is connected.",
       "note": "requiredQuery proven live 2026-09-10: altId, altType. 🔴 This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND — the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
       "reach": "proven",
       "provenFor": [
@@ -32191,6 +32253,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The state of the Stripe connection.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -32533,6 +32596,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the number pools: phone numbers that count which advert a call came from.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -32618,6 +32682,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the phone numbers of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -32904,6 +32969,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the WhatsApp templates.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -33200,6 +33266,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change a price of a product: amount, name and stock.",
       "note": "Proven live 2026-09-19 with a read-back: {name,type,currency,amount,locationId,trackInventory:true,availableQuantity:10} -> 200, the price read then showed trackInventory:true and the quantity, and the Update Inventory workflow step began listing it. 🔴 locationId is REQUIRED IN THE BODY — without it: 422 'locationId/altId must be a string and it should exists'.",
       "reach": "proven",
       "provenFor": [
@@ -36694,7 +36761,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Try an answer of the review AI agent.",
+      "summary": "Test a Reviews AI agent: what it would answer to a sample review.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -37191,6 +37258,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The links where a customer can leave a review.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "proven",
       "provenFor": [
@@ -38373,6 +38441,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If an agency has the paid steps of workflows switched on.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -38409,6 +38478,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If an account has the paid steps of workflows switched on.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -38448,6 +38518,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If an account has the plan \"Workflow Pro\" from an offer.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -38487,6 +38558,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The paid products that an agency can sell on.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -38529,6 +38601,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The paid products of an agency.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -38565,6 +38638,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The paid products of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -40928,6 +41002,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If phone and email of an account run over HighLevel's own service.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -41885,6 +41960,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings of a snapshot.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -42331,6 +42407,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the accounts that are linked to a snapshot.",
       "note": "Sub-accounts LINKED to a snapshot (isEnabled=true). Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential. requiredQuery proven live 2026-09-10: companyId.",
       "reach": "proven",
       "coveredBy": [],
@@ -45414,6 +45491,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Find a user of the team by name or email.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "proven",
       "provenFor": [
@@ -45541,6 +45619,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The notices that AI Studio shows now.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -45634,6 +45713,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Make a folder for AI Studio sites.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -45722,6 +45802,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Give a folder of AI Studio another name.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -45862,6 +45943,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "destructive",
+      "summary": "Delete an AI Studio project.",
       "note": "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body → 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md).",
       "proof": "observed",
       "reach": "proven",
@@ -46283,6 +46365,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change the code of an AI Studio site by hand, without the AI.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -46423,6 +46506,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Move an AI Studio site into a folder.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -46533,6 +46617,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Switch a connection of an AI Studio site on or off, for example forms or a calendar.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -46579,6 +46664,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "What can be chosen for a connection of an AI Studio site, for example which calendar.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -46674,6 +46760,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Give an AI Studio site another name.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -46963,6 +47050,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Copy an AI Studio site (remix).",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47009,6 +47097,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "If the copy of an AI Studio site is ready.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47199,6 +47288,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Keep the preview of an AI Studio site open.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47341,6 +47431,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "destructive",
+      "summary": "Delete a secret key of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47390,6 +47481,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The settings of an AI Studio site: title, text and picture for search engines, and more.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47436,6 +47528,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change the settings of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47482,6 +47575,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change the web address of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47528,6 +47622,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Mark an AI Studio site as a favourite.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47670,6 +47765,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Download the code of a version of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47817,6 +47913,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Mark a version of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47960,6 +48057,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The public page of a form: its share link, and the address in its embed code.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -57460,6 +57558,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The brand boards that the AI picture step of a workflow can use.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -57561,6 +57660,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The brand voices that the AI picture step of a workflow can use.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -64428,6 +64528,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The choices in the feedback window for an AI answer.",
       "note": "productType is its OWN enum: ask_ai, voice_ai, conversations, super_agents, content_ai_text, content_ai_image — not the Agent Logs product names (conversation_ai / agent_studio → 422). Returns the server-delivered feedback modal: {title, enabledSentiments [up, down], headings, questions (positives multi 👍, note text 👍, reasons multi 👎, comment text 👎), trainBot, chunkReview, actionReview, disclaimer, version}. Live 2026-09-28.",
       "reach": "proven",
       "coveredBy": [],
@@ -67221,6 +67322,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If the test features of the chat bots are on.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -68048,6 +68150,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the chat bots (Conversation AI agents).",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -68186,6 +68289,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Which chat bot is the first one of the account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -68494,6 +68598,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The AI plan of an agency.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -68747,6 +68852,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If an AI product has reached the fair use limit.",
       "note": "requiredQuery proven live 2026-09-10: product.",
       "reach": "proven",
       "coveredBy": [],
@@ -69011,6 +69117,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The kinds of links between an object and others, for example contact and company.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "refused",
       "coveredBy": [],
@@ -71152,6 +71259,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If the old blogs were moved to the new form.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -71491,6 +71599,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the brand boards: logo, colours and fonts of a business.",
       "note": "Executed 2026-09-10 — returns {brandBoards, totalCount, traceId}; zero boards on the sandbox, which is why its /default write twin has nothing to target and is not probed.",
       "reach": "proven",
       "provenFor": [
@@ -71897,6 +72006,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The own colours that are saved for an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -72332,6 +72442,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Choose which brand voice is the first one.",
       "note": "Executed on the sandbox 2026-09-10 against this project's own TEST-CAP brand voice: body {brandVoiceId, locationId}, answers 200 {success, message, brandVoiceId, locationId}, and the voice's isDefault read back false -> true on a separate request. NOTE the probe artifact is LEFT as the default — there is no obvious unset call on this rail, and the account has exactly one (test) voice, so nothing real was displaced.",
       "reach": "proven",
       "coveredBy": [],
@@ -74165,6 +74276,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the certificates and badges for courses.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -74686,6 +74798,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The settings of the client portal: name, look and address.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -76060,6 +76173,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The old goals (intents) of the chat bot.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -76926,7 +77040,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "summary": "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
+      "summary": "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a voice note), custom values, and the text of a snippet. It goes to a real person.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -77479,6 +77593,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The Mailgun domain that sends the emails, when the account uses Mailgun.",
       "note": "🔴 A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {\"message\":\"No MailgunAccount found\",\"canonicalCode\":\"CONVERSATIONS_SOMETHING_WENT_WRONG\"} — which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts — backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.",
       "reach": "proven",
       "coveredBy": [],
@@ -77755,6 +77870,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The results of quizzes and assignments of a course, as an export.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows.",
       "reach": "proven",
       "provenFor": [
@@ -78351,6 +78467,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Which sending domain is used for which kind of email.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -78467,6 +78584,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the sending domains for emails, with the sender's name and the warm-up.",
       "note": "Richer than /workflow/{locationId}/email/location-email-provider: fromName, fromEmail, warmup{mode,stage,status}, types[] with per-type percentages, defaultDomain, emailSentCount/emailSentLimit, ssl, ips, domainAddedDate. ⚠️ Answers on BOTH hosts (services AND backend) — re-verified on GROM Sandbox 2026-09-11, where it returns []. The original capture saw only services, so \"ai host\" is where it was observed, not a constraint. 🔴 AN EMPTY ARRAY DOES NOT MEAN THE ACCOUNT HAS NO SENDING DOMAIN. GROM Sandbox returns [] while GET /workflow/{loc}/email/location-email-provider reports a live, actively warming domain (link.gromdigital.com, domainOwnershipType 'agency_owned'), and asking this rail for that domain by name answers 400 \"not found in the system\". This rail is scoped to LOCATION-OWNED domains only; an agency-owned domain is invisible to it. Read [] as 'no domain this location owns', never as an unconfigured account.",
       "reach": "proven",
       "provenFor": [
@@ -78555,6 +78673,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If a sending domain may be removed.",
       "note": "Executed on GROM Sandbox 2026-09-11 — 200 on a location with no domains.",
       "reach": "proven",
       "provenFor": [
@@ -78915,6 +79034,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the email templates and their folders.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -80551,6 +80671,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The colours that a new form gets in this account.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -80590,6 +80711,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change the colours that a new form gets in this account.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -80623,6 +80745,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Copy a form.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -80656,6 +80779,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the folders of the forms.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -80701,6 +80825,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Make a folder for forms.",
       "note": "Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. 🔴 `productType` is REQUIRED and is not in any declared schema — omit it and the call answers 422 [\"productType should not be empty\",\"productType must be a string\"]. \"form\" is proven; the folder list is also scoped by productType, so a folder created under one value is invisible to a read using another. Proven by differential: 0 -> 1 folder, found by name.",
       "proof": "executed",
       "reach": "proven",
@@ -80731,6 +80856,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "Read one folder of forms.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -80764,6 +80890,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Change a folder of forms, for example its name.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -80797,6 +80924,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The names of some forms, by their ids.",
       "note": "Live-proven 2026-09-06: formIds MUST be one comma-joined string (formIds=a,b) — repeated or bracketed params 422 \"formIds must be a string\"; locationId is rejected (\"property locationId should not exist\"). Returns list rows without formData. The row id says get-form-by-id but the by-id read is GET /forms/{id} (unknown id → 400 \"Form does not exist\", not 404).",
       "proof": "executed",
       "reach": "proven",
@@ -80908,6 +81036,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Move a form into a folder.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -80937,6 +81066,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Bring an older version of a form back.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -81206,6 +81336,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "The look (theme) of a form: colours, fonts and fields.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -81246,6 +81377,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
+      "summary": "List the ready looks (themes) for a form.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "proof": "executed",
       "reach": "proven",
@@ -82610,6 +82742,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the connected Facebook pages.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -82693,6 +82826,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Save an invoice in the editor, also a draft. It sends nothing.",
       "note": "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -82725,6 +82859,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Make a knowledge base for the AI agents.",
       "note": "Executed on the sandbox 2026-09-11 — body {name, locationId} answers 201 and the base is readable immediately. Minted to unblock the three read rows keyed on {knowledgeBaseId}, which had no verdict purely because the account held no knowledge base.",
       "reach": "proven",
       "coveredBy": [],
@@ -82852,6 +82987,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the knowledge bases of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -84113,6 +84249,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the texts of a knowledge base.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -85573,6 +85710,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Find an account (sub-account) by its name.",
       "note": "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
       "reach": "proven",
       "provenFor": [
@@ -86086,6 +86224,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The course settings of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -86126,6 +86265,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The money that the courses brought in (net revenue).",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -87336,6 +87476,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Read one chapter (category) of a course.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -87420,6 +87561,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Check if the days on which a chapter opens (drip) fit together.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -87473,6 +87615,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The days between which a chapter can open (drip).",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -88556,6 +88699,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "How the pages of the course offers look.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -90298,6 +90442,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The settings of the course editor.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -90504,6 +90649,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The web address (domain) of the courses.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -90746,6 +90892,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Which emails the courses send, for example the welcome with the login.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -90951,6 +91098,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the email templates of the courses.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -90991,6 +91139,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The name, logo and texts of the course site.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -91206,6 +91355,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Numbers of the courses: learners and progress.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -91246,6 +91396,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Numbers of the course offers.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -91565,6 +91716,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "How many people have an offer of a course.",
       "note": "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both.",
       "reach": "proven",
       "provenFor": [
@@ -91649,6 +91801,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the videos of the courses.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -91936,6 +92089,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The signed-in user, as the courses know them.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -92349,6 +92503,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Make a deal (opportunity) for a contact in a pipeline stage, with its value and source.",
       "note": "Takes source and lostReasonId. A second card for the same contact in the same pipeline is refused 400 OPPORTUNITY_NO_DUPLICATE (meta.existingId) unless the location allows duplicates. The public create is the everyday route. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -92389,6 +92544,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "destructive",
+      "summary": "Delete a deal. It can be brought back.",
       "note": "Writes a DELETED audit row and can be undone with PUT /opportunities/{id}/restore {forceRestore:false}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -92613,6 +92769,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Bring a deleted deal back.",
       "note": "Body {forceRestore:false}: brings a deleted card back in its stage and status. Cards deleted by a pipeline delete cannot be restored. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -92652,6 +92809,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Sync one deal. Nothing changed when we tried it.",
       "note": "{locationId} -> 201 {success:true}; nothing observable changed on read-back and no screen calls it. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -92775,6 +92933,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "The deals behind one number of the pipeline forecast.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -92937,6 +93096,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Add a reason why a deal was lost.",
       "note": "Creates a lost reason (the edit form's 'Type to create'); the public API has only the list. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n— PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. Body {name, locationId}; locationId is also required in the QUERY. Proven by differential: 7 -> 8 reasons, found by name. Returns {lostReason:{_id,...}}.",
       "reach": "proven",
       "provenFor": [
@@ -92973,6 +93133,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Delete a reason why deals were lost.",
       "note": "Deletes a lost reason; afterwards GET by id answers 404 LOST_REASON_NOT_FOUND and it leaves the list. The app sends a {} body; no body also works. (pipelines-opportunities, proven live on the designated sandbox 2026-09-28..29; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93020,6 +93181,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Read one reason why deals were lost.",
       "note": "One {_id, name, locationId, deleted, createdAt, updatedAt} record. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93067,6 +93229,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Give a lost reason another name.",
       "note": "Renames a lost reason. Body {name, locationId}; the app sends it from Settings › Custom Fields › Opportunity › Lost reason › Define lost reason options on Update field. Rename read back by id on a separate request, then renamed back. The public API only lists reasons. (pipelines-opportunities, proven live on the designated sandbox 2026-09-29; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93107,6 +93270,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the pipelines with their stages and positions.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -93160,6 +93324,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Make a pipeline with its stages.",
       "note": "Needs locationId, name and stages[{name, position}] (position 0-based). Every stage needs stageWinProbability or all are rewritten to an even ramp. The public opportunities-v3 create-pipeline is the ToS-clean alternative. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n— PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. Body {name, locationId, stages:[{name, position}]}. Proven by differential: 6 -> 7 pipelines, found by name.",
       "reach": "proven",
       "provenFor": [
@@ -93201,6 +93366,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "destructive",
+      "summary": "Delete a pipeline and every deal in it. The deals do not come back.",
       "note": "Deletes the pipeline AND every opportunity in it; those deletions write no DELETED audit row, so they cannot be restored from Settings > Audit logs. Prove the target (id + name + card count) first. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93352,6 +93518,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Copy a pipeline in the same account.",
       "note": "Builds a pipeline from the request BODY (the app's Duplicate); copies the source's smart tags and permission record server-side; the new pipeline has no position key until one PATCH …/position. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93391,6 +93558,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Copy a pipeline into other accounts.",
       "note": "COPIES INTO OTHER SUB-ACCOUNTS (body {locationIds:[...]}); its own location is refused 400. Cross-account path not exercised: it writes a second account. IF THE USER WANTS IT: GHL can do it from Pipelines > row menu > Copy to sub-accounts. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93430,6 +93598,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Change the order of the pipelines.",
       "note": "Body {prevPipelineId, nextPipelineId, initialPosition, targetPosition}, 1-based. An EMPTY body is accepted (200) and MOVES the pipeline; raw_request refuses a body without an integer targetPosition. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93538,6 +93707,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Change who in the team can see a pipeline.",
       "note": "Needs locationId in the body and REFUSES pipelineId (the reverse of the pipeline update). An update without overrides clears existing overrides. defaultAccess all|some|all_except|none. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93574,6 +93744,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Who in the team can see which pipeline.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -93657,6 +93828,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the smart tags and saved filters of a pipeline.",
       "note": "Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. 🔴 BOTH `pipelineId` AND `filterType` are required query params — locationId alone answers 400 \"pipelineId can't be undefined\" (code COMMON_PIPELINE_ID_UNDEFINED), and adding pipelineId alone then answers 422 naming filterType with its enum: **smartlist | smarttag**. With all three it returns {smartFilters, total, page, limit}. Its POST twin additionally requires a non-empty `color`, a non-empty `filters` array and `position` >= 1 (the write and its rule grammar are proven: see POST /opportunities/smart-filters).",
       "reach": "proven",
       "coveredBy": [],
@@ -93709,6 +93881,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Make a smart tag: a coloured mark on the deals that fit a filter.",
       "note": "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[…]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. 🔴 A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it — repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])",
       "reach": "proven",
       "provenFor": [
@@ -93748,6 +93921,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "destructive",
+      "summary": "Delete a smart tag or a saved filter of the deals.",
       "note": "Soft delete: 404 by id afterwards; POST …/restore brings it back. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93837,6 +94011,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Change a smart tag of the deals: name, colour, filter and place.",
       "note": "{name, description, color, filters, position} read back verbatim. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -93877,6 +94052,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Bring a deleted smart tag of the deals back.",
       "note": "The app sends {} and it works on a deleted tag; controls answer NOT_DELETED / NOT_FOUND. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -94001,6 +94177,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The currency of an account.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -94032,6 +94209,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "Which payment providers are connected.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -94132,6 +94310,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the number pools: phone numbers that count which advert a call came from.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -94205,7 +94384,8 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
-      "reach": "proven",
+      "summary": "List the phone numbers of an account.",
+      "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
@@ -97136,6 +97316,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the accounts into which a snapshot can be loaded.",
       "note": "Sub-accounts available as load targets — the SOURCE sub-account is excluded, so a snapshot cannot be loaded back onto the account it came from. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
       "reach": "proven",
       "coveredBy": [],
@@ -97176,6 +97357,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the accounts that are linked to a snapshot.",
       "note": "Sub-accounts LINKED to a snapshot (isEnabled=true). Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential. requiredQuery proven live 2026-09-10: companyId.",
       "reach": "proven",
       "coveredBy": [],
@@ -97641,6 +97823,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If the ready answers (snippets) have folders.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -97683,6 +97866,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the folders of the ready answers (snippets).",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -97856,6 +98040,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "summary": "Make a survey. It starts with one page (slide).",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -98051,6 +98236,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the folders of the surveys.",
       "note": "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "reach": "proven",
       "provenFor": [
@@ -98118,6 +98304,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "summary": "Make a folder for surveys.",
       "note": "Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. 🔴 REFUSES `productType` — 422 [\"property productType should not exist\"] — while its sibling POST /forms/folder/ REQUIRES it. Two folder endpoints on the same service with opposite contracts; do not copy one body to the other. Body is just {name, locationId}. Proven: 0 -> 1 folder, found by name.",
       "reach": "proven",
       "coveredBy": [],
@@ -98552,6 +98739,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the groups of the template library.",
       "note": "requiredQuery proven live 2026-09-10: limit, offset, product. 🔴 This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND — the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
       "reach": "proven",
       "provenFor": [
@@ -99245,6 +99433,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The filters of the template library.",
       "note": "requiredQuery proven live 2026-09-10: product.",
       "reach": "proven",
       "provenFor": [
@@ -99358,6 +99547,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "What the template library proposes for a search.",
       "note": "requiredQuery proven live 2026-09-10: product.",
       "reach": "proven",
       "provenFor": [
@@ -99403,6 +99593,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The templates that many people use now.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -99447,6 +99638,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The settings of the template library for an agency.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -103636,6 +103828,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If the account may let an AI make phone calls.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -103703,6 +103896,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "If the yes to AI phone calls was given.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -103766,6 +103960,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "The yes of the account to calls that an AI makes (outbound).",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -104590,6 +104785,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
+      "summary": "List the voices for a phone agent.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"

@@ -20,10 +20,10 @@ The search for requests and for workflow steps is new. The release text names wh
 
 ### Changed
 - `search_endpoints` and `search_step_types` weigh the words of a question in a new way. A rare word counts more than a common one, only whole words count, and the word of an owner also finds HighLevel's word: "bill" finds an invoice, "quote" an estimate, "newsletter" an email campaign
-- We measured it with 74 questions in the words of an owner. Somebody who did not build the search wrote them, and the builder did not read them. The right request stands under the first ten answers for 39 of them; with 1.72.0 it was 13. Together with the search of the official server it is 43 of 74, before 18
-- By the name of a feature alone, the right way is found for 925 of 1,101 features (1.72.0: 700). 150 of the 925 are found only by the search of the official server. "Found" means that the right row is in sight. It does not mean that Claude takes it
+- We measured it with 74 questions in the words of an owner. Somebody who did not build the search wrote them, and the builder did not read them. The right request stands under the first ten answers for 38 of them; with 1.72.0 it was 13. Together with the search of the official server it is 42 of 74, before 18
+- By the name of a feature alone, the right way is found for 930 of 1,101 features (1.72.0: 700). 149 of the 930 are found only by the search of the official server. "Found" means that the right row is in sight. It does not mean that Claude takes it
 - A question that only asks ("did the client answer my email") no longer shows a request that sends or starts something on top. A question for a delete shows the delete of that thing. For "delete a chat widget", the deletes of two other widgets stood above it before
-- 86 requests in the endpoint list that had no sentence have one now, and 30 sentences have new words. Most of the 30 say more than before
+- 252 requests in the endpoint list that had no sentence have one now, for example "Bring a deleted deal back" and "Copy a form". 32 sentences have new words
 
 ### Added
 - Each card of a workflow step says if it ran live in a test account: `ranLive` in the answer of `search_step_types` holds the last day, or `false`. `describe_step_type` says why not. 177 steps and starts ran, 129 did not; before, 115 of those that ran said only "source-derived". For the other cards we do not say it
@@ -31,10 +31,11 @@ The search for requests and for workflow steps is new. The release text names wh
 - 45 more requests that ran live stand in the endpoint list, for example: send an email campaign again to those who did not open it, pause it and let it go on, steps of an email sequence, pictures and texts with AI, the blocked words of a community group
 
 ### Fixed
+- The skills for workflows, forms and funnels said "only in HighLevel" for things that a request can do, for example folders of funnels, saved parts of a page, the settings of a form, and web search in the AI step. They name the requests now. What is still only possible in HighLevel stands there with its reason
 - Four requests that send emails to many people now ask for a second yes (`acknowledge`): send a campaign again, let a campaign go on, start an email sequence, let a sequence go on
 
 ### Not proven
-- 176 of the 1,101 features are not found by their name alone. 81 of them belong to a tool of ours, 48 to a row of the endpoint list, 42 to the official server; 5 have no way that a program can call. For these, name the thing that you want to change and its area
+- 171 of the 1,101 features are not found by their name alone. With the name of the area beside it, 38 of these are found. Many of the others are one setting inside a bigger tool: name the thing that you want to change, for example the form
 
 ## [1.72.0] — 2026-12-30
 

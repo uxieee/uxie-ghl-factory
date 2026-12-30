@@ -188,6 +188,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://api.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The public page of a form: its share link, and the address in its embed code.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -394,6 +395,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the Facebook pages for adverts.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -791,6 +793,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the affiliate campaigns of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -1387,6 +1390,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The partners and campaigns that a workflow can filter by.",
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
           reach: "proven",
           provenFor: [
@@ -1840,6 +1844,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If the test features of the chat bots are on.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -1993,6 +1998,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the chat bots (Conversation AI agents).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -2114,6 +2120,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The limits for the use of AI in an account.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -2189,6 +2196,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If more AI use than the plan is allowed, and how much.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -2264,6 +2272,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The wishes for a higher AI limit.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -2339,6 +2348,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If an AI product has reached the fair use limit.",
           note: "requiredQuery proven live 2026-09-10: product.",
           proof: "executed",
           reach: "proven",
@@ -2425,6 +2435,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If HighLevel's old chat bot (Eliza) is on for an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -2672,6 +2683,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The kinds of links between an object and others, for example contact and company.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "proven",
           provenFor: [
@@ -3980,6 +3992,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings for all calendars of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -4346,6 +4359,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the groups of calendars.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -6267,6 +6281,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings of the client portal: name, look and address.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -6528,6 +6543,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the community groups of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -6582,6 +6598,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Make a community group.",
           note: 'Executed on the designated sandbox 2026-09-10, read back on a separate request. Body {name, description, locationId, slug}. \u{1F534} `slug` is REQUIRED and is announced in the MONGOOSE dialect \u2014 {"errors":{"slug":{"message":"Path `slug` is required."}}} \u2014 with no `message` array, so a reader parsing only the NestJS shape sees nothing. Proven by differential: 0 -> 1 group, found by name.',
           reach: "proven",
           coveredBy: [],
@@ -6723,6 +6740,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the community groups of the signed-in user.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -6765,6 +6783,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The community settings of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -7239,6 +7258,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Find contacts by filters: name, email, phone, tag, field, day and more. It only reads.",
           note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. A READ-shaped POST. Body {locationId, page, pageLimit, filters:[]} returns {contacts:[...]} \u2014 an empty filters array is accepted and means "no filter", unlike scheduler-trigger/preview which refuses one.',
           reach: "proven",
           coveredBy: [],
@@ -8234,6 +8254,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The old goals (intents) of the chat bot.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -8519,7 +8540,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a voice note), custom values, and the text of a snippet. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -8937,6 +8958,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The Mailgun domain that sends the emails, when the account uses Mailgun.",
           note: '\u{1F534} A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {"message":"No MailgunAccount found","canonicalCode":"CONVERSATIONS_SOMETHING_WENT_WRONG"} \u2014 which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts \u2014 backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.',
           reach: "proven",
           coveredBy: [],
@@ -9945,6 +9967,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The results of quizzes and assignments of a course, as an export.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows.",
           reach: "proven",
           provenFor: [
@@ -10212,6 +10235,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The own data that is stored for the inbox.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -10908,6 +10932,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The DNS records of a domain.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -11528,6 +11553,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the email templates and their folders.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -11858,6 +11884,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings of the email editor for an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -14097,7 +14124,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make an event attendee (guest).",
+          summary: "Add a guest (attendee) to an event by hand. HighLevel can write to the guest.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -14315,6 +14342,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "How many guests an event has, and how many came.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -14475,6 +14503,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The colours for the event pages.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -15719,6 +15748,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the tickets of an event.",
           note: "Executed 2026-09-10 \u2014 returns {tickets, traceId}; empty on the sandbox.",
           reach: "proven",
           provenFor: [
@@ -16273,6 +16303,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The names of some forms, by their ids.",
           note: 'Live-proven 2026-09-06: formIds MUST be one comma-joined string (formIds=a,b) \u2014 repeated or bracketed params 422 "formIds must be a string"; locationId is rejected ("property locationId should not exist"). Returns list rows without formData. The row id says get-form-by-id but the by-id read is GET /forms/{id} (unknown id \u2192 400 "Form does not exist", not 404).',
           reach: "proven",
           coveredBy: [],
@@ -16421,6 +16452,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the ready looks (themes) for a form.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -17354,6 +17386,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the ready sections for a page.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -17743,6 +17776,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: 'One ready section of the kind "hero" (the top of a page).',
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -21191,6 +21225,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the pages of a funnel.",
           note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
           reach: "proven",
           coveredBy: [],
@@ -21438,6 +21473,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the products on the pages of a funnel.",
           note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
           reach: "proven",
           coveredBy: [],
@@ -21800,6 +21836,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the connected Facebook ad accounts.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -21858,6 +21895,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If Facebook is connected.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -21893,6 +21931,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the connected Facebook pages.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -22194,6 +22233,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read an app that can be connected.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -22265,6 +22305,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If TikTok is connected.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -23648,6 +23689,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Find a trigger link (a link that counts clicks) by its name.",
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
           reach: "proven",
           provenFor: [
@@ -23919,6 +23961,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "destructive",
+          summary: "Delete a saved contact list (smart list). There is no way back.",
           note: "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -23961,6 +24004,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one saved list with its filters and columns.",
           note: "One saved view by id; 404 'Smartlist does not exist' after a delete. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -24000,6 +24044,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a saved list: name, filters, columns.",
           note: "Same body WITHOUT objectKey (422 'property objectKey should not exist'). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: FENCED by the operator-approved plan of 2026-09-19, not probed: smart lists belong to another surface's tool.",
           reach: "proven",
           provenFor: [
@@ -25734,6 +25779,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Find an account (sub-account) by its name.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "proven",
           provenFor: [
@@ -27045,6 +27091,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The groups of apps in the marketplace.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -29293,6 +29340,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings of the course editor.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -29392,6 +29440,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "How many people have an offer of a course.",
           note: "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both.",
           reach: "proven",
           provenFor: [
@@ -29604,6 +29653,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The offers and courses that a workflow step can choose.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -29652,6 +29702,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The published offers that can be given to a person or taken away.",
           note: "The offer list the membership grant/revoke drawers use: PUBLISHED offers only; a draft offer is refused by GHL's asset check with a plain not-found (proven 2026-09-29, workflows wave26).",
           reach: "proven",
           provenFor: [
@@ -29718,6 +29769,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The signed-in user, as the courses know them.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -29873,6 +29925,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The outside accounts that are connected through one app.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -30560,6 +30613,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one record of an own object (custom object).",
           reach: "source-only",
           coveredBy: [
             "attach_file_to_field"
@@ -31119,6 +31173,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Add a reason why a deal was lost.",
           note: "Creates a lost reason (the edit form's 'Type to create'); the public API has only the list. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. Body {name, locationId}; locationId is also required in the QUERY. Proven by differential: 7 -> 8 reasons, found by name. Returns {lostReason:{_id,...}}.",
           reach: "proven",
           provenFor: [
@@ -31155,6 +31210,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the pipelines with their stages and positions.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -31376,6 +31432,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Make a smart tag: a coloured mark on the deals that fit a filter.",
           note: "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[\u2026]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. \u{1F534} A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it \u2014 repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])",
           reach: "proven",
           provenFor: [
@@ -31616,6 +31673,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "A payment link for one person, with name, email and phone filled in.",
           note: "Returns a PLAIN TEXT body (a short /l/{code} URL), not JSON. The short link resolves to the standard link with firstName/lastName/email/phone query parameters, which is all the checkout prefill is -- so a workflow message can prefill by appending those params itself, with no API call. A '+' in a phone must arrive as %2B.",
           reach: "proven",
           coveredBy: [],
@@ -31786,6 +31844,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings for payment links.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
           reach: "proven",
           provenFor: [
@@ -32049,6 +32108,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Which payment providers are connected.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -32081,6 +32141,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Which payment providers are connected (Stripe, PayPal and others), and how.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -32182,6 +32243,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If a payment provider is connected.",
           note: "requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
           reach: "proven",
           provenFor: [
@@ -32368,6 +32430,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The state of the Stripe connection.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -32710,6 +32773,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the number pools: phone numbers that count which advert a call came from.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -32795,6 +32859,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the phone numbers of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -33081,6 +33146,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the WhatsApp templates.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -33377,6 +33443,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a price of a product: amount, name and stock.",
           note: "Proven live 2026-09-19 with a read-back: {name,type,currency,amount,locationId,trackInventory:true,availableQuantity:10} -> 200, the price read then showed trackInventory:true and the quantity, and the Update Inventory workflow step began listing it. \u{1F534} locationId is REQUIRED IN THE BODY \u2014 without it: 422 'locationId/altId must be a string and it should exists'.",
           reach: "proven",
           provenFor: [
@@ -36871,7 +36938,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Try an answer of the review AI agent.",
+          summary: "Test a Reviews AI agent: what it would answer to a sample review.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -37368,6 +37435,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The links where a customer can leave a review.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "proven",
           provenFor: [
@@ -38550,6 +38618,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If an agency has the paid steps of workflows switched on.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -38586,6 +38655,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If an account has the paid steps of workflows switched on.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -38625,6 +38695,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: 'If an account has the plan "Workflow Pro" from an offer.',
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -38664,6 +38735,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The paid products that an agency can sell on.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -38706,6 +38778,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The paid products of an agency.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -38742,6 +38815,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The paid products of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -41105,6 +41179,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If phone and email of an account run over HighLevel's own service.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -42062,6 +42137,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings of a snapshot.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -42508,6 +42584,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the accounts that are linked to a snapshot.",
           note: "Sub-accounts LINKED to a snapshot (isEnabled=true). Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential. requiredQuery proven live 2026-09-10: companyId.",
           reach: "proven",
           coveredBy: [],
@@ -45591,6 +45668,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Find a user of the team by name or email.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "proven",
           provenFor: [
@@ -45718,6 +45796,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The notices that AI Studio shows now.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -45811,6 +45890,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Make a folder for AI Studio sites.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -45899,6 +45979,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Give a folder of AI Studio another name.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -46039,6 +46120,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "destructive",
+          summary: "Delete an AI Studio project.",
           note: "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body \u2192 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md).",
           proof: "observed",
           reach: "proven",
@@ -46460,6 +46542,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the code of an AI Studio site by hand, without the AI.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -46600,6 +46683,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Move an AI Studio site into a folder.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -46710,6 +46794,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Switch a connection of an AI Studio site on or off, for example forms or a calendar.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -46756,6 +46841,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "What can be chosen for a connection of an AI Studio site, for example which calendar.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -46851,6 +46937,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Give an AI Studio site another name.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47140,6 +47227,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Copy an AI Studio site (remix).",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47186,6 +47274,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "If the copy of an AI Studio site is ready.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47376,6 +47465,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Keep the preview of an AI Studio site open.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47518,6 +47608,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "destructive",
+          summary: "Delete a secret key of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47567,6 +47658,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The settings of an AI Studio site: title, text and picture for search engines, and more.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47613,6 +47705,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the settings of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47659,6 +47752,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the web address of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47705,6 +47799,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Mark an AI Studio site as a favourite.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47847,6 +47942,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Download the code of a version of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47994,6 +48090,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Mark a version of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -48137,6 +48234,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The public page of a form: its share link, and the address in its embed code.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -57647,6 +57745,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The brand boards that the AI picture step of a workflow can use.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -57748,6 +57847,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The brand voices that the AI picture step of a workflow can use.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -64617,6 +64717,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The choices in the feedback window for an AI answer.",
           note: "productType is its OWN enum: ask_ai, voice_ai, conversations, super_agents, content_ai_text, content_ai_image \u2014 not the Agent Logs product names (conversation_ai / agent_studio \u2192 422). Returns the server-delivered feedback modal: {title, enabledSentiments [up, down], headings, questions (positives multi \u{1F44D}, note text \u{1F44D}, reasons multi \u{1F44E}, comment text \u{1F44E}), trainBot, chunkReview, actionReview, disclaimer, version}. Live 2026-09-28.",
           reach: "proven",
           coveredBy: [],
@@ -67410,6 +67511,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If the test features of the chat bots are on.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -68237,6 +68339,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the chat bots (Conversation AI agents).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -68375,6 +68478,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Which chat bot is the first one of the account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -68683,6 +68787,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The AI plan of an agency.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -68936,6 +69041,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If an AI product has reached the fair use limit.",
           note: "requiredQuery proven live 2026-09-10: product.",
           reach: "proven",
           coveredBy: [],
@@ -69200,6 +69306,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The kinds of links between an object and others, for example contact and company.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "refused",
           coveredBy: [],
@@ -71341,6 +71448,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If the old blogs were moved to the new form.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -71680,6 +71788,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the brand boards: logo, colours and fonts of a business.",
           note: "Executed 2026-09-10 \u2014 returns {brandBoards, totalCount, traceId}; zero boards on the sandbox, which is why its /default write twin has nothing to target and is not probed.",
           reach: "proven",
           provenFor: [
@@ -72086,6 +72195,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The own colours that are saved for an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -72521,6 +72631,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Choose which brand voice is the first one.",
           note: "Executed on the sandbox 2026-09-10 against this project's own TEST-CAP brand voice: body {brandVoiceId, locationId}, answers 200 {success, message, brandVoiceId, locationId}, and the voice's isDefault read back false -> true on a separate request. NOTE the probe artifact is LEFT as the default \u2014 there is no obvious unset call on this rail, and the account has exactly one (test) voice, so nothing real was displaced.",
           reach: "proven",
           coveredBy: [],
@@ -74354,6 +74465,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the certificates and badges for courses.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -74875,6 +74987,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The settings of the client portal: name, look and address.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -76249,6 +76362,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The old goals (intents) of the chat bot.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -77115,7 +77229,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a voice note), custom values, and the text of a snippet. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -77668,6 +77782,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The Mailgun domain that sends the emails, when the account uses Mailgun.",
           note: '\u{1F534} A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {"message":"No MailgunAccount found","canonicalCode":"CONVERSATIONS_SOMETHING_WENT_WRONG"} \u2014 which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts \u2014 backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.',
           reach: "proven",
           coveredBy: [],
@@ -77944,6 +78059,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The results of quizzes and assignments of a course, as an export.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows.",
           reach: "proven",
           provenFor: [
@@ -78540,6 +78656,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Which sending domain is used for which kind of email.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -78656,6 +78773,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the sending domains for emails, with the sender's name and the warm-up.",
           note: `Richer than /workflow/{locationId}/email/location-email-provider: fromName, fromEmail, warmup{mode,stage,status}, types[] with per-type percentages, defaultDomain, emailSentCount/emailSentLimit, ssl, ips, domainAddedDate. \u26A0\uFE0F Answers on BOTH hosts (services AND backend) \u2014 re-verified on GROM Sandbox 2026-09-11, where it returns []. The original capture saw only services, so "ai host" is where it was observed, not a constraint. \u{1F534} AN EMPTY ARRAY DOES NOT MEAN THE ACCOUNT HAS NO SENDING DOMAIN. GROM Sandbox returns [] while GET /workflow/{loc}/email/location-email-provider reports a live, actively warming domain (link.gromdigital.com, domainOwnershipType 'agency_owned'), and asking this rail for that domain by name answers 400 "not found in the system". This rail is scoped to LOCATION-OWNED domains only; an agency-owned domain is invisible to it. Read [] as 'no domain this location owns', never as an unconfigured account.`,
           reach: "proven",
           provenFor: [
@@ -78744,6 +78862,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If a sending domain may be removed.",
           note: "Executed on GROM Sandbox 2026-09-11 \u2014 200 on a location with no domains.",
           reach: "proven",
           provenFor: [
@@ -79104,6 +79223,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the email templates and their folders.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -80740,6 +80860,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The colours that a new form gets in this account.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -80779,6 +80900,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the colours that a new form gets in this account.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -80812,6 +80934,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Copy a form.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -80845,6 +80968,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the folders of the forms.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -80890,6 +81014,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Make a folder for forms.",
           note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. \u{1F534} `productType` is REQUIRED and is not in any declared schema \u2014 omit it and the call answers 422 ["productType should not be empty","productType must be a string"]. "form" is proven; the folder list is also scoped by productType, so a folder created under one value is invisible to a read using another. Proven by differential: 0 -> 1 folder, found by name.',
           proof: "executed",
           reach: "proven",
@@ -80920,6 +81045,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "Read one folder of forms.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -80953,6 +81079,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a folder of forms, for example its name.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -80986,6 +81113,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The names of some forms, by their ids.",
           note: 'Live-proven 2026-09-06: formIds MUST be one comma-joined string (formIds=a,b) \u2014 repeated or bracketed params 422 "formIds must be a string"; locationId is rejected ("property locationId should not exist"). Returns list rows without formData. The row id says get-form-by-id but the by-id read is GET /forms/{id} (unknown id \u2192 400 "Form does not exist", not 404).',
           proof: "executed",
           reach: "proven",
@@ -81097,6 +81225,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Move a form into a folder.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -81126,6 +81255,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Bring an older version of a form back.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -81395,6 +81525,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The look (theme) of a form: colours, fonts and fields.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -81435,6 +81566,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "List the ready looks (themes) for a form.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           proof: "executed",
           reach: "proven",
@@ -82799,6 +82931,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the connected Facebook pages.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -82882,6 +83015,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Save an invoice in the editor, also a draft. It sends nothing.",
           note: "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -82914,6 +83048,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a knowledge base for the AI agents.",
           note: "Executed on the sandbox 2026-09-11 \u2014 body {name, locationId} answers 201 and the base is readable immediately. Minted to unblock the three read rows keyed on {knowledgeBaseId}, which had no verdict purely because the account held no knowledge base.",
           reach: "proven",
           coveredBy: [],
@@ -83041,6 +83176,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the knowledge bases of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -84302,6 +84438,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the texts of a knowledge base.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -85762,6 +85899,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Find an account (sub-account) by its name.",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
           reach: "proven",
           provenFor: [
@@ -86275,6 +86413,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The course settings of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -86315,6 +86454,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The money that the courses brought in (net revenue).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -87525,6 +87665,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read one chapter (category) of a course.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -87609,6 +87750,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Check if the days on which a chapter opens (drip) fit together.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -87662,6 +87804,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The days between which a chapter can open (drip).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -88745,6 +88888,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "How the pages of the course offers look.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -90487,6 +90631,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The settings of the course editor.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -90693,6 +90838,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The web address (domain) of the courses.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -90935,6 +91081,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Which emails the courses send, for example the welcome with the login.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -91140,6 +91287,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the email templates of the courses.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -91180,6 +91328,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The name, logo and texts of the course site.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -91395,6 +91544,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Numbers of the courses: learners and progress.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -91435,6 +91585,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Numbers of the course offers.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -91754,6 +91905,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "How many people have an offer of a course.",
           note: "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both.",
           reach: "proven",
           provenFor: [
@@ -91838,6 +91990,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the videos of the courses.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -92125,6 +92278,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The signed-in user, as the courses know them.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -92538,6 +92692,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a deal (opportunity) for a contact in a pipeline stage, with its value and source.",
           note: "Takes source and lostReasonId. A second card for the same contact in the same pipeline is refused 400 OPPORTUNITY_NO_DUPLICATE (meta.existingId) unless the location allows duplicates. The public create is the everyday route. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -92578,6 +92733,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
+          summary: "Delete a deal. It can be brought back.",
           note: "Writes a DELETED audit row and can be undone with PUT /opportunities/{id}/restore {forceRestore:false}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -92802,6 +92958,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Bring a deleted deal back.",
           note: "Body {forceRestore:false}: brings a deleted card back in its stage and status. Cards deleted by a pipeline delete cannot be restored. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -92841,6 +92998,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Sync one deal. Nothing changed when we tried it.",
           note: "{locationId} -> 201 {success:true}; nothing observable changed on read-back and no screen calls it. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -92964,6 +93122,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "The deals behind one number of the pipeline forecast.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -93126,6 +93285,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Add a reason why a deal was lost.",
           note: "Creates a lost reason (the edit form's 'Type to create'); the public API has only the list. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. Body {name, locationId}; locationId is also required in the QUERY. Proven by differential: 7 -> 8 reasons, found by name. Returns {lostReason:{_id,...}}.",
           reach: "proven",
           provenFor: [
@@ -93162,6 +93322,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Delete a reason why deals were lost.",
           note: "Deletes a lost reason; afterwards GET by id answers 404 LOST_REASON_NOT_FOUND and it leaves the list. The app sends a {} body; no body also works. (pipelines-opportunities, proven live on the designated sandbox 2026-09-28..29; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93209,6 +93370,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Read one reason why deals were lost.",
           note: "One {_id, name, locationId, deleted, createdAt, updatedAt} record. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93256,6 +93418,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Give a lost reason another name.",
           note: "Renames a lost reason. Body {name, locationId}; the app sends it from Settings \u203A Custom Fields \u203A Opportunity \u203A Lost reason \u203A Define lost reason options on Update field. Rename read back by id on a separate request, then renamed back. The public API only lists reasons. (pipelines-opportunities, proven live on the designated sandbox 2026-09-29; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93296,6 +93459,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the pipelines with their stages and positions.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -93349,6 +93513,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a pipeline with its stages.",
           note: "Needs locationId, name and stages[{name, position}] (position 0-based). Every stage needs stageWinProbability or all are rewritten to an even ramp. The public opportunities-v3 create-pipeline is the ToS-clean alternative. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. Body {name, locationId, stages:[{name, position}]}. Proven by differential: 6 -> 7 pipelines, found by name.",
           reach: "proven",
           provenFor: [
@@ -93390,6 +93555,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
+          summary: "Delete a pipeline and every deal in it. The deals do not come back.",
           note: "Deletes the pipeline AND every opportunity in it; those deletions write no DELETED audit row, so they cannot be restored from Settings > Audit logs. Prove the target (id + name + card count) first. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93541,6 +93707,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Copy a pipeline in the same account.",
           note: "Builds a pipeline from the request BODY (the app's Duplicate); copies the source's smart tags and permission record server-side; the new pipeline has no position key until one PATCH \u2026/position. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93580,6 +93747,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Copy a pipeline into other accounts.",
           note: "COPIES INTO OTHER SUB-ACCOUNTS (body {locationIds:[...]}); its own location is refused 400. Cross-account path not exercised: it writes a second account. IF THE USER WANTS IT: GHL can do it from Pipelines > row menu > Copy to sub-accounts. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93619,6 +93787,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change the order of the pipelines.",
           note: "Body {prevPipelineId, nextPipelineId, initialPosition, targetPosition}, 1-based. An EMPTY body is accepted (200) and MOVES the pipeline; raw_request refuses a body without an integer targetPosition. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93727,6 +93896,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change who in the team can see a pipeline.",
           note: "Needs locationId in the body and REFUSES pipelineId (the reverse of the pipeline update). An update without overrides clears existing overrides. defaultAccess all|some|all_except|none. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -93763,6 +93933,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Who in the team can see which pipeline.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -93846,6 +94017,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the smart tags and saved filters of a pipeline.",
           note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} BOTH `pipelineId` AND `filterType` are required query params \u2014 locationId alone answers 400 "pipelineId can\'t be undefined" (code COMMON_PIPELINE_ID_UNDEFINED), and adding pipelineId alone then answers 422 naming filterType with its enum: **smartlist | smarttag**. With all three it returns {smartFilters, total, page, limit}. Its POST twin additionally requires a non-empty `color`, a non-empty `filters` array and `position` >= 1 (the write and its rule grammar are proven: see POST /opportunities/smart-filters).',
           reach: "proven",
           coveredBy: [],
@@ -93898,6 +94070,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a smart tag: a coloured mark on the deals that fit a filter.",
           note: "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[\u2026]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. \u{1F534} A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it \u2014 repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])",
           reach: "proven",
           provenFor: [
@@ -93937,6 +94110,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
+          summary: "Delete a smart tag or a saved filter of the deals.",
           note: "Soft delete: 404 by id afterwards; POST \u2026/restore brings it back. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -94026,6 +94200,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change a smart tag of the deals: name, colour, filter and place.",
           note: "{name, description, color, filters, position} read back verbatim. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -94066,6 +94241,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Bring a deleted smart tag of the deals back.",
           note: "The app sends {} and it works on a deleted tag; controls answer NOT_DELETED / NOT_FOUND. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -94190,6 +94366,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The currency of an account.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -94221,6 +94398,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "Which payment providers are connected.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -94321,6 +94499,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the number pools: phone numbers that count which advert a call came from.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -94394,7 +94573,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          reach: "proven",
+          summary: "List the phone numbers of an account.",
+          reach: "source-only",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -97325,6 +97505,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the accounts into which a snapshot can be loaded.",
           note: "Sub-accounts available as load targets \u2014 the SOURCE sub-account is excluded, so a snapshot cannot be loaded back onto the account it came from. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
           reach: "proven",
           coveredBy: [],
@@ -97365,6 +97546,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the accounts that are linked to a snapshot.",
           note: "Sub-accounts LINKED to a snapshot (isEnabled=true). Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential. requiredQuery proven live 2026-09-10: companyId.",
           reach: "proven",
           coveredBy: [],
@@ -97830,6 +98012,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If the ready answers (snippets) have folders.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -97872,6 +98055,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the folders of the ready answers (snippets).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -98045,6 +98229,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Make a survey. It starts with one page (slide).",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -98240,6 +98425,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the folders of the surveys.",
           note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -98307,6 +98493,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make a folder for surveys.",
           note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} REFUSES `productType` \u2014 422 ["property productType should not exist"] \u2014 while its sibling POST /forms/folder/ REQUIRES it. Two folder endpoints on the same service with opposite contracts; do not copy one body to the other. Body is just {name, locationId}. Proven: 0 -> 1 folder, found by name.',
           reach: "proven",
           coveredBy: [],
@@ -98741,6 +98928,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the groups of the template library.",
           note: "requiredQuery proven live 2026-09-10: limit, offset, product. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
           reach: "proven",
           provenFor: [
@@ -99434,6 +99622,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The filters of the template library.",
           note: "requiredQuery proven live 2026-09-10: product.",
           reach: "proven",
           provenFor: [
@@ -99547,6 +99736,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "What the template library proposes for a search.",
           note: "requiredQuery proven live 2026-09-10: product.",
           reach: "proven",
           provenFor: [
@@ -99592,6 +99782,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The templates that many people use now.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -99636,6 +99827,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The settings of the template library for an agency.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -103825,6 +104017,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If the account may let an AI make phone calls.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -103892,6 +104085,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "If the yes to AI phone calls was given.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -103955,6 +104149,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The yes of the account to calls that an AI makes (outbound).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -104779,6 +104974,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "List the voices for a phone agent.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -105231,16 +105427,19 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           credentialClass: "location-user-bearer"
         },
         "GET /ad-publishing/facebook/pages": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the Facebook pages for adverts."
         },
         "GET /affiliate-manager/affiliates/workflow-filters": {
           requiredQuery: [
             "locationId"
           ],
-          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source."
+          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
+          summary: "The partners and campaigns that a workflow can filter by."
         },
         "GET /affiliate-manager/{locationId}/campaigns": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the affiliate campaigns of an account."
         },
         "GET /agent-deployment/routing-config/configs": {
           reach: "proven",
@@ -105324,17 +105523,20 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           note: `Two traps. (1) locationId is REFUSED, not ignored: 422 {"message":["property locationId should not exist"]}. Parse that as a result set and you report '0 configured actions' for an agent that has them. employeeId alone is the whole query. (2) The envelope is GROUPED BY TYPE -- data[] is one row per action type and the objects live in data[].actions[], so a flat data.map(a => a.id) yields undefined for every row. The agent record's own \`actions\` array holds only {id, type} POINTERS; this is where the real object lives.`
         },
         "GET /ai-employees/beta/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If the test features of the chat bots are on."
         },
         "GET /ai-employees/employees/list": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the chat bots (Conversation AI agents)."
         },
         "GET /ai-wrapper/plan/company": {
           reach: "proven",
           requiredQuery: [
             "companyId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: "The AI plan of an agency."
         },
         "GET /ai-wrapper/plan/location": {
           reach: "proven",
@@ -105349,22 +105551,27 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "product"
           ],
-          note: "requiredQuery proven live 2026-09-10: product."
+          note: "requiredQuery proven live 2026-09-10: product.",
+          summary: "If an AI product has reached the fair use limit."
         },
         "GET /appengine/dialogflow/eliza-location-status/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If HighLevel's old chat bot (Eliza) is on for an account."
         },
         "GET /associations/objectKey/{objectKey}": {
           reach: "refused",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
-          credentialClass: "location-user-bearer"
+          credentialClass: "location-user-bearer",
+          summary: "The kinds of links between an object and others, for example contact and company."
         },
         "GET /brand-boards/{locationId}": {
           reach: "proven",
-          note: "Executed 2026-09-10 \u2014 returns {brandBoards, totalCount, traceId}; zero boards on the sandbox, which is why its /default write twin has nothing to target and is not probed."
+          note: "Executed 2026-09-10 \u2014 returns {brandBoards, totalCount, traceId}; zero boards on the sandbox, which is why its /default write twin has nothing to target and is not probed.",
+          summary: "List the brand boards: logo, colours and fonts of a business."
         },
         "GET /calendars/configuration/location/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The settings for all calendars of an account."
         },
         "GET /calendars/events": {
           reach: "proven",
@@ -105432,7 +105639,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           note: "The status key here is ONLY GHL's misspelling `appoinmentStatus` (no 't' after the 'n') -- the correctly-spelled appointmentStatus is absent, so a reader checking it sees undefined and wrongly concludes the route carries no status. It does. Live 2026-09-02. Times are naive and zoneless (\"2026-09-04 14:00:00\"), unlike /calendars/events which returns offset-bearing ISO -- never compare the two as strings."
         },
         "GET /conversations-ai/intents/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The old goals (intents) of the chat bot."
         },
         "GET /conversations-reporting/emails": {
           requiredQuery: [
@@ -105462,17 +105670,20 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /conversations/providers/mailgun/fetch/domain": {
           reach: "proven",
           kind: "read",
-          note: '\u{1F534} A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {"message":"No MailgunAccount found","canonicalCode":"CONVERSATIONS_SOMETHING_WENT_WRONG"} \u2014 which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts \u2014 backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.'
+          note: '\u{1F534} A 400 HERE IS AN ANSWER, NOT A FAILURE. On an account using LeadConnector email it returns 400 {"message":"No MailgunAccount found","canonicalCode":"CONVERSATIONS_SOMETHING_WENT_WRONG"} \u2014 which tells you the account is NOT on bring-your-own Mailgun. Not an auth problem and not a wrong path. Reproduced on GROM Sandbox 2026-09-11 on BOTH hosts \u2014 backend and services each answered the identical 400 with its own traceId, so this row is not host-specific.',
+          summary: "The Mailgun domain that sends the emails, when the account uses Mailgun."
         },
         "GET /courses/analytics/locations/{locationId}/export/assessment-results": {
           reach: "proven",
           requiredQuery: [
             "totalRows"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: totalRows.",
+          summary: "The results of quizzes and assignments of a course, as an export."
         },
         "GET /custom-data/conversations": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The own data that is stored for the inbox."
         },
         "GET /email-isv/feature/domain/domain-selection-list": {
           kind: "read",
@@ -105481,12 +105692,14 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /email-isv/feature/domain/list": {
           reach: "proven",
           kind: "read",
-          note: `Richer than /workflow/{locationId}/email/location-email-provider: fromName, fromEmail, warmup{mode,stage,status}, types[] with per-type percentages, defaultDomain, emailSentCount/emailSentLimit, ssl, ips, domainAddedDate. \u26A0\uFE0F Answers on BOTH hosts (services AND backend) \u2014 re-verified on GROM Sandbox 2026-09-11, where it returns []. The original capture saw only services, so "ai host" is where it was observed, not a constraint. \u{1F534} AN EMPTY ARRAY DOES NOT MEAN THE ACCOUNT HAS NO SENDING DOMAIN. GROM Sandbox returns [] while GET /workflow/{loc}/email/location-email-provider reports a live, actively warming domain (link.gromdigital.com, domainOwnershipType 'agency_owned'), and asking this rail for that domain by name answers 400 "not found in the system". This rail is scoped to LOCATION-OWNED domains only; an agency-owned domain is invisible to it. Read [] as 'no domain this location owns', never as an unconfigured account.`
+          note: `Richer than /workflow/{locationId}/email/location-email-provider: fromName, fromEmail, warmup{mode,stage,status}, types[] with per-type percentages, defaultDomain, emailSentCount/emailSentLimit, ssl, ips, domainAddedDate. \u26A0\uFE0F Answers on BOTH hosts (services AND backend) \u2014 re-verified on GROM Sandbox 2026-09-11, where it returns []. The original capture saw only services, so "ai host" is where it was observed, not a constraint. \u{1F534} AN EMPTY ARRAY DOES NOT MEAN THE ACCOUNT HAS NO SENDING DOMAIN. GROM Sandbox returns [] while GET /workflow/{loc}/email/location-email-provider reports a live, actively warming domain (link.gromdigital.com, domainOwnershipType 'agency_owned'), and asking this rail for that domain by name answers 400 "not found in the system". This rail is scoped to LOCATION-OWNED domains only; an agency-owned domain is invisible to it. Read [] as 'no domain this location owns', never as an unconfigured account.`,
+          summary: "List the sending domains for emails, with the sender's name and the warm-up."
         },
         "GET /email-isv/feature/domain/removal-allowed": {
           reach: "proven",
           kind: "read",
-          note: "Executed on GROM Sandbox 2026-09-11 \u2014 200 on a location with no domains."
+          note: "Executed on GROM Sandbox 2026-09-11 \u2014 200 on a location with no domains.",
+          summary: "If a sending domain may be removed."
         },
         "GET /email_reporting/stats_by_campaign_step_id/{locationId}/workflow_{workflowId}": {
           reach: "absent",
@@ -105501,10 +105714,12 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: "List the email templates and their folders."
         },
         "GET /emails/builder/settings/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The settings of the email editor for an account."
         },
         "GET /emails/trigger/campaign/{locationId}/{sourceId}": {
           reach: "proven",
@@ -105518,7 +105733,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         },
         "GET /events-management/tickets": {
           reach: "proven",
-          note: "Executed 2026-09-10 \u2014 returns {tickets, traceId}; empty on the sandbox."
+          note: "Executed 2026-09-10 \u2014 returns {tickets, traceId}; empty on the sandbox.",
+          summary: "List the tickets of an event."
         },
         "GET /forms": {
           reach: "proven",
@@ -105529,7 +105745,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "locationId"
           ],
           note: 'Live-proven 2026-09-06: formIds MUST be one comma-joined string (formIds=a,b) \u2014 repeated or bracketed params 422 "formIds must be a string"; locationId is rejected ("property locationId should not exist"). Returns list rows without formData. The row id says get-form-by-id but the by-id read is GET /forms/{id} (unknown id \u2192 400 "Form does not exist", not 404).',
-          reach: "proven"
+          reach: "proven",
+          summary: "The names of some forms, by their ids."
         },
         "GET /forms/submissions": {
           reach: "proven",
@@ -105543,7 +105760,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: "List the ready looks (themes) for a form."
         },
         "GET /funnels/builder/get-versions": {
           reach: "proven",
@@ -105554,7 +105772,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: 'One ready section of the kind "hero" (the top of a page).'
         },
         "GET /funnels/funnel/list": {
           reach: "proven"
@@ -105566,7 +105785,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "limit",
             "offset"
           ],
-          note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder."
+          note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
+          summary: "List the pages of a funnel."
         },
         "GET /funnels/page/product": {
           reach: "proven",
@@ -105575,7 +105795,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "limit",
             "offset"
           ],
-          note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder."
+          note: "requiredQuery proven live 2026-09-10: funnelId, limit, offset. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
+          summary: "List the products on the pages of a funnel."
         },
         "GET /hooks/inbound-webhook-request/reference/{triggerId}": {
           reach: "refused",
@@ -105583,13 +105804,16 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           credentialClass: "location-user-bearer"
         },
         "GET /integrations/facebook/{locationId}/allAdAccounts": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the connected Facebook ad accounts."
         },
         "GET /integrations/facebook/{locationId}/connection": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If Facebook is connected."
         },
         "GET /integrations/facebook/{locationId}/pages": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the connected Facebook pages."
         },
         "GET /integrations/google/connections": {
           summary: "The location's Google integration connections.",
@@ -105599,7 +105823,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           kind: "read"
         },
         "GET /integrations/tiktok": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If TikTok is connected."
         },
         "GET /invoices/gen-url": {
           reach: "proven",
@@ -105631,12 +105856,14 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source."
+          note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
+          summary: "Find a trigger link (a link that counts clicks) by its name."
         },
         "GET /locations/search": {
           reach: "refused",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
-          credentialClass: "location-user-bearer"
+          credentialClass: "location-user-bearer",
+          summary: "Find an account (sub-account) by its name."
         },
         "GET /locations/{locationId}/customFields": {
           reach: "proven"
@@ -105679,7 +105906,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /membership/locations/{locationId}/user-purchase/no-of-users-purchasedOffer/{offerId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
-          note: "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both."
+          note: "Proven live 2026-09-19 by differential: {userCount} went 0 -> 1 -> 0 as the workflow steps Grant and Revoke course access ran. The live suite reads it for both.",
+          summary: "How many people have an offer of a course."
         },
         "GET /membership/smart-list/categories": {
           reach: "refused",
@@ -105687,11 +105915,13 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           credentialClass: "location-user-bearer"
         },
         "GET /membership/smart-list/location/{locationId}/workflow": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The offers and courses that a workflow step can choose."
         },
         "GET /membership/smart-list/offers-products/{locationId}": {
           reach: "proven",
-          note: "The offer list the membership grant/revoke drawers use: PUBLISHED offers only; a draft offer is refused by GHL's asset check with a plain not-found (proven 2026-09-29, workflows wave26)."
+          note: "The offer list the membership grant/revoke drawers use: PUBLISHED offers only; a draft offer is refused by GHL's asset check with a plain not-found (proven 2026-09-29, workflows wave26).",
+          summary: "The published offers that can be given to a person or taken away."
         },
         "GET /oauth/whitelabel/{id}": {
           reach: "refused",
@@ -105717,7 +105947,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         },
         "GET /opportunities/smart-filters": {
           reach: "proven",
-          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} BOTH `pipelineId` AND `filterType` are required query params \u2014 locationId alone answers 400 "pipelineId can\'t be undefined" (code COMMON_PIPELINE_ID_UNDEFINED), and adding pipelineId alone then answers 422 naming filterType with its enum: **smartlist | smarttag**. With all three it returns {smartFilters, total, page, limit}. Its POST twin additionally requires a non-empty `color`, a non-empty `filters` array and `position` >= 1 (the write and its rule grammar are proven: see POST /opportunities/smart-filters).'
+          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} BOTH `pipelineId` AND `filterType` are required query params \u2014 locationId alone answers 400 "pipelineId can\'t be undefined" (code COMMON_PIPELINE_ID_UNDEFINED), and adding pipelineId alone then answers 422 naming filterType with its enum: **smartlist | smarttag**. With all three it returns {smartFilters, total, page, limit}. Its POST twin additionally requires a non-empty `color`, a non-empty `filters` array and `position` >= 1 (the write and its rule grammar are proven: see POST /opportunities/smart-filters).',
+          summary: "List the smart tags and saved filters of a pipeline."
         },
         "GET /payment-links/": {
           reach: "proven",
@@ -105735,7 +105966,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "contactId",
             "altId"
           ],
-          note: "Returns a PLAIN TEXT body (a short /l/{code} URL), not JSON. The short link resolves to the standard link with firstName/lastName/email/phone query parameters, which is all the checkout prefill is -- so a workflow message can prefill by appending those params itself, with no API call. A '+' in a phone must arrive as %2B."
+          note: "Returns a PLAIN TEXT body (a short /l/{code} URL), not JSON. The short link resolves to the standard link with firstName/lastName/email/phone query parameters, which is all the checkout prefill is -- so a workflow message can prefill by appending those params itself, with no API call. A '+' in a phone must arrive as %2B.",
+          summary: "A payment link for one person, with name, email and phone filled in."
         },
         "GET /payment-links/preview": {
           reach: "proven",
@@ -105751,7 +105983,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "altId",
             "altType"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them. requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
+          summary: "The settings for payment links."
         },
         "GET /payments/coupon/list": {
           reach: "proven",
@@ -105770,7 +106003,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "altId",
             "altType"
           ],
-          note: "requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder."
+          note: "requiredQuery proven live 2026-09-10: altId, altType. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
+          summary: "If a payment provider is connected."
         },
         "GET /phone-system/call-dispositions": {
           reach: "proven",
@@ -105786,7 +106020,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           note: "Reached 2026-09-19: a ghost recording sid answers 400 'Request failed with status code 404' \u2014 the route exists and relayed the telephony provider's 404 for that sid. Not provable here: the test sub-account has no call recordings. Returns a blob (IVRService.getRecording)."
         },
         "GET /phone-system/numbers/location/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the phone numbers of an account."
         },
         "GET /phone-system/twilio-accounts": {
           reach: "refused",
@@ -105794,7 +106029,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           credentialClass: "location-user-bearer"
         },
         "GET /phone-system/whatsapp/location/{locationId}/template": {
-          reach: "proven"
+          reach: "proven",
+          summary: "List the WhatsApp templates."
         },
         "GET /products/": {
           reach: "proven",
@@ -105815,19 +106051,24 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /reputation/integrations/review-link-list": {
           reach: "refused",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
-          credentialClass: "location-user-bearer"
+          credentialClass: "location-user-bearer",
+          summary: "The links where a customer can leave a review."
         },
         "GET /reselling/configuration/location/{locationId}/starter_plus_workflow_premium_actions_triggers": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If an account has the paid steps of workflows switched on."
         },
         "GET /reselling/configuration/location/{locationId}/workflow_pro_black_friday": {
-          reach: "proven"
+          reach: "proven",
+          summary: 'If an account has the plan "Workflow Pro" from an offer.'
         },
         "GET /reselling/product": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The paid products that an agency can sell on."
         },
         "GET /reselling/subscription/location/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "The paid products of an account."
         },
         "GET /saas-billing-v2/billing-config/locations/workflow_ai": {
           summary: "AGENCY roster: every sub-account's billing config for external AI model steps (optIn, enabled, markup, basePrice). For ONE sub-account use the per-location route instead.",
@@ -105854,7 +106095,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           credentialClass: "location-user-bearer"
         },
         "GET /saas_service/isv-mode/status/{locationId}": {
-          reach: "proven"
+          reach: "proven",
+          summary: "If phone and email of an account run over HighLevel's own service."
         },
         "GET /snapshots-appengine/snapshot/{snapshotId}/get_assets": {
           note: "Details drawer, assets grouped by product category. Executed through the plugin credential on the designated sandbox, 2026-09-10, as part of the snapshot parity run: list -> manifest -> conflicts -> create -> refresh, with the create read back on a separate request (snapshot count 8 -> 9 and the new snapshot found by name and id).",
@@ -105868,14 +106110,16 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "snapshotId"
           ],
-          note: "Sub-accounts available as load targets \u2014 the SOURCE sub-account is excluded, so a snapshot cannot be loaded back onto the account it came from. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential."
+          note: "Sub-accounts available as load targets \u2014 the SOURCE sub-account is excluded, so a snapshot cannot be loaded back onto the account it came from. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential.",
+          summary: "List the accounts into which a snapshot can be loaded."
         },
         "GET /snapshots/locations/v2/{snapshotId}": {
           note: "Sub-accounts LINKED to a snapshot (isEnabled=true). Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential. requiredQuery proven live 2026-09-10: companyId.",
           reach: "proven",
           requiredQuery: [
             "companyId"
-          ]
+          ],
+          summary: "List the accounts that are linked to a snapshot."
         },
         "GET /snapshots/snapshot-push/{snapshotId}/push-in-progress": {
           note: "Load-wizard step 1. Captured from the agency page's own session 2026-08-31; not yet proven through the plugin's credential."
@@ -105922,7 +106166,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           requiredQuery: [
             "locationId"
           ],
-          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them."
+          note: "requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
+          summary: "List the folders of the surveys."
         },
         "GET /surveys/{id}": {
           reach: "proven",
@@ -105935,26 +106180,30 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "offset",
             "product"
           ],
-          note: "requiredQuery proven live 2026-09-10: limit, offset, product. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder."
+          note: "requiredQuery proven live 2026-09-10: limit, offset, product. \u{1F534} This row needs MORE THAN ONE required query param and the endpoint names them ONE PER ROUND \u2014 the first 4xx asks for one, and only once that is supplied does the next name another. A single retry stops short and reads as unreachable. Discovered by the 2026-09-10 probe ladder.",
+          summary: "List the groups of the template library."
         },
         "GET /templates/template-search/facets": {
           reach: "proven",
           requiredQuery: [
             "product"
           ],
-          note: "requiredQuery proven live 2026-09-10: product."
+          note: "requiredQuery proven live 2026-09-10: product.",
+          summary: "The filters of the template library."
         },
         "GET /templates/template-search/suggestions": {
           reach: "proven",
           requiredQuery: [
             "product"
           ],
-          note: "requiredQuery proven live 2026-09-10: product."
+          note: "requiredQuery proven live 2026-09-10: product.",
+          summary: "What the template library proposes for a search."
         },
         "GET /users/search": {
           reach: "refused",
           note: "Live-probed 2026-08-25: 401 for a location-user Bearer WITH the marketplace headers. The path is real; this credential class does not reach it.",
-          credentialClass: "location-user-bearer"
+          credentialClass: "location-user-bearer",
+          summary: "Find a user of the team by name or email."
         },
         "GET /vibe-ai/folders": {
           reach: "proven",
@@ -106414,7 +106663,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /brand-boards/voices/{locationId}/default": {
           reach: "proven",
-          note: "Executed on the sandbox 2026-09-10 against this project's own TEST-CAP brand voice: body {brandVoiceId, locationId}, answers 200 {success, message, brandVoiceId, locationId}, and the voice's isDefault read back false -> true on a separate request. NOTE the probe artifact is LEFT as the default \u2014 there is no obvious unset call on this rail, and the account has exactly one (test) voice, so nothing real was displaced."
+          note: "Executed on the sandbox 2026-09-10 against this project's own TEST-CAP brand voice: body {brandVoiceId, locationId}, answers 200 {success, message, brandVoiceId, locationId}, and the voice's isDefault read back false -> true on a separate request. NOTE the probe artifact is LEFT as the default \u2014 there is no obvious unset call on this rail, and the account has exactly one (test) voice, so nothing real was displaced.",
+          summary: "Choose which brand voice is the first one."
         },
         "POST /certificates/locations/{locationId}/templates": {
           summary: "Create a certificate or badge template. Minimal body {title, type:'badge'|'certificate'}; empty body -> 400 'title should not be empty'.",
@@ -106425,11 +106675,13 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /communities/{locationId}/groups": {
           reach: "proven",
-          note: 'Executed on the designated sandbox 2026-09-10, read back on a separate request. Body {name, description, locationId, slug}. \u{1F534} `slug` is REQUIRED and is announced in the MONGOOSE dialect \u2014 {"errors":{"slug":{"message":"Path `slug` is required."}}} \u2014 with no `message` array, so a reader parsing only the NestJS shape sees nothing. Proven by differential: 0 -> 1 group, found by name.'
+          note: 'Executed on the designated sandbox 2026-09-10, read back on a separate request. Body {name, description, locationId, slug}. \u{1F534} `slug` is REQUIRED and is announced in the MONGOOSE dialect \u2014 {"errors":{"slug":{"message":"Path `slug` is required."}}} \u2014 with no `message` array, so a reader parsing only the NestJS shape sees nothing. Proven by differential: 0 -> 1 group, found by name.',
+          summary: "Make a community group."
         },
         "POST /contacts/search": {
           reach: "proven",
-          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. A READ-shaped POST. Body {locationId, page, pageLimit, filters:[]} returns {contacts:[...]} \u2014 an empty filters array is accepted and means "no filter", unlike scheduler-trigger/preview which refuses one.'
+          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. A READ-shaped POST. Body {locationId, page, pageLimit, filters:[]} returns {contacts:[...]} \u2014 an empty filters array is accepted and means "no filter", unlike scheduler-trigger/preview which refuses one.',
+          summary: "Find contacts by filters: name, email, phone, tag, field, day and more. It only reads."
         },
         "POST /contacts/search/2": {
           note: "Silently ignores a filter it does not understand and returns 200 with a plausible WRONG row -- always run a baseline and a KNOWN-ZERO control, never a single query. Filter FIELDS and OPERATORS are validated (422, and an invalid operator prints the whole 22-value enum); COLUMN keys are not. Fields are snake_case (first_name works, firstName 422s). On a keyword field eq/contains/match are exact SYNONYMS -- `contains` is NOT substring; only `wildcard` with an explicit * is partial. `active_workflows_2`/`finished_workflows_2` filter workflow membership; `finished_workflows` WITHOUT the _2 validates and silently matches nothing. includeTotal:true is what makes `total` appear, and pageLimit:0 returns the count alone.",
@@ -106471,7 +106723,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /forms/folder/": {
           reach: "proven",
-          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. \u{1F534} `productType` is REQUIRED and is not in any declared schema \u2014 omit it and the call answers 422 ["productType should not be empty","productType must be a string"]. "form" is proven; the folder list is also scoped by productType, so a folder created under one value is invisible to a read using another. Proven by differential: 0 -> 1 folder, found by name.'
+          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. \u{1F534} `productType` is REQUIRED and is not in any declared schema \u2014 omit it and the call answers 422 ["productType should not be empty","productType must be a string"]. "form" is proven; the folder list is also scoped by productType, so a folder created under one value is invisible to a read using another. Proven by differential: 0 -> 1 folder, found by name.',
+          summary: "Make a folder for forms."
         },
         "POST /funnels/builder/prebuilt-section": {
           reach: "refused",
@@ -106495,7 +106748,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /knowledge-base/": {
           reach: "proven",
-          note: "Executed on the sandbox 2026-09-11 \u2014 body {name, locationId} answers 201 and the base is readable immediately. Minted to unblock the three read rows keyed on {knowledgeBaseId}, which had no verdict purely because the account held no knowledge base."
+          note: "Executed on the sandbox 2026-09-11 \u2014 body {name, locationId} answers 201 and the base is readable immediately. Minted to unblock the three read rows keyed on {knowledgeBaseId}, which had no verdict purely because the account held no knowledge base.",
+          summary: "Make a knowledge base for the AI agents."
         },
         "POST /lists/dynamic/{smartListId}": {
           note: "FENCED by the operator-approved plan of 2026-09-19, not probed: smart lists belong to another surface's tool (check_smart_lists / create_smart_list)."
@@ -106563,13 +106817,15 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           note: "Creates a lost reason (the edit form's 'Type to create'); the public API has only the list. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, with a read-back on a separate request. Body {name, locationId}; locationId is also required in the QUERY. Proven by differential: 7 -> 8 reasons, found by name. Returns {lostReason:{_id,...}}.",
           credentialClass: "agency-admin-bearer",
-          kind: "write"
+          kind: "write",
+          summary: "Add a reason why a deal was lost."
         },
         "POST /opportunities/pipelines": {
           reach: "proven",
           note: "Needs locationId, name and stages[{name, position}] (position 0-based). Every stage needs stageWinProbability or all are rewritten to an even ramp. The public opportunities-v3 create-pipeline is the ToS-clean alternative. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. Body {name, locationId, stages:[{name, position}]}. Proven by differential: 6 -> 7 pipelines, found by name.",
           credentialClass: "agency-admin-bearer",
-          kind: "write"
+          kind: "write",
+          summary: "Make a pipeline with its stages."
         },
         "POST /phone-system/call-dispositions": {
           requiredQuery: [
@@ -106606,7 +106862,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /surveys/folder/": {
           reach: "proven",
-          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} REFUSES `productType` \u2014 422 ["property productType should not exist"] \u2014 while its sibling POST /forms/folder/ REQUIRES it. Two folder endpoints on the same service with opposite contracts; do not copy one body to the other. Body is just {name, locationId}. Proven: 0 -> 1 folder, found by name.'
+          note: 'Executed on the designated sandbox 2026-09-10, write-parity sweep, read back on a separate request. \u{1F534} REFUSES `productType` \u2014 422 ["property productType should not exist"] \u2014 while its sibling POST /forms/folder/ REQUIRES it. Two folder endpoints on the same service with opposite contracts; do not copy one body to the other. Body is just {name, locationId}. Proven: 0 -> 1 folder, found by name.',
+          summary: "Make a folder for surveys."
         },
         "POST /templates/list": {
           kind: "read",
@@ -106932,7 +107189,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           note: "Same body WITHOUT objectKey (422 'property objectKey should not exist'). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)\n\u2014 PRIOR NOTE: FENCED by the operator-approved plan of 2026-09-19, not probed: smart lists belong to another surface's tool.",
           reach: "proven",
           credentialClass: "agency-admin-bearer",
-          kind: "write"
+          kind: "write",
+          summary: "Change a saved list: name, filters, columns."
         },
         "PUT /membership/.../categories": {
           note: '\u{1F534} THIS ROW IS UNCALLABLE: its path contains a literal "..." left by the source miner, and unlike the other truncated rows it has NO full-path twin in the catalogue \u2014 the real path was lost in mining and needs re-capture before this endpoint can be reached at all. Measured 2026-09-10.'
@@ -106979,7 +107237,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Proven live 2026-09-19 with a read-back: {name,type,currency,amount,locationId,trackInventory:true,availableQuantity:10} -> 200, the price read then showed trackInventory:true and the quantity, and the Update Inventory workflow step began listing it. \u{1F534} locationId is REQUIRED IN THE BODY \u2014 without it: 422 'locationId/altId must be a string and it should exists'."
+          note: "Proven live 2026-09-19 with a read-back: {name,type,currency,amount,locationId,trackInventory:true,availableQuantity:10} -> 200, the price read then showed trackInventory:true and the quantity, and the Update Inventory workflow step began listing it. \u{1F534} locationId is REQUIRED IN THE BODY \u2014 without it: 422 'locationId/altId must be a string and it should exists'.",
+          summary: "Change a price of a product: amount, name and stock."
         },
         "PUT /saas-billing-v2/billing-config/{locationId}": {
           kind: "destructive",
@@ -107207,31 +107466,36 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Body {prevPipelineId, nextPipelineId, initialPosition, targetPosition}, 1-based. An EMPTY body is accepted (200) and MOVES the pipeline; raw_request refuses a body without an integer targetPosition. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Body {prevPipelineId, nextPipelineId, initialPosition, targetPosition}, 1-based. An EMPTY body is accepted (200) and MOVES the pipeline; raw_request refuses a body without an integer targetPosition. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Change the order of the pipelines."
         },
         "DELETE /opportunities/pipelines/{pipelineId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
-          note: "Deletes the pipeline AND every opportunity in it; those deletions write no DELETED audit row, so they cannot be restored from Settings > Audit logs. Prove the target (id + name + card count) first. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Deletes the pipeline AND every opportunity in it; those deletions write no DELETED audit row, so they cannot be restored from Settings > Audit logs. Prove the target (id + name + card count) first. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Delete a pipeline and every deal in it. The deals do not come back."
         },
         "POST /opportunities/pipelines/{pipelineId}/clone": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Builds a pipeline from the request BODY (the app's Duplicate); copies the source's smart tags and permission record server-side; the new pipeline has no position key until one PATCH \u2026/position. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Builds a pipeline from the request BODY (the app's Duplicate); copies the source's smart tags and permission record server-side; the new pipeline has no position key until one PATCH \u2026/position. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Copy a pipeline in the same account."
         },
         "POST /opportunities/pipelines/{pipelineId}/duplicate": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "COPIES INTO OTHER SUB-ACCOUNTS (body {locationIds:[...]}); its own location is refused 400. Cross-account path not exercised: it writes a second account. IF THE USER WANTS IT: GHL can do it from Pipelines > row menu > Copy to sub-accounts. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "COPIES INTO OTHER SUB-ACCOUNTS (body {locationIds:[...]}); its own location is refused 400. Cross-account path not exercised: it writes a second account. IF THE USER WANTS IT: GHL can do it from Pipelines > row menu > Copy to sub-accounts. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Copy a pipeline into other accounts."
         },
         "PUT /opportunities/pipelines/permissions/{pipelineId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Needs locationId in the body and REFUSES pipelineId (the reverse of the pipeline update). An update without overrides clears existing overrides. defaultAccess all|some|all_except|none. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Needs locationId in the body and REFUSES pipelineId (the reverse of the pipeline update). An update without overrides clears existing overrides. defaultAccess all|some|all_except|none. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Change who in the team can see a pipeline."
         },
         "POST /opportunities/search": {
           reach: "proven",
@@ -107244,7 +107508,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Takes source and lostReasonId. A second card for the same contact in the same pipeline is refused 400 OPPORTUNITY_NO_DUPLICATE (meta.existingId) unless the location allows duplicates. The public create is the everyday route. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Takes source and lostReasonId. A second card for the same contact in the same pipeline is refused 400 OPPORTUNITY_NO_DUPLICATE (meta.existingId) unless the location allows duplicates. The public create is the everyday route. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Make a deal (opportunity) for a contact in a pipeline stage, with its value and source."
         },
         "PUT /opportunities/{opportunityId}": {
           reach: "proven",
@@ -107256,61 +107521,71 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
-          note: "Writes a DELETED audit row and can be undone with PUT /opportunities/{id}/restore {forceRestore:false}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Writes a DELETED audit row and can be undone with PUT /opportunities/{id}/restore {forceRestore:false}. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Delete a deal. It can be brought back."
         },
         "PUT /opportunities/{opportunityId}/restore": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Body {forceRestore:false}: brings a deleted card back in its stage and status. Cards deleted by a pipeline delete cannot be restored. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Body {forceRestore:false}: brings a deleted card back in its stage and status. Cards deleted by a pipeline delete cannot be restored. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Bring a deleted deal back."
         },
         "POST /opportunities/{opportunityId}/sync": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "{locationId} -> 201 {success:true}; nothing observable changed on read-back and no screen calls it. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "{locationId} -> 201 {success:true}; nothing observable changed on read-back and no screen calls it. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Sync one deal. Nothing changed when we tried it."
         },
         "GET /opportunities/lost-reason/{lostReasonId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "read",
-          note: "One {_id, name, locationId, deleted, createdAt, updatedAt} record. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "One {_id, name, locationId, deleted, createdAt, updatedAt} record. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Read one reason why deals were lost."
         },
         "PUT /opportunities/lost-reason/{lostReasonId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Renames a lost reason. Body {name, locationId}; the app sends it from Settings \u203A Custom Fields \u203A Opportunity \u203A Lost reason \u203A Define lost reason options on Update field. Rename read back by id on a separate request, then renamed back. The public API only lists reasons. (pipelines-opportunities, proven live on the designated sandbox 2026-09-29; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Renames a lost reason. Body {name, locationId}; the app sends it from Settings \u203A Custom Fields \u203A Opportunity \u203A Lost reason \u203A Define lost reason options on Update field. Rename read back by id on a separate request, then renamed back. The public API only lists reasons. (pipelines-opportunities, proven live on the designated sandbox 2026-09-29; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Give a lost reason another name."
         },
         "DELETE /opportunities/lost-reason/{lostReasonId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "Deletes a lost reason; afterwards GET by id answers 404 LOST_REASON_NOT_FOUND and it leaves the list. The app sends a {} body; no body also works. (pipelines-opportunities, proven live on the designated sandbox 2026-09-28..29; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Deletes a lost reason; afterwards GET by id answers 404 LOST_REASON_NOT_FOUND and it leaves the list. The app sends a {} body; no body also works. (pipelines-opportunities, proven live on the designated sandbox 2026-09-28..29; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Delete a reason why deals were lost."
         },
         "POST /opportunities/smart-filters": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[\u2026]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. \u{1F534} A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it \u2014 repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])"
+          note: "smarttag rows: 60 per pipeline, enforced (400 SMART_FILTER_CREATE_FAILED); duplicate names and conditions are accepted. `filters` grammar: conditions {field, operator, value} and groups {group:'AND'|'OR', filters:[\u2026]}; top-level elements are ANDed. Fields: status, assigned_to, followers, last_stage_change_date, last_status_change_date, date_added, date_updated, wonOn, lostOn, monetary_value, source, current_campaigns, pipeline_stage_id (stage ID), custom_fields.<key without 'opportunity.'>. Dates are operator 'range' with value {gte, lte, selection} (thisWeek = Monday to Sunday in the location timezone); for presets the app recomputes the window from `selection` at render time, so the stored gte/lte are a snapshot, not the rule. \u{1F534} A smart tag is evaluated IN THE BROWSER only: nothing is stored on the opportunity, it is not searchable, and no workflow trigger or condition can see it \u2014 repeat its conditions in a workflow filter instead. A rule that throws matches nothing, silently. The UI's 'Prebuilt tags' (High Value, New Lead, Unassigned Deal, Hot Deal) are presets saved through this same call, with no preset marker. filterType:'smartlist' is accepted but INERT: no screen reads it (saved views live in /lists/dynamic). (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api/smart-filters.md + [private corpus])",
+          summary: "Make a smart tag: a coloured mark on the deals that fit a filter."
         },
         "PUT /opportunities/smart-filters/{smartFilterId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "{name, description, color, filters, position} read back verbatim. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "{name, description, color, filters, position} read back verbatim. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Change a smart tag of the deals: name, colour, filter and place."
         },
         "DELETE /opportunities/smart-filters/{smartFilterId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
-          note: "Soft delete: 404 by id afterwards; POST \u2026/restore brings it back. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Soft delete: 404 by id afterwards; POST \u2026/restore brings it back. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Delete a smart tag or a saved filter of the deals."
         },
         "POST /opportunities/smart-filters/{smartFilterId}/restore": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "The app sends {} and it works on a deleted tag; controls answer NOT_DELETED / NOT_FOUND. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "The app sends {} and it works on a deleted tag; controls answer NOT_DELETED / NOT_FOUND. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Bring a deleted smart tag of the deals back."
         },
         "GET /lists/dynamic/{locationId}/": {
           reach: "proven",
@@ -107330,13 +107605,15 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
-          note: "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Delete a saved contact list (smart list). There is no way back."
         },
         "GET /lists/dynamic/{locationId}/{smartListId}": {
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "read",
-          note: "One saved view by id; 404 'Smartlist does not exist' after a delete. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "One saved view by id; 404 'Smartlist does not exist' after a delete. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Read one saved list with its filters and columns."
         },
         "GET /associations/relations/record/{opportunityId}": {
           reach: "proven",
@@ -107349,7 +107626,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "write",
-          note: "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)"
+          note: "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
+          summary: "Save an invoice in the editor, also a draft. It sends nothing."
         },
         "GET /marketplace/apps/templates/ai/search": {
           reach: "proven",
@@ -107361,7 +107639,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "GET /agent-logs/feedback/config": {
           kind: "read",
           reach: "proven",
-          note: "productType is its OWN enum: ask_ai, voice_ai, conversations, super_agents, content_ai_text, content_ai_image \u2014 not the Agent Logs product names (conversation_ai / agent_studio \u2192 422). Returns the server-delivered feedback modal: {title, enabledSentiments [up, down], headings, questions (positives multi \u{1F44D}, note text \u{1F44D}, reasons multi \u{1F44E}, comment text \u{1F44E}), trainBot, chunkReview, actionReview, disclaimer, version}. Live 2026-09-28."
+          note: "productType is its OWN enum: ask_ai, voice_ai, conversations, super_agents, content_ai_text, content_ai_image \u2014 not the Agent Logs product names (conversation_ai / agent_studio \u2192 422). Returns the server-delivered feedback modal: {title, enabledSentiments [up, down], headings, questions (positives multi \u{1F44D}, note text \u{1F44D}, reasons multi \u{1F44E}, comment text \u{1F44E}), trainBot, chunkReview, actionReview, disclaimer, version}. Live 2026-09-28.",
+          summary: "The choices in the feedback window for an AI answer."
         },
         "POST /agent-logs/feedback": {
           kind: "write",
@@ -107380,7 +107659,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
-          note: "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body \u2192 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md)."
+          note: "Deletes an AI Studio project: ?alt_id={locationId}&alt_type=location, no body \u2192 200 {project_id, status:'deleted'}; a later project read answers 404. Its secrets and published route go with it (proven live 2026-09-30 on an own unpublished project, ai-agents reproof; knowledge corpus ai-studio/20-api/projects.md).",
+          summary: "Delete an AI Studio project."
         },
         "GET /invoices/layout": {
           reach: "proven",
@@ -107757,7 +108037,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /events-management/attendees": {
-          summary: "Make an event attendee (guest).",
+          summary: "Add a guest (attendee) to an event by hand. HighLevel can write to the guest.",
           reach: "proven"
         },
         "GET /events-management/attendees/export": {
@@ -108288,7 +108568,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /reputation/ai-agents/preview": {
-          summary: "Try an answer of the review AI agent.",
+          summary: "Test a Reviews AI agent: what it would answer to a sample review.",
           reach: "proven"
         },
         "GET /reputation/ai-agents/preview/{previewId}": {
@@ -109533,7 +109813,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Save a skill (Markdown) to the skill library of the AI agents, for example one that an AI chat drafted."
         },
         "POST /conversations/messages": {
-          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person."
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a voice note), custom values, and the text of a snippet. It goes to a real person."
         },
         "GET /qr-code/": {
           summary: "List and search the QR codes of the sub-account, and read what each one opens."
@@ -109804,6 +110084,273 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Change a community group, for example the blocked keywords of its moderation.",
           note: "settings.moderationSettings.blockedKeywords. Read the group, change it, and send the whole object. Do not write from the answer of the PUT.",
           reach: "proven"
+        },
+        "GET /brand-boards/custom-colors/{locationId}/all": {
+          summary: "The own colours that are saved for an account."
+        },
+        "GET /forms/default-colors": {
+          summary: "The colours that a new form gets in this account."
+        },
+        "POST /forms/default-colors": {
+          summary: "Change the colours that a new form gets in this account."
+        },
+        "POST /forms/duplicate/{id}": {
+          summary: "Copy a form."
+        },
+        "GET /forms/folder": {
+          summary: "List the folders of the forms."
+        },
+        "GET /forms/folder/{folderId}": {
+          summary: "Read one folder of forms."
+        },
+        "POST /forms/folder/{folderId}": {
+          summary: "Change a folder of forms, for example its name."
+        },
+        "POST /forms/move-to-folder": {
+          summary: "Move a form into a folder."
+        },
+        "POST /forms/restore-version": {
+          summary: "Bring an older version of a form back."
+        },
+        "GET /forms/theme-style/{themeId}": {
+          summary: "The look (theme) of a form: colours, fonts and fields."
+        },
+        "GET /payments/currency": {
+          summary: "The currency of an account."
+        },
+        "POST /surveys/": {
+          summary: "Make a survey. It starts with one page (slide)."
+        },
+        "GET /widget/form/{formId}": {
+          summary: "The public page of a form: its share link, and the address in its embed code."
+        },
+        "GET /certificates/locations/{locationId}/templates": {
+          summary: "List the certificates and badges for courses."
+        },
+        "GET /clientclub/portal-settings/{locationId}": {
+          summary: "The settings of the client portal: name, look and address."
+        },
+        "GET /communities/locations/{locationId}": {
+          summary: "The community settings of an account."
+        },
+        "GET /communities/{locationId}/groups": {
+          summary: "List the community groups of an account."
+        },
+        "GET /communities/{locationId}/users/groups": {
+          summary: "List the community groups of the signed-in user."
+        },
+        "GET /membership/locations/{locationId}/analytics/net-revenue": {
+          summary: "The money that the courses brought in (net revenue)."
+        },
+        "GET /membership/locations/{locationId}/categories/check-valid-drip-config/{categoryId}": {
+          summary: "Check if the days on which a chapter opens (drip) fit together."
+        },
+        "GET /membership/locations/{locationId}/categories/get-drip-days-range/{categoryId}": {
+          summary: "The days between which a chapter can open (drip)."
+        },
+        "GET /membership/locations/{locationId}/categories/{id}": {
+          summary: "Read one chapter (category) of a course."
+        },
+        "GET /membership/locations/{locationId}/offers/customizations": {
+          summary: "How the pages of the course offers look."
+        },
+        "GET /membership/locations/{locationId}/settings/builder-settings": {
+          summary: "The settings of the course editor."
+        },
+        "GET /membership/locations/{locationId}/settings/domain": {
+          summary: "The web address (domain) of the courses."
+        },
+        "GET /membership/locations/{locationId}/settings/email-settings": {
+          summary: "Which emails the courses send, for example the welcome with the login."
+        },
+        "GET /membership/locations/{locationId}/settings/email-settings/templates": {
+          summary: "List the email templates of the courses."
+        },
+        "GET /membership/locations/{locationId}/settings/site-info": {
+          summary: "The name, logo and texts of the course site."
+        },
+        "GET /membership/locations/{locationId}/stats": {
+          summary: "Numbers of the courses: learners and progress."
+        },
+        "GET /membership/locations/{locationId}/stats/offer-dashboard": {
+          summary: "Numbers of the course offers."
+        },
+        "GET /membership/locations/{locationId}/videos": {
+          summary: "List the videos of the courses."
+        },
+        "GET /membership/user/hl-user-details": {
+          summary: "The signed-in user, as the courses know them."
+        },
+        "GET /membership/locations/{id}": {
+          summary: "The course settings of an account."
+        },
+        "POST /opportunities/forecast/drilldown": {
+          summary: "The deals behind one number of the pipeline forecast."
+        },
+        "GET /opportunities/pipelines/permissions/location": {
+          summary: "Who in the team can see which pipeline."
+        },
+        "GET /blogs/site/migration-status": {
+          summary: "If the old blogs were moved to the new form."
+        },
+        "GET /domains/domain/{domainId}/records": {
+          summary: "The DNS records of a domain."
+        },
+        "GET /funnels/builder/prebuilt-section": {
+          summary: "List the ready sections for a page."
+        },
+        "GET /templates/template-search/trending": {
+          summary: "The templates that many people use now."
+        },
+        "GET /templates/template-settings/{companyId}": {
+          summary: "The settings of the template library for an agency."
+        },
+        "GET /payments/integrations/details/{locationId}": {
+          summary: "Which payment providers are connected (Stripe, PayPal and others), and how."
+        },
+        "GET /payments/stripe/connect": {
+          summary: "The state of the Stripe connection."
+        },
+        "GET /phone-system/number-pools": {
+          summary: "List the number pools: phone numbers that count which advert a call came from."
+        },
+        "GET /snapshots/{snapshotId}/snapshot-preferences": {
+          summary: "The settings of a snapshot."
+        },
+        "GET /vibe-ai/banners/active": {
+          summary: "The notices that AI Studio shows now."
+        },
+        "POST /vibe-ai/folders": {
+          summary: "Make a folder for AI Studio sites."
+        },
+        "PATCH /vibe-ai/folders/{folderId}": {
+          summary: "Give a folder of AI Studio another name."
+        },
+        "POST /vibe-ai/projects/{projectId}/edit-code": {
+          summary: "Change the code of an AI Studio site by hand, without the AI."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/folder": {
+          summary: "Move an AI Studio site into a folder."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/integration-status": {
+          summary: "Switch a connection of an AI Studio site on or off, for example forms or a calendar."
+        },
+        "GET /vibe-ai/projects/{projectId}/integrations/{key}/options": {
+          summary: "What can be chosen for a connection of an AI Studio site, for example which calendar."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/name": {
+          summary: "Give an AI Studio site another name."
+        },
+        "POST /vibe-ai/projects/{projectId}/remix": {
+          summary: "Copy an AI Studio site (remix)."
+        },
+        "GET /vibe-ai/projects/{projectId}/remix-status": {
+          summary: "If the copy of an AI Studio site is ready."
+        },
+        "POST /vibe-ai/projects/{projectId}/sandbox/keep-alive": {
+          summary: "Keep the preview of an AI Studio site open."
+        },
+        "DELETE /vibe-ai/projects/{projectId}/secrets/{name}": {
+          summary: "Delete a secret key of an AI Studio site."
+        },
+        "GET /vibe-ai/projects/{projectId}/settings": {
+          summary: "The settings of an AI Studio site: title, text and picture for search engines, and more."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/settings": {
+          summary: "Change the settings of an AI Studio site."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/slug": {
+          summary: "Change the web address of an AI Studio site."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/star": {
+          summary: "Mark an AI Studio site as a favourite."
+        },
+        "PATCH /vibe-ai/projects/{projectId}/versions/bookmark": {
+          summary: "Mark a version of an AI Studio site."
+        },
+        "GET /vibe-ai/projects/{projectId}/versions/{versionId}/download": {
+          summary: "Download the code of a version of an AI Studio site."
+        },
+        "GET /ai-employees/employees/primary/{locationId}": {
+          summary: "Which chat bot is the first one of the account."
+        },
+        "GET /ai-wrapper/usage/limits/location": {
+          summary: "The limits for the use of AI in an account."
+        },
+        "GET /ai-wrapper/usage/limits/location/extra-usage": {
+          summary: "If more AI use than the plan is allowed, and how much."
+        },
+        "GET /ai-wrapper/usage/limits/location/requests": {
+          summary: "The wishes for a higher AI limit."
+        },
+        "GET /knowledge-base/all": {
+          summary: "List the knowledge bases of an account."
+        },
+        "GET /knowledge-base/rich-text/knowledge-base/{knowledgeBaseId}": {
+          summary: "List the texts of a knowledge base."
+        },
+        "GET /oauth/clients/{appId}/authentication/locations/{locationId}/accounts": {
+          summary: "The outside accounts that are connected through one app."
+        },
+        "GET /phone-system/numbers/location/{id}": {
+          summary: "List the phone numbers of an account."
+        },
+        "GET /voice-ai/consent/location/{id}/compliant": {
+          summary: "If the account may let an AI make phone calls."
+        },
+        "GET /voice-ai/consent/location/{id}/status": {
+          summary: "If the yes to AI phone calls was given."
+        },
+        "GET /voice-ai/consent/outbound/{locationId}": {
+          summary: "The yes of the account to calls that an AI makes (outbound)."
+        },
+        "GET /voice-ai/voices/all": {
+          summary: "List the voices for a phone agent."
+        },
+        "GET /integrations/public/{appId}": {
+          summary: "Read an app that can be connected."
+        },
+        "GET /marketplace/collections": {
+          summary: "The groups of apps in the marketplace."
+        },
+        "GET /payments/integrations/{locationId}": {
+          summary: "Which payment providers are connected."
+        },
+        "GET /reselling/configuration/company/{companyId}/starter_plus_workflow_premium_actions_triggers": {
+          summary: "If an agency has the paid steps of workflows switched on."
+        },
+        "GET /reselling/subscription/company/{companyId}": {
+          summary: "The paid products of an agency."
+        },
+        "GET /workflow/generate-image-ai/{locationId}/brand-boards": {
+          summary: "The brand boards that the AI picture step of a workflow can use."
+        },
+        "GET /workflow/generate-image-ai/{locationId}/brand-voices": {
+          summary: "The brand voices that the AI picture step of a workflow can use."
+        },
+        "GET /calendars/groups": {
+          summary: "List the groups of calendars."
+        },
+        "GET /email-isv/feature/domain/default-domain-mapping": {
+          summary: "Which sending domain is used for which kind of email."
+        },
+        "GET /snippets/{locationId}/folders/check": {
+          summary: "If the ready answers (snippets) have folders."
+        },
+        "GET /snippets/{locationId}/folders/list": {
+          summary: "List the folders of the ready answers (snippets)."
+        },
+        "GET /events-management/attendees/metrics": {
+          summary: "How many guests an event has, and how many came."
+        },
+        "GET /events-management/branding-palette": {
+          summary: "The colours for the event pages."
+        },
+        "GET /objects/{objectKey}/records/{recordId}": {
+          summary: "Read one record of an own object (custom object)."
+        },
+        "GET /opportunities/pipelines": {
+          summary: "List the pipelines with their stages and positions."
         }
       }
     };
