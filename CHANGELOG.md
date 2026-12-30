@@ -26,7 +26,8 @@ The search for requests and for workflow steps is new. The release text names wh
 - 86 requests in the endpoint list that had no sentence have one now, and 30 sentences have new words. Most of the 30 say more than before
 
 ### Added
-- 37 step and start types of workflows have a card: loyalty, client portal, access roles, events, live chat, records of a deal, companies. The `status` of a card says how far we came: `source-derived` means that we did not see it run. HighLevel skipped four of the five loyalty steps in our test account: "not included in the agency plan". The step that takes a person out of the program did run
+- Each card of a workflow step says if it ran live in a test account: `ranLive` in the answer of `search_step_types` holds the last day, or `false`. `describe_step_type` says why not. 177 steps and starts ran, 129 did not; before, 115 of those that ran said only "source-derived". For the other cards we do not say it
+- 37 step and start types of workflows have a card: loyalty, client portal, access roles, events, live chat, records of a deal, companies. HighLevel skipped four of the five loyalty steps in our test account: "not included in the agency plan". The step that takes a person out of the program did run
 - 45 more requests that ran live stand in the endpoint list, for example: send an email campaign again to those who did not open it, pause it and let it go on, steps of an email sequence, pictures and texts with AI, the blocked words of a community group
 
 ### Fixed

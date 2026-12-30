@@ -591,6 +591,8 @@ const cardStub = (card) => ({
   summary: card.summary?.slice(0, 160),
   fields: card.fields?.length ?? 0,
   configSurface: card.configSurface,
+  // Did a workflow with this step run live in a test account? The status of a card only says how its fields are known.
+  ...(card.ranLive ? { ranLive: card.ranLive.seen ? card.ranLive.day : false } : {}),
 });
 
 export function processAuditPacing() {
@@ -9170,7 +9172,8 @@ export const TOOLS = [
     name: 'search_step_types',
     description: `${describe('search_step_types', 'Search workflow step and trigger types — risk: read')}. `
       + `Ranked search over all ${typeCards().length} documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact `
-      + 'STUBS — type, family, one-line summary, field count. Call describe_step_type on the ONE type '
+      + 'STUBS — type, family, one-line summary, field count, and ranLive (the day on which it last ran in a test account, or false; '
+      + 'describe_step_type says why not). Call describe_step_type on the ONE type '
       + 'you pick to get its field table. Do not build a step from a stub, and do not copy a captured '
       + 'example without checking the card: an example pins one value of every discriminator field. '
       + 'Reads no account data.',
