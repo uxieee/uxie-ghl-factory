@@ -190143,7 +190143,7 @@ var WRITE_RULES = {
   upload_file_to_place: { next: (a, d) => a.place === "pdf_document" ? { tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: `/proposals/document${d?.documentId ? `/${e(d.documentId)}?` : "?limit=20&skip=0&"}locationId=${a.locationId}` } } : raw(() => a.place === "menu_file" ? `/restaurants/menus/import/jobs${d?.importId ? `/${e(d.importId)}` : ""}?locationId=${a.locationId}` : a.place === "form_picture" ? `/${a.formId ? "forms" : "surveys"}/${e(a.formId ?? a.surveyId)}` : a.place === "dish_photo" ? `/restaurants/menus/items/${a.menuItemId}?locationId=${a.locationId}` : a.place === "page_font" ? `/funnels/custom-fonts?locationId=${a.locationId}` : `/brand-boards/custom-fonts/${a.locationId}`)(a, d), noRead: "the tool reads the place before and after the file itself, and HighLevel gives the photo or the font a new name of its own", reads: ["POST /copilot/ask-ai/dictation/transcribe"] },
   add_file_to_knowledge_base: { next: (a, d) => ({ tool: "raw_request", args: { ...loc(a), method: "GET", host: "ai", path: /\.csv$/i.test(a.name ?? a.filePath) ? `/knowledge-base/table/location/${a.locationId}/kb/${a.knowledgeBaseId}${d?.fileId ? `/${e(d.fileId)}` : "?limit=100"}` : `/knowledge-base/files/${d?.fileId ? `${e(d.fileId)}?` : `all?knowledgeBaseId=${a.knowledgeBaseId}&limit=100&`}locationId=${a.locationId}` } }), noRead: "the tool waits until HighLevel has read the file and reads it by its id; after a lost answer the id is not known, and a base may hold two files with one name" },
   // HighLevel imports in the background. The tool asks for the state of the file itself; no read here can tell a new row from an old one.
-  import_csv: { next: raw((a) => ({ products: `/products/?locationId=${a.locationId}&limit=20&offset=0`, orders: `/payments/orders/?altId=${a.locationId}&altType=location&limit=20&offset=0`, transactions: `/payments/transactions/?altId=${a.locationId}&altType=location&limit=20&offset=0`, product_reviews: `/products/reviews?altId=${a.locationId}&altType=location&limit=20&offset=0`, invoices: `/invoices/?altId=${a.locationId}&altType=location&limit=20&offset=0`, blog_posts: `/blogs/posts/all?locationId=${a.locationId}&blogId=${a.blogId}&limit=5&offset=0`, partners: `/affiliate-manager/${a.locationId}/affiliates?limit=20&skip=0`, reviews: `/reputation/reviews?filterParams[locationId][0][condition]=eq&filterParams[locationId][0][value]=${a.locationId}&pageNumber=1&pageSize=20`, qr_codes: `/qr-code/?locationId=${a.locationId}&skip=0&limit=20&flattenDirs=true`, deals: `/opportunities/search?location_id=${a.locationId}&limit=20` })[a.kind] ?? `/products/?locationId=${a.locationId}&limit=20&offset=0`), noRead: "HighLevel imports in the background, and a list cannot tell the new rows from the old ones" },
+  import_csv: { reads: ["POST /bulk-actions/import/external/fetch"], next: raw((a) => ({ products: `/products/?locationId=${a.locationId}&limit=20&offset=0`, orders: `/payments/orders/?altId=${a.locationId}&altType=location&limit=20&offset=0`, transactions: `/payments/transactions/?altId=${a.locationId}&altType=location&limit=20&offset=0`, product_reviews: `/products/reviews?altId=${a.locationId}&altType=location&limit=20&offset=0`, invoices: `/invoices/?altId=${a.locationId}&altType=location&limit=20&offset=0`, blog_posts: `/blogs/posts/all?locationId=${a.locationId}&blogId=${a.blogId}&limit=5&offset=0`, partners: `/affiliate-manager/${a.locationId}/affiliates?limit=20&skip=0`, reviews: `/reputation/reviews?filterParams[locationId][0][condition]=eq&filterParams[locationId][0][value]=${a.locationId}&pageNumber=1&pageSize=20`, qr_codes: `/qr-code/?locationId=${a.locationId}&skip=0&limit=20&flattenDirs=true`, deals: `/opportunities/search?location_id=${a.locationId}&limit=20` })[a.kind] ?? `/products/?locationId=${a.locationId}&limit=20&offset=0`), noRead: "HighLevel imports in the background, and a list cannot tell the new rows from the old ones" },
   delete_pickup_location: { next: at3("list_pickup_locations"), writes: [changed({ on: "DELETE /store/pickup-store/{pickupId}", again: "/store/pickup-store" })] },
   // ---- funnels, pages, redirects ----
   build_funnel_page: { next: at3("get_funnel", "funnelId"), inTool: true },
@@ -272311,7 +272311,26 @@ var column = (rows3, name) => {
   return i < 0 ? [] : rows3.slice(1).map((r) => String(r[i] ?? "").trim());
 };
 var DEAL_KIND = { deals: { deals: true, needs: ["Opportunity Name", "Pipeline", "Stage"], columns: ["Opportunity Name", "Pipeline", "Stage", "Status", "Lead Value", "Source", "Contact ID", ...PERSON, "Notes", "Tags"] } };
-var FIELD_OF = { "opportunity name": /^opportunityName$/i, pipeline: /^pipeline(Id|Name)?$/i, stage: /stage/i, status: /status/i, "lead value": /monetaryValue|leadValue/i, "contact id": /contactId/i, "first name": /first.?name/i, "last name": /last.?name/i, "full name": /full.?name|^name$/i, phone: /phone/i, email: /email/i };
+var DEAL = "opportunity";
+var WHO = "contact";
+var EITHER = "either";
+var FIELD_OF = {
+  "opportunity name": [DEAL, /^opportunityName$/i],
+  pipeline: [DEAL, /^pipeline(Id|Name)?$/i],
+  stage: [DEAL, /stage/i],
+  status: [DEAL, /status/i],
+  "lead value": [DEAL, /monetaryValue|leadValue/i],
+  "contact id": [DEAL, /contactId/i],
+  "first name": [WHO, /first.?name/i],
+  "last name": [WHO, /last.?name/i],
+  "full name": [WHO, /full.?name|^name$/i],
+  phone: [WHO, /^phone/i],
+  email: [WHO, /^email/i],
+  source: [EITHER, /source/i],
+  notes: [EITHER, /notes?$/i],
+  tags: [EITHER, /tags?$/i]
+};
+var cellOf = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
 var withPeople = (rows3) => PERSON.some((c) => column(rows3, c).some(Boolean));
 function faultInDeals(rows3) {
   const row2 = (l, bad2) => l.findIndex(bad2) + 2, count4 = rows3.length - 1, cells = (c) => {
@@ -272331,6 +272350,7 @@ function faultInDeals(rows3) {
   if (mail > 1) return `row ${mail} has something under Email that is no address`;
   const ids3 = cells("Contact ID"), odd = row2(ids3, (v) => v !== "" && !SAFE_ID6.test(v));
   if (odd > 1) return `row ${odd} has something under Contact ID that is no id`;
+  if (ids3.some(Boolean) && withPeople(rows3)) return "the file names its people in two ways, by Contact ID and by name, phone or email: HighLevel would make people new who are there already. Take the columns of the person out, or the column Contact ID (two files when you need both)";
   const people = PERSON.map(cells), alone = row2(ids3, (v, i) => !v && !people.some((l) => l[i]));
   if (alone > 1) return `row ${alone} names no person: a deal needs a Contact ID, or a name, a phone number or an e-mail address`;
   return null;
@@ -272355,18 +272375,25 @@ async function intoTheStore({ gwJwt, loc: loc2, csv, cache, fetchImpl }) {
 }
 var day = (d) => d.toISOString().slice(0, 19).replace("T", " ");
 var SIGNED = /* @__PURE__ */ new Map();
-async function bringDeals({ gw, ai, loc: loc2, about: about2, csv, rows: rows3, wait, fetchImpl = fetch, cache = SIGNED, now = () => /* @__PURE__ */ new Date() }) {
+async function bringDeals({ gw, ai, loc: loc2, about: about2, rows: rows3, wait, fetchImpl = fetch, cache = SIGNED, now = () => /* @__PURE__ */ new Date() }) {
   const p2 = await gw.call("GET", `/opportunities/pipelines?locationId=${e2(loc2)}`);
   if (!p2.ok) return fromHttp(p2.status, p2.json);
   const have = p2.json?.pipelines;
   if (!Array.isArray(have)) return fail(CODES.ENGINE_ABORT, "HighLevel did not say which pipelines the sub-account has. Nothing was sent.", "Try again.");
-  const lines = column(rows3, "Pipeline"), steps = column(rows3, "Stage");
+  const lines = column(rows3, "Pipeline"), steps = column(rows3, "Stage"), clean2 = rows3.map((r) => r.map((v) => String(v ?? "").trim())), put_ = (i, name, v) => {
+    const k = at4(rows3, name);
+    if (k >= 0) clean2[i][k] = v;
+  };
   for (const [i, line2] of lines.entries()) {
     const same10 = have.filter((x) => small(x?.name) === small(line2));
     if (same10.length !== 1) return no2(`row ${i + 2}: the sub-account has ${same10.length ? "more than one pipeline" : "no pipeline"} with the name "${line2}". Nothing was sent.`, `Pipelines: ${have.map((x) => x?.name).join(", ")}.`);
-    const stages = Array.isArray(same10[0].stages) ? same10[0].stages : [];
-    if (!stages.some((s2) => small(s2?.name) === small(steps[i]))) return no2(`row ${i + 2}: the pipeline "${line2}" has no stage "${steps[i]}". Nothing was sent.`, `Its stages: ${stages.map((s2) => s2?.name).join(", ")}.`);
+    const stages = Array.isArray(same10[0].stages) ? same10[0].stages : [], step = stages.filter((s2) => small(s2?.name) === small(steps[i]));
+    if (step.length !== 1) return no2(`row ${i + 2}: the pipeline "${line2}" has ${step.length ? "more than one stage" : "no stage"} "${steps[i]}". Nothing was sent.`, `Its stages: ${stages.map((s2) => s2?.name).join(", ")}.`);
+    put_(i + 1, "Pipeline", String(same10[0].name));
+    put_(i + 1, "Stage", String(step[0].name));
+    if (column(rows3, "Status")[i]) put_(i + 1, "Status", small(column(rows3, "Status")[i]));
   }
+  const csv = clean2.map((r) => r.map(cellOf).join(",")).join("\n");
   const put = await intoTheStore({ gwJwt: gw, loc: loc2, csv, cache, fetchImpl });
   if (!put.filePath) return fail(CODES.ENGINE_ABORT, `The file store of HighLevel did not take the file (HTTP ${put.status}). No deal was made.`, "Try again later, or import the file in HighLevel (Opportunities, Import).");
   const people = withPeople(rows3), documentType = people ? "contact_opportunity" : "opportunity";
@@ -272374,17 +272401,32 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, csv, rows: rows3, 
   if (!first.ok) return fromHttp(first.status, first.json);
   const said5 = first.json?.data?.importRequestId ? first.json.data : first.json ?? {}, id = said5.importRequestId, heads = Array.isArray(said5.fileData) ? said5.fileData : [];
   if (typeof id !== "string" || !SAFE_ID6.test(id) || !heads.length) return fail(CODES.ENGINE_ABORT, "HighLevel took the file and did not say how it reads it. No deal was made.", "Try again once. If it stays so, import the file in HighLevel.");
-  const keyMap = {}, tied = /* @__PURE__ */ new Map();
+  const keyMap = {}, tied = /* @__PURE__ */ new Map(), taken = /* @__PURE__ */ new Map();
   for (const h of heads) if (h?.column && h.documentType) {
     (keyMap[h.documentType] ??= {})[h.fileColumn] = h.column;
-    tied.set(small(h.fileColumn), [...tied.get(small(h.fileColumn)) ?? [], h.column]);
+    const c = small(h.fileColumn), to = `${h.documentType}.${h.column}`;
+    tied.set(c, [...tied.get(c) ?? [], { side: h.documentType, field: h.column }]);
+    taken.set(to, [...taken.get(to) ?? [], h.fileColumn]);
   }
-  const used = rows3[0].filter((c) => column(rows3, c).some(Boolean)), astray = used.filter((c) => FIELD_OF[small(c)] && (tied.get(small(c)) ?? []).some((f) => !FIELD_OF[small(c)].test(f))).map((c) => `${c} \u2192 ${tied.get(small(c)).join(" and ")}`), lost = used.filter((c) => FIELD_OF[small(c)] && !tied.has(small(c)));
-  if (astray.length || lost.length) return no2(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} \u2192 nowhere`)].join("; ")}. No deal was made.`, "Name the columns as in the sample file, or import the file in HighLevel and set the fields by hand.");
+  const used = rows3[0].filter((c) => column(rows3, c).some(Boolean)), aims = (c) => tied.get(small(c)) ?? [], sides = people ? [DEAL, WHO] : [DEAL], right = (c, t) => {
+    const [side, field2] = FIELD_OF[small(c)];
+    return sides.includes(t.side) && (side === EITHER || t.side === side) && field2.test(t.field);
+  };
+  const astray = used.filter((c) => FIELD_OF[small(c)] && aims(c).some((t) => !right(c, t))).map((c) => `${c} \u2192 ${aims(c).map((t) => `${t.field} of the ${t.side === WHO ? "person" : "deal"}`).join(" and ")}`), lost = used.filter((c) => FIELD_OF[small(c)] && !aims(c).length), double = [...taken].filter(([, l]) => new Set(l.map(small)).size > 1).map(([to, l]) => `${l.join(" and ")} \u2192 ${to}`);
+  if (astray.length || lost.length || double.length) return no2(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} \u2192 nowhere`), ...double].join("; ")}. No deal was made.`, "Name the columns as in the sample file, take the column out, or import the file in HighLevel and set the fields by hand.");
   const nowhere = used.filter((c) => !tied.has(small(c))), began = now(), importName2 = `deals-${id.slice(-6)}-${day(began).replace(/[ :]/g, "_")}`;
-  const go = await ai.call("POST", IMPORT, { step: 2, importRequestId: id, locationId: loc2, documentType, customObjectKey: null, notUpdateEmptyValuesList: [], keyMap, importName: importName2, createSmartList: false, conflictResolution: { ...people ? { contact: { type: "CREATE" } } : {}, opportunity: { type: "CREATE" } }, tags: [], validateEmail: false });
-  if (!go.ok) return fromHttp(go.status, go.json);
-  const more = { importId: id, importName: importName2, ...nowhere.length ? { columnsThatGoNowhere: nowhere } : {} }, list8 = { locationId: loc2, opType: ["bulk-import-external", "bulk-import-v2"], limit: 20, from: day(new Date(began.getTime() - 864e5)), to: day(new Date(began.getTime() + 864e5)), timezone: "UTC", startAfter: null, status: null };
+  const start = { value: null, threw: false, error: null };
+  try {
+    start.value = await ai.call("POST", IMPORT, { step: 2, importRequestId: id, locationId: loc2, documentType, customObjectKey: null, notUpdateEmptyValuesList: [], keyMap, importName: importName2, createSmartList: false, conflictResolution: { ...people ? { contact: { type: "CREATE" } } : {}, opportunity: { type: "CREATE" } }, tags: [], validateEmail: false });
+  } catch (error51) {
+    start.threw = true;
+    start.error = error51;
+  }
+  const unsure = isUncertainWrite(start), status = start.value?.status;
+  if (unsure) markJudged(start);
+  else if (start.threw) throw start.error;
+  else if (!start.value.ok) return fromHttp(status, start.value.json);
+  const more = { importId: id, importName: importName2, columnsGoTo: Object.fromEntries(used.filter((c) => aims(c).length).map((c) => [c, aims(c).map((t) => `${t.field} (${t.side === WHO ? "person" : "deal"})`).join(", ")])), ...nowhere.length ? { columnsThatGoNowhere: nowhere } : {} }, list8 = { locationId: loc2, opType: ["bulk-import-external", "bulk-import-v2"], limit: 20, from: day(new Date(began.getTime() - 864e5)), to: day(new Date(began.getTime() + 864e5)), timezone: "UTC", startAfter: null, status: null };
   let job = null;
   for (let i = 0; i < TIMES; i += 1) {
     const a = await ai.call("POST", `${IMPORT}/external/fetch`, list8), all = a.ok ? [a.json?.data, a.json?.requests, a.json?.records, a.json?.data?.requests, a.json].find(Array.isArray) ?? [] : [];
@@ -272392,6 +272434,7 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, csv, rows: rows3, 
     if (/^(complete|completed|failed|error|cancell?ed)$/i.test(String(job?.status ?? ""))) break;
     await wait(PAUSE);
   }
+  if (unsure && !job) return fail(CODES.VERIFY_UNCLEAR, `HighLevel did not say if it started the import (${status ? `HTTP ${status}` : "no answer"}), and its list of the imports does not show it yet. The import may have started. (import ${id}, ${importName2})`, "Do NOT send the file again. Look at the list of the imports in HighLevel (Settings, Import data), and after ten minutes at the deals of the pipeline. Only when both show nothing did it not start.");
   const s = job?.stats ?? {}, sum = (o) => Object.values(o && typeof o === "object" ? o : {}).reduce((n, v) => n + (Number(v) || 0), 0), made = sum(s.success), bad2 = sum(s.error), state2 = job?.status ?? null, numbers = { state: state2, ...job ? { recordsMade: made, recordsFailed: bad2 } : {} };
   if (/^(failed|error|cancell?ed)$/i.test(String(state2)) || bad2) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is "${state2}", ${made} records were made, ${bad2} failed. (import ${id})`, "Do not send the whole file again: some deals can be there already. Read the deals of the pipeline first.");
   const wanted = (rows3.length - 1) * (people ? 2 : 1);
@@ -272699,8 +272742,8 @@ function lookAt(kind, csv) {
   if (k.exact && strange.length) return { fault: `HighLevel takes exactly ${k.columns.length} columns here, and ${strange.join(", ")} is none of them` };
   return { rows: rows3.length - 1, columns: head, notInTheSample: strange, ...k.exact ? { added: k.columns.filter((c) => !have.has(small3(c))), file: wholeFile(k.columns, names5, rows3.slice(1)) } : {} };
 }
-var cellOf = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
-var wholeFile = (columns, names5, rows3) => [columns, ...rows3.map((r) => columns.map((c) => r[names5.indexOf(small3(c))] ?? ""))].map((r) => r.map(cellOf).join(",")).join("\n");
+var cellOf2 = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+var wholeFile = (columns, names5, rows3) => [columns, ...rows3.map((r) => columns.map((c) => r[names5.indexOf(small3(c))] ?? ""))].map((r) => r.map(cellOf2).join(",")).join("\n");
 var inner2 = (json3) => json3 && typeof json3 === "object" && json3.data && typeof json3.data === "object" && !Array.isArray(json3.data) ? { ...json3, ...json3.data } : json3 ?? {};
 var wordsOf4 = (x) => typeof x === "string" ? x : x && typeof x === "object" ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") : String(x);
 function shownBy(kind, seen, csv) {
@@ -272798,7 +272841,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-27. Not partners: HighLevel said ok three times, and none came. Not deals yet.)"),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or else a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-27. Not partners: HighLevel said ok three times, and none came. Not deals yet.)"),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews", "qr_codes", "deals"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),
@@ -272856,7 +272899,7 @@ function makeImportTools(deps) {
       const about2 = { kind: args.kind, rows: seen.rows, columns: seen.columns, ...seen.notInTheSample.length ? { columnsThatTheSampleDoesNotHave: seen.notInTheSample } : {}, ...seen.added?.length ? { emptyColumnsAdded: seen.added } : {}, ...k.more ? beforehand(args.kind, all, args) : k.deals ? dealsBefore(all) : shownBy(args.kind, seen, args.csv) };
       if (!args.confirm) return ok({ preview: true, ...about2, note: `Nothing was sent. HighLevel checks the file itself after confirm:true, and an import cannot be taken back.${about2.productsInTheOnlineStore ? ` ${about2.productsInTheOnlineStore} of the ${about2.products} products will stand in the online store at once, where customers see them.` : ""}${args.kind === "products" ? " What HighLevel does with a Handle that stands in the sub-account already is not measured: look for it in the list first." : ""}${k.bridge ? ` The dates are read as ${args.dateFormat ?? DATE_FORMATS[0]}. A bill of a file is never a draft: a row with the state Draft came in as sent (seen live 2026-12-26). It cannot be deleted, only made void. Whether HighLevel writes to the customers is not measured, so try one row first.` : ""}${k.blog ? ` A post with a publish date can be public at once${about2.withAPublishDate ? `, and ${about2.withAPublishDate} of the ${about2.posts} have one` : ""}; leave Publish Date and Scheduled Date empty for a draft (seen live 2026-12-26).` : ""}` });
       const gw = h.makeGw({ loc: loc2, rail: "jwt", state: h.state });
-      if (k.deals) return bringDeals({ gw, ai: h.makeGw({ loc: loc2, rail: "ai", state: h.state }), loc: loc2, about: about2, csv: args.csv, rows: all, wait, ...deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {} });
+      if (k.deals) return bringDeals({ gw, ai: h.makeGw({ loc: loc2, rail: "ai", state: h.state }), loc: loc2, about: about2, rows: all, wait, ...deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {} });
       if (k.bridge) return bringInvoices({ gw, loc: loc2, args, about: about2, csv: args.csv, wait });
       if (k.blog) return bringPosts({ gw, loc: loc2, args, about: about2, csv: args.csv, wait });
       if (k.more) return { partners: bringPartners, reviews: bringReviews, qr_codes: bringQrCodes }[k.more]({ gw, loc: loc2, about: about2, csv: seen.file ?? args.csv, rows: all, wait, updateExisting: args.updateExisting === true });
