@@ -877,7 +877,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template. Send the whole campaign.",
+          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template.",
+          note: "It takes the whole campaign.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -12445,7 +12446,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "The best hours to send an email campaign.",
+          summary: "The best hours for an email campaign (best time to reach people).",
           note: "It answers bestHourlySlots, the hours for each day. It sends nothing.",
           reach: "proven",
           coveredBy: [],
@@ -12925,7 +12926,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send an email campaign now, on a day, in parts (batches), at the best hour for each person (smart send), or from a feed of a blog (type rss). It goes to real contacts.",
+          summary: "Send an email campaign now, on a day, in parts (batches) or at the best hour of each person. It goes to real contacts.",
+          note: 'Also from the feed of a blog (type rss). "At the best hour" is the smart send.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -37174,7 +37176,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change the print page of a review QR code. Send the whole design; the standard design comes from /reputation/builder/template/default.",
+          summary: "Change the print page of a review QR code: its design.",
+          note: "It takes the whole design; the standard design comes from /reputation/builder/template/default.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -38502,7 +38505,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a review widget: its layout (list, grid, carousel, columns, slider, masonry, flash), heading and colours, and its rating markup for search engines.",
+          summary: "Change a review widget: layout (list, grid, carousel, slider, masonry), heading, colours, rating markup for search engines.",
+          note: "More layouts: columns, flash.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -65634,7 +65638,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Ask a version of a flow agent one thing in its test chat. With triggerId it tests a trigger, for example a start by a tag. It asks an AI model.",
+          summary: "Ask a flow agent one thing in its test chat, or test a trigger, for example a start by a tag. It asks an AI model.",
+          note: "A trigger is tested with triggerId.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -65753,8 +65758,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model. It shows a preview; POST /agent-studio/agents/anton/apply puts it into the draft.",
-          note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
+          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model and shows a preview.",
+          note: "POST /agent-studio/agents/anton/apply puts the preview into the draft. On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -69634,7 +69639,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Generate a blog post with AI, or ask the AI to change the content, the structure or the SEO of a post. It may give the whole post back, so compare before you save.",
+          summary: "Generate a blog post with AI, or ask the AI to change its content, structure or SEO.",
+          note: "It asks an AI model. It may give the whole post back, so compare before you save.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -95167,7 +95173,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change a draft document: its pages with texts, pictures, tables and a price list, its signers and their order, its last day and the reminder. Send the whole document.",
+          summary: "Change a draft document: pages with texts, pictures, tables and a price list, signers and their order, last day, reminder.",
+          note: "It takes the whole document.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -101218,7 +101225,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "AI visibility: the settings of the rank tracking: the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
+          summary: "AI visibility: add or delete a tracked prompt (question), and change the competitors and the engines of the rank tracking.",
+          note: "The whole list goes: what is left out goes away.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -107758,8 +107766,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
-          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template. Send the whole campaign.",
-          reach: "proven"
+          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template.",
+          reach: "proven",
+          note: "It takes the whole campaign."
         },
         "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
           summary: "Settings of the affiliate portal.",
@@ -107993,8 +108002,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule/start": {
-          summary: "Send an email campaign now, on a day, in parts (batches), at the best hour for each person (smart send), or from a feed of a blog (type rss). It goes to real contacts.",
-          reach: "proven"
+          summary: "Send an email campaign now, on a day, in parts (batches) or at the best hour of each person. It goes to real contacts.",
+          reach: "proven",
+          note: 'Also from the feed of a blog (type rss). "At the best hour" is the smart send.'
         },
         "DELETE /emails/schedule/{locationId}/{scheduleId}": {
           summary: "Delete an email campaign (scheduled email).",
@@ -108356,8 +108366,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /proposals/document/{documentId}": {
-          summary: "Change a draft document: its pages with texts, pictures, tables and a price list, its signers and their order, its last day and the reminder. Send the whole document.",
-          reach: "proven"
+          summary: "Change a draft document: pages with texts, pictures, tables and a price list, signers and their order, last day, reminder.",
+          reach: "proven",
+          note: "It takes the whole document."
         },
         "GET /proposals/settings/{locationId}": {
           summary: "Settings for documents and contracts of the sub-account.",
@@ -108608,8 +108619,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/builder/template": {
-          summary: "Change the print page of a review QR code. Send the whole design; the standard design comes from /reputation/builder/template/default.",
-          reach: "proven"
+          summary: "Change the print page of a review QR code: its design.",
+          reach: "proven",
+          note: "It takes the whole design; the standard design comes from /reputation/builder/template/default."
         },
         "GET /reputation/builder/template/default": {
           summary: "The standard design of a review picture or poster.",
@@ -108724,8 +108736,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/widgets/configs": {
-          summary: "Change a review widget: its layout (list, grid, carousel, columns, slider, masonry, flash), heading and colours, and its rating markup for search engines.",
-          reach: "proven"
+          summary: "Change a review widget: layout (list, grid, carousel, slider, masonry), heading, colours, rating markup for search engines.",
+          reach: "proven",
+          note: "More layouts: columns, flash."
         },
         "GET /reputation/widgets/configs/all": {
           summary: "List the review widgets.",
@@ -109304,8 +109317,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
-          summary: "Ask a version of a flow agent one thing in its test chat. With triggerId it tests a trigger, for example a start by a tag. It asks an AI model.",
-          reach: "proven"
+          summary: "Ask a flow agent one thing in its test chat, or test a trigger, for example a start by a tag. It asks an AI model.",
+          reach: "proven",
+          note: "A trigger is tested with triggerId."
         },
         "GET /agent-studio/super-agent/agents/{agentId}/routines": {
           summary: "The routines of a Managed Agent: work that it does again and again.",
@@ -109320,8 +109334,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /blogs-backend/blog-ai/chat": {
-          summary: "Generate a blog post with AI, or ask the AI to change the content, the structure or the SEO of a post. It may give the whole post back, so compare before you save.",
-          reach: "proven"
+          summary: "Generate a blog post with AI, or ask the AI to change its content, structure or SEO.",
+          reach: "proven",
+          note: "It asks an AI model. It may give the whole post back, so compare before you save."
         },
         "GET /blogs-backend/blog-ai/history/{postId}": {
           summary: "What the AI of the blog was asked about one post, and its answers.",
@@ -109464,8 +109479,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
-          summary: "AI visibility: the settings of the rank tracking: the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
-          reach: "proven"
+          summary: "AI visibility: add or delete a tracked prompt (question), and change the competitors and the engines of the rank tracking.",
+          reach: "proven",
+          note: "The whole list goes: what is left out goes away."
         },
         "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
           summary: "AI visibility: are the first answers of the engines ready.",
@@ -109653,8 +109669,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/anton/chat": {
-          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model. It shows a preview; POST /agent-studio/agents/anton/apply puts it into the draft.",
-          note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
+          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model and shows a preview.",
+          note: "POST /agent-studio/agents/anton/apply puts the preview into the draft. On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven"
         },
         "POST /agent-studio/agents/anton/apply": {
@@ -109991,7 +110007,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule/best-send-time": {
-          summary: "The best hours to send an email campaign.",
+          summary: "The best hours for an email campaign (best time to reach people).",
           note: "It answers bestHourlySlots, the hours for each day. It sends nothing.",
           reach: "proven"
         },
