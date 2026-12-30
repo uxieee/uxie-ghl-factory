@@ -13667,7 +13667,7 @@
      "type": "string",
      "required": false,
      "default": "—",
-     "notes": "not run"
+     "notes": "a note to the payment; sent in run p137-9arm, which gave the ticket. Nobody read the note back"
     },
     {
      "name": "cardType",
@@ -13894,7 +13894,7 @@
      "type": "string",
      "required": false,
      "default": "—",
-     "notes": "not run"
+     "notes": "a note to the payment; sent in run p137-9arm, which gave the ticket. Nobody read the note back"
     },
     {
      "name": "cardType",

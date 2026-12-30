@@ -3893,7 +3893,7 @@
       "reach": "proven"
     },
     "POST /blogs-backend/blog-ai/chat": {
-      "summary": "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
+      "summary": "Generate a blog post with AI, or ask the AI to change the content, the structure or the SEO of a post. It may give the whole post back, so compare before you save.",
       "reach": "proven"
     },
     "GET /blogs-backend/blog-ai/history/{postId}": {
@@ -4037,7 +4037,7 @@
       "reach": "proven"
     },
     "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
-      "summary": "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
+      "summary": "AI visibility: the settings of the rank tracking: the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
       "reach": "proven"
     },
     "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
@@ -4645,12 +4645,12 @@
     },
     "POST /workflow/{locationId}/v3/ai/learn-ai": {
       "summary": "Workflow AI explains one step or one trigger (\"Learn more\").",
-      "note": "The answer is a stream. It changes nothing.",
+      "note": "It asks an AI model. The answer is a stream. It changes nothing.",
       "reach": "proven"
     },
     "POST /workflow/{locationId}/v3/ai/error-help": {
       "summary": "Workflow AI says how to repair a mistake of a step (\"Resolve with AI\").",
-      "note": "The answer is a stream. It changes nothing.",
+      "note": "It asks an AI model. The answer is a stream. It changes nothing.",
       "reach": "proven"
     },
     "PUT /communities/{locationId}/groups/{groupId}": {

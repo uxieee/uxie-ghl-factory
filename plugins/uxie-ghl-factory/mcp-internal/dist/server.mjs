@@ -54951,7 +54951,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: 'Workflow AI says how to repair a mistake of a step ("Resolve with AI").',
-          note: "The answer is a stream. It changes nothing.",
+          note: "It asks an AI model. The answer is a stream. It changes nothing.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -55017,7 +55017,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: 'Workflow AI explains one step or one trigger ("Learn more").',
-          note: "The answer is a stream. It changes nothing.",
+          note: "It asks an AI model. The answer is a stream. It changes nothing.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -69527,7 +69527,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
+          summary: "Generate a blog post with AI, or ask the AI to change the content, the structure or the SEO of a post. It may give the whole post back, so compare before you save.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -101026,7 +101026,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
+          summary: "AI visibility: the settings of the rank tracking: the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -109040,7 +109040,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /blogs-backend/blog-ai/chat": {
-          summary: "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
+          summary: "Generate a blog post with AI, or ask the AI to change the content, the structure or the SEO of a post. It may give the whole post back, so compare before you save.",
           reach: "proven"
         },
         "GET /blogs-backend/blog-ai/history/{postId}": {
@@ -109184,7 +109184,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
-          summary: "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
+          summary: "AI visibility: the settings of the rank tracking: the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
           reach: "proven"
         },
         "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
@@ -109792,12 +109792,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /workflow/{locationId}/v3/ai/learn-ai": {
           summary: 'Workflow AI explains one step or one trigger ("Learn more").',
-          note: "The answer is a stream. It changes nothing.",
+          note: "It asks an AI model. The answer is a stream. It changes nothing.",
           reach: "proven"
         },
         "POST /workflow/{locationId}/v3/ai/error-help": {
           summary: 'Workflow AI says how to repair a mistake of a step ("Resolve with AI").',
-          note: "The answer is a stream. It changes nothing.",
+          note: "It asks an AI model. The answer is a stream. It changes nothing.",
           reach: "proven"
         },
         "PUT /communities/{locationId}/groups/{groupId}": {
@@ -187512,6 +187512,8 @@ var CONSEQUENCE = {
   "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.",
   "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.",
   "email-campaign-start": "This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.",
+  "email-campaign-again": "This sends an email campaign again: HighLevel mails the contacts of the first one that did not open it.",
+  "email-goes-on": "This lets emails go on, or starts them on a day: HighLevel mails every contact that the campaign or the sequence selects.",
   "payment-link-send": "This sends the payment link by email or text to every contact that is named here, at once.",
   "event-guest-mail": "HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.",
   "report-mail": "This mails a report to the people on its list, now or on each planned day.",
@@ -187523,6 +187525,9 @@ var CONSEQUENCE = {
 var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 var WRITES_TO_PEOPLE = [
   ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
+  ["POST", /^\/emails\/schedule\/resend$/, "email-campaign-again"],
+  ["PUT", /^\/emails\/schedule\/action\/resume\/[^/]+\/[^/]+$/, "email-goes-on"],
+  ["POST", /^\/emails\/sequences\/(schedule|resume)\/[^/]+\/[^/]+$/, "email-goes-on"],
   ["POST", /^\/payment-links\/send\/[^/]+$/, "payment-link-send"],
   ["POST", /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, "event-guest-mail"],
   ["PUT", /^\/reporting\/reports\/[^/]+\/schedule$/, "report-mail"],
@@ -300848,7 +300853,7 @@ var TOOLS2 = [
   // mirroring a single captured example, which teaches one value of every discriminator.
   {
     name: "search_step_types",
-    description: `${describe3("search_step_types", "Search workflow step and trigger types \u2014 risk: read")}. Ranked search over all 524 documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact STUBS \u2014 type, family, one-line summary, field count. Call describe_step_type on the ONE type you pick to get its field table. Do not build a step from a stub, and do not copy a captured example without checking the card: an example pins one value of every discriminator field. Reads no account data.`,
+    description: `${describe3("search_step_types", "Search workflow step and trigger types \u2014 risk: read")}. Ranked search over all ${typeCards().length} documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact STUBS \u2014 type, family, one-line summary, field count. Call describe_step_type on the ONE type you pick to get its field table. Do not build a step from a stub, and do not copy a captured example without checking the card: an example pins one value of every discriminator field. Reads no account data.`,
     inputSchema: schema({
       intent: external_exports.string().describe('what the step should DO, in plain words \u2014 e.g. "send an sms", "wait until a date", "update a contact field"'),
       family: external_exports.enum(["steps", "triggers", "steps-marketplace", "triggers-marketplace"]).optional(),
