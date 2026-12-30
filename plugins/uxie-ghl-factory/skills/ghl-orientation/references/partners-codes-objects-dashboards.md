@@ -9,6 +9,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 | Job | How |
 |---|---|
 | a campaign: make, change, delete | login: `POST /affiliate-manager/{loc}/campaigns` (`name`, `trackType: "external_source"`, `referralPermalink: {value, copyText}` with `?am_id={affiliate_id}` at the end, `commissionV2`, `liveMode: false`), `DELETE …/campaigns/{id}`. `PUT …/campaigns/{id}` wants the whole body: read it first and send all of it back. Switch it on (`liveMode: true` in the whole body) only after a yes |
+| log of a campaign | login: `GET /audit/search/v2` `documentType=AFFILIATE_MANAGER_CAMPAIGN`; `after` holds old and new |
 | copy a campaign | login: `POST …/campaigns/{id}/duplicate` `{campaignName, duplicateAffiliate: false}` |
 | a partner: make, change, on and off, move | commands `affiliate-manager-v3__create-affiliate`, `update-affiliate`, `update-affiliate-status`, `move-affiliate-campaign` |
 | contacts become partners | login: `POST …/affiliate/crm-import` `{contactIds}` |

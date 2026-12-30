@@ -4458,7 +4458,7 @@
     },
     "GET /audit/search/v2": {
       "summary": "The audit log: who changed what and when, for one contact or for the whole sub-account.",
-      "note": "It also says why a chat bot was switched off for a person: documentType=CONVERSATION_AI_ACTIVITY, with locationId, page and pageSize. The row of the person holds the state before and after, until when the bot is off (sleepingTill) and a reason (live, 30 December 2026)."
+      "note": "It also says why a chat bot was switched off for a person: documentType=CONVERSATION_AI_ACTIVITY, with locationId, page and pageSize. The row of the person holds the state before and after, until when the bot is off (sleepingTill) and a reason (live, 30 December 2026). documentType=AFFILIATE_MANAGER_CAMPAIGN shows who made, changed or deleted a campaign for partners. There the old and the new value both stand under `after` (after.before and after.after), and `before` is empty (live, 30 December 2026)."
     },
     "PUT /contacts/smartlist/{id}": {
       "summary": "Change a smart list of contacts: name, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
@@ -5076,7 +5076,7 @@
       "reach": "proven"
     },
     "POST /calendars/bookings/create": {
-      "note": "Books a rental as plain JSON: three bookings ran (live, 30 December 2026). The row in selectedSlotInfo.services needs the productId of the listing (GET /calendars/services/{id}?industryType=rental); with '' HighLevel answers HTTP 500. With a filled-in form the app sends form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData; that way did not run yet. HighLevel can write to the person who is booked, and a booking can start workflows."
+      "note": "Books a rental as plain JSON: three bookings ran (live, 30 December 2026). The row in selectedSlotInfo.services needs the productId of the listing (GET /calendars/services/{id}?industryType=rental); with '' HighLevel answers HTTP 500. With a filled-in form the app sends form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData. One free rental was booked so (live, 30 December 2026): the booking and the answer to the form are two records, and the booking does not name the answer. Find the answer with GET /forms/submissions (locationId, formId, startAt, endAt), by the contactId. HighLevel can write to the person who is booked, and a booking can start workflows."
     },
     "PUT /ai-employees/employees/{employeeId}": {
       "note": "Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host \"ai\", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent."

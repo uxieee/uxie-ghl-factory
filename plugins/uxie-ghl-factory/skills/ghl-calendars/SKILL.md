@@ -174,6 +174,12 @@ was not seen.
 More than one piece needs `hasQuantityEnabled: true`. Partial payments, deposits and the self-serve cancellation window are Global
 settings. **Book one**: `POST /calendars/bookings/create` as JSON (backend host), with the `productId` of the listing in the row; an
 empty one gives HTTP 500. Three free rentals were booked this way (live 2026-12-30); a paid one was not.
+**Book one with a filled-in form**: the listing gets its form with `formId` in the POST (`useCustomForm` gives 422 there). Then
+`raw_request` with `asForm: true` and body `{bookingData, formId, formData}`, no sub-account inside `bookingData` (one free rental,
+live 2026-12-30). HighLevel stores two records, the booking and the answer, and the booking does not name the answer. Find it with
+GET `/forms/submissions` (`locationId`, `formId`, `startAt`, `endAt`), by the `contactId` of the person.
+**Free pieces**: GET `/calendars/bookings/rental/availability` (`serviceId`, `startDate`, `endDate`, `timezone`) gives
+`availableQuantity` for each slot. Of 2 pieces 1 was free with a booking, and 2 again after its delete (live 2026-12-30).
 
 ## Notifications (meetings)
 

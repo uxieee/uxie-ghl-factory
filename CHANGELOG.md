@@ -20,14 +20,19 @@ commit bodies carry the detail.
 - The skills say how a rental gets a fee, how a workflow asks when a rental begins, and where the account keeps the reason why a chat bot was switched off for a person
 - The endpoint list names three switches of a chat bot that `raw_request` can set: answers in up to 5 short messages (with token-based pricing HighLevel charges each extra message separately), a small mistake as a person makes one, and the sign in WhatsApp that somebody types (it also marks the message of the person as read)
 - The skill for stores says how a shipping zone takes only some post codes
+- The skill for calendars says how to book a rental with a filled-in form, where the answer to the form then stands (the booking does not name it), and how to read the free pieces of a rental
+- The skills say where the account keeps who changed a campaign for partners
 
 ### Changed
 - A workflow start that the tool does not know is still stored, and now the answer says so. Before, it was stored with the word for HighLevel's older starts, and nothing told you
 - The request that books a service or a rental has a note in the endpoint list: HighLevel answered HTTP 500 to three rental bookings without the product id of the listing
 - When HighLevel answers a write with an error of its server, the answer says the status, for example 500. Before, it said only that nobody knows if the write is saved
 
+### Fixed
+- The skill for voice agents said that the simple mode for details to collect is gone. Only its old field is gone: HighLevel stored one box in a new field. The skill says what was stored and what was not
+
 ### Not proven
-- A booking sent as form fields did not run yet
+- A booking with a filled-in form ran once, for a free rental. A paid one, a service, and a form with a file or a signature did not run
 - The three switches of a chat bot and the wait before its first message were stored and read back, with a bot that is off and by `raw_request`. Nobody has seen how a reply or a first message comes out with them, and `set_convai_outbound` itself did not run with a wait
 
 ## [1.74.0] — 2026-12-30

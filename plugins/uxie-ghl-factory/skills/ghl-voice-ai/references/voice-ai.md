@@ -289,9 +289,10 @@ field(s) and merges the caller's `actionParameters` over any capture-grounded de
 - **Delete one action:** `DELETE /voice-ai/actions/{actionId}/agent/{agentId}` with body `{locationId}` → 200
   `{actionId, agentId}`. The agent's other actions are untouched.
 - `DATA_INJECTION` is an enum value only. No form and no parameter shape exist; do not write one.
-- **Basic-mode "details to collect" is gone.** `PUT {extractDataFields: [...]}` → **422 "property
-  extractDataFields should not exist"**. `advancedSettingsEnabled: false` is stored, but the builder's "Show
-  advanced settings" switch is view state and offers no checkboxes. Collect data with an Update contact field action.
+- **Basic-mode "details to collect": the old field is gone.** `PUT {extractDataFields: [...]}` → **422 "property
+  extractDataFields should not exist"**. The new field is `contactFieldActions`. With `advancedSettingsEnabled: false`
+  one box alone (address) was stored and read back; name and email together were not. With `true` nothing was stored
+  (live 2026-12-30). No call was made with it, so collect data with an Update contact field action.
 - **MCP servers:** `GET /voice-ai/mcp/servers?locationId=&agentId=` → `{servers[]}` (read, live). Adding one makes
   GHL fetch the tool list from the URL server-side. That was **not** exercised here (no approved endpoint), so the
   add body and the editor limits (name ≤64, timeout 1000–60000 ms) are bundle-derived. Pointing it at
