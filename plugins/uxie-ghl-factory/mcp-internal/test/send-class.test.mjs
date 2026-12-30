@@ -262,12 +262,12 @@ test('bl-312: POST run-single-action is a send, and a GET of that path is not', 
 // (c5) requests that write to people at once ---------------------------------------------------
 
 test('(c5) a campaign, a payment link, the mail to a guest, the mail of a report and gift cards are send-class, in every spelling', () => {
-  for (const [m, p] of [['POST', '/emails/schedule/start'], ['post', '/Emails//schedule/start/?x=1'], ['POST', '/payment-links/send/contacts'], ['POST', '/emails/stats/export'], ['POST', '/affiliate-manager/loc1/affiliate/crm-import'], ['POST', '/events-management/attendees'], ['POST', '/events-management/attendees/a1/resend-confirmation'], ['PUT', '/reporting/reports/r1/schedule'], ['POST', '/reporting/reports/r1/schedule/test'], ['POST', '/products/gift-cards/bulk']]) {
+  for (const [m, p] of [['POST', '/emails/schedule/start'], ['post', '/Emails//schedule/start/?x=1'], ['POST', '/emails/schedule/resend'], ['PUT', '/emails/schedule/action/resume/loc1/s1'], ['POST', '/emails/sequences/schedule/loc1/s1'], ['POST', '/emails/sequences/resume/loc1/s1/'], ['POST', '/payment-links/send/contacts'], ['POST', '/emails/stats/export'], ['POST', '/affiliate-manager/loc1/affiliate/crm-import'], ['POST', '/events-management/attendees'], ['POST', '/events-management/attendees/a1/resend-confirmation'], ['PUT', '/reporting/reports/r1/schedule'], ['POST', '/reporting/reports/r1/schedule/test'], ['POST', '/products/gift-cards/bulk']]) {
     const r = sendClassFor(m, p, { locationId: 'loc_1' }); assert.ok(isSend(r), `${m} ${p}`); assert.equal(requireSendAck({}, r, { method: m, path: p, wireBody: { locationId: 'loc_1' } }).code, 'SEND_CLASS_ACK_REQUIRED');
   }
 });
 test('(c5) what stands beside them and writes to nobody stays a plain confirm', () => {
-  for (const [m, p] of [['GET', '/reporting/reports/r1/schedule'], ['POST', '/emails/schedule'], ['POST', '/emails/schedule/clone'], ['DELETE', '/payment-links/p1'], ['PATCH', '/events-management/attendees/visibility'], ['POST', '/products/gift-cards/category'], ['POST', '/reporting/reports']]) assert.equal(sendClassFor(m, p, { locationId: 'loc_1' }), null, `${m} ${p}`);
+  for (const [m, p] of [['GET', '/reporting/reports/r1/schedule'], ['POST', '/emails/schedule'], ['POST', '/emails/schedule/clone'], ['PUT', '/emails/schedule/action/pause/loc1/s1'], ['PUT', '/emails/schedule/action/cancel/loc1/s1'], ['POST', '/emails/sequences/pause/loc1/s1'], ['POST', '/emails/sequences'], ['DELETE', '/payment-links/p1'], ['PATCH', '/events-management/attendees/visibility'], ['POST', '/products/gift-cards/category'], ['POST', '/reporting/reports']]) assert.equal(sendClassFor(m, p, { locationId: 'loc_1' }), null, `${m} ${p}`);
 });
 
 // (c5) the reservations of a restaurant: HighLevel tells the staff and the guest ------------------

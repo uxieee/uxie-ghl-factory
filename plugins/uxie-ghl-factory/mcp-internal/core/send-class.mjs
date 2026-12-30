@@ -136,6 +136,8 @@ const CONSEQUENCE = {
   'test-run': 'This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.',
   'webhook-test': 'This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.',
   'email-campaign-start': 'This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.',
+  'email-campaign-again': 'This sends an email campaign again: HighLevel mails the contacts of the first one that did not open it.',
+  'email-goes-on': 'This lets emails go on, or starts them on a day: HighLevel mails every contact that the campaign or the sequence selects.',
   'payment-link-send': 'This sends the payment link by email or text to every contact that is named here, at once.',
   'event-guest-mail': 'HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.',
   'report-mail': 'This mails a report to the people on its list, now or on each planned day.',
@@ -151,6 +153,9 @@ const RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notificat
 /** Requests that write to people as soon as they are taken (bl-1695). One method, one exact path. */
 const WRITES_TO_PEOPLE = [
   ['POST', /^\/emails\/schedule\/start$/, 'email-campaign-start'],
+  ['POST', /^\/emails\/schedule\/resend$/, 'email-campaign-again'],
+  ['PUT', /^\/emails\/schedule\/action\/resume\/[^/]+\/[^/]+$/, 'email-goes-on'],
+  ['POST', /^\/emails\/sequences\/(schedule|resume)\/[^/]+\/[^/]+$/, 'email-goes-on'],
   ['POST', /^\/payment-links\/send\/[^/]+$/, 'payment-link-send'],
   ['POST', /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, 'event-guest-mail'],
   ['PUT', /^\/reporting\/reports\/[^/]+\/schedule$/, 'report-mail'],
