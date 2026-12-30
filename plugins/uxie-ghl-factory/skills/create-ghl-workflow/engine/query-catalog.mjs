@@ -19,7 +19,8 @@ import { correctSteps, correctTriggers } from './catalog.mjs';
 // the mirror treatment (correctTriggers) so a trigger-side fix — e.g. the conv_ai_autonomous_trigger
 // operator — shows up here too instead of only in the compiled output.
 export function loadData() {
-  return { ...CATALOG_DATA, steps: correctSteps(CATALOG_DATA.steps), triggers: correctTriggers(CATALOG_DATA.triggers) };
+  const triggers = correctTriggers(CATALOG_DATA.triggers);      // also the starts that were added by hand, so the count is theirs too
+  return { ...CATALOG_DATA, steps: correctSteps(CATALOG_DATA.steps), triggers, triggerCount: Object.keys(triggers).length };
 }
 
 // IR authoring sugar for container types (SKILL.md "Node kinds"). Everything else

@@ -261,3 +261,10 @@ test('a marketplace STEP carries workflowsActionType when GHL labels the asset, 
   const third = build(entry(null, false));
   assert.equal(third.isMarketplaceAction, true); assert.equal('workflowsActionType' in third, false, 'control: an unlabelled third-party app keeps the old shape');
 });
+
+test('a start that a link between two records makes is stored as internal, and a start that nobody knows says so (1.75)', () => {
+  const said = [], c = { ...ctx(), warn: (w) => said.push(w) }, linked = buildTrigger({ type: 'relation_created', name: 'A link', filters: [] }, c, 'WID', new Map(), { objectKey: 'custom_objects.pets' });
+  assert.equal(linked.masterType, 'internal'); assert.equal(linked.objectKey, 'custom_objects.pets'); assert.deepEqual(linked.conditions, []); assert.deepEqual(said, []);
+  const odd = buildTrigger({ type: 'made_up_start', name: 'Odd', filters: [] }, c, 'WID'); assert.equal(odd.masterType, 'highlevel'); assert.equal(said.length, 1); assert.match(said[0], /^TRIGGER_UNKNOWN: 'Odd'.*masterType:'internal'/);
+  said.length = 0; assert.equal(buildTrigger({ type: 'made_up_start', name: 'Odd', filters: [], masterType: 'internal' }, c, 'WID').masterType, 'internal'); buildTrigger({ type: 'contact_tag', name: 'T', filters: [] }, c, 'WID'); assert.deepEqual(said, []);
+});

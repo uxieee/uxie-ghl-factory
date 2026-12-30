@@ -162,6 +162,15 @@ const DYNAMIC_REASON = 'bl-481: the generated filterRows carry unresolved {__dyn
   + "expandFilter's label match wrote that object to the wire. Resolved from the recovered enum source; retire when the extractor "
   + 'resolves these enums (the staleness test will say so).';
 
+/**
+ * Starts that HighLevel offers and that the generated catalog does not hold yet. Without an entry a start was stored with
+ * masterType 'highlevel', which is wrong for these, and nothing said so. When the generated catalog knows one, that entry wins.
+ */
+export const TRIGGER_ADDITIONS = {
+  // The list of starts and steps that HighLevel sends to an account (GET /workflows-marketplace/location/{id}/assets), read 2026-12-30: app "Associations", INTERNAL, no filter rows.
+  relation_created: { type: 'relation_created', kind: 'trigger', masterType: 'internal', workflowsTriggerType: 'INTERNAL', category: 'custom_object', confidence: 'live-schema', display_name: 'Association Created', schemaFilters: [], source: 'asset list of an account, 2026-12-30' },
+};
+
 export const TRIGGER_CORRECTIONS = {
   mailgun_email_event: { reason: DYNAMIC_REASON, correctFilterRows: resolveDynamicRows },
   customer_reply: { reason: DYNAMIC_REASON, correctFilterRows: resolveDynamicRows },

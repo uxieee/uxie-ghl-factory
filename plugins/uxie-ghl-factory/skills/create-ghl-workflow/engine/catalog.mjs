@@ -11,7 +11,7 @@
 //   catalog.stepCapabilities() -> universal author/edit capabilities for all steps
 //   catalog.allSteps() / catalog.allTriggers() -> type[]  (for coverage reporting)
 import CATALOG_DATA from './catalog.data.json' with { type: 'json' };
-import { CATALOG_CORRECTIONS, REQUIRED_FIELDS, TRIGGER_CORRECTIONS } from './required-fields.mjs';
+import { CATALOG_CORRECTIONS, REQUIRED_FIELDS, TRIGGER_ADDITIONS, TRIGGER_CORRECTIONS } from './required-fields.mjs';
 
 function data() {
   return CATALOG_DATA;
@@ -42,7 +42,7 @@ export function correctSteps(steps) {
 // Triggers were served RAW from the generated catalog until 2026-08-27 — there was no overlay
 // on this side at all, so a stale generated value had no correction path. Mirrors correctSteps.
 export function correctTriggers(triggers) {
-  const out = { ...triggers };
+  const out = { ...TRIGGER_ADDITIONS, ...triggers };
   for (const [type, fix] of Object.entries(TRIGGER_CORRECTIONS)) {
     const entry = out[type];
     if (!entry) continue;
@@ -96,7 +96,7 @@ export function loadCatalog() {
     allTriggers: () => Object.keys(triggers),
     // coverage snapshot for reporting / tests
     counts: () => ({
-      steps: d.stepCount, triggers: d.triggerCount,
+      steps: d.stepCount, triggers: Object.keys(triggers).length,
       verifiedLiveSteps: Object.values(steps).filter((s) => s.confidence === 'verified-live').length,
     }),
   };

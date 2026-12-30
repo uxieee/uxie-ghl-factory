@@ -3190,6 +3190,10 @@ function customDateReminderParts(t, ctx) {
 // opts.storedRows: the rows are the stored ones that an edit of something else sends back, so a wrong time in them is told, not refused.
 export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = false } = {}) {
   const meta = ctx.catalog.trigger(t.type);
+  if (!meta && t.marketplace !== true && t.masterType === undefined) {
+    ctx?.warn?.(`TRIGGER_UNKNOWN: '${t.name ?? t.type}' has the type '${t.type}', which this tool does not know. It is stored as masterType 'highlevel'. HighLevel's own newer starts are 'internal', and with the wrong word a start `
+      + "can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.");
+  }
   const rows = meta?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows, { ctx, meta }));
   if (t.type === 'scheduler_trigger') checkScheduleTimes(conditions, t.name ?? t.ref ?? t.type, { stored: storedRows, warn: ctx?.warn });

@@ -4,7 +4,7 @@
 > Regenerate: `node scripts/query-catalog-cli.mjs --md > references/capabilities.md`
 > Look one type up (full shape card): `node scripts/query-catalog-cli.mjs <term>`
 
-**401 step types / 216 trigger types.** This index — not your recall of "what GHL supports" — is the capability truth. NEVER tell the user a step or trigger "isn't supported", and never substitute a webhook/custom-code workaround for a native action, without searching here first.
+**401 step types / 217 trigger types.** This index — not your recall of "what GHL supports" — is the capability truth. NEVER tell the user a step or trigger "isn't supported", and never substitute a webhook/custom-code workaround for a native action, without searching here first.
 
 **Native switch-off (actions):** set IR `disabled: true` to emit top-level `advanceCanvasMeta.isDisabled: true`, the same flag as GHL's ⏸ button. It keeps the step config, and at runtime the action is skipped (log status `skipped`, "This Action is disabled."). 🔴 **A disabled WAIT still waits**: GHL stores the flag and ignores it. The ⏸ button is not offered on wait, goto, drip, goal, loop, condition roots and multi-path containers, but the advanced canvas's ⇧D DOES disable a goto and a single-path wait (live 2026-09-29; ⇧E is the re-enable key). To take a wait out, delete it.
 
@@ -421,6 +421,7 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 ### custom_object
 - ◐ `custom_object_changed` (highlevel)
 - ◐ `custom_object_created` (highlevel)
+- ▫ `relation_created` (internal)
 
 ### events
 - ▫ `ai_studio_form_submitted` (internal)
