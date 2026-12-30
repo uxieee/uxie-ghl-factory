@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-30",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2516,
+      count: 2561,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -1108,6 +1108,124 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "action",
                 type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-affiliate-manager-media",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/media",
+          path: "/affiliate-manager/{locationId}/media",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a folder for the files that the partners (affiliates) may use.",
+          note: 'type "folder". Then /affiliate-manager/{locationId}/media/bulk puts files into it.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliates",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "name",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "altType",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "altId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "parentId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-affiliate-manager-media-bulk",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/affiliate-manager/{locationId}/media/bulk",
+          path: "/affiliate-manager/{locationId}/media/bulk",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Add files of the media library for the partners (affiliates) of a campaign.",
+          note: "files: [{id, url, name, contentType, size}] of files that stand in the media library already. parentId is a folder of the partners.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "affiliates",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "parentId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "campaignIds",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "files",
+                type: "array",
                 optional: false
               }
             ],
@@ -7504,6 +7622,325 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-content-contextual",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/content/contextual",
+          path: "/content/contextual",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Let the AI writer change a text that stands already, for example make it shorter or simpler. Costs AI.",
+          note: 'contextualType "make_shorter" and "simplify_writing" ran, with type "blog" and subType "intro". contextualId of the first answer keeps both changes in one row.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "userId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "selectedText",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "subType",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "contextualType",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-content-images",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/content/images",
+          path: "/content/images",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Make a picture with AI from a description, in a ready style (preset). Costs AI.",
+          note: 'type "media_library". preset is a key of /content/images/presets/all. Read the picture by its id until it has an address. HighLevel has no delete for it.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "userId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "companyId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "description",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "numberOfVariations",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "preset",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-content-images",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/content/images/{imageId}",
+          path: "/content/images/{imageId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Keep a picture that the AI made.",
+          note: "imageUsed is the address, variation [{id, usedInPost: true}]. A read of the picture does not show it; the history of the pictures does.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "imageId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "imageUsed",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "variation",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-content-images-feedback",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/content/images/{imageId}/feedback",
+          path: "/content/images/{imageId}/feedback",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Say if a picture of the AI was good (thumbs up).",
+          note: '"thumbs_up" ran.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "imageId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "reasons",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "freeform_comment",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-content-images-variations",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/content/images/{imageId}/variations",
+          path: "/content/images/{imageId}/variations",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Add another version to a picture that the AI made.",
+          note: 'It ran with metaData {source: "copilot"}, and it stored the picture of the address as one more version.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "imageId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "userId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "companyId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "imageUrl",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "metaData",
+                type: "object",
+                optional: false
+              },
+              {
+                name: "description",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-content-posts",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/content/posts",
@@ -7634,6 +8071,121 @@ var init_define_ENDPOINT_CATALOG = __esm({
             path: "proven-live",
             query: "proven-live",
             body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-content-socialmedia-posts",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/content/socialmedia/posts/{postId}",
+          path: "/content/socialmedia/posts/{postId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Keep a text of the AI writer, also with other words.",
+          note: "variation: {id, usedInPost: true}.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "postId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "content",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "variation",
+                type: "object",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-content-socialmedia-posts-feedback",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/content/socialmedia/posts/{postId}/feedback",
+          path: "/content/socialmedia/posts/{postId}/feedback",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Say if a text of the AI writer was good (thumbs up).",
+          note: '"thumbs_up" ran.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "postId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "reasons",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "freeform_comment",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "proven-live",
             returns: "none-observed"
           }
         },
@@ -11720,6 +12272,99 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--put-emails-schedule-action-pause",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/emails/schedule/action/pause/{locationId}/{scheduleId}",
+          path: "/emails/schedule/action/pause/{locationId}/{scheduleId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Pause an email campaign that is planned.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "scheduleId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-emails-schedule-action-resume",
+          method: "PUT",
+          url: "https://backend.leadconnectorhq.com/emails/schedule/action/resume/{locationId}/{scheduleId}",
+          path: "/emails/schedule/action/resume/{locationId}/{scheduleId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Let a paused email campaign go on.",
+          note: 'The read said "pause" for some 20 seconds more.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "scheduleId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--put-emails-schedule-action-toggle-archive",
           method: "PUT",
           url: "https://backend.leadconnectorhq.com/emails/schedule/action/toggle-archive/{locationId}/{scheduleId}",
@@ -11753,6 +12398,51 @@ var init_define_ENDPOINT_CATALOG = __esm({
                 name: "locationId",
                 type: "string",
                 optional: true
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-emails-schedule-best-send-time",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/schedule/best-send-time",
+          path: "/emails/schedule/best-send-time",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "The best hours to send an email campaign.",
+          note: "It answers bestHourlySlots, the hours for each day. It sends nothing.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "topCount",
+                type: "number",
+                optional: false
               }
             ],
             confidence: "proven-live"
@@ -12131,6 +12821,76 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-emails-schedule-resend",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/schedule/resend",
+          path: "/emails/schedule/resend",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Send an email campaign again to those who did not open it. It goes to real contacts.",
+          note: 'resendStatus "unopened". The answer is 201 without a body. The new campaign has the name of the first one with " resend-unopened" behind it, and it waits for scheduleTime.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "campaignId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "subject",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "scheduleTime",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "resendStatus",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserName",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-emails-schedule-start",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/emails/schedule/start",
@@ -12436,6 +13196,147 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-emails-sequences-actions",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/sequences/actions",
+          path: "/emails/sequences/actions",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Add a step (an email) to an email sequence.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "sequenceId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "name",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "templateId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "timezone",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserName",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--patch-emails-sequences-actions",
+          method: "PATCH",
+          url: "https://backend.leadconnectorhq.com/emails/sequences/actions/{locationId}/{actionId}",
+          path: "/emails/sequences/actions/{locationId}/{actionId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Change a step of an email sequence: how long it waits and on which days it goes.",
+          note: 'It ran with 2 days after "delivered".',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "actionId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "frequency",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "frequencyUnit",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "afterType",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "timezone",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "daysToSend",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "condition",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-emails-sequences-clone",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/emails/sequences/clone",
@@ -12466,6 +13367,170 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "sequenceId",
                 type: "any",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-emails-sequences-pause",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/sequences/pause/{locationId}/{sequenceId}",
+          path: "/emails/sequences/pause/{locationId}/{sequenceId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Pause an email sequence.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "sequenceId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-emails-sequences-resume",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/sequences/resume/{locationId}/{sequenceId}",
+          path: "/emails/sequences/resume/{locationId}/{sequenceId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Let a paused email sequence go on.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "sequenceId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "byUserId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserName",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-emails-sequences-schedule",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/emails/sequences/schedule/{locationId}/{sequenceId}",
+          path: "/emails/sequences/schedule/{locationId}/{sequenceId}",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Start an email sequence on a day. It goes to real contacts.",
+          note: 'scheduledTime such as "10:00 AM". It ran with a far day, and no email went out.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "sequenceId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "timeZone",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "scheduledDate",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "scheduledTime",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "byUserName",
+                type: "string",
                 optional: false
               }
             ],
@@ -26650,6 +27715,61 @@ var init_define_ENDPOINT_CATALOG = __esm({
           ]
         },
         {
+          id: "live--post-medias-move-files",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/medias/move-files",
+          path: "/medias/move-files",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Move files and folders of the media library into another folder.",
+          note: "filesToBeMoved: [{_id, altId, altType}].",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "media",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "altId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "altType",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "filesToBeMoved",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "targetParentId",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "memberships-courses--categories",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/membership/.../categories",
@@ -33057,6 +34177,66 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-products-inventory-history",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/products/inventory-history",
+          path: "/products/inventory-history",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The history of the inventory (stock) of a product price: each change.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "products",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "altId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "altType",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "priceId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "limit",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "offset",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "memberships-courses--products-prices",
           method: "PUT",
           url: "https://backend.leadconnectorhq.com/products/prices/{id}",
@@ -36223,6 +37403,98 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-reputation-review-request",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/reputation/review-request",
+          path: "/reputation/review-request",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The history of the review requests that went out, with their state.",
+          note: "The account stands in filterParams[locationId].",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "reputation",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "filterParams[locationId]",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "pageNumber",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "pageSize",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-reputation-review-request-invite-goal-aggregates",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/reputation/review-request/invite-goal-aggregates",
+          path: "/reputation/review-request/invite-goal-aggregates",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The goal for review requests (invites), how many went out, and the trend.",
+          note: 'timeFilter "this-month" ran.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "reputation",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "timeFilter",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--delete-reputation-reviews",
           method: "DELETE",
           url: "https://backend.leadconnectorhq.com/reputation/reviews",
@@ -36657,6 +37929,42 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-reputation-settings-review-request-review-link",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/reputation/settings/review-request/review-link",
+          path: "/reputation/settings/review-request/review-link",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Read the review link that a review request sends.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "reputation",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--delete-reputation-settings-review-request-sms-template",
           method: "DELETE",
           url: "https://backend.leadconnectorhq.com/reputation/settings/review-request/sms/template",
@@ -36797,6 +38105,42 @@ var init_define_ENDPOINT_CATALOG = __esm({
           confidence: {
             path: "proven-live",
             query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-reputation-settings-review-request-white-label-domain",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/reputation/settings/review-request/white-label-domain",
+          path: "/reputation/settings/review-request/white-label-domain",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The white-label domain that stands in the links of the review requests.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "reputation",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
             body: "none-observed",
             returns: "none-observed"
           }
@@ -46718,6 +48062,39 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--get-visibility-ai-listings-setup-progress",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/visibility-ai/{locationId}/listings/setup/progress",
+          path: "/visibility-ai/{locationId}/listings/setup/progress",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "AI visibility: how far the scan and the setup of the listings are.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "visibility-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "calendars--widget-booking",
           method: "GET",
           url: "https://backend.leadconnectorhq.com/widget/booking/{calendarId}",
@@ -53563,6 +54940,149 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--post-workflow-v3-ai-error-help",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/workflow/{locationId}/v3/ai/error-help",
+          path: "/workflow/{locationId}/v3/ai/error-help",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: 'Workflow AI says how to repair a mistake of a step ("Resolve with AI").',
+          note: "The answer is a stream. It changes nothing.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "workflow",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "sessionId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "errorDetails",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "stepConfig",
+                type: "object",
+                optional: false
+              },
+              {
+                name: "state",
+                type: "object",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-workflow-v3-ai-learn-ai",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/workflow/{locationId}/v3/ai/learn-ai",
+          path: "/workflow/{locationId}/v3/ai/learn-ai",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: 'Workflow AI explains one step or one trigger ("Learn more").',
+          note: "The answer is a stream. It changes nothing.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "workflow",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "workflowId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "node_name",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "type",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "messages",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "sessionId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "state",
+                type: "object",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -61797,6 +63317,43 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--get-yext-profile-completion-fields-weightage",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/yext/profile-completion/fields-weightage",
+          path: "/yext/profile-completion/fields-weightage",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Listings: how much each field counts for the completion of a business profile.",
+          note: "One key for each field.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "listings",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "filter-service--fetch-data",
           method: "GET",
           url: "https://rest.gohighlevel.com/v1/{basePath}",
@@ -61999,6 +63556,56 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             path: "proven-live",
             query: "none-observed",
             body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-agency-dashboard-api-revenue-pl-company-summary",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agency-dashboard-api/revenue/pl/company-summary",
+          path: "/agency-dashboard-api/revenue/pl/company-summary",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Agency dashboard: the income, the cost and the profit of the agency in some days.",
+          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "agency-dashboard",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "companyId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "from",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "to",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
             returns: "none-observed"
           }
         },
@@ -65106,6 +66713,60 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             path: "proven-live",
             query: "none-observed",
             body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--post-agent-studio-super-agent-agents-test-trigger",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/agent-studio/super-agent/agents/{agentId}/test-trigger",
+          path: "/agent-studio/super-agent/agents/{agentId}/test-trigger",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Test a draft of a Managed Agent on a real record: one of its triggers with the data of this record. It asks an AI model.",
+          note: "triggerData goes word for word as HighLevel lists it for the trigger. The answer is a stream. Only the change of a custom value was run.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "agent-studio",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "agentId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "triggerIndex",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "triggerData",
+                type: "object",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
             returns: "none-observed"
           }
         },
@@ -73565,6 +75226,53 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--put-communities-groups",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/communities/{locationId}/groups/{groupId}",
+          path: "/communities/{locationId}/groups/{groupId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Change a community group, for example the blocked keywords of its moderation.",
+          note: "settings.moderationSettings.blockedKeywords. Read the group, change it, and send the whole object. Do not write from the answer of the PUT.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "communities",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "groupId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "settings",
+                type: "object",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "pipelines-opportunities--contacts-delete",
           method: "DELETE",
           url: "https://services.leadconnectorhq.com/contacts/{contactId}",
@@ -74074,6 +75782,328 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           confidence: {
             path: "proven-live",
             query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-contextual",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/contextual/{contextualId}",
+          path: "/content/contextual/{contextualId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Read the changes that the AI writer made of one text.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "contextualId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-images",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/images/{imageId}",
+          path: "/content/images/{imageId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Read a picture that the AI made, with all its versions.",
+          note: "variations[].response is the address.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "imageId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-images-presets-all",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/images/presets/all",
+          path: "/content/images/presets/all",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "List the ready styles (presets) for pictures that the AI makes.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-posts-brand-voices",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/posts/brand/voices",
+          path: "/content/posts/brand/voices",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "List the brand voices that the AI writer can use for a text.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-usage-images-summary",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/usage/images/summary",
+          path: "/content/usage/images/summary",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "How many pictures the AI made and what they cost.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-usage-images-transactions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/usage/images/transactions",
+          path: "/content/usage/images/transactions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "The history of the pictures that the AI made before.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "skip",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "limit",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-usage-summary",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/usage/summary",
+          path: "/content/usage/summary",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "How much the AI writer was used and what it cost.",
+          note: "totalTokens, averageTokens, totalVariations, cost.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-content-usage-transactions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/content/usage/transactions",
+          path: "/content/usage/transactions",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "The history of the AI writer: the texts that it wrote before.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "content-ai",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "skip",
+              type: "string",
+              required: true,
+              source: "live-run"
+            },
+            {
+              name: "limit",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
             body: "none-observed",
             returns: "none-observed"
           }
@@ -75484,6 +77514,56 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--post-conversations-messages-relations",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/conversations/messages/relations",
+          path: "/conversations/messages/relations",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "write",
+          summary: "Link messages to opportunities, companies or records of custom objects, one or several at once.",
+          note: 'entities: [{entityType: "opportunity", entityIds: [\u2026]}]. A contact is refused with 400.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "conversations",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "entities",
+                type: "array",
+                optional: false
+              },
+              {
+                name: "messageIds",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -77161,6 +79241,115 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           summary: "Read one email sequence.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "sequenceId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--delete-emails-sequences-actions",
+          method: "DELETE",
+          url: "https://services.leadconnectorhq.com/emails/sequences/actions/{locationId}/{actionId}",
+          path: "/emails/sequences/actions/{locationId}/{actionId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "destructive",
+          summary: "Delete a step of an email sequence.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "actionId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-emails-sequences-actions",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/emails/sequences/actions/{locationId}/{sequenceId}",
+          path: "/emails/sequences/actions/{locationId}/{sequenceId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "List the steps of an email sequence.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "emails",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "sequenceId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-emails-sequences-actions-check-errors",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/emails/sequences/actions/check-errors/{locationId}/{sequenceId}",
+          path: "/emails/sequences/actions/check-errors/{locationId}/{sequenceId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Check an email sequence before it goes: how many faults it has.",
+          note: "For a campaign no such check answered.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -89162,7 +91351,6 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -92799,7 +94987,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change a document (proposal, contract).",
+          summary: "Change a draft document: its pages with texts, pictures, tables and a price list, its signers and their order, its last day and the reminder. Send the whole document.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -93076,6 +95264,42 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             path: "proven-live",
             query: "none-observed",
             body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-proposals-document-stats",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/proposals/document/stats",
+          path: "/proposals/document/stats",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Count the documents by state: draft, waiting, finished, paid, archived.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "proposals",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
             returns: "none-observed"
           }
         },
@@ -93945,6 +96169,42 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           confidence: {
             path: "proven-live",
             query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-reputation-settings-review-request",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/reputation/settings/review-request",
+          path: "/reputation/settings/review-request",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "ai",
+          kind: "read",
+          summary: "Read the settings of the review requests.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "reputation",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: true,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
             body: "none-observed",
             returns: "none-observed"
           }
@@ -98766,7 +101026,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "AI visibility: set the questions, the competitors and the engines. The whole list goes: what is left out goes away.",
+          summary: "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -105816,7 +108076,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /proposals/document/{documentId}": {
-          summary: "Change a document (proposal, contract).",
+          summary: "Change a draft document: its pages with texts, pictures, tables and a price list, its signers and their order, its last day and the reminder. Send the whole document.",
           reach: "proven"
         },
         "GET /proposals/settings/{locationId}": {
@@ -106924,7 +109184,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
-          summary: "AI visibility: set the questions, the competitors and the engines. The whole list goes: what is left out goes away.",
+          summary: "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
           reach: "proven"
         },
         "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
@@ -107323,9 +109583,6 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "PUT /events-management/settings/{eventId}": {
           summary: "Change the public page of an event: its colours, its template and its font pairing."
         },
-        "PUT /membership/locations/{locationId}/settings/site-info/{siteInfoId}": {
-          summary: "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object."
-        },
         "GET /stats/count": {
           summary: "The numbers of the sites analytics dashboard, for all funnels, websites, blogs, forms and so on (type): page views, opt-ins, sales."
         },
@@ -107340,6 +109597,213 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "PUT /objects/{key}/records/{id}": {
           summary: "Change a record of a custom object: its fields, its owner and its followers."
+        },
+        "POST /affiliate-manager/{locationId}/media": {
+          summary: "Make a folder for the files that the partners (affiliates) may use.",
+          note: 'type "folder". Then /affiliate-manager/{locationId}/media/bulk puts files into it.',
+          reach: "proven"
+        },
+        "POST /affiliate-manager/{locationId}/media/bulk": {
+          summary: "Add files of the media library for the partners (affiliates) of a campaign.",
+          note: "files: [{id, url, name, contentType, size}] of files that stand in the media library already. parentId is a folder of the partners.",
+          reach: "proven"
+        },
+        "POST /agency-dashboard-api/revenue/pl/company-summary": {
+          summary: "Agency dashboard: the income, the cost and the profit of the agency in some days.",
+          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+          reach: "proven"
+        },
+        "POST /agent-studio/super-agent/agents/{agentId}/test-trigger": {
+          summary: "Test a draft of a Managed Agent on a real record: one of its triggers with the data of this record. It asks an AI model.",
+          note: "triggerData goes word for word as HighLevel lists it for the trigger. The answer is a stream. Only the change of a custom value was run.",
+          reach: "proven"
+        },
+        "GET /content/posts/brand/voices": {
+          summary: "List the brand voices that the AI writer can use for a text.",
+          reach: "proven"
+        },
+        "POST /content/contextual": {
+          summary: "Let the AI writer change a text that stands already, for example make it shorter or simpler. Costs AI.",
+          note: 'contextualType "make_shorter" and "simplify_writing" ran, with type "blog" and subType "intro". contextualId of the first answer keeps both changes in one row.',
+          reach: "proven"
+        },
+        "GET /content/contextual/{contextualId}": {
+          summary: "Read the changes that the AI writer made of one text.",
+          reach: "proven"
+        },
+        "PUT /content/socialmedia/posts/{postId}": {
+          summary: "Keep a text of the AI writer, also with other words.",
+          note: "variation: {id, usedInPost: true}.",
+          reach: "proven"
+        },
+        "POST /content/socialmedia/posts/{postId}/feedback": {
+          summary: "Say if a text of the AI writer was good (thumbs up).",
+          note: '"thumbs_up" ran.',
+          reach: "proven"
+        },
+        "POST /content/images": {
+          summary: "Make a picture with AI from a description, in a ready style (preset). Costs AI.",
+          note: 'type "media_library". preset is a key of /content/images/presets/all. Read the picture by its id until it has an address. HighLevel has no delete for it.',
+          reach: "proven"
+        },
+        "GET /content/images/{imageId}": {
+          summary: "Read a picture that the AI made, with all its versions.",
+          note: "variations[].response is the address.",
+          reach: "proven"
+        },
+        "PUT /content/images/{imageId}": {
+          summary: "Keep a picture that the AI made.",
+          note: "imageUsed is the address, variation [{id, usedInPost: true}]. A read of the picture does not show it; the history of the pictures does.",
+          reach: "proven"
+        },
+        "POST /content/images/{imageId}/variations": {
+          summary: "Add another version to a picture that the AI made.",
+          note: 'It ran with metaData {source: "copilot"}, and it stored the picture of the address as one more version.',
+          reach: "proven"
+        },
+        "POST /content/images/{imageId}/feedback": {
+          summary: "Say if a picture of the AI was good (thumbs up).",
+          note: '"thumbs_up" ran.',
+          reach: "proven"
+        },
+        "GET /content/images/presets/all": {
+          summary: "List the ready styles (presets) for pictures that the AI makes.",
+          reach: "proven"
+        },
+        "GET /content/usage/transactions": {
+          summary: "The history of the AI writer: the texts that it wrote before.",
+          reach: "proven"
+        },
+        "GET /content/usage/images/transactions": {
+          summary: "The history of the pictures that the AI made before.",
+          reach: "proven"
+        },
+        "GET /content/usage/summary": {
+          summary: "How much the AI writer was used and what it cost.",
+          note: "totalTokens, averageTokens, totalVariations, cost.",
+          reach: "proven"
+        },
+        "GET /content/usage/images/summary": {
+          summary: "How many pictures the AI made and what they cost.",
+          reach: "proven"
+        },
+        "POST /conversations/messages/relations": {
+          summary: "Link messages to opportunities, companies or records of custom objects, one or several at once.",
+          note: 'entities: [{entityType: "opportunity", entityIds: [\u2026]}]. A contact is refused with 400.',
+          reach: "proven"
+        },
+        "GET /proposals/document/stats": {
+          summary: "Count the documents by state: draft, waiting, finished, paid, archived.",
+          reach: "proven"
+        },
+        "PUT /emails/schedule/action/pause/{locationId}/{scheduleId}": {
+          summary: "Pause an email campaign that is planned.",
+          reach: "proven"
+        },
+        "PUT /emails/schedule/action/resume/{locationId}/{scheduleId}": {
+          summary: "Let a paused email campaign go on.",
+          note: 'The read said "pause" for some 20 seconds more.',
+          reach: "proven"
+        },
+        "POST /emails/schedule/resend": {
+          summary: "Send an email campaign again to those who did not open it. It goes to real contacts.",
+          note: 'resendStatus "unopened". The answer is 201 without a body. The new campaign has the name of the first one with " resend-unopened" behind it, and it waits for scheduleTime.',
+          reach: "proven"
+        },
+        "POST /emails/schedule/best-send-time": {
+          summary: "The best hours to send an email campaign.",
+          note: "It answers bestHourlySlots, the hours for each day. It sends nothing.",
+          reach: "proven"
+        },
+        "POST /emails/sequences/actions": {
+          summary: "Add a step (an email) to an email sequence.",
+          reach: "proven"
+        },
+        "GET /emails/sequences/actions/{locationId}/{sequenceId}": {
+          summary: "List the steps of an email sequence.",
+          reach: "proven"
+        },
+        "PATCH /emails/sequences/actions/{locationId}/{actionId}": {
+          summary: "Change a step of an email sequence: how long it waits and on which days it goes.",
+          note: 'It ran with 2 days after "delivered".',
+          reach: "proven"
+        },
+        "DELETE /emails/sequences/actions/{locationId}/{actionId}": {
+          summary: "Delete a step of an email sequence.",
+          reach: "proven"
+        },
+        "GET /emails/sequences/actions/check-errors/{locationId}/{sequenceId}": {
+          summary: "Check an email sequence before it goes: how many faults it has.",
+          note: "For a campaign no such check answered.",
+          reach: "proven"
+        },
+        "POST /emails/sequences/schedule/{locationId}/{sequenceId}": {
+          summary: "Start an email sequence on a day. It goes to real contacts.",
+          note: 'scheduledTime such as "10:00 AM". It ran with a far day, and no email went out.',
+          reach: "proven"
+        },
+        "POST /emails/sequences/pause/{locationId}/{sequenceId}": {
+          summary: "Pause an email sequence.",
+          reach: "proven"
+        },
+        "POST /emails/sequences/resume/{locationId}/{sequenceId}": {
+          summary: "Let a paused email sequence go on.",
+          reach: "proven"
+        },
+        "POST /medias/move-files": {
+          summary: "Move files and folders of the media library into another folder.",
+          note: "filesToBeMoved: [{_id, altId, altType}].",
+          reach: "proven"
+        },
+        "GET /reputation/review-request/invite-goal-aggregates": {
+          summary: "The goal for review requests (invites), how many went out, and the trend.",
+          note: 'timeFilter "this-month" ran.',
+          reach: "proven"
+        },
+        "GET /reputation/review-request": {
+          summary: "The history of the review requests that went out, with their state.",
+          note: "The account stands in filterParams[locationId].",
+          reach: "proven"
+        },
+        "GET /reputation/settings/review-request/white-label-domain": {
+          summary: "The white-label domain that stands in the links of the review requests.",
+          reach: "proven"
+        },
+        "GET /reputation/settings/review-request": {
+          summary: "Read the settings of the review requests.",
+          reach: "proven"
+        },
+        "GET /reputation/settings/review-request/review-link": {
+          summary: "Read the review link that a review request sends.",
+          reach: "proven"
+        },
+        "GET /yext/profile-completion/fields-weightage": {
+          summary: "Listings: how much each field counts for the completion of a business profile.",
+          note: "One key for each field.",
+          reach: "proven"
+        },
+        "GET /visibility-ai/{locationId}/listings/setup/progress": {
+          summary: "AI visibility: how far the scan and the setup of the listings are.",
+          reach: "proven"
+        },
+        "GET /products/inventory-history": {
+          summary: "The history of the inventory (stock) of a product price: each change.",
+          reach: "proven"
+        },
+        "POST /workflow/{locationId}/v3/ai/learn-ai": {
+          summary: 'Workflow AI explains one step or one trigger ("Learn more").',
+          note: "The answer is a stream. It changes nothing.",
+          reach: "proven"
+        },
+        "POST /workflow/{locationId}/v3/ai/error-help": {
+          summary: 'Workflow AI says how to repair a mistake of a step ("Resolve with AI").',
+          note: "The answer is a stream. It changes nothing.",
+          reach: "proven"
+        },
+        "PUT /communities/{locationId}/groups/{groupId}": {
+          summary: "Change a community group, for example the blocked keywords of its moderation.",
+          note: "settings.moderationSettings.blockedKeywords. Read the group, change it, and send the whole object. Do not write from the answer of the PUT.",
+          reach: "proven"
         }
       }
     };

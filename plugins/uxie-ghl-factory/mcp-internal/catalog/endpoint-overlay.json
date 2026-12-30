@@ -2929,7 +2929,7 @@
       "reach": "proven"
     },
     "PUT /proposals/document/{documentId}": {
-      "summary": "Change a document (proposal, contract).",
+      "summary": "Change a draft document: its pages with texts, pictures, tables and a price list, its signers and their order, its last day and the reminder. Send the whole document.",
       "reach": "proven"
     },
     "GET /proposals/settings/{locationId}": {
@@ -4037,7 +4037,7 @@
       "reach": "proven"
     },
     "PUT /visibility-ai/{locationId}/ai-rank-tracking/settings": {
-      "summary": "AI visibility: set the questions, the competitors and the engines. The whole list goes: what is left out goes away.",
+      "summary": "AI visibility: set the tracked prompts (questions), the competitors and the engines. This adds or deletes a prompt. The whole list goes: what is left out goes away.",
       "reach": "proven"
     },
     "GET /visibility-ai/{locationId}/ai-rank-tracking/setup-status": {
@@ -4436,9 +4436,6 @@
     "PUT /events-management/settings/{eventId}": {
       "summary": "Change the public page of an event: its colours, its template and its font pairing."
     },
-    "PUT /membership/locations/{locationId}/settings/site-info/{siteInfoId}": {
-      "summary": "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object."
-    },
     "GET /stats/count": {
       "summary": "The numbers of the sites analytics dashboard, for all funnels, websites, blogs, forms and so on (type): page views, opt-ins, sales."
     },
@@ -4453,6 +4450,213 @@
     },
     "PUT /objects/{key}/records/{id}": {
       "summary": "Change a record of a custom object: its fields, its owner and its followers."
+    },
+    "POST /affiliate-manager/{locationId}/media": {
+      "summary": "Make a folder for the files that the partners (affiliates) may use.",
+      "note": "type \"folder\". Then /affiliate-manager/{locationId}/media/bulk puts files into it.",
+      "reach": "proven"
+    },
+    "POST /affiliate-manager/{locationId}/media/bulk": {
+      "summary": "Add files of the media library for the partners (affiliates) of a campaign.",
+      "note": "files: [{id, url, name, contentType, size}] of files that stand in the media library already. parentId is a folder of the partners.",
+      "reach": "proven"
+    },
+    "POST /agency-dashboard-api/revenue/pl/company-summary": {
+      "summary": "Agency dashboard: the income, the cost and the profit of the agency in some days.",
+      "note": "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+      "reach": "proven"
+    },
+    "POST /agent-studio/super-agent/agents/{agentId}/test-trigger": {
+      "summary": "Test a draft of a Managed Agent on a real record: one of its triggers with the data of this record. It asks an AI model.",
+      "note": "triggerData goes word for word as HighLevel lists it for the trigger. The answer is a stream. Only the change of a custom value was run.",
+      "reach": "proven"
+    },
+    "GET /content/posts/brand/voices": {
+      "summary": "List the brand voices that the AI writer can use for a text.",
+      "reach": "proven"
+    },
+    "POST /content/contextual": {
+      "summary": "Let the AI writer change a text that stands already, for example make it shorter or simpler. Costs AI.",
+      "note": "contextualType \"make_shorter\" and \"simplify_writing\" ran, with type \"blog\" and subType \"intro\". contextualId of the first answer keeps both changes in one row.",
+      "reach": "proven"
+    },
+    "GET /content/contextual/{contextualId}": {
+      "summary": "Read the changes that the AI writer made of one text.",
+      "reach": "proven"
+    },
+    "PUT /content/socialmedia/posts/{postId}": {
+      "summary": "Keep a text of the AI writer, also with other words.",
+      "note": "variation: {id, usedInPost: true}.",
+      "reach": "proven"
+    },
+    "POST /content/socialmedia/posts/{postId}/feedback": {
+      "summary": "Say if a text of the AI writer was good (thumbs up).",
+      "note": "\"thumbs_up\" ran.",
+      "reach": "proven"
+    },
+    "POST /content/images": {
+      "summary": "Make a picture with AI from a description, in a ready style (preset). Costs AI.",
+      "note": "type \"media_library\". preset is a key of /content/images/presets/all. Read the picture by its id until it has an address. HighLevel has no delete for it.",
+      "reach": "proven"
+    },
+    "GET /content/images/{imageId}": {
+      "summary": "Read a picture that the AI made, with all its versions.",
+      "note": "variations[].response is the address.",
+      "reach": "proven"
+    },
+    "PUT /content/images/{imageId}": {
+      "summary": "Keep a picture that the AI made.",
+      "note": "imageUsed is the address, variation [{id, usedInPost: true}]. A read of the picture does not show it; the history of the pictures does.",
+      "reach": "proven"
+    },
+    "POST /content/images/{imageId}/variations": {
+      "summary": "Add another version to a picture that the AI made.",
+      "note": "It ran with metaData {source: \"copilot\"}, and it stored the picture of the address as one more version.",
+      "reach": "proven"
+    },
+    "POST /content/images/{imageId}/feedback": {
+      "summary": "Say if a picture of the AI was good (thumbs up).",
+      "note": "\"thumbs_up\" ran.",
+      "reach": "proven"
+    },
+    "GET /content/images/presets/all": {
+      "summary": "List the ready styles (presets) for pictures that the AI makes.",
+      "reach": "proven"
+    },
+    "GET /content/usage/transactions": {
+      "summary": "The history of the AI writer: the texts that it wrote before.",
+      "reach": "proven"
+    },
+    "GET /content/usage/images/transactions": {
+      "summary": "The history of the pictures that the AI made before.",
+      "reach": "proven"
+    },
+    "GET /content/usage/summary": {
+      "summary": "How much the AI writer was used and what it cost.",
+      "note": "totalTokens, averageTokens, totalVariations, cost.",
+      "reach": "proven"
+    },
+    "GET /content/usage/images/summary": {
+      "summary": "How many pictures the AI made and what they cost.",
+      "reach": "proven"
+    },
+    "POST /conversations/messages/relations": {
+      "summary": "Link messages to opportunities, companies or records of custom objects, one or several at once.",
+      "note": "entities: [{entityType: \"opportunity\", entityIds: […]}]. A contact is refused with 400.",
+      "reach": "proven"
+    },
+    "GET /proposals/document/stats": {
+      "summary": "Count the documents by state: draft, waiting, finished, paid, archived.",
+      "reach": "proven"
+    },
+    "PUT /emails/schedule/action/pause/{locationId}/{scheduleId}": {
+      "summary": "Pause an email campaign that is planned.",
+      "reach": "proven"
+    },
+    "PUT /emails/schedule/action/resume/{locationId}/{scheduleId}": {
+      "summary": "Let a paused email campaign go on.",
+      "note": "The read said \"pause\" for some 20 seconds more.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/resend": {
+      "summary": "Send an email campaign again to those who did not open it. It goes to real contacts.",
+      "note": "resendStatus \"unopened\". The answer is 201 without a body. The new campaign has the name of the first one with \" resend-unopened\" behind it, and it waits for scheduleTime.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/best-send-time": {
+      "summary": "The best hours to send an email campaign.",
+      "note": "It answers bestHourlySlots, the hours for each day. It sends nothing.",
+      "reach": "proven"
+    },
+    "POST /emails/sequences/actions": {
+      "summary": "Add a step (an email) to an email sequence.",
+      "reach": "proven"
+    },
+    "GET /emails/sequences/actions/{locationId}/{sequenceId}": {
+      "summary": "List the steps of an email sequence.",
+      "reach": "proven"
+    },
+    "PATCH /emails/sequences/actions/{locationId}/{actionId}": {
+      "summary": "Change a step of an email sequence: how long it waits and on which days it goes.",
+      "note": "It ran with 2 days after \"delivered\".",
+      "reach": "proven"
+    },
+    "DELETE /emails/sequences/actions/{locationId}/{actionId}": {
+      "summary": "Delete a step of an email sequence.",
+      "reach": "proven"
+    },
+    "GET /emails/sequences/actions/check-errors/{locationId}/{sequenceId}": {
+      "summary": "Check an email sequence before it goes: how many faults it has.",
+      "note": "For a campaign no such check answered.",
+      "reach": "proven"
+    },
+    "POST /emails/sequences/schedule/{locationId}/{sequenceId}": {
+      "summary": "Start an email sequence on a day. It goes to real contacts.",
+      "note": "scheduledTime such as \"10:00 AM\". It ran with a far day, and no email went out.",
+      "reach": "proven"
+    },
+    "POST /emails/sequences/pause/{locationId}/{sequenceId}": {
+      "summary": "Pause an email sequence.",
+      "reach": "proven"
+    },
+    "POST /emails/sequences/resume/{locationId}/{sequenceId}": {
+      "summary": "Let a paused email sequence go on.",
+      "reach": "proven"
+    },
+    "POST /medias/move-files": {
+      "summary": "Move files and folders of the media library into another folder.",
+      "note": "filesToBeMoved: [{_id, altId, altType}].",
+      "reach": "proven"
+    },
+    "GET /reputation/review-request/invite-goal-aggregates": {
+      "summary": "The goal for review requests (invites), how many went out, and the trend.",
+      "note": "timeFilter \"this-month\" ran.",
+      "reach": "proven"
+    },
+    "GET /reputation/review-request": {
+      "summary": "The history of the review requests that went out, with their state.",
+      "note": "The account stands in filterParams[locationId].",
+      "reach": "proven"
+    },
+    "GET /reputation/settings/review-request/white-label-domain": {
+      "summary": "The white-label domain that stands in the links of the review requests.",
+      "reach": "proven"
+    },
+    "GET /reputation/settings/review-request": {
+      "summary": "Read the settings of the review requests.",
+      "reach": "proven"
+    },
+    "GET /reputation/settings/review-request/review-link": {
+      "summary": "Read the review link that a review request sends.",
+      "reach": "proven"
+    },
+    "GET /yext/profile-completion/fields-weightage": {
+      "summary": "Listings: how much each field counts for the completion of a business profile.",
+      "note": "One key for each field.",
+      "reach": "proven"
+    },
+    "GET /visibility-ai/{locationId}/listings/setup/progress": {
+      "summary": "AI visibility: how far the scan and the setup of the listings are.",
+      "reach": "proven"
+    },
+    "GET /products/inventory-history": {
+      "summary": "The history of the inventory (stock) of a product price: each change.",
+      "reach": "proven"
+    },
+    "POST /workflow/{locationId}/v3/ai/learn-ai": {
+      "summary": "Workflow AI explains one step or one trigger (\"Learn more\").",
+      "note": "The answer is a stream. It changes nothing.",
+      "reach": "proven"
+    },
+    "POST /workflow/{locationId}/v3/ai/error-help": {
+      "summary": "Workflow AI says how to repair a mistake of a step (\"Resolve with AI\").",
+      "note": "The answer is a stream. It changes nothing.",
+      "reach": "proven"
+    },
+    "PUT /communities/{locationId}/groups/{groupId}": {
+      "summary": "Change a community group, for example the blocked keywords of its moderation.",
+      "note": "settings.moderationSettings.blockedKeywords. Read the group, change it, and send the whole object. Do not write from the answer of the PUT.",
+      "reach": "proven"
     }
   }
 }

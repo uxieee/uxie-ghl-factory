@@ -5,10 +5,10 @@ One line per step and trigger type. For the full card (fields, allowed values, v
 gotchas) run `node scripts/types.mjs <type-key>`, or `describe_step_type` if the
 uxie-ghl-factory plugin is installed — same data.
 
-562 types: 154 native, 408 marketplace. Status is each card's floor: 
+604 types: 155 native, 449 marketplace. Status is each card's floor: 
 `proven-live` > `source-derived` > `inferred`; `deprecated` means do not build on it.
 
-## Triggers (native) (62)
+## Triggers (native) (63)
 
 | type | status | summary |
 |---|---|---|
@@ -59,6 +59,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `product_access_granted` | source-derived | Fires when a contact is granted access to a membership product. |
 | `product_access_removed` | source-derived | Fires when a contact's product access is revoked. |
 | `product_completed` | source-derived | Fires when a contact completes a membership product. |
+| `product_progress_percentage` | source-derived | A member reaches a part of a course (product) in percent. It is a legacy start: the list of the builder does not offer it any more, but a workflow that holds it can be read, and a new one can be stored over the API. |
 | `product_started` | source-derived | Fires when a contact starts a membership product (progress crosses the configured percentage). |
 | `proposal_estimate_update` | source-derived | Fires when a Documents & Contracts proposal/estimate transitions status (SENT, VIEWED, SIGNED, COMPLETED, etc.). |
 | `scheduler_trigger` | source-derived | Fires on a cron-like schedule (hourly / daily / weekly / monthly / cron). |
@@ -172,11 +173,14 @@ uxie-ghl-factory plugin is installed — same data.
 | `workflow_goal` | source-derived | A goal is a jump target. When a contact anywhere in the workflow meets any of the goal's conditions, they jump straight to the goal step and continue from it. `action` only governs a contact who reaches the goal step by walking the path without having met it. |
 | `workflow_split` | source-derived | Multi-path randomizer / A/B-test splitter. Routes incoming contacts across N paths via weight-distributed random selection. |
 
-## Triggers (marketplace apps) (122)
+## Triggers (marketplace apps) (138)
 
 | type | title | status |
 |---|---|---|
 | `abandoned_checkout` | abandoned_checkout (Marketplace) | source-derived |
+| `access_role_expiring` | Access role ends soon (access_role_expiring) | proven-live |
+| `access_role_granted` | Access role granted (access_role_granted) | proven-live |
+| `access_role_removed` | Access role removed (access_role_removed) | proven-live |
 | `affiliate_campaign_enroll` | affiliate_campaign_enroll (Marketplace) | source-derived |
 | `affiliate_new_lead` | affiliate_new_lead (Marketplace) | source-derived |
 | `affiliate_sales` | affiliate_sales (Marketplace) | source-derived |
@@ -218,6 +222,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `coupon_code_expired` | coupon_code_expired (Marketplace) | source-derived |
 | `coupon_code_redeemed` | coupon_code_redeemed (Marketplace) | source-derived |
 | `coupon_redemption_limit_reached` | coupon_redemption_limit_reached (Marketplace) | source-derived |
+| `cp_user_sign_up` | Signed up in the client portal (cp_user_sign_up) | source-derived |
 | `ecommerce_order_fulfilled_trigger` | ecommerce_order_fulfilled_trigger (Marketplace) | source-derived |
 | `estimate_update` | estimate_update (Marketplace) | source-derived |
 | `event_check_in` | event_check_in (Marketplace) | proven-live |
@@ -272,6 +277,18 @@ uxie-ghl-factory plugin is installed — same data.
 | `leadgen_ecommerce_product_viewed` | leadgen_ecommerce_product_viewed (Marketplace) | source-derived |
 | `leadgen_ecommerce_review_submitted` | leadgen_ecommerce_review_submitted (Marketplace) | source-derived |
 | `linkedin_form_submitted` | linkedin_form_submitted (Marketplace) | source-derived |
+| `loyalty_contact_joined_campaign` | Joined a loyalty programme (loyalty_contact_joined_campaign) | source-derived |
+| `loyalty_points_balance_reached` | Loyalty balance reached (loyalty_points_balance_reached) | source-derived |
+| `loyalty_points_earned` | Earned loyalty points (loyalty_points_earned) | source-derived |
+| `loyalty_points_earned_birthday` | Earned points for a birthday (loyalty_points_earned_birthday) | source-derived |
+| `loyalty_points_earned_purchase` | Earned points for a purchase (loyalty_points_earned_purchase) | source-derived |
+| `loyalty_points_earned_referral` | Earned points for a referral (loyalty_points_earned_referral) | source-derived |
+| `loyalty_points_earned_signup` | Earned points for signing up (loyalty_points_earned_signup) | source-derived |
+| `loyalty_points_expired` | Loyalty points expired (loyalty_points_expired) | source-derived |
+| `loyalty_points_expiring_soon` | Loyalty points expire soon (loyalty_points_expiring_soon) | source-derived |
+| `loyalty_referral_converted` | Referral converted (loyalty_referral_converted) | source-derived |
+| `loyalty_referral_signup_completed` | Referred friend signed up (loyalty_referral_signup_completed) | source-derived |
+| `loyalty_reward_issued` | Loyalty reward issued (loyalty_reward_issued) | source-derived |
 | `messaging_errors` | messaging_errors (Marketplace) | source-derived |
 | `new_prospect_received_workflow` | new_prospect_received_workflow (Marketplace) | source-derived |
 | `notion_comment_added` | notion_comment_added (Marketplace) | source-derived |
@@ -299,15 +316,21 @@ uxie-ghl-factory plugin is installed — same data.
 | `user_replied` | user_replied (Marketplace) | proven-live |
 | `whatsapp_referral` | whatsapp_referral (Marketplace) | source-derived |
 
-## Steps (marketplace apps) (286)
+## Steps (marketplace apps) (311)
 
 | type | title | status |
 |---|---|---|
+| `access_role_add` | Give an access role | proven-live |
+| `access_role_remove` | Take an access role away | proven-live |
+| `add_associated_records_of_an_opportunity_to_workflow` | Add associated records of an opportunity to workflow | proven-live |
 | `add_associated_records_to_workflow` | Add associated records to workflow | source-derived |
 | `add_contact_tag_tool` | Add Contact Tag | proven-live |
 | `add_contact_to_groups` | Add Contact To Groups | source-derived |
 | `add_person_to_project` | Add Person to Project | source-derived |
+| `add_to_loyalty_campaign` | Add to loyalty campaign | source-derived |
+| `adjust_loyalty_points` | Adjust loyalty points | source-derived |
 | `affiliate` | Marketplace — affiliate | source-derived |
+| `agent_studio_execution` | agent_studio_execution | source-derived |
 | `agent-studio` | Marketplace — Agent Studio | source-derived |
 | `ai-actions` | Marketplace — AI Actions | source-derived |
 | `airtable` | Marketplace — Airtable | source-derived |
@@ -339,6 +362,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `assign_to_user_tool` | Assign To User | proven-live |
 | `associate_records` | Associate Records | source-derived |
 | `associate_records` | Associate Records | proven-live |
+| `associate_records_to_opportunity` | Associate records to opportunity | proven-live |
 | `associations` | Marketplace — Associations | source-derived |
 | `badges` | Marketplace — badges (Issue badge) | proven-live |
 | `basecamp` | Marketplace — BaseCamp | source-derived |
@@ -365,6 +389,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `calendars_generate_one_time_booking_link` | Generate One Time Booking Link | proven-live |
 | `certificates` | Marketplace — certificates | source-derived |
 | `clear_associated_company_fields` | Clear Associated Company Fields | proven-live |
+| `clear_fields_of_company_or_associated_contact` | clear_fields_of_company_or_associated_contact | proven-live |
 | `clickup` | Marketplace — ClickUp | source-derived |
 | `clickup_add_comment` | Add Comment To Task | source-derived |
 | `clickup_archive_task` | Archive Task | source-derived |
@@ -376,6 +401,8 @@ uxie-ghl-factory plugin is installed — same data.
 | `clickup_ia_delete_task` | Delete Task | source-derived |
 | `clickup_ia_update_task` | Update Task | source-derived |
 | `clickup_new_checklist` | Add Checklist To Task | source-derived |
+| `client_portal_roles` | Marketplace — Client Portal, access roles | source-derived |
+| `co_find_company_record` | co_find_company_record | proven-live |
 | `communication` | Marketplace — communication | source-derived |
 | `communities` | Marketplace — Communities | source-derived |
 | `company` | Marketplace — Company | source-derived |
@@ -383,7 +410,9 @@ uxie-ghl-factory plugin is installed — same data.
 | `contact_email_verification` | Email Verification | proven-live |
 | `conversation-ai` | Marketplace — Conversation AI | source-derived |
 | `create_and_associate_company` | Create And Associate Company | proven-live |
+| `create_associated_record_of_opportunity` | Create associated record of opportunity | proven-live |
 | `create_basecamp_project` | Create Project | source-derived |
+| `create_company_or_associated_contact` | create_company_or_associated_contact | proven-live |
 | `create_new_document` | Create New Document | source-derived |
 | `create_new_document_page` | Create New Document Page | source-derived |
 | `create_recurring_invoice` | Send Recurring Invoice | proven-live |
@@ -392,6 +421,9 @@ uxie-ghl-factory plugin is installed — same data.
 | `customobjects` | Marketplace — customObjects | source-derived |
 | `edit_document_page` | Edit Document Page | source-derived |
 | `eliza` | Marketplace — eliza | source-derived |
+| `event_register_attendee` | Register an attendee | proven-live |
+| `event_register_rsvp` | Register an RSVP | source-derived |
+| `events` | Marketplace — Events Management | source-derived |
 | `fathom` | Marketplace — Fathom | source-derived |
 | `find_all_tasks` | Find Tasks | source-derived |
 | `find_associated_record` | Find Associated Record | proven-live |
@@ -402,6 +434,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `find_task_by_id` | Find Task By Id | source-derived |
 | `find-notion-page-by-title` | Find Page By Title | source-derived |
 | `generate_marketing_audit_report` | Generate Marketing Audit Report | proven-live |
+| `get_loyalty_referral_link` | Get loyalty referral link | source-derived |
 | `google-contacts` | Marketplace — Google Contacts | source-derived |
 | `google-forms` | Marketplace — Google Forms | source-derived |
 | `google-slides` | Marketplace — Google Slides | source-derived |
@@ -519,9 +552,13 @@ uxie-ghl-factory plugin is installed — same data.
 | `lc_vapi_update_call` | Update Call Name | source-derived |
 | `lc_vapi_upload_file` | Upload File | source-derived |
 | `linear` | Marketplace — Linear | source-derived |
+| `live_chat_buttons` | Marketplace — Live chat, message with buttons | source-derived |
+| `live_chat_interactive_messenger` | Message with buttons in the live chat | proven-live |
 | `live_chat_response` | Send Live Chat Message | proven-live |
 | `log-external-call` | Log External Call | source-derived |
+| `loyalty` | Marketplace — Loyalty | source-derived |
 | `manus-ai` | Marketplace — Manus AI | source-derived |
+| `mark_loyalty_reward_redeemed` | Mark loyalty reward redeemed | source-derived |
 | `marketing` | Marketplace — marketing | source-derived |
 | `membership_course_grant_access` | Marketplace step — membership_course_grant_access | proven-live |
 | `membership_default_course_revoke` | Marketplace step — membership_default_course_revoke | proven-live |
@@ -541,6 +578,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `notion_update_database_item` | Update Database Item | source-derived |
 | `openrouter` | Marketplace — OpenRouter | source-derived |
 | `opportunity` | Marketplace — opportunity | source-derived |
+| `opportunity_records` | Marketplace — Records that are linked with an opportunity | source-derived |
 | `payment` | Marketplace — payment | source-derived |
 | `payments_create_estimate` | Send Estimate | source-derived |
 | `payments_create_invoice` | Send Invoice | source-derived |
@@ -549,7 +587,9 @@ uxie-ghl-factory plugin is installed — same data.
 | `react_to_last_message` | React To Last Message | source-derived |
 | `remove_associated_record` | Remove Associated Record | source-derived |
 | `remove_associated_records_from_workflow` | Remove Associated Records From Workflow | source-derived |
+| `remove_associated_records_of_an_opportunity_from_workflow` | Remove associated records of an opportunity from workflow | proven-live |
 | `remove_contact_tag_tool` | Remove Contact Tags | proven-live |
+| `remove_from_loyalty_campaign` | Remove from loyalty campaign | source-derived |
 | `revoke-group-access` | Revoke Group Access | source-derived |
 | `revoke-private-channel-access` | Revoke Private Channel Access | source-derived |
 | `send_rcs` | Marketplace step — send_rcs | proven-live |
@@ -572,6 +612,8 @@ uxie-ghl-factory plugin is installed — same data.
 | `typeform_duplicate_existing_form` | Duplicate Existing Form | source-derived |
 | `typeform_search_responses` | Search Responses in a form | source-derived |
 | `update_associated_company` | Update Associated Company | proven-live |
+| `update_associated_record_of_opportunity` | Update associated record of opportunity | proven-live |
+| `update_company_or_associated_contact` | update_company_or_associated_contact | proven-live |
 | `update_conversation_ai_status` | Update Conversation AI Bot and Status | source-derived |
 | `update_inventory` | Marketplace step — update_inventory | proven-live |
 | `vapi-ai` | Marketplace — Vapi.ai | source-derived |

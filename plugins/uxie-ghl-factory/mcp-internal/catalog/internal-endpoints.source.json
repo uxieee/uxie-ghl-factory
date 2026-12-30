@@ -26,7 +26,7 @@
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
   "discoveredCallSites": 2206,
   "skippedCallSites": 1225,
-  "count": 2408,
+  "count": 2453,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -75663,6 +75663,1893 @@
           },
           {
             "name": "abTestInfo",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-affiliate-manager-media",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/affiliate-manager/{locationId}/media",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "affiliates",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "altType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "altId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "parentId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-affiliate-manager-media-bulk",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/affiliate-manager/{locationId}/media/bulk",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "affiliates",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "parentId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "campaignIds",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "files",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-agency-dashboard-api-revenue-pl-company-summary",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/agency-dashboard-api/revenue/pl/company-summary",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "agency-dashboard",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "companyId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "from",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-agent-studio-super-agent-agents-test-trigger",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/agent-studio/super-agent/agents/{agentId}/test-trigger",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "agent-studio",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "triggerIndex",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "triggerData",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-posts-brand-voices",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/posts/brand/voices",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-content-contextual",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/contextual",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "selectedText",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "subType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "contextualType",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-contextual",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/contextual/{contextualId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--put-content-socialmedia-posts",
+      "method": "PUT",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/socialmedia/posts/{postId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "content",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variation",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-content-socialmedia-posts-feedback",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/socialmedia/posts/{postId}/feedback",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "reasons",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "freeform_comment",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-content-images",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/images",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "companyId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "numberOfVariations",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "preset",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-images",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/images/{imageId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--put-content-images",
+      "method": "PUT",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/images/{imageId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "imageUsed",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variation",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-content-images-variations",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/images/{imageId}/variations",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "companyId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "imageUrl",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "metaData",
+            "type": "object",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-content-images-feedback",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/content/images/{imageId}/feedback",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "reasons",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "freeform_comment",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-images-presets-all",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/images/presets/all",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-usage-transactions",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/usage/transactions",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "skip",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-usage-images-transactions",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/usage/images/transactions",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "skip",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-usage-summary",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/usage/summary",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-content-usage-images-summary",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/content/usage/images/summary",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "content-ai",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-conversations-messages-relations",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/conversations/messages/relations",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "conversations",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "entities",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "messageIds",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-proposals-document-stats",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/proposals/document/stats",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "proposals",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--put-emails-schedule-action-pause",
+      "method": "PUT",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/action/pause/{locationId}/{scheduleId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--put-emails-schedule-action-resume",
+      "method": "PUT",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/action/resume/{locationId}/{scheduleId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-schedule-resend",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/resend",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "campaignId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "scheduleTime",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "resendStatus",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserName",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-schedule-best-send-time",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/best-send-time",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "topCount",
+            "type": "number",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-sequences-actions",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/sequences/actions",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "sequenceId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "templateId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserName",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-emails-sequences-actions",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/emails/sequences/actions/{locationId}/{sequenceId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "emails",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--patch-emails-sequences-actions",
+      "method": "PATCH",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/sequences/actions/{locationId}/{actionId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "frequency",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "frequencyUnit",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "afterType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "daysToSend",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "condition",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--delete-emails-sequences-actions",
+      "method": "DELETE",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/emails/sequences/actions/{locationId}/{actionId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-emails-sequences-actions-check-errors",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/emails/sequences/actions/check-errors/{locationId}/{sequenceId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "emails",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-sequences-schedule",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/sequences/schedule/{locationId}/{sequenceId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "timeZone",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "scheduledDate",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "scheduledTime",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserName",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-sequences-pause",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/sequences/pause/{locationId}/{sequenceId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-sequences-resume",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/sequences/resume/{locationId}/{sequenceId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "byUserId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "byUserName",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-medias-move-files",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/medias/move-files",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "media",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "altId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "altType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "filesToBeMoved",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "targetParentId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-review-request-invite-goal-aggregates",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/review-request/invite-goal-aggregates",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "timeFilter",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-review-request",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/review-request",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [
+        {
+          "name": "filterParams[locationId]",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "pageNumber",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "pageSize",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-settings-review-request-white-label-domain",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/settings/review-request/white-label-domain",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-settings-review-request",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/reputation/settings/review-request",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-settings-review-request-review-link",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/settings/review-request/review-link",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-yext-profile-completion-fields-weightage",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/yext/profile-completion/fields-weightage",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "listings",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-visibility-ai-listings-setup-progress",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/visibility-ai/{locationId}/listings/setup/progress",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "visibility-ai",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-products-inventory-history",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/products/inventory-history",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "products",
+      "query": [
+        {
+          "name": "altId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "altType",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "priceId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "offset",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-workflow-v3-ai-learn-ai",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/workflow/{locationId}/v3/ai/learn-ai",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "workflow",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        },
+        {
+          "name": "workflowId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "node_name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "messages",
+            "type": "array",
+            "optional": false
+          },
+          {
+            "name": "sessionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "state",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-workflow-v3-ai-error-help",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/workflow/{locationId}/v3/ai/error-help",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "workflow",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": true,
+          "source": "live-run"
+        }
+      ],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "sessionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "errorDetails",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "stepConfig",
+            "type": "object",
+            "optional": false
+          },
+          {
+            "name": "state",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--put-communities-groups",
+      "method": "PUT",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/communities/{locationId}/groups/{groupId}",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "communities",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "settings",
             "type": "object",
             "optional": false
           }

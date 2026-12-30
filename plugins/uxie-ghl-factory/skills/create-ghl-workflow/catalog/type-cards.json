@@ -1,6 +1,6 @@
 {
  "generated": "[private corpus]",
- "count": 564,
+ "count": 606,
  "cards": [
   {
    "type": "abandoned_checkout",
@@ -144,6 +144,162 @@
     }
    ],
    "notes": "- **Filter rows are stored in `conditions[]`.** The builder saves every filled row as `{operator, field, value, title, type, id}` in the trigger's `conditions[]` (`field` and `id` = the asset filter's `field`, `title` = its title, `type` = its `fieldType`) and drops empty rows. It never writes a root `filters` key. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:888-903; models/Triggers/Filters/MarketplaceFilter.ts:717-722, 1508-1516]\n- `masterType` is null in the assets registry; the builder does not copy it. Because this asset carries `workflowsTriggerType: \"INTERNAL\"`, picking it sets `masterType: \"internal\"` and save stamps `workflowsTriggerType: \"INTERNAL\"` on the trigger. (An asset without a `workflowsTriggerType` gets `masterType: \"marketplace\"` and save stamps its `version` + `templateId` instead.) Save also writes `testResponse`, and `integrationAccountId` when one is set. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:565-573, 907-908, 921-929]\n- Delivery is webhook-based — GHL registers an outbound webhook on the upstream app at activation and tears it down on deactivation. The trigger only fires while the workflow is published and the upstream connection is healthy.\n- One or more filter options resolve dynamically (`dynamicSource` or `fetchOptions`). The builder UI fetches option lists at edit-time using the connected app's OAuth token; when constructing the body via API you supply the resolved `value` directly (the server doesn't re-validate against the upstream).",
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "access_role_add",
+   "family": "steps-marketplace",
+   "app": "client_portal_roles",
+   "title": "Give an access role",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Gives the contact an access role of the client portal, for ever or with an end.",
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of an access role (`GET /clientclub/{loc}/access-groups`)"
+    },
+    {
+     "name": "endType",
+     "type": "select",
+     "required": false,
+     "default": "—",
+     "notes": "`after_days` ran; other values were not noted"
+    },
+    {
+     "name": "endAfterDays",
+     "type": "number",
+     "required": false,
+     "default": "—",
+     "notes": "with `after_days`: the number of days"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p110-gxcx]` With `{accessGroupId, endType: \"after_days\", endAfterDays: 3}` a separate read (`GET /clientclub/{loc}/access-grants`) showed the contact with an end in three days and the source `workflow`. The start `access_role_granted` fired."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/client-portal.md"
+  },
+  {
+   "type": "access_role_expiring",
+   "family": "triggers-marketplace",
+   "title": "Access role ends soon (access_role_expiring)",
+   "status": "proven-live",
+   "lastVerified": "2026-12-28",
+   "summary": "An access role of a contact in the client portal ends soon: about seven days before its end.",
+   "meta": {
+    "App": "Client Portal",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"access_role_expiring\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "select",
+     "required": false,
+     "notes": "the field and its title were read from HighLevel's own list (look-flow-parts-i69d)"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "accessGroupId",
+     "fieldType": "select",
+     "required": false,
+     "title": "Access role",
+     "options": "the roles of the portal (`GET /clientclub/{loc}/access-groups`)",
+     "notes": "the field and its title were read from HighLevel's own list (look-flow-parts-i69d)"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "access_role_granted",
+   "family": "triggers-marketplace",
+   "title": "Access role granted (access_role_granted)",
+   "status": "proven-live",
+   "lastVerified": "2026-12-27",
+   "summary": "A contact gets an access role of the client portal.",
+   "meta": {
+    "App": "Client Portal",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"access_role_granted\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "—",
+     "required": false,
+     "notes": "`build_workflow` cannot check this row (\"TRIGGER_FILTER_UNCHECKED\"); HighLevel stored it"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "accessGroupId",
+     "fieldType": "—",
+     "required": false,
+     "title": "Access role",
+     "options": "the roles of the portal (`GET /clientclub/{loc}/access-groups`)",
+     "notes": "`build_workflow` cannot check this row (\"TRIGGER_FILTER_UNCHECKED\"); HighLevel stored it"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "access_role_remove",
+   "family": "steps-marketplace",
+   "app": "client_portal_roles",
+   "title": "Take an access role away",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Takes an access role of the client portal away from the contact.",
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of an access role (`GET /clientclub/{loc}/access-groups`)"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p110-gxcx]` A separate read showed nobody with the role."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/client-portal.md"
+  },
+  {
+   "type": "access_role_removed",
+   "family": "triggers-marketplace",
+   "title": "Access role removed (access_role_removed)",
+   "status": "proven-live",
+   "lastVerified": "2026-12-27",
+   "summary": "A contact loses an access role of the client portal.",
+   "meta": {
+    "App": "Client Portal",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"access_role_removed\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "—",
+     "required": false,
+     "notes": "as for `access_role_granted`"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "accessGroupId",
+     "fieldType": "—",
+     "required": false,
+     "title": "Access role",
+     "options": "the roles of the portal (`GET /clientclub/{loc}/access-groups`)",
+     "notes": "as for `access_role_granted`"
+    }
+   ],
    "hasCanonicalExample": false
   },
   {
@@ -292,6 +448,43 @@
    "validator": "`aiAppointmentBookValidator` (per `[private capture]`):\n\n- `calendar_id` set, else `ai_appointment_calendar_required`.\n- `timeout_time` set, else `ai_appointment_timeout_required`.\n- If `send_first_message`: requires either `template_id` or non-empty `first_message`; if `first_message` is set, must pass `isValidHandleBar` else `ai_appointment_message_invalid_vars`.\n- If `no_confirmation_message && send_success_message`: requires either `success_message_template_id` or non-empty `success_message`; handlebar validity check applies the same way.\n\nPer `validators-summary.json`: 4+ fields referenced; result level `warning`.",
    "notes": "- `template_id` and `first_message` are mutually-exclusive alternates — validator accepts either but doesn't error if both are set; behavior in that case unverified.\n- `isValidHandleBar` is a lexical check (well-formed `{{ }}` tags), not a resolution check.\n- `timeout_time` is in hours: `24` = one day. A value written as seconds or minutes (e.g. `600`) keeps the bot running for 25 days.\n- To act on the outcome, add an If/Else after this step with the `ai_bot_booked_appointment` condition (`true` / `false` / `timeout`); Agency Pro plan only.\n- The bot's conversation runs server-side via the Eliza service (see `reference/microservices.md` if present); workflow continues only after the bot exits.",
    "hasCanonicalExample": true
+  },
+  {
+   "type": "add_associated_records_of_an_opportunity_to_workflow",
+   "family": "steps-marketplace",
+   "app": "opportunity_records",
+   "title": "Add associated records of an opportunity to workflow",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Puts the contacts that are linked with the opportunity into another workflow.",
+   "fields": [
+    {
+     "name": "associatedObject",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "contact"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    },
+    {
+     "name": "WorkflowId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the other workflow; written with a capital W"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p88-qp2k]` The log of the other workflow showed that the contact waits there."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/opportunity-records.md"
   },
   {
    "type": "add_associated_records_to_workflow",
@@ -607,6 +800,26 @@
    "hasCanonicalExample": true
   },
   {
+   "type": "add_to_loyalty_campaign",
+   "family": "steps-marketplace",
+   "app": "loyalty",
+   "title": "Add to loyalty campaign",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Puts the contact into a loyalty programme.",
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a loyalty programme (`GET /loyalty/{loc}/campaigns`)"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md"
+  },
+  {
    "type": "add_to_workflow",
    "family": "steps",
    "title": "add_to_workflow",
@@ -664,6 +877,47 @@
    "summary": "A legacy trigger key: the recovered registry lists it, the trigger picker does not offer it (the picker's own entries for this area are the marketplace-internal triggers, see [`../triggers-marketplace/`](../triggers-marketplace/)). `build_workflow` still authors it and GHL stores it.",
    "hasCanonicalExample": false,
    "configSurface": "none"
+  },
+  {
+   "type": "adjust_loyalty_points",
+   "family": "steps-marketplace",
+   "app": "loyalty",
+   "title": "Adjust loyalty points",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Gives points to the contact in a loyalty programme.",
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a loyalty programme (`GET /loyalty/{loc}/campaigns`)"
+    },
+    {
+     "name": "direction",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`add` was stored; the word for taking points away was not noted"
+    },
+    {
+     "name": "points",
+     "type": "number",
+     "required": true,
+     "default": "—",
+     "notes": "how many points"
+    },
+    {
+     "name": "reason",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "a short text"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md"
   },
   {
    "type": "affiliate",
@@ -1075,6 +1329,47 @@
    ],
    "notes": "- **Filter rows are stored in `conditions[]`.** The builder saves every filled row as `{operator, field, value, title, type, id}` in the trigger's `conditions[]` (`field` and `id` = the asset filter's `field`, `title` = its title, `type` = its `fieldType`) and drops empty rows. It never writes a root `filters` key. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:888-903; models/Triggers/Filters/MarketplaceFilter.ts:717-722, 1508-1516]\n- `masterType` is null in the assets registry; the builder does not copy it. Because this asset carries `workflowsTriggerType: \"INTERNAL\"`, picking it sets `masterType: \"internal\"` and save stamps `workflowsTriggerType: \"INTERNAL\"` on the trigger. (An asset without a `workflowsTriggerType` gets `masterType: \"marketplace\"` and save stamps its `version` + `templateId` instead.) Save also writes `testResponse`, and `integrationAccountId` when one is set. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:565-573, 907-908, 921-929]\n- One or more filter options resolve dynamically (`dynamicSource` or `fetchOptions`). The builder UI fetches option lists at edit-time using the connected app's OAuth token; when constructing the body via API you supply the resolved `value` directly (the server doesn't re-validate against the upstream).",
    "hasCanonicalExample": false
+  },
+  {
+   "type": "agent_studio_execution",
+   "family": "steps-marketplace",
+   "app": "agent-studio",
+   "title": "agent_studio_execution",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-09-30",
+   "summary": "Asks a flow agent of the Agent Studio that starts by a workflow and is in production.",
+   "fields": [
+    {
+     "name": "agent_id",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the agent; the list is the agent-studio-api route `workflows/dropdown?agentType=flow`"
+    },
+    {
+     "name": "message",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "\"Message to Agent\""
+    },
+    {
+     "name": "attachment",
+     "type": "attachment",
+     "required": false,
+     "default": "—",
+     "notes": "pictures only (jpeg, png, gif, svg, bmp)"
+    },
+    {
+     "name": "DYNAMIC",
+     "type": "DYNAMIC",
+     "required": false,
+     "default": "—",
+     "notes": "the inputs of the agent itself, filled in by the builder"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/agent-studio.md"
   },
   {
    "type": "agent-studio",
@@ -3915,6 +4210,43 @@
     "The contact's relations then listed the company [proven-live 2026-09-29 — builder shape `[private capture]`,"
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/associations.md"
+  },
+  {
+   "type": "associate_records_to_opportunity",
+   "family": "steps-marketplace",
+   "app": "opportunity_records",
+   "title": "Associate records to opportunity",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Links a record that stands there already with the opportunity that started the workflow.",
+   "fields": [
+    {
+     "name": "associatedObject",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "custom_objects.<key>"
+    },
+    {
+     "name": "filter_on",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`earliest` or `latest`: which record"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p88-qp2k]` A separate read of the opportunity showed the record."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/opportunity-records.md"
   },
   {
    "type": "associations",
@@ -7037,6 +7369,37 @@
    "hasCanonicalExample": true
   },
   {
+   "type": "clear_fields_of_company_or_associated_contact",
+   "family": "steps-marketplace",
+   "app": "company",
+   "title": "clear_fields_of_company_or_associated_contact",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-09-29",
+   "summary": "Empties fields of the contacts that are linked with the company of the workflow. For the company itself it says yes and changes nothing. Only in a company workflow.",
+   "fields": [
+    {
+     "name": "associationId",
+     "type": "select",
+     "required": true,
+     "default": "COMPANY",
+     "notes": "`COMPANY`, or `BUSINESSES_CONTACTS_ASSOCIATION` for the contacts of the company"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "rows with `filterField` only"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-09-29 — [private capture]]` For contacts the field was empty at both of them.",
+    "- 🔴 `[proven-live 2026-09-29 — [private capture]]` For the company the log said `success`, and the field stood there as before."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/company.md"
+  },
+  {
    "type": "clickup",
    "family": "steps-marketplace",
    "title": "Marketplace — ClickUp",
@@ -8878,6 +9241,91 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "client_portal_roles",
+   "family": "steps-marketplace",
+   "title": "Marketplace — Client Portal, access roles",
+   "status": "source-derived",
+   "lastVerified": "2026-12-27",
+   "summary": "Steps that came after October 2026. Each one goes into `build_workflow` with `marketplace: true` and its key as the `type`.",
+   "fields": [
+    {
+     "name": "accessGroupId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of an access role (`GET /clientclub/{loc}/access-groups`)"
+    },
+    {
+     "name": "endType",
+     "type": "select",
+     "required": false,
+     "default": "—",
+     "notes": "`after_days` ran; other values were not noted"
+    },
+    {
+     "name": "endAfterDays",
+     "type": "number",
+     "required": false,
+     "default": "—",
+     "notes": "with `after_days`: the number of days"
+    }
+   ],
+   "appActions": [
+    {
+     "key": "access_role_add",
+     "displayName": "Give an access role",
+     "requiredInputs": "`accessGroupId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "access_role_remove",
+     "displayName": "Take an access role away",
+     "requiredInputs": "`accessGroupId`",
+     "executionType": "not noted",
+     "host": "—"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "co_find_company_record",
+   "family": "steps-marketplace",
+   "app": "company",
+   "title": "co_find_company_record",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-09-29",
+   "summary": "Looks for a company with the data of an inbound webhook, and goes the way \"Company Found\" or \"Company Not Found\". Only in a company workflow.",
+   "fields": [
+    {
+     "name": "filter_on",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`earliest` or `latest`: which one when several fit"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "rows `{\"__customInputs__\": {}, \"filterField\": \"business.<key>__TEXT\", \"valueField\": \"<value or merge tag>\"}`"
+    },
+    {
+     "name": "transitions",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "the two branches, \"Company Found\" and \"Company Not Found\""
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-09-29 — [private capture], [private capture]]` Both branches ran. Not found is a branch and no fault."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/company.md"
+  },
+  {
    "type": "communication",
    "family": "steps-marketplace",
    "title": "Marketplace — communication",
@@ -9071,6 +9519,22 @@
    "status": "source-derived",
    "lastVerified": "2026-09-29",
    "summary": "`appName: \"Company\"` exposes **3 actions** in `[private capture]].actions[]`. `executionConfig.type` set: `INTERNAL_REQUEST`. `workflowsActionType`: `INTERNAL`. `section` values: `Company`.",
+   "fields": [
+    {
+     "name": "associationId",
+     "type": "select",
+     "required": true,
+     "default": "COMPANY",
+     "notes": "`COMPANY`, or `BUSINESSES_CONTACTS_ASSOCIATION` for the contacts of the company"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "rows `{\"__customInputs__\": {}, \"filterField\": \"business.<key>\" or \"contact.<key>\", \"valueField\": \"<value>\"}`. For a company a row `business.name` is needed; for a contact an email, a phone or a name"
+    }
+   ],
    "appActions": [
     {
      "key": "create_and_associate_company",
@@ -10998,6 +11462,21 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "cp_user_sign_up",
+   "family": "triggers-marketplace",
+   "title": "Signed up in the client portal (cp_user_sign_up)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A person signs up in the client portal. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Client Portal",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"cp_user_sign_up\", filters: […] }]`"
+   },
+   "hasCanonicalExample": false,
+   "configSurface": "none"
+  },
+  {
    "type": "create_and_associate_company",
    "family": "steps-marketplace",
    "app": "company",
@@ -11011,6 +11490,43 @@
     "- A contact holds at most ONE company: the association's `secondObjectToFirstObjectMaxLimit` is 1 `[proven-live 2026-09-28 — [private capture]]`."
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/company.md"
+  },
+  {
+   "type": "create_associated_record_of_opportunity",
+   "family": "steps-marketplace",
+   "app": "opportunity_records",
+   "title": "Create associated record of opportunity",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Makes a new record of a custom object and links it with the opportunity.",
+   "fields": [
+    {
+     "name": "object",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "custom_objects.<key>"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "[{\"filterField\": \"custom_objects.<key>.title\", \"valueField\": \"<value>\"}]"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p88-qp2k]` A separate read of the opportunity showed a new record with its value."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/opportunity-records.md"
   },
   {
    "type": "create_basecamp_project",
@@ -11045,6 +11561,36 @@
     }
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/basecamp.md"
+  },
+  {
+   "type": "create_company_or_associated_contact",
+   "family": "steps-marketplace",
+   "app": "company",
+   "title": "create_company_or_associated_contact",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-09-29",
+   "summary": "Makes a new company, or a new contact that is linked with the company of the workflow. Only in a company workflow.",
+   "fields": [
+    {
+     "name": "associationId",
+     "type": "select",
+     "required": true,
+     "default": "COMPANY",
+     "notes": "`COMPANY`, or `BUSINESSES_CONTACTS_ASSOCIATION` for the contacts of the company"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "rows `{\"__customInputs__\": {}, \"filterField\": \"business.<key>\" or \"contact.<key>\", \"valueField\": \"<value>\"}`. For a company a row `business.name` is needed; for a contact an email, a phone or a name"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-09-29 — [private capture], [private capture]]` Both ways ran and were read back. The new company is not the one of the workflow."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/company.md"
   },
   {
    "type": "create_custom_object",
@@ -13086,6 +13632,105 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "event_register_attendee",
+   "family": "steps-marketplace",
+   "app": "events",
+   "title": "Register an attendee",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Enters the contact as a guest of an event with tickets.",
+   "fields": [
+    {
+     "name": "eventId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "an event with tickets (`type=ticketed`)"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "the tickets: `[{\"__customInputs__\": {}, \"ticketId\": \"<ticket>\", \"quantity\": 1}]`. Without a row the builder says \"Add at least one ticket with a ticket and quantity.\""
+    },
+    {
+     "name": "paymentMode",
+     "type": "select",
+     "required": false,
+     "default": "—",
+     "notes": "`cash`, `card`, `cheque`, `bank_transfer`, `other`"
+    },
+    {
+     "name": "paymentNotes",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "cardType",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "cardLast4",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "chequeNumber",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "bypassInventory",
+     "type": "boolean",
+     "required": false,
+     "default": "—",
+     "notes": "books above the number of places; not run"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p137-9arm]` With one free ticket and `paymentMode: \"cash\"` a separate read of the guests showed the contact with this ticket and the state `SUCCEEDED`, the ticket counted `sold: 1`, and the workflow went on."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/events.md"
+  },
+  {
+   "type": "event_register_rsvp",
+   "family": "steps-marketplace",
+   "app": "events",
+   "title": "Register an RSVP",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Enters the contact as a guest of an event without tickets (RSVP).",
+   "fields": [
+    {
+     "name": "eventId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "an event of the kind RSVP (`type=rsvp`)"
+    },
+    {
+     "name": "notes",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "a text of several lines"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/events.md"
+  },
+  {
    "type": "event_registration",
    "family": "triggers-marketplace",
    "title": "event_registration (Marketplace)",
@@ -13214,6 +13859,89 @@
    "validator": "`eventStartDateValidator` (per `[private capture]`):\n\n- `event_start_type` must be set, else `event_start_type_required`.\n- `value` must not be empty/undefined, else `event_start_value_required`.\n- If `event_start_type === \"custom_field\"` and `value` is set, `value` must be a valid handlebar (`isValidHandleBar(value)`), else `event_start_invalid_custom_variable`.\n\nPer `validators-summary.json`: 2 fields referenced (`event_start_type`, `value`); result level `warning`.",
    "notes": "- **`recurring` in the builder's value shape, proven live** `[proven-live 2026-09-28]` `[private capture]`: `recurring_type: \"day_week\"`, `value: 1` (Monday, run on a Monday) and `recurring_type: \"day_month\"`, `value: 28` (run on the 28th), each with `recurring_time: \"19:15\"` (account zone, a quarter hour ≈ 17 min ahead). A following `appointment` wait 3 minutes BEFORE released both at exactly 19:12. So the anchor is TODAY at that time when today is the named day. What happens when the time has already passed today is not measured. (An earlier specimen stored `value: \"monday\"` and `recurring_time: \"9:00 AM\"`; the engine accepted them, but the builder never writes that shape, and it was never run.)\n\n- **The anchor feeds the `appointment` wait** (there is no `event_date` wait type — `WaitType`, `models/conditions/Wait.ts:116-129`) `[proven-live 2026-09-28]` `[private capture]`: with `event_start_type: \"datetime\"` set to T (ISO with the account timezone offset), a following wait `type: \"appointment\"`, `appointmentStartAfter: {when: \"before\", type: \"minutes\", value: 3}` released ≈ T−3 (≈ 30 s late) and `when: \"after\", value: 1` released at T+1 to the second. With `event_start_type: \"custom_field\"` and `{{contact.<date field>}}` holding a past date, the wait logged \"Event Start Date wait time was in the past (…). Moving to the next step.\" (`appointmentCondition: \"next\"`). No appointment exists anywhere in these runs.\n- `event_start_type` has exactly three values: `\"datetime\"`, `\"custom_field\"`, `\"recurring\"` `[source-derived 2026-09-26 — models/actions/EventStartDate.ts:6]`.\n- The handlebar in `value` is validated lexically (`isValidHandleBar`) — server-side resolution can still fail at run time if the referenced field is unset.",
    "hasCanonicalExample": true
+  },
+  {
+   "type": "events",
+   "family": "steps-marketplace",
+   "title": "Marketplace — Events Management",
+   "status": "source-derived",
+   "lastVerified": "2026-12-27",
+   "summary": "Steps that came after October 2026. Each one goes into `build_workflow` with `marketplace: true` and its key as the `type`.",
+   "fields": [
+    {
+     "name": "eventId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "an event with tickets (`type=ticketed`)"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "the tickets: `[{\"__customInputs__\": {}, \"ticketId\": \"<ticket>\", \"quantity\": 1}]`. Without a row the builder says \"Add at least one ticket with a ticket and quantity.\""
+    },
+    {
+     "name": "paymentMode",
+     "type": "select",
+     "required": false,
+     "default": "—",
+     "notes": "`cash`, `card`, `cheque`, `bank_transfer`, `other`"
+    },
+    {
+     "name": "paymentNotes",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "cardType",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "cardLast4",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "chequeNumber",
+     "type": "string",
+     "required": false,
+     "default": "—",
+     "notes": "not run"
+    },
+    {
+     "name": "bypassInventory",
+     "type": "boolean",
+     "required": false,
+     "default": "—",
+     "notes": "books above the number of places; not run"
+    }
+   ],
+   "appActions": [
+    {
+     "key": "event_register_attendee",
+     "displayName": "Register an attendee",
+     "requiredInputs": "`eventId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "event_register_rsvp",
+     "displayName": "Register an RSVP",
+     "requiredInputs": "`eventId`",
+     "executionType": "not noted",
+     "host": "—"
+    }
+   ],
+   "hasCanonicalExample": false
   },
   {
    "type": "external_tracking",
@@ -14391,6 +15119,26 @@
     "### Editor drawer — `generate_marketing_audit_report` `[proven-live 2026-09-30]`"
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/marketing.md"
+  },
+  {
+   "type": "get_loyalty_referral_link",
+   "family": "steps-marketplace",
+   "app": "loyalty",
+   "title": "Get loyalty referral link",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Fetches the link with which the contact brings friends into the programme.",
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a loyalty programme (`GET /loyalty/{loc}/campaigns`)"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md"
   },
   {
    "type": "gmb",
@@ -16504,7 +17252,7 @@
    "family": "steps",
    "title": "internal_create_opportunity",
    "status": "source-derived",
-   "lastVerified": "2026-09-26",
+   "lastVerified": "2026-12-30",
    "summary": "Internal helper that creates an opportunity. Used by AI-driven and migration paths — different attribute shape from the user-facing [`create_opportunity`](./create_opportunity.md).",
    "meta": {
     "Section": "Not registered in `registry-parsed.json` (internal helper, not picker-visible)",
@@ -23220,6 +23968,98 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "live_chat_buttons",
+   "family": "steps-marketplace",
+   "title": "Marketplace — Live chat, message with buttons",
+   "status": "source-derived",
+   "lastVerified": "2026-12-28",
+   "summary": "Steps that came after October 2026. Each one goes into `build_workflow` with `marketplace: true` and its key as the `type`.",
+   "fields": [
+    {
+     "name": "message",
+     "type": "string",
+     "required": true,
+     "default": "—",
+     "notes": "the question"
+    },
+    {
+     "name": "timeoutDuration",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`2`, `5`, `10`, `15`"
+    },
+    {
+     "name": "timeoutDurationUnit",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "minutes"
+    },
+    {
+     "name": "transitions",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "the branches: one `Timeout` (`meta.key: \"chat_widget_interactive_timeout\"`) and one row for each button with `conditionType: \"user-defined\"` and `fields: {buttonType: \"perform_actions\" or \"open_url\", url}`. With our tool: `branches: [{name: \"<the button>\"}]`"
+    }
+   ],
+   "appActions": [
+    {
+     "key": "live_chat_interactive_messenger",
+     "displayName": "Message with buttons in the live chat",
+     "requiredInputs": "`message`",
+     "executionType": "not noted",
+     "host": "—"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "live_chat_interactive_messenger",
+   "family": "steps-marketplace",
+   "app": "live_chat_buttons",
+   "title": "Message with buttons in the live chat",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-28",
+   "summary": "Asks one question in the live chat with 1 to 5 buttons, and goes the way of the button, or of the time-out.",
+   "fields": [
+    {
+     "name": "message",
+     "type": "string",
+     "required": true,
+     "default": "—",
+     "notes": "the question"
+    },
+    {
+     "name": "timeoutDuration",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`2`, `5`, `10`, `15`"
+    },
+    {
+     "name": "timeoutDurationUnit",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "minutes"
+    },
+    {
+     "name": "transitions",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "the branches: one `Timeout` (`meta.key: \"chat_widget_interactive_timeout\"`) and one row for each button with `conditionType: \"user-defined\"` and `fields: {buttonType: \"perform_actions\" or \"open_url\", url}`. With our tool: `branches: [{name: \"<the button>\"}]`"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-28, run p220-vs7n]` With two buttons the chat held the question as an outgoing live chat message. Nobody tapped, so after two minutes the log said \"Interactive card timed out\", and the steps under `Timeout` ran."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/live-chat.md"
+  },
+  {
    "type": "live_chat_response",
    "family": "steps-marketplace",
    "app": "communication",
@@ -23335,6 +24175,487 @@
     }
    ],
    "notes": "- 🔴 **`items` must be one expression.** The backend's structural validator (`loop-items-single-expression`) accepts exactly\n  one `{{ … }}`; anything concatenated compiles to a string, which **iterates zero times** [source-derived — Loop.ts:5-9].\n- **Not allowed inside a body:** `loop` (no nesting in V1), `workflow_goal`, `goto`, `remove_from_workflow`,\n  `remove_from_all_workflows` (they end the execution, so the loop's barrier stalls until a watchdog releases it), and\n  event/condition waits (`appointment`, `service_booking`, `rental_booking`, `overdue`, `reply`, `user_replied`,\n  `link_clicked`, `email_event`, `condition`); time waits are allowed [source-derived — loop.helper.ts:95-140].\n- **A loop with no body is refused** (`checkLoopHasBody`).\n- **The plugin authors a loop (w6c-3).** It writes a Loop with `loopOver` `list` or `range` and the repeated steps under `body`, on\n  accounts where the builder offers Loop. `[source-derived: the w6c-3 engine build; not yet read back live (w6c-11)]`\n  The engine used to refuse a loop by name (`LOOP_NOT_AUTHORED`) and, before 2026-09-29, compiled an authored loop as a straight line\n  [proven-live 2026-09-29 — refusal returned, nothing written: `[private capture]` row 3].\n  An edit leaves an existing loop and its body as stored.\n- On the advanced canvas the body is drawn as a container box around the tagged steps.",
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty",
+   "family": "steps-marketplace",
+   "title": "Marketplace — Loyalty",
+   "status": "source-derived",
+   "lastVerified": "2026-12-27",
+   "summary": "Steps that came after October 2026. Each one goes into `build_workflow` with `marketplace: true` and its key as the `type`.",
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a loyalty programme (`GET /loyalty/{loc}/campaigns`)"
+    }
+   ],
+   "appActions": [
+    {
+     "key": "add_to_loyalty_campaign",
+     "displayName": "Add to loyalty campaign",
+     "requiredInputs": "`campaignId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "remove_from_loyalty_campaign",
+     "displayName": "Remove from loyalty campaign",
+     "requiredInputs": "`campaignId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "adjust_loyalty_points",
+     "displayName": "Adjust loyalty points",
+     "requiredInputs": "`campaignId`, `direction`, `points`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "mark_loyalty_reward_redeemed",
+     "displayName": "Mark loyalty reward redeemed",
+     "requiredInputs": "`rewardId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "get_loyalty_referral_link",
+     "displayName": "Get loyalty referral link",
+     "requiredInputs": "`campaignId`",
+     "executionType": "not noted",
+     "host": "—"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_contact_joined_campaign",
+   "family": "triggers-marketplace",
+   "title": "Joined a loyalty programme (loyalty_contact_joined_campaign)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact comes into a loyalty programme. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_contact_joined_campaign\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_balance_reached",
+   "family": "triggers-marketplace",
+   "title": "Loyalty balance reached (loyalty_points_balance_reached)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "The points of a contact in a loyalty programme reach a number. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_balance_reached\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    },
+    {
+     "name": "balanceAfter",
+     "type": "—",
+     "required": false,
+     "notes": "stored as the text `\"100\"`"
+    },
+    {
+     "name": "balanceBefore",
+     "type": "—",
+     "required": false,
+     "notes": "stored as the text `\"0\"`"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    },
+    {
+     "field": "balanceAfter",
+     "fieldType": "—",
+     "required": false,
+     "title": "the balance after",
+     "options": "a number, for example `100`",
+     "notes": "stored as the text `\"100\"`"
+    },
+    {
+     "field": "balanceBefore",
+     "fieldType": "—",
+     "required": false,
+     "title": "the balance before",
+     "options": "a number, for example `0`",
+     "notes": "stored as the text `\"0\"`"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_earned",
+   "family": "triggers-marketplace",
+   "title": "Earned loyalty points (loyalty_points_earned)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact earns points in a loyalty programme, whatever the reason. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_earned\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_earned_birthday",
+   "family": "triggers-marketplace",
+   "title": "Earned points for a birthday (loyalty_points_earned_birthday)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact earns the loyalty points for the birthday. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_earned_birthday\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_earned_purchase",
+   "family": "triggers-marketplace",
+   "title": "Earned points for a purchase (loyalty_points_earned_purchase)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact earns loyalty points for a purchase. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_earned_purchase\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_earned_referral",
+   "family": "triggers-marketplace",
+   "title": "Earned points for a referral (loyalty_points_earned_referral)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact earns loyalty points for a friend who joined. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_earned_referral\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_earned_signup",
+   "family": "triggers-marketplace",
+   "title": "Earned points for signing up (loyalty_points_earned_signup)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact earns the points for joining a loyalty programme. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_earned_signup\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_expired",
+   "family": "triggers-marketplace",
+   "title": "Loyalty points expired (loyalty_points_expired)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "Loyalty points of a contact have ended. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_expired\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_points_expiring_soon",
+   "family": "triggers-marketplace",
+   "title": "Loyalty points expire soon (loyalty_points_expiring_soon)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "Loyalty points of a contact will end in some days. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_points_expiring_soon\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "daysBeforeExpiry",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`"
+    },
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "daysBeforeExpiry",
+     "fieldType": "—",
+     "required": false,
+     "title": "days before the end",
+     "options": "a number as a word, for example `\"7\"`",
+     "notes": "stored with `==`"
+    },
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_referral_converted",
+   "family": "triggers-marketplace",
+   "title": "Referral converted (loyalty_referral_converted)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A friend whom a contact brought to the loyalty programme counts as converted. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_referral_converted\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_referral_signup_completed",
+   "family": "triggers-marketplace",
+   "title": "Referred friend signed up (loyalty_referral_signup_completed)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A friend whom a contact brought has joined the loyalty programme. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_referral_signup_completed\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
+   "type": "loyalty_reward_issued",
+   "family": "triggers-marketplace",
+   "title": "Loyalty reward issued (loyalty_reward_issued)",
+   "status": "source-derived",
+   "lastVerified": "2026-12-26",
+   "summary": "A contact gets a reward of a loyalty programme. The sentence follows the name of the start; HighLevel's own description was not noted.",
+   "meta": {
+    "App": "Loyalty",
+    "workflowsTriggerType": "`INTERNAL`",
+    "With our tool": "`build_workflow`, `triggers: [{ marketplace: true, type: \"loyalty_reward_issued\", filters: […] }]`"
+   },
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "—",
+     "required": false,
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
+   "filterRows": [
+    {
+     "field": "campaignId",
+     "fieldType": "—",
+     "required": false,
+     "title": "the loyalty programme",
+     "options": "the id of a programme (`GET /loyalty/{loc}/campaigns`)",
+     "notes": "stored with `==`; the type of the field was not noted"
+    }
+   ],
    "hasCanonicalExample": false
   },
   {
@@ -23556,6 +24877,26 @@
     }
    ],
    "hasCanonicalExample": false
+  },
+  {
+   "type": "mark_loyalty_reward_redeemed",
+   "family": "steps-marketplace",
+   "app": "loyalty",
+   "title": "Mark loyalty reward redeemed",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Marks a reward of the contact as used.",
+   "fields": [
+    {
+     "name": "rewardId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a reward rule of the programme (`POST /loyalty/{loc}/redemption-rules` makes one)"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md"
   },
   {
    "type": "marketing",
@@ -25418,6 +26759,75 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "opportunity_records",
+   "family": "steps-marketplace",
+   "title": "Marketplace — Records that are linked with an opportunity",
+   "status": "source-derived",
+   "lastVerified": "2026-12-27",
+   "summary": "Steps that came after October 2026. Each one goes into `build_workflow` with `marketplace: true` and its key as the `type`.",
+   "fields": [
+    {
+     "name": "associatedObject",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "custom_objects.<key>"
+    },
+    {
+     "name": "filter_on",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "`earliest` or `latest`: which record"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    }
+   ],
+   "appActions": [
+    {
+     "key": "associate_records_to_opportunity",
+     "displayName": "Associate records to opportunity",
+     "requiredInputs": "`associatedObject`, `filter_on`, `associationLabel`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "create_associated_record_of_opportunity",
+     "displayName": "Create associated record of opportunity",
+     "requiredInputs": "`object`, `associationLabel`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "update_associated_record_of_opportunity",
+     "displayName": "Update associated record of opportunity",
+     "requiredInputs": "`object`, `associationLabel`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "add_associated_records_of_an_opportunity_to_workflow",
+     "displayName": "Add associated records of an opportunity to workflow",
+     "requiredInputs": "`associatedObject`, `associationLabel`, `WorkflowId`",
+     "executionType": "not noted",
+     "host": "—"
+    },
+    {
+     "key": "remove_associated_records_of_an_opportunity_from_workflow",
+     "displayName": "Remove associated records of an opportunity from workflow",
+     "requiredInputs": "`associatedObject`, `associationLabel`, `WorkflowId`",
+     "executionType": "not noted",
+     "host": "—"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
    "type": "opportunity_status_changed",
    "family": "triggers",
    "title": "opportunity_status_changed",
@@ -26027,6 +27437,24 @@
    "hasCanonicalExample": false
   },
   {
+   "type": "product_progress_percentage",
+   "family": "triggers",
+   "title": "product_progress_percentage",
+   "status": "source-derived",
+   "lastVerified": "2026-12-30",
+   "summary": "A member reaches a part of a course (product) in percent. It is a legacy start: the list of the builder does not offer it any more, but a workflow that holds it can be read, and a new one can be stored over the API.",
+   "conditions": [
+    {
+     "label": "Select product",
+     "field": "`product.id`",
+     "type": "select",
+     "operator": "—",
+     "options": "the membership products of the location"
+    }
+   ],
+   "hasCanonicalExample": false
+  },
+  {
    "type": "product_started",
    "family": "triggers",
    "title": "product_started",
@@ -26531,6 +27959,43 @@
    "page": "corpus/workflows/30-types/steps-marketplace/associations.md"
   },
   {
+   "type": "remove_associated_records_of_an_opportunity_from_workflow",
+   "family": "steps-marketplace",
+   "app": "opportunity_records",
+   "title": "Remove associated records of an opportunity from workflow",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Takes the contacts that are linked with the opportunity out of another workflow.",
+   "fields": [
+    {
+     "name": "associatedObject",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "contact"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    },
+    {
+     "name": "WorkflowId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the other workflow; written with a capital W"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p88-qp2k]` The contact did not go on in the other workflow."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/opportunity-records.md"
+  },
+  {
    "type": "remove_contact_tag",
    "family": "steps",
    "title": "remove_contact_tag",
@@ -26643,6 +28108,26 @@
    "validator": "`addToAffiliateCampaignValidator` (shared) — see [`add_to_affiliate_campaign.md`](./add_to_affiliate_campaign.md#validator).\n\n- `campaign_id` set, else `affiliate_campaign_required` warning.",
    "notes": "- Both add and remove share the same validator key — symmetric checks (only `campaign_id` required).\n- Behavior on removing a contact not in the campaign: not validated; runtime likely no-ops or errors.",
    "hasCanonicalExample": true
+  },
+  {
+   "type": "remove_from_loyalty_campaign",
+   "family": "steps-marketplace",
+   "app": "loyalty",
+   "title": "Remove from loyalty campaign",
+   "status": "source-derived",
+   "source": "asset",
+   "lastVerified": "2026-12-27",
+   "summary": "Takes the contact out of a loyalty programme.",
+   "fields": [
+    {
+     "name": "campaignId",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the id of a loyalty programme (`GET /loyalty/{loc}/campaigns`)"
+    }
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md"
   },
   {
    "type": "remove_from_workflow",
@@ -29807,6 +31292,73 @@
    "summary": "Updates the details of the primary company associated with the contact.",
    "proven": [
     "- `[proven-live 2026-09-28 — [private capture], [private capture]]` On a contact with a company, a `business.description` row logged `success`, and the company read back with the new description (direct `GET /objects/business/records/{id}`, `lastUpdatedBy.sourceId` = the workflow)."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/company.md"
+  },
+  {
+   "type": "update_associated_record_of_opportunity",
+   "family": "steps-marketplace",
+   "app": "opportunity_records",
+   "title": "Update associated record of opportunity",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-12-27",
+   "summary": "Changes the records of a custom object that are linked with the opportunity.",
+   "fields": [
+    {
+     "name": "object",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "custom_objects.<key>"
+    },
+    {
+     "name": "associationLabel",
+     "type": "select",
+     "required": true,
+     "default": "—",
+     "notes": "the KEY of the association, not its name; for the persons of a deal `OPPORTUNITIES_CONTACTS_ASSOCIATION`"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "[{\"filterField\": \"custom_objects.<key>.title\", \"valueField\": \"<value>\"}]"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-12-27, run p88-qp2k]` A separate read showed the new value."
+   ],
+   "page": "corpus/workflows/30-types/steps-marketplace/opportunity-records.md"
+  },
+  {
+   "type": "update_company_or_associated_contact",
+   "family": "steps-marketplace",
+   "app": "company",
+   "title": "update_company_or_associated_contact",
+   "status": "proven-live",
+   "source": "measured",
+   "lastVerified": "2026-09-29",
+   "summary": "Changes the company of the workflow, or every contact that is linked with it. Only in a company workflow.",
+   "fields": [
+    {
+     "name": "associationId",
+     "type": "select",
+     "required": true,
+     "default": "COMPANY",
+     "notes": "`COMPANY`, or `BUSINESSES_CONTACTS_ASSOCIATION` for the contacts of the company"
+    },
+    {
+     "name": "__customInputFields__",
+     "type": "array",
+     "required": true,
+     "default": "—",
+     "notes": "rows `{\"__customInputs__\": {}, \"filterField\": \"business.<key>\" or \"contact.<key>\", \"valueField\": \"<value>\"}`. At least one row"
+    }
+   ],
+   "proven": [
+    "- `[proven-live 2026-09-29 — [private capture], [private capture]]` Both ways ran and were read back. For contacts it writes **all** of them."
    ],
    "page": "corpus/workflows/30-types/steps-marketplace/company.md"
   },
