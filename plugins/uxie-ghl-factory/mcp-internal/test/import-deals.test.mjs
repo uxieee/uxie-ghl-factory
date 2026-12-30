@@ -6,7 +6,7 @@ import { bringDeals } from '../core/import-deals.mjs';
 // The kind "deals" of import_csv against a fake HighLevel. Every value is invented.
 const LOC = 'FAKELOC0001', HEAD = 'Opportunity Name,Pipeline,Stage,Status,Lead Value,Full Name,Email', FILE = `${HEAD}\nRoof,Sales,New,open,1500,Ann Lee,ann@example.com\nWindows,sales,Closing,won,20.5,Bob Ray,`;
 const FIELDS = { 'Opportunity Name': ['opportunityName', 'opportunity'], Pipeline: ['pipeline', 'opportunity'], Stage: ['pipelineStage', 'opportunity'], Status: ['status', 'opportunity'], 'Lead Value': ['monetaryValue', 'opportunity'], 'Contact ID': ['contactId', 'opportunity'], 'Full Name': ['name', 'contact'], Email: ['email', 'contact'], Source: ['source', 'contact'] };
-const world = ({ fields = FIELDS, job = { status: 'complete', stats: { success: { created: 4 }, error: {} } }, refuse, store = 200, elsewhere = false, named = 'importId', start } = {}) => {
+const world = ({ fields = FIELDS, job = { status: 'complete', stats: { success: { created: 4 }, error: {} } }, refuse, store = 200, elsewhere = false, named = 'importId', start, deaf = false } = {}) => {
   const calls = [], puts = []; let head = [];
   const gwOf = (rail) => ({ call: async (method, path, body) => {
     calls.push({ rail, method, path, body }); if (refuse?.test(`${method} ${path} ${body?.step ?? ''}`)) return { ok: false, status: 422, json: { message: 'no' } };
@@ -14,7 +14,8 @@ const world = ({ fields = FIELDS, job = { status: 'complete', stats: { success: 
     if (path.startsWith('/opportunities/pipelines')) return { ok: true, status: 200, json: { pipelines: [{ name: 'Sales', stages: [{ name: 'New' }, { name: 'Closing' }] }, { name: 'Twice', stages: [{ name: 'New' }] }, { name: 'Twice', stages: [{ name: 'New' }] }] } };
     if (body?.step === 1) return { ok: true, status: 201, json: { importRequestId: 'FAKEIMPORT1', properties: [], fileData: head.map((c) => ({ fileColumn: c, column: fields[c]?.[0] ?? null, documentType: fields[c]?.[1] ?? null })) } };
     if (body?.step === 2) { if (start === 'gone') throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } }); return start ? { ok: false, status: start, json: {} } : { ok: true, status: 201, json: {} }; }
-    return { ok: true, status: 200, json: { data: [{ importId: 'FAKEOTHER', status: 'failed' }, ...(job ? [{ [named]: named === 'title' ? calls.find((c) => c.body?.step === 2).body.importName : 'FAKEIMPORT1', ...job }] : [])] } };
+    if (deaf) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
+    return { ok: true, status: 200, json: { clickhouse: false, traceId: 'FAKETRACE', list: [{ importId: 'FAKEOTHER', status: 'failed' }, ...(job ? [{ [named]: named === 'title' ? calls.find((c) => c.body?.step === 2).body.importName : 'FAKEIMPORT1', ...job }] : [])] } };
   } });
   const fetchImpl = async (url, o) => {
     if (String(url).includes('identitytoolkit')) return new Response(JSON.stringify({ idToken: 'made-up-id', expiresIn: '3600' }));
@@ -68,7 +69,7 @@ test('the side of a column counts too, and two columns never go into one field',
 });
 test('cells go out in clean quotes', async () => { const w = world({ job: null }); await w.run({ csv: `${HEAD}\n"Roof, ""big""",Sales,New,OPEN,1,Ann "A" Lee,` }); assert.equal(String(w.puts[0].body), `${HEAD}\n"Roof, ""big""",Sales,New,open,1,"Ann ""A"" Lee",`); });
 test('no answer to the start: the list of the imports decides, and nobody sends the file again', async () => {
-  for (const start of [504, 500, 'gone']) {
+  for (const start of [504, 500, 408, 'gone']) {
     const seen = await world({ start }).run(); assert.deepEqual([seen.ok, seen.data?.imported], [true, true], `${start}: the list shows it`);
     const w = world({ start, job: null }), r = await w.run(); assert.equal(r.ok, false); assert.equal(r.code, 'VERIFY_UNCLEAR'); assert.match(r.detail, /may have started/); assert.match(r.remediation, /Do NOT send the file again.*after ten minutes/); assert.equal(steps(w).length, 2, 'the start goes out once');
   }
@@ -79,4 +80,8 @@ test('the net around every write keeps this answer', async () => {
   const { WRITE_RULES } = await import('../core/write-rules.mjs'), { honestWriteTool } = await import('../core/honest-writes.mjs'); const w = world({ start: 504, job: null });
   const inner = makeImportTools({ describe: (_, x) => x, schema: (x) => x, guard: async (go) => go(), wait: async () => {}, fetchImpl: w.fetchImpl })[0], r = await honestWriteTool(inner, WRITE_RULES).handler({ locationId: LOC, kind: 'deals', csv: FILE, confirm: true }, { state: {}, makeGw: ({ rail }) => w.gwOf(rail) });
   assert.equal(r.code, 'VERIFY_UNCLEAR'); assert.match(r.remediation, /Do NOT send the file again/);
+});
+test('a look at the list that finds no answer never ends in "try again"', async () => {
+  const lost = world({ start: 'gone', deaf: true }), r = await lost.run(); assert.equal(r.code, 'VERIFY_UNCLEAR'); assert.match(r.remediation, /Do NOT send the file again/); assert.equal(steps(lost).length, 2);
+  const taken = world({ deaf: true }), s = await taken.run(); assert.deepEqual([s.ok, s.data.imported, s.data.finished], [true, null, false]); assert.match(s.data.note, /has started.*Do not send the file again/s); assert.equal(steps(taken).length, 2);
 });

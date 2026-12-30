@@ -5040,6 +5040,38 @@
     "DELETE /workflow/agent/{locationId}/shared-agents/{sharedAgentId}": {
       "summary": "Delete a hosted chat page of an AI Agent step.",
       "reach": "proven"
+    },
+    "GET /external-tracking/settings/forms/{formId}/mapping": {
+      "summary": "Which field of a form on an outside website goes to which field of the contact.",
+      "note": "rows: one for each field, with crmField. crmFields: the aims that you can pick.",
+      "reach": "proven"
+    },
+    "PUT /external-tracking/settings/forms/{formId}/mapping": {
+      "summary": "Set which field of an outside form fills which field of the contact.",
+      "note": "{locationId, mappings: [{formField: <id of the row>, contactProperty: <aim>}]}. Send all rows. The aim organization also makes a company of its own, and it stays.",
+      "reach": "proven"
+    },
+    "GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts": {
+      "summary": "If a course offer stands in Discover of the client portal, and if it may.",
+      "note": "isDiscoverActive, canEnable, blocked, overlappingCourses. Switch it with PUT /membership/locations/{locationId}/offers/{id} {showInDiscover, locationId}.",
+      "reach": "proven"
+    },
+    "POST /funnels/builder/funnel-share-url": {
+      "summary": "Make a link that lets everybody copy a funnel.",
+      "note": "{funnelId, shareWith: \"ALL\", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.",
+      "reach": "proven"
+    },
+    "GET /funnels/builder/funnel-share-details/{funnelId}": {
+      "summary": "The share link of a funnel, if it has one.",
+      "reach": "proven"
+    },
+    "GET /funnels/builder/funnel-share-url/{shareId}": {
+      "summary": "Which funnel a share link belongs to.",
+      "note": "400 \"Funnel not found\" when the funnel is deleted.",
+      "reach": "proven"
+    },
+    "PUT /membership/locations/{locationId}/offers/{id}": {
+      "note": "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts."
     }
   }
 }

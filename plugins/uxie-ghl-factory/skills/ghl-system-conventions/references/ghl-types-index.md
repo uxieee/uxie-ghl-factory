@@ -227,7 +227,7 @@ uxie-ghl-factory plugin is installed — same data.
 | `estimate_update` | estimate_update (Marketplace) | source-derived |
 | `event_check_in` | event_check_in (Marketplace) | proven-live |
 | `event_registration` | event_registration (Marketplace) | proven-live |
-| `external_tracking` | external_tracking (Marketplace) | source-derived |
+| `external_tracking` | external_tracking (Marketplace) | proven-live |
 | `funnel_website_pageview` | funnel_website_pageview (Marketplace) | source-derived |
 | `google_contacts_contact_created` | google_contacts_contact_created (Marketplace) | source-derived |
 | `google_contacts_new_group` | google_contacts_new_group (Marketplace) | source-derived |

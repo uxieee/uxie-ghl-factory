@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-30",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2561,
+  "count": 2564,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -17005,7 +17005,8 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "reach": "source-only",
+      "summary": "The share link of a funnel, if it has one.",
+      "reach": "proven",
       "coveredBy": [
         "get_funnel"
       ],
@@ -17039,7 +17040,9 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "reach": "source-only",
+      "summary": "Make a link that lets everybody copy a funnel.",
+      "note": "{funnelId, shareWith: \"ALL\", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.",
+      "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
@@ -17067,7 +17070,9 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "reach": "source-only",
+      "summary": "Which funnel a share link belongs to.",
+      "note": "400 \"Funnel not found\" when the funnel is deleted.",
+      "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
       "transport": "json",
@@ -77993,6 +77998,43 @@
       }
     },
     {
+      "id": "live--get-courses-locations-offers-discover-conflicts",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/courses/locations/{locationId}/offers/{offerId}/discover-conflicts",
+      "path": "/courses/locations/{locationId}/offers/{offerId}/discover-conflicts",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "If a course offer stands in Discover of the client portal, and if it may.",
+      "note": "isDiscoverActive, canEnable, blocked, overlappingCourses. Switch it with PUT /membership/locations/{locationId}/offers/{id} {showInDiscover, locationId}.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "courses",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "offerId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
       "id": "pipelines-opportunities--custom-fields-conditional-fields",
       "method": "POST",
       "url": "https://services.leadconnectorhq.com/custom-fields/conditional-fields",
@@ -80178,6 +80220,89 @@
         "path": "proven-live",
         "query": "none-observed",
         "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--get-external-tracking-settings-forms-mapping",
+      "method": "GET",
+      "url": "https://services.leadconnectorhq.com/external-tracking/settings/forms/{formId}/mapping",
+      "path": "/external-tracking/settings/forms/{formId}/mapping",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "Which field of a form on an outside website goes to which field of the contact.",
+      "note": "rows: one for each field, with crmField. crmFields: the aims that you can pick.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "external-tracking",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "formId"
+        }
+      ],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--put-external-tracking-settings-forms-mapping",
+      "method": "PUT",
+      "url": "https://services.leadconnectorhq.com/external-tracking/settings/forms/{formId}/mapping",
+      "path": "/external-tracking/settings/forms/{formId}/mapping",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Set which field of an outside form fills which field of the contact.",
+      "note": "{locationId, mappings: [{formField: <id of the row>, contactProperty: <aim>}]}. Send all rows. The aim organization also makes a company of its own, and it stays.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "external-tracking",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "formId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "mappings",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
         "returns": "none-observed"
       }
     },
@@ -88674,6 +88799,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
+      "note": "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
       "reach": "source-only",
       "coveredBy": [
         "build_course"

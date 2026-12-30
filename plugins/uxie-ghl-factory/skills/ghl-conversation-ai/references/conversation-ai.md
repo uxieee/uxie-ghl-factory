@@ -204,7 +204,9 @@ attaches both). See the parent SKILL.md's Execute section for the capture proced
   together: the switch alone is refused (422), and a style alone is answered with ok and not stored `[proven-live 2026-12-24]`.
 - `knowledgeBaseTriggers` — settable on create and update (≤ 4; the create renumbers `priority` 1..n and mints the
   `kbt_…` ids, live 2026-09-29). `isPrimary` is location-wide and not settable through these tools:
-  `create_convai_agent` refuses `true` by name (set the primary in the Conversation AI UI).
+  `create_convai_agent` refuses `true` by name (set the primary in the Conversation AI UI). In an account where the
+  channels are managed one by one, the app hides this button: there HighLevel took `isPrimary: true` and named no
+  primary bot (live 30 December 2026, with a bot that was off).
 - `cancelEnabled` / `rescheduleEnabled` — agent-level on a FLOW bot only (create and update, live 2026-09-29); on a
   prompt bot they belong on the appointmentBooking action and both tools refuse them with that pointer.
 - **Every other spec key is refused before anything is sent** (`create rejected (SPEC_KEY_UNAPPLIED)`), naming where

@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-30",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2561,
+      count: 2564,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -17182,7 +17182,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The share link of a funnel, if it has one.",
+          reach: "proven",
           coveredBy: [
             "get_funnel"
           ],
@@ -17216,7 +17217,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          reach: "source-only",
+          summary: "Make a link that lets everybody copy a funnel.",
+          note: '{funnelId, shareWith: "ALL", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -17244,7 +17247,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "Which funnel a share link belongs to.",
+          note: '400 "Funnel not found" when the funnel is deleted.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -78182,6 +78187,43 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--get-courses-locations-offers-discover-conflicts",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/courses/locations/{locationId}/offers/{offerId}/discover-conflicts",
+          path: "/courses/locations/{locationId}/offers/{offerId}/discover-conflicts",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "If a course offer stands in Discover of the client portal, and if it may.",
+          note: "isDiscoverActive, canEnable, blocked, overlappingCourses. Switch it with PUT /membership/locations/{locationId}/offers/{id} {showInDiscover, locationId}.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "courses",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "locationId"
+            },
+            {
+              name: "offerId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "pipelines-opportunities--custom-fields-conditional-fields",
           method: "POST",
           url: "https://services.leadconnectorhq.com/custom-fields/conditional-fields",
@@ -80367,6 +80409,89 @@ Flagged to the operator as a security observation about the vendor, not a capabi
             path: "proven-live",
             query: "none-observed",
             body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-external-tracking-settings-forms-mapping",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/external-tracking/settings/forms/{formId}/mapping",
+          path: "/external-tracking/settings/forms/{formId}/mapping",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Which field of a form on an outside website goes to which field of the contact.",
+          note: "rows: one for each field, with crmField. crmFields: the aims that you can pick.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "formId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--put-external-tracking-settings-forms-mapping",
+          method: "PUT",
+          url: "https://services.leadconnectorhq.com/external-tracking/settings/forms/{formId}/mapping",
+          path: "/external-tracking/settings/forms/{formId}/mapping",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "Set which field of an outside form fills which field of the contact.",
+          note: "{locationId, mappings: [{formField: <id of the row>, contactProperty: <aim>}]}. Send all rows. The aim organization also makes a company of its own, and it stays.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "external-tracking",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "formId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "locationId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "mappings",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
             returns: "none-observed"
           }
         },
@@ -88863,6 +88988,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          note: "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
           reach: "source-only",
           coveredBy: [
             "build_course"
@@ -110407,6 +110533,38 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "DELETE /workflow/agent/{locationId}/shared-agents/{sharedAgentId}": {
           summary: "Delete a hosted chat page of an AI Agent step.",
           reach: "proven"
+        },
+        "GET /external-tracking/settings/forms/{formId}/mapping": {
+          summary: "Which field of a form on an outside website goes to which field of the contact.",
+          note: "rows: one for each field, with crmField. crmFields: the aims that you can pick.",
+          reach: "proven"
+        },
+        "PUT /external-tracking/settings/forms/{formId}/mapping": {
+          summary: "Set which field of an outside form fills which field of the contact.",
+          note: "{locationId, mappings: [{formField: <id of the row>, contactProperty: <aim>}]}. Send all rows. The aim organization also makes a company of its own, and it stays.",
+          reach: "proven"
+        },
+        "GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts": {
+          summary: "If a course offer stands in Discover of the client portal, and if it may.",
+          note: "isDiscoverActive, canEnable, blocked, overlappingCourses. Switch it with PUT /membership/locations/{locationId}/offers/{id} {showInDiscover, locationId}.",
+          reach: "proven"
+        },
+        "POST /funnels/builder/funnel-share-url": {
+          summary: "Make a link that lets everybody copy a funnel.",
+          note: '{funnelId, shareWith: "ALL", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.',
+          reach: "proven"
+        },
+        "GET /funnels/builder/funnel-share-details/{funnelId}": {
+          summary: "The share link of a funnel, if it has one.",
+          reach: "proven"
+        },
+        "GET /funnels/builder/funnel-share-url/{shareId}": {
+          summary: "Which funnel a share link belongs to.",
+          note: '400 "Funnel not found" when the funnel is deleted.',
+          reach: "proven"
+        },
+        "PUT /membership/locations/{locationId}/offers/{id}": {
+          note: "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts."
         }
       }
     };
@@ -272422,14 +272580,14 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, rows: rows3, wait,
     start.threw = true;
     start.error = error51;
   }
-  const unsure = isUncertainWrite(start), status = start.value?.status;
+  const status = start.value?.status, unsure = isUncertainWrite(start) || status === 408;
   if (unsure) markJudged(start);
   else if (start.threw) throw start.error;
   else if (!start.value.ok) return fromHttp(status, start.value.json);
   const more = { importId: id, importName: importName2, columnsGoTo: Object.fromEntries(used.filter((c) => aims(c).length).map((c) => [c, aims(c).map((t) => `${t.field} (${t.side === WHO ? "person" : "deal"})`).join(", ")])), ...nowhere.length ? { columnsThatGoNowhere: nowhere } : {} }, list8 = { locationId: loc2, opType: ["bulk-import-external", "bulk-import-v2"], limit: 20, from: day(new Date(began.getTime() - 864e5)), to: day(new Date(began.getTime() + 864e5)), timezone: "UTC", startAfter: null, status: null };
   let job = null;
   for (let i = 0; i < TIMES; i += 1) {
-    const a = await ai.call("POST", `${IMPORT}/external/fetch`, list8), all = a.ok ? [a.json?.data, a.json?.requests, a.json?.records, a.json?.data?.requests, a.json].find(Array.isArray) ?? [] : [];
+    const a = await ai.call("POST", `${IMPORT}/external/fetch`, list8).catch(() => null), all = a?.ok ? [a.json?.list, a.json?.data?.list, a.json?.data, a.json?.requests, a.json].find(Array.isArray) ?? [] : [];
     job = all.find((x) => x?.importId === id || x?.opSpecs?.importId === id || x?.title === importName2) ?? job;
     if (/^(complete|completed|failed|error|cancell?ed)$/i.test(String(job?.status ?? ""))) break;
     await wait(PAUSE);
@@ -272439,7 +272597,7 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, rows: rows3, wait,
   if (/^(failed|error|cancell?ed)$/i.test(String(state2)) || bad2) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is "${state2}", ${made} records were made, ${bad2} failed. (import ${id})`, "Do not send the whole file again: some deals can be there already. Read the deals of the pipeline first.");
   const wanted = (rows3.length - 1) * (people ? 2 : 1);
   if (/^completed?$/i.test(String(state2)) && made === wanted) return ok({ imported: true, finished: true, ...about2, ...more, ...numbers, note: `HighLevel says that it is through and counts ${made} new records${people ? " (deals and contacts together)" : ""}. Read the deals of the pipeline to see them.` });
-  return ok({ imported: null, finished: /^completed?$/i.test(String(state2)), ...about2, ...more, ...numbers, note: `${/^completed?$/i.test(String(state2)) ? `HighLevel says that it is through, but it counts ${made} new records and the file asks for ${wanted}` : "The import has started. The one that was measured took about seven minutes"}. Do not send the file again: read the deals of the pipeline later. HighLevel shows the import under Settings, Import data.` });
+  return ok({ imported: null, finished: /^completed?$/i.test(String(state2)), ...about2, ...more, ...numbers, note: `${/^completed?$/i.test(String(state2)) ? `HighLevel says that it is through, but it counts ${made} new records and the file asks for ${wanted}` : "The import has started. A small file was in after some seconds once, and after seven minutes another time"}. Do not send the file again: read the deals of the pipeline (now, and once more after ten minutes). HighLevel shows the import under Settings, Import data.` });
 }
 
 // core/import-more.mjs
@@ -272841,7 +272999,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or else a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-27. Not partners: HighLevel said ok three times, and none came. Not deals yet.)"),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or else a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-30. Not partners: HighLevel said ok three times, and none came.)"),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews", "qr_codes", "deals"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),

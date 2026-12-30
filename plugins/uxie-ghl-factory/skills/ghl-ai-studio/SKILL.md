@@ -166,7 +166,7 @@ treat each as a write with side effects:
 | `/external-tracking/analytics/count/split` | | pages and devices |
 | `/external-tracking/analytics/top/user-data` | | browsers, countries, cities, regions, ip |
 
-Run live on 29 December 2026 on a site of our own: 0 before, and 1 view one second after one visit to the published site. A visitor whose browser blocks the site's own counter is not counted. `top/user-data` lists IP addresses: do not copy them into a report. The forms that HighLevel found on outside sites: `GET /external-tracking/forms/{locationId}`, same host; the list was empty.
+Run live on 29 December 2026 on a site of our own: 0 before, and 1 view one second after one visit to the published site. A visitor whose browser blocks the site's own counter is not counted. `top/user-data` lists IP addresses: do not copy them into a report. The forms that HighLevel found on outside sites: `GET /external-tracking/forms/{locationId}`, same host. **Which field of such a form goes to which field of the contact** (live 30 December 2026): `GET /external-tracking/settings/forms/{formId}/mapping?locationId=`, then `PUT` the same address with `{locationId, mappings: [{formField, contactProperty}]}`; send all rows. 🔴 A field that goes to `organization` also makes a company of its own, and it stays when the contact is deleted. A page with the tracking code can start a workflow: `build_workflow`, trigger `external_tracking`, `marketplace: true`.
 
 ## Out of scope here
 

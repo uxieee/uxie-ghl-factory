@@ -257,7 +257,8 @@ Traps (the first three are measured on the sandbox; the rest are from the same r
 - Announced 2026-11-02: **paid channels** and **multiple pricing plans** in Communities. Nothing here reads a paid flag, a plan or a price: the admin rail's group and location records carry no such key, and channel paid flags sit behind the PORTAL_USER scope.
 - **Every write is unproven.** Creating a paid channel, creating or editing a pricing plan, and connecting a payment provider for Communities are all paid actions and gated. Do not run them to "test" the route.
 - Know-about only: which surface shows what, and what is still open, is in the corpus page `70-research/2026-11-06-communities-paid-channels-and-know-about.md`.
-- Course video analytics and the Discover Courses & Offers storefront have no route taught here; the courses analytics routes in the endpoint index are proven for dashboards, not for video watch data.
+- **Show an offer in Discover** (the part of the portal with courses that a member does not have yet), by `raw_request`, host `ai`, live 30 December 2026: read `GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts` (`isDiscoverActive`, `canEnable`, `blocked`), then `PUT /membership/locations/{locationId}/offers/{offerId}` `{showInDiscover: true, locationId}`. The offer has to be published. Every member of the portal can see it: ask first. What a member sees was not tried.
+- Course video analytics have no route taught here; the courses analytics routes in the endpoint index are proven for dashboards, not for video watch data.
 
 ## Routes with a proven raw_request write (settings, CSS and code, instructor fields, portal users)
 

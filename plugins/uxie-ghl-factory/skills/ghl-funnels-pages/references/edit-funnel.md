@@ -36,8 +36,8 @@ One op per call. Preview by default; `confirm: true` writes and reads back on a 
 ## Not offered — and where it is done
 
 - **Sharing a funnel.** Opening the Share modal creates a link anyone can import, and below the $497 plan it
-  cannot be narrowed or removed. Read a share with `get_funnel` view `share`. Create one in Sites → ⋮ → Share,
-  and only on purpose.
+  cannot be narrowed or removed; it ends when the funnel is deleted. Read a share with `get_funnel` view `share`.
+  Create one in Sites → ⋮ → Share, or by `raw_request` (SKILL.md, same line), and only on purpose.
 - **Page-level settings.** Page SEO, tracking code, custom CSS and background are PAGE writes: use
   `build_funnel_page` edit mode (`seo`, op `page`).
 - **A bare extra page** (`create-page`): an ORPHAN page on no step. Use `create-step` or `split-test add-variation`.

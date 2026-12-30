@@ -14379,8 +14379,8 @@
    "type": "external_tracking",
    "family": "triggers-marketplace",
    "title": "external_tracking (Marketplace)",
-   "status": "source-derived",
-   "lastVerified": "2026-09-30",
+   "status": "proven-live",
+   "lastVerified": "2026-12-30",
    "summary": "Runs when external tracking form is viewed/submitted",
    "meta": {
     "App": "events",
@@ -14415,8 +14415,8 @@
    "notes": "- **Filter rows are stored in `conditions[]`.** The builder saves every filled row as `{operator, field, value, title, type, id}` in the trigger's `conditions[]` (`field` and `id` = the asset filter's `field`, `title` = its title, `type` = its `fieldType`) and drops empty rows. It never writes a root `filters` key. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:888-903; models/Triggers/Filters/MarketplaceFilter.ts:717-722, 1508-1516]\n- `masterType` is null in the assets registry; the builder does not copy it. Because this asset carries `workflowsTriggerType: \"INTERNAL\"`, picking it sets `masterType: \"internal\"` and save stamps `workflowsTriggerType: \"INTERNAL\"` on the trigger. (An asset without a `workflowsTriggerType` gets `masterType: \"marketplace\"` and save stamps its `version` + `templateId` instead.) Save also writes `testResponse`, and `integrationAccountId` when one is set. [source-derived 2026-09-26 — models/Triggers/TriggerMain.ts:565-573, 907-908, 921-929]\n- Delivery is webhook-based — GHL registers an outbound webhook on the upstream app at activation and tears it down on deactivation. The trigger only fires while the workflow is published and the upstream connection is healthy.",
    "hasCanonicalExample": false,
    "ranLive": {
-    "seen": false,
-    "why": "it starts when a visitor opens an outside page with the tracking code of HighLevel; the start was not tried yet"
+    "seen": true,
+    "day": "2026-12-30"
    }
   },
   {
