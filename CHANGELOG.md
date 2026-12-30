@@ -13,6 +13,27 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.74.0] — 2026-12-30
+
+**`import_csv` brings in deals from a file.**
+Three more things that the skills called "only in HighLevel" have a way now: a course offer in Discover, the share link of a funnel, and the hosted chat page of an AI step.
+
+### Added
+- `import_csv` with `kind: "deals"`. A file with Opportunity Name, Pipeline and Stage becomes new deals. Each row names one person: a Contact ID, or else a name, phone or email, which makes a new contact. Before anything goes out, the tool checks the rows and the names of the pipelines and stages. It stops when HighLevel would put a column into a wrong field
+- The answer says which column went into which field. When HighLevel gives no clear answer to the start, the tool looks at the list of the imports and says "Do NOT send the file again"
+- `raw_request` sends the name of a talk (`sessionId`, a plain uuid) with a thumb under an answer of the AI beside a blog post. HighLevel refuses the thumb without it
+- Three more requests that ran live stand in the endpoint list: read and set which field of a form on an outside website fills which field of the contact, and read whether an offer stands in Discover. 11 requests have new sentences
+
+### Changed
+- The skills name the requests for these things: put a course offer into Discover, make a share link for a funnel, set the fields of an outside form, and make, change, switch and delete the hosted chat page of an AI step. Each says what it costs or what cannot be taken back
+- The skill for chat bots says how the fields that an AI block collects are stored, and that a tag did not start a public flow agent in our test. A workflow that starts by the tag works
+- The card of the start "External Tracking Event" says that it ran live
+
+### Not proven
+- The import of deals ran live with people who had only a full name. We did not see it by Contact ID, phone or email, with people who are contacts already, with tags or notes, with a large file, or with a deal that is there already. HighLevel's own state "complete" was not read in that run: the two deals and the two people were read one by one
+- What a member sees in Discover, and a visitor on the hosted chat page
+- The thumb under an answer of the blog AI did not run with `sessionId` yet
+
 ## [1.73.0] — 2026-12-30
 
 **Claude finds the right request more often, also when you use your own words.**

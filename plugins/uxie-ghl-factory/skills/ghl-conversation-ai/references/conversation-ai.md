@@ -737,6 +737,8 @@ Live-proven 2026-10-29/30 on a test sub-account (`ui-capture-10-flowv2.json`, `l
   (`enumValues`), `object` (`children`), `array` (`arrayItemType`, with `arrayItemEnumValues` for choices). A plain
   variable has `type: "string"` and no `schema`. Each save sends the whole graph, so a field that you leave out goes
   away. No talk that fills the fields was tried.
+- **A tag did not start a public flow agent** (live 2026-12-30: the same drawing ran in the test panel; after the tag
+  nothing came in five minutes). Use a workflow that starts by the tag.
 - **What it lacks:** mode Off and Auto-pilot only (no Suggestive), no rich elements, no Outbound deploy section, and
   the AI Agent node's model list is a hard-coded GPT-only list of 19 (no Claude or Gemini, no roster read). No Publish
   control was found; the version stays `staging`.
