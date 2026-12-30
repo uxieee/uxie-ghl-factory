@@ -169,7 +169,7 @@ const DYNAMIC_REASON = 'bl-481: the generated filterRows carry unresolved {__dyn
 export const TRIGGER_ADDITIONS = {
   // The list of starts and steps that HighLevel sends to an account (GET /workflows-marketplace/location/{id}/assets), read 2026-12-30: app "Associations", INTERNAL, no filter rows.
   relation_created: { type: 'relation_created', kind: 'trigger', masterType: 'internal', workflowsTriggerType: 'INTERNAL', category: 'custom_object', confidence: 'live-schema', display_name: 'Association Created', schemaFilters: [], source: 'asset list of an account, 2026-12-30',
-    docNote: '🔴 **One link starts the workflow TWICE**, once for each side: one entry for the record and one for the person (live 2026-12-30, two links, two entries each). A step that sends a message could send it twice, so let one side go on only.' },
+    docNote: '🔴 **One link starts the workflow TWICE**, once for each side: one entry for the record and one for the person (live 2026-12-30, two links, two entries each; seen for a record of an own object and a person). A step that sends a message could send it twice, so let one side go on only.' },
 };
 
 export const TRIGGER_CORRECTIONS = {

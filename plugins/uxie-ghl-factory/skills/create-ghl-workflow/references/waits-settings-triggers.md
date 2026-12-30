@@ -11,7 +11,7 @@ Measured on a live sandbox on 2026-09-28 to 2026-09-30. Where a line says *sourc
 
 ## A link between two records starts a workflow twice
 
-The start `relation_created` ("Association Created") gives **two entries for one link**: one for the record and one for the person (live 2026-12-30: two links, two entries each). So a step that sends a message could send it twice. Let only one side go on, or use steps that may run twice, such as a value that is set.
+The start `relation_created` ("Association Created") gives **two entries for one link**: one for the record and one for the person (live 2026-12-30: two links, two entries each; seen for a record of an own object and a person). So a step that sends a message could send it twice. Let only one side go on, or use steps that may run twice, such as a value that is set.
 
 ## The deprecated event start date setting
 

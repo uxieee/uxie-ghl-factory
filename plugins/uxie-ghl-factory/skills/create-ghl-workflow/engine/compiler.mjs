@@ -3195,7 +3195,7 @@ export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows
       + "can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.");
   }
   if (t.type === 'relation_created') {
-    ctx?.warn?.(`LINK_STARTS_TWICE: '${t.name ?? t.type}' starts the workflow twice for one link, once for each side (the record and the person; live 2026-12-30). A step that sends a message could send it twice: let only one side go on, or do only what may happen twice.`);
+    ctx?.warn?.(`LINK_STARTS_TWICE: '${t.name ?? t.type}' starts the workflow twice for one link, once for each side (live 2026-12-30, seen for a record of an own object and a person). A step that sends a message could send it twice: let only one side go on, or do only what may happen twice.`);
   }
   const rows = meta?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows, { ctx, meta }));

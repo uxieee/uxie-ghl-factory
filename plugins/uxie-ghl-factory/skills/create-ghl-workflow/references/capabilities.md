@@ -421,7 +421,7 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 ### custom_object
 - ◐ `custom_object_changed` (highlevel)
 - ◐ `custom_object_created` (highlevel)
-- ▫ `relation_created` (internal). 🔴 **One link starts the workflow TWICE**, once for each side: one entry for the record and one for the person (live 2026-12-30, two links, two entries each). A step that sends a message could send it twice, so let one side go on only.
+- ▫ `relation_created` (internal). 🔴 **One link starts the workflow TWICE**, once for each side: one entry for the record and one for the person (live 2026-12-30, two links, two entries each; seen for a record of an own object and a person). A step that sends a message could send it twice, so let one side go on only.
 
 ### events
 - ▫ `ai_studio_form_submitted` (internal)
