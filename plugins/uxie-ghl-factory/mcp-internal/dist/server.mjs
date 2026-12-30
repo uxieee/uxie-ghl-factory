@@ -292993,7 +292993,9 @@ var cardStub = (card2) => ({
   family: card2.family,
   summary: card2.summary?.slice(0, 160),
   fields: card2.fields?.length ?? 0,
-  configSurface: card2.configSurface
+  configSurface: card2.configSurface,
+  // Did a workflow with this step run live in a test account? The status of a card only says how its fields are known.
+  ...card2.ranLive ? { ranLive: card2.ranLive.seen ? card2.ranLive.day : false } : {}
 });
 function processAuditPacing() {
   sharedAuditLimiter ??= makeAuditLimiter();
@@ -300853,7 +300855,7 @@ var TOOLS2 = [
   // mirroring a single captured example, which teaches one value of every discriminator.
   {
     name: "search_step_types",
-    description: `${describe3("search_step_types", "Search workflow step and trigger types \u2014 risk: read")}. Ranked search over all ${typeCards().length} documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact STUBS \u2014 type, family, one-line summary, field count. Call describe_step_type on the ONE type you pick to get its field table. Do not build a step from a stub, and do not copy a captured example without checking the card: an example pins one value of every discriminator field. Reads no account data.`,
+    description: `${describe3("search_step_types", "Search workflow step and trigger types \u2014 risk: read")}. Ranked search over all ${typeCards().length} documented GHL workflow step and trigger type cards (every marketplace step key included). Returns compact STUBS \u2014 type, family, one-line summary, field count, and ranLive (the day on which it last ran in a test account, or false; describe_step_type says why not). Call describe_step_type on the ONE type you pick to get its field table. Do not build a step from a stub, and do not copy a captured example without checking the card: an example pins one value of every discriminator field. Reads no account data.`,
     inputSchema: schema({
       intent: external_exports.string().describe('what the step should DO, in plain words \u2014 e.g. "send an sms", "wait until a date", "update a contact field"'),
       family: external_exports.enum(["steps", "triggers", "steps-marketplace", "triggers-marketplace"]).optional(),
