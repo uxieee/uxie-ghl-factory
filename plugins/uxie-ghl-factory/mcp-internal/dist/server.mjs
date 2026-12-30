@@ -588,7 +588,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Read one partner (affiliate): name, address, company, state and campaigns.",
+          summary: "Read one partner (affiliate): name, address, company, and if the partner is active.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -841,6 +841,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -873,7 +874,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change an affiliate campaign: the share as a percent or a fixed sum, shares over several levels (tiers), the products it is bound to with their own share, auto-approve, and the welcome email and email templates.",
+          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template. Send the whole campaign.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -2266,7 +2267,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "How much AI was used and what it cost in this period, product by product (the meter).",
+          summary: "How much AI was used this month and what it cost, for each product (the meter).",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -5422,7 +5423,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Save the settings of a chat widget. It holds the whole builder: chat type (live chat, SMS or email, WhatsApp, voice AI web call, all in one), theme colours and typography, placement, position and size, chat icon and avatar, title and welcome text, contact form, legal consent, HIPAA checkbox and A2P compliance notice, voice AI avatar (visualiser), redirect button (call to action), agency branding and support contact, notification sound, voice notes and attachments, language, deferred loading.",
+          summary: "Save the settings of a chat widget; the app sends the whole settings object: theme, typography, placement, chat icon and avatar, title and welcome text, legal consent, HIPAA and A2P compliance, agency branding, sound, voice notes, attachments, language, deferred loading. A redirect button (call to action) is stored, but no visitor saw one.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -6684,7 +6685,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out.",
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: which channels are closed.",
           note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
           reach: "proven",
           provenFor: [
@@ -6973,6 +6974,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Add one or more tags to a contact.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -7355,7 +7357,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a smart list of contacts: filters, columns, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows.",
+          summary: "Change a smart list of contacts: name, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -7509,7 +7511,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Let the AI writer write a text for a place in the app: a social post, the body of an email (type email_builder), or a new wording of a text that stands already. Costs AI.",
+          summary: "Let the AI writer write a text: a blog text, a social post, or the body of an email (type email_builder). Costs AI.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -7771,7 +7773,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Numbers of the emails that a workflow, a campaign or a bulk action sends: sent, delivered, opened, clicked, bounced.",
+          summary: "Numbers of the emails that a workflow or a campaign sent: sent, delivered, opened, clicked, bounced.",
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
           reach: "proven",
           provenFor: [
@@ -7965,7 +7967,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person.",
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -8121,7 +8123,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked.",
+          summary: "Read one email of a thread in full, with its delivery status (sent, delivered). With the login of the app it also counts opened and clicked; in our runs they stayed 0.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -11517,7 +11519,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make an email campaign, from a template or from the feed of a blog (RSS). It is a draft until it starts.",
+          summary: "Make an email campaign from a template. It is a draft until it starts.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -11627,7 +11629,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a draft email campaign, for example into an A/B test with two subjects.",
+          summary: "Change a draft email campaign: subject, sender, first line, who gets it (contacts, or a filter by tag), or an A/B test with two subjects.",
           note: 'Body {type: "abtest", abTestInfo: {\u2026, variations: [{documentId, subject}, \u2026]}}. It ran on a draft without a list.',
           reach: "proven",
           coveredBy: [],
@@ -12136,7 +12138,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Send an email campaign now, on a day, in parts (batches), or at the best hour for each person (smart send). It goes to real contacts.",
+          summary: "Send an email campaign now, on a day, in parts (batches), at the best hour for each person (smart send), or from a feed of a blog (type rss). It goes to real contacts.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -12870,6 +12872,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Add an extra (add-on) to an event, with a price and a number of pieces.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -13783,7 +13786,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make an advertisement in the event app.",
+          summary: "Add an advert (advertisement) to an event.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -14286,6 +14289,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the public page of an event: its colours, its template and its font pairing.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -18046,6 +18050,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Delete a funnel, a website or a blog site.",
           reach: "source-only",
           coveredBy: [
             "edit_funnel"
@@ -18189,6 +18194,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a folder for funnels.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -18217,6 +18223,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Delete a folder of funnels.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -18301,6 +18308,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Rename a folder of funnels.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -18684,6 +18692,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Move a funnel into a folder, or out of it.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -18832,6 +18841,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change the settings of a blog site, a funnel or a website: title and description, tracking code, favicon, chat widget, and fonts that keep the privacy rules (GDPR).",
           reach: "source-only",
           coveredBy: [
             "edit_funnel"
@@ -21374,7 +21384,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The invoices of a contact for one opportunity.",
+          summary: "The invoices of a contact for one opportunity: a summary of what was paid on this deal.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -23350,7 +23360,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign.",
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, date and time, time, choice, file, person (user), rich text and more; there is no kind for an address. A choice can have a picture.",
           reach: "source-only",
           coveredBy: [
             "create_custom_field_folder",
@@ -26403,7 +26413,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Put several files or folders of the media library into the bin (status trashed), or bring them back.",
+          summary: "Put several files of the media library into the bin (status trashed). PUT /medias/update-files brings them back.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -29213,6 +29223,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Change a record of a custom object: its fields, its owner and its followers.",
           reach: "proven",
           coveredBy: [
             "attach_file_to_field"
@@ -33358,7 +33369,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a document template: its pages with texts, pictures, tables and fields to sign.",
+          summary: "Change a document template: its name and its pages, for example a place to sign. Send the whole template.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -33425,7 +33436,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, a funnel page, or a business card (profile card). Set its colours, shape, logo and frame, and an end after a number of scans or on a day.",
+          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, or a business card (profile card). It takes colours and a shape, and an end after a number of scans or after some hours.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -34379,7 +34390,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter, look), or embed a page or a table from outside.",
+          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter), or embed a page from outside.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -34842,7 +34853,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Choose the clock of a dashboard: location_timezone or user_timezone.",
+          summary: "The time zone of a dashboard: the one of the sub-account (location_timezone) or the one of the user who looks at it (user_timezone).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -35916,7 +35927,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change the print template of a review QR code, picture or poster, or bring the standard design back.",
+          summary: "Change the print page of a review QR code. Send the whole design; the standard design comes from /reputation/builder/template/default.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -36003,7 +36014,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "List the designs of review QR codes, pictures and posters.",
+          summary: "List the print pages of review QR codes.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -37079,7 +37090,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Save a review widget and make it live: create it from a layout template, change its layout (grid, carousel, column, slider, masonry), its look and its rating markup for search engines.",
+          summary: "Change a review widget: its layout (list, grid, carousel, columns, slider, masonry, flash), heading and colours, and its rating markup for search engines.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -38604,7 +38615,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change a restaurant dish (menu item).",
+          summary: "Change a restaurant dish (menu item), also the suggestions for more dishes before a guest pays.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -42642,7 +42653,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The numbers of websites, funnels, forms, surveys and calendars as the sites analytics dashboard shows them: visits, views, opt-ins, sales.",
+          summary: "The numbers of one funnel or website for each step and page: page views, opt-ins, sales.",
           reach: "source-only",
           coveredBy: [
             "get_funnel"
@@ -42698,6 +42709,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The numbers of the sites analytics dashboard, for all funnels, websites, blogs, forms and so on (type): page views, opt-ins, sales.",
           reach: "source-only",
           coveredBy: [
             "get_funnel"
@@ -42776,7 +42788,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Webinar analytics: how many registered for a webinar funnel, for one webinar or a recurring one.",
+          summary: "Webinar analytics: how many registered, for one webinar or a recurring one.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -42812,6 +42824,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The visits of the sites analytics dashboard by device.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -42905,6 +42918,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The visits of the sites analytics dashboard day by day.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -43974,6 +43988,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Bring a template out of HighLevel's gallery into the account: a design for emails, or a funnel with its pages.",
           note: "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder \u203A Create workflow \u203A template library.",
           reach: "source-only",
           coveredBy: [
@@ -44081,7 +44096,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them (limits: chat in messages, voice in seconds).",
+          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -53962,6 +53977,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "HighLevel's ready workflow recipes, to create a workflow from a recipe.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -63548,7 +63564,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: 'The saved dashboards of the agent logs with their widgets. The widget catalogue of the "Add widget" drawer is a fixed list in the app.',
+          summary: "The saved dashboards of the agent logs with their widgets.",
           note: "Live-proven read 2026-09-03 on the designated sandbox (agency Bearer OR token-id alone \u2014 either credential reaches this surface). Returns {layouts: []} when none exist \u2014 and the UI reacts to that by POSTing a default layout, so opening the Metrics tab in a browser WRITES. The populated shape is unproven. requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           reach: "proven",
           provenFor: [
@@ -63910,7 +63926,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
+          summary: "Ask a version of a flow agent one thing in its test chat. With triggerId it tests a trigger, for example a start by a tag. It asks an AI model.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -64029,7 +64045,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Build or edit the flow of a chat agent with AI (Anton) from a wish in plain words. Costs AI. It shows a drawing; a second request applies it to the draft.",
+          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model. It shows a preview; POST /agent-studio/agents/anton/apply puts it into the draft.",
           note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven",
           coveredBy: [],
@@ -64362,7 +64378,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node (standard), capture text, email, phone or a single choice, text generation, router, API call (external API), bot transfer, appointment booking (find, book, move and call off a visit), a step that works without speaking. An exported agent JSON is imported this way.",
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -64624,7 +64640,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "The plugins (apps) and their skills that an AI agent can use, as the plugin browser shows them.",
+          summary: 'The built-in plugin (app) "Default" with the skills that an AI agent can use.',
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -65333,7 +65349,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Test a draft of a Managed Agent, also on a real record (test on record). It asks an AI model.",
+          summary: "Send a message to a draft of a Managed Agent in its test panel. It asks an AI model.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -65454,7 +65470,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Build a voice flow with AI (Vera) from a description in plain words. Costs AI. The drawing stays a draft until you keep it.",
+          summary: "Build a voice flow with AI (Vera) from a description. It asks an AI model. With autoBuild the drawing goes into the draft at once; without it the next save keeps it.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67201,7 +67217,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "How much AI the sub-account used and what it cost, by day, by product and by person.",
+          summary: "How much AI the sub-account used and what it cost, day by day. groupBy=product splits it by product.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -67230,7 +67246,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "The single AI charges.",
+          summary: "Each single AI use: its model, its product, what it cost and what paid for it. A row does not name the agent or the workflow.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -67295,7 +67311,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "How much AI was used and what it cost in this period, product by product (the meter).",
+          summary: "How much AI was used this month and what it cost, for each product (the meter).",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -67671,7 +67687,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Link an opportunity with several records at once: contacts, companies, custom objects.",
+          summary: "Link a record (an opportunity, a task) with several other records at once, or take such links away.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67850,7 +67866,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Ask the AI of the blog to write or change a post. It may give the whole post back, so compare before you save.",
+          summary: "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -68005,7 +68021,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change a blog site: title, description, and blog-wide tracking code, favicon, chat widget and GDPR-compliant fonts.",
+          summary: "Change a blog category or a blog author.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -69213,6 +69229,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Make posts out of the chosen items of a blog feed import. They are drafts.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -69387,7 +69404,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "destructive",
-          summary: "Delete a blog import from the list of imports, or also the posts that it brought in.",
+          summary: "Delete a blog import. The posts that it made stay.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -69518,7 +69535,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Choose which posts of a scanned blog feed to import, and if they are published or stay drafts.",
+          summary: "Leave posts of a scanned blog feed out of the import.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -71106,7 +71123,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Start a bulk action for many chosen contacts, for example add or update an opportunity for each of them.",
+          summary: "Start a bulk action: change or delete many opportunities, or add or update an opportunity for each of many contacts.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -72832,6 +72849,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Create a chat widget. chatType says the kind, for example emailChat, voiceAiChat (a web call with a voice AI agent) or allInOneChat (several channels in one).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -73593,7 +73611,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out.",
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: which channels are closed.",
           note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
           reach: "proven",
           provenFor: [
@@ -74626,7 +74644,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Read a chat: each message with its channel, direction, state and attachments (files, pictures, voice notes), and the activity entries (invoices, payments, opportunities, appointments).",
+          summary: "Read a chat: each message with its channel, direction, state and attachments, and the activity entries, for example of an opportunity.",
           reach: "source-only",
           coveredBy: [
             "manage_internal_chat"
@@ -75067,7 +75085,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person.",
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75183,7 +75201,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Which contacts, opportunities and other records a message is linked to (associations).",
+          summary: "Which opportunities, companies and records of custom objects a message is linked to (associations).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75339,7 +75357,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked.",
+          summary: "Read one email of a thread in full, with its delivery status (sent, delivered). With the login of the app it also counts opened and clicked; in our runs they stayed 0.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -75783,7 +75801,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Turn a recording of speech into words, as the microphone of Ask AI does. Ask AI is asked nothing.",
+          summary: "Speak a question instead of typing it: this turns the recording into words, as the microphone of Ask AI does. Ask AI itself is asked nothing.",
           note: "Read in the code of the app in December 2026, not run live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
           reach: "source-only",
           coveredBy: [
@@ -78115,6 +78133,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          summary: "Create a new form. It is public at once. Its questions are saved with POST /forms/{id}.",
           proof: "executed",
           reach: "proven",
           coveredBy: [
@@ -82776,7 +82795,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign.",
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, date and time, time, choice, file, person (user), rich text and more; there is no kind for an address. A choice can have a picture.",
           reach: "source-only",
           coveredBy: [
             "create_custom_field_folder",
@@ -89143,6 +89162,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -90201,7 +90221,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change a custom object: its names (one and many), its description, and the fields that a search looks in.",
+          summary: "Change a custom object: its names (one and many) and its description.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -92712,6 +92732,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Create an empty document (proposal, contract).",
           reach: "proven",
           coveredBy: [
             "upload_file_to_place"
@@ -93273,7 +93294,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "Ready templates and contents of the document library of HighLevel that were used last.",
+          summary: "Ready document templates of HighLevel (contentLibraryCategory=featured).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -95626,7 +95647,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "List which outside accounts are connected for social posts (Facebook, Instagram, Google, LinkedIn, TikTok, and more), with their groups.",
+          summary: "List which outside accounts are connected for social posts, with their groups.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -97708,6 +97729,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Bring a template out of HighLevel's gallery into the account: a design for emails, or a funnel with its pages.",
           note: "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder \u203A Create workflow \u203A template library.",
           reach: "source-only",
           coveredBy: [
@@ -99248,7 +99270,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "AI visibility: make a project for one website. HighLevel then asks the AI engines by itself, again and again.",
+          summary: "AI visibility: create a tracked project for one website. HighLevel then asks the AI engines by itself, again and again.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -99916,7 +99938,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Change one action in the actions list of a voice agent (call transfer, SMS, workflow, booking, custom API).",
+          summary: "Change one action of a voice agent.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -103020,7 +103042,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         "GET /agent-logs/metrics-layouts": {
           kind: "read",
           reach: "proven",
-          summary: 'The saved dashboards of the agent logs with their widgets. The widget catalogue of the "Add widget" drawer is a fixed list in the app.',
+          summary: "The saved dashboards of the agent logs with their widgets.",
           note: "Live-proven read 2026-09-03 on the designated sandbox (agency Bearer OR token-id alone \u2014 either credential reaches this surface). Returns {layouts: []} when none exist \u2014 and the UI reacts to that by POSTing a default layout, so opening the Metrics tab in a browser WRITES. The populated shape is unproven. requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
           requiredQuery: [
             "locationId"
@@ -103142,7 +103164,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           reach: "proven",
           credentialClass: "agency-admin-bearer",
           note: "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it \u2014 a discriminating read, not a bare 200.",
-          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out."
+          summary: "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: which channels are closed."
         },
         "GET /contacts/{contactId}/appointments": {
           reach: "proven",
@@ -103163,7 +103185,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "locationId"
           ],
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
-          summary: "Numbers of the emails that a workflow, a campaign or a bulk action sends: sent, delivered, opened, clicked, bounced."
+          summary: "Numbers of the emails that a workflow or a campaign sent: sent, delivered, opened, clicked, bounced."
         },
         "GET /conversations-reporting/messages": {
           requiredQuery: [
@@ -103873,7 +103895,8 @@ var init_define_ENDPOINT_OVERLAY = __esm({
           reach: "proven"
         },
         "GET /workflow/{locationId}/workflow-templates": {
-          reach: "proven"
+          reach: "proven",
+          summary: "HighLevel's ready workflow recipes, to create a workflow from a recipe."
         },
         "GET /workflow/{locationId}/{workflowId}": {
           note: `?version=N is ACCEPTED, silently IGNORED, and the CURRENT document is returned wearing its real version number (live 2026-09-02: ?version=1 -> "version": 3). Nothing errors, so a 'recovery' read can restore the corruption over itself and look successful. Use the version-history rail instead -- history / history-by-number -- which the typed get_workflow_version already does.`
@@ -104331,7 +104354,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /templates/template/load": {
           kind: "write",
-          note: "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder \u203A Create workflow \u203A template library."
+          note: "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder \u203A Create workflow \u203A template library.",
+          summary: "Bring a template out of HighLevel's gallery into the account: a design for emails, or a funnel with its pages."
         },
         "POST /triggers/dynamic-source/{key}": {
           note: "ABSENT at this path 2026-09-19: the framework's 'Cannot POST'. A MIS-BASED spelling of POST /workflows-marketplace/triggers/dynamic-source/{key}.",
@@ -105194,7 +105218,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
-          summary: "Change an affiliate campaign: the share as a percent or a fixed sum, shares over several levels (tiers), the products it is bound to with their own share, auto-approve, and the welcome email and email templates.",
+          summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template. Send the whole campaign.",
           reach: "proven"
         },
         "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
@@ -105242,11 +105266,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /ai-wrapper/usage/time-series": {
-          summary: "How much AI the sub-account used and what it cost, by day, by product and by person.",
+          summary: "How much AI the sub-account used and what it cost, day by day. groupBy=product splits it by product.",
           reach: "proven"
         },
         "GET /ai-wrapper/usage/transactions": {
-          summary: "The single AI charges.",
+          summary: "Each single AI use: its model, its product, what it cost and what paid for it. A row does not name the agent or the workflow.",
           reach: "proven"
         },
         "POST /blogs/comments": {
@@ -105389,7 +105413,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule": {
-          summary: "Make an email campaign, from a template or from the feed of a blog (RSS). It is a draft until it starts.",
+          summary: "Make an email campaign from a template. It is a draft until it starts.",
           reach: "proven"
         },
         "PUT /emails/schedule/action/cancel/{locationId}/{scheduleId}": {
@@ -105429,7 +105453,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /emails/schedule/start": {
-          summary: "Send an email campaign now, on a day, in parts (batches), or at the best hour for each person (smart send). It goes to real contacts.",
+          summary: "Send an email campaign now, on a day, in parts (batches), at the best hour for each person (smart send), or from a feed of a blog (type rss). It goes to real contacts.",
           reach: "proven"
         },
         "DELETE /emails/schedule/{locationId}/{scheduleId}": {
@@ -105529,7 +105553,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /events-management/events/{eventId}/advertisements": {
-          summary: "Make an advertisement in the event app.",
+          summary: "Add an advert (advertisement) to an event.",
           reach: "proven"
         },
         "DELETE /events-management/events/{eventId}/advertisements/{advertisementId}": {
@@ -105578,7 +105602,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /invoices/contact/{contactId}/opportunity/{opportunityId}": {
-          summary: "The invoices of a contact for one opportunity.",
+          summary: "The invoices of a contact for one opportunity: a summary of what was paid on this deal.",
           reach: "proven"
         },
         "POST /invoices/download": {
@@ -105808,7 +105832,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /proposals/templates/content-library/recent": {
-          summary: "Ready templates and contents of the document library of HighLevel that were used last.",
+          summary: "Ready document templates of HighLevel (contentLibraryCategory=featured).",
           reach: "proven"
         },
         "POST /proposals/templates/publish": {
@@ -105903,7 +105927,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reporting/dashboards/{dashboardId}": {
-          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter, look), or embed a page or a table from outside.",
+          summary: "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter), or embed a page from outside.",
           reach: "proven"
         },
         "POST /reporting/dashboards/{dashboardId}/breadcrumb-widgets": {
@@ -106044,7 +106068,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/builder/template": {
-          summary: "Change the print template of a review QR code, picture or poster, or bring the standard design back.",
+          summary: "Change the print page of a review QR code. Send the whole design; the standard design comes from /reputation/builder/template/default.",
           reach: "proven"
         },
         "GET /reputation/builder/template/default": {
@@ -106160,7 +106184,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reputation/widgets/configs": {
-          summary: "Save a review widget and make it live: create it from a layout template, change its layout (grid, carousel, column, slider, masonry), its look and its rating markup for search engines.",
+          summary: "Change a review widget: its layout (list, grid, carousel, columns, slider, masonry, flash), heading and colours, and its rating markup for search engines.",
           reach: "proven"
         },
         "GET /reputation/widgets/configs/all": {
@@ -106281,7 +106305,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PATCH /restaurants/menus/items/{itemId}": {
-          summary: "Change a restaurant dish (menu item).",
+          summary: "Change a restaurant dish (menu item), also the suggestions for more dishes before a guest pays.",
           reach: "proven"
         },
         "PUT /restaurants/menus/items/{itemId}/availability": {
@@ -106482,7 +106506,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /reputation/builder/templates": {
-          summary: "List the designs of review QR codes, pictures and posters.",
+          summary: "List the print pages of review QR codes.",
           reach: "proven"
         },
         "GET /reputation/settings/review-request/email/templates": {
@@ -106576,7 +106600,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /reporting/dashboards/{dashboardId}/timezone": {
-          summary: "Choose the clock of a dashboard: location_timezone or user_timezone.",
+          summary: "The time zone of a dashboard: the one of the sub-account (location_timezone) or the one of the user who looks at it (user_timezone).",
           reach: "proven"
         },
         "POST /social-media-posting/media/{locationId}/document-to-image": {
@@ -106649,7 +106673,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /content/posts": {
-          summary: "Let the AI writer write a text for a place in the app: a social post, the body of an email (type email_builder), or a new wording of a text that stands already. Costs AI.",
+          summary: "Let the AI writer write a text: a blog text, a social post, or the body of an email (type email_builder). Costs AI.",
           reach: "proven"
         },
         "GET /content/posts/{id}": {
@@ -106701,7 +106725,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /copilot/ask-ai/dictation/transcribe": {
-          summary: "Turn a recording of speech into words, as the microphone of Ask AI does. Ask AI is asked nothing.",
+          summary: "Speak a question instead of typing it: this turns the recording into words, as the microphone of Ask AI does. Ask AI itself is asked nothing.",
           note: "Read in the code of the app in December 2026, not run live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
           reach: "source-only"
         },
@@ -106740,7 +106764,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
-          summary: "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
+          summary: "Ask a version of a flow agent one thing in its test chat. With triggerId it tests a trigger, for example a start by a tag. It asks an AI model.",
           reach: "proven"
         },
         "GET /agent-studio/super-agent/agents/{agentId}/routines": {
@@ -106756,7 +106780,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /blogs-backend/blog-ai/chat": {
-          summary: "Ask the AI of the blog to write or change a post. It may give the whole post back, so compare before you save.",
+          summary: "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
           reach: "proven"
         },
         "GET /blogs-backend/blog-ai/history/{postId}": {
@@ -106960,7 +106984,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /visibility-ai/{locationId}/projects": {
-          summary: "AI visibility: make a project for one website. HighLevel then asks the AI engines by itself, again and again.",
+          summary: "AI visibility: create a tracked project for one website. HighLevel then asks the AI engines by itself, again and again.",
           reach: "proven"
         },
         "GET /visibility-ai/{locationId}/projects/regional-markets": {
@@ -107089,7 +107113,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /agent-studio/agents/anton/chat": {
-          summary: "Build or edit the flow of a chat agent with AI (Anton) from a wish in plain words. Costs AI. It shows a drawing; a second request applies it to the draft.",
+          summary: "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model. It shows a preview; POST /agent-studio/agents/anton/apply puts it into the draft.",
           note: "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
           reach: "proven"
         },
@@ -107109,12 +107133,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PATCH /emails/schedule/{locationId}/{scheduleId}": {
-          summary: "Change a draft email campaign, for example into an A/B test with two subjects.",
+          summary: "Change a draft email campaign: subject, sender, first line, who gets it (contacts, or a filter by tag), or an A/B test with two subjects.",
           note: 'Body {type: "abtest", abTestInfo: {\u2026, variations: [{documentId, subject}, \u2026]}}. It ran on a draft without a list.',
           reach: "proven"
         },
         "GET /affiliate-manager/{locationId}/affiliates/{id}": {
-          summary: "Read one partner (affiliate): name, address, company, state and campaigns."
+          summary: "Read one partner (affiliate): name, address, company, and if the partner is active."
         },
         "POST /ai-employees/interactions/trial": {
           summary: "Test your bot: one question to a chat bot in the trial chat. It asks an AI model; nobody gets a message."
@@ -107123,7 +107147,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Create a flow agent: the flow builder for a chat bot, or for a voice agent (productId). The first version is an empty draft."
         },
         "PUT /chat-widget/data/{locationId}/{widgetId}": {
-          summary: "Save the settings of a chat widget. It holds the whole builder: chat type (live chat, SMS or email, WhatsApp, voice AI web call, all in one), theme colours and typography, placement, position and size, chat icon and avatar, title and welcome text, contact form, legal consent, HIPAA checkbox and A2P compliance notice, voice AI avatar (visualiser), redirect button (call to action), agency branding and support contact, notification sound, voice notes and attachments, language, deferred loading."
+          summary: "Save the settings of a chat widget; the app sends the whole settings object: theme, typography, placement, chat icon and avatar, title and welcome text, legal consent, HIPAA and A2P compliance, agency branding, sound, voice notes, attachments, language, deferred loading. A redirect button (call to action) is stored, but no visitor saw one."
         },
         "GET /chat-widget/code/{locationId}": {
           summary: "The install code (embed code) of the chat widget for a website."
@@ -107135,31 +107159,31 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Performance AI: read the evaluation agent, the copy of an agent that the tests register and run on."
         },
         "GET /usage/prompt-optimizer/daily": {
-          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them (limits: chat in messages, voice in seconds)."
+          summary: "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them."
         },
         "GET /agent-studio/plugins/default": {
-          summary: "The plugins (apps) and their skills that an AI agent can use, as the plugin browser shows them."
+          summary: 'The built-in plugin (app) "Default" with the skills that an AI agent can use.'
         },
         "PATCH /agent-studio/agents/versions/{versionId}": {
-          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node (standard), capture text, email, phone or a single choice, text generation, router, API call (external API), bot transfer, appointment booking (find, book, move and call off a visit), a step that works without speaking. An exported agent JSON is imported this way."
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import)."
         },
         "POST /agent-studio/vera/chat": {
-          summary: "Build a voice flow with AI (Vera) from a description in plain words. Costs AI. The drawing stays a draft until you keep it."
+          summary: "Build a voice flow with AI (Vera) from a description. It asks an AI model. With autoBuild the drawing goes into the draft at once; without it the next save keeps it."
         },
         "PUT /voice-ai/actions/{actionId}": {
-          summary: "Change one action in the actions list of a voice agent (call transfer, SMS, workflow, booking, custom API)."
+          summary: "Change one action of a voice agent."
         },
         "POST /voice-ai/consent/validate-greeting-disclaimer": {
           summary: "Check that a greeting of a voice agent holds the AI disclosure for outbound calls."
         },
         "POST /agent-studio/super-agent/agents/{id}/test": {
-          summary: "Test a draft of a Managed Agent, also on a real record (test on record). It asks an AI model."
+          summary: "Send a message to a draft of a Managed Agent in its test panel. It asks an AI model."
         },
         "GET /ai-wrapper/usage/v2/snapshots": {
-          summary: "How much AI was used and what it cost in this period, product by product (the meter)."
+          summary: "How much AI was used this month and what it cost, for each product (the meter)."
         },
         "PUT /blogs/{kind}/{id}": {
-          summary: "Change a blog site: title, description, and blog-wide tracking code, favicon, chat widget and GDPR-compliant fonts."
+          summary: "Change a blog category or a blog author."
         },
         "GET /blogs/comments/admin": {
           summary: "List, search and filter the comments of the blogs."
@@ -107168,22 +107192,22 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Choose who gets an email when a new blog comment comes (the recipients), and if a comment has to be approved first."
         },
         "PUT /blogs/site/import/link/{id}": {
-          summary: "Choose which posts of a scanned blog feed to import, and if they are published or stay drafts."
+          summary: "Leave posts of a scanned blog feed out of the import."
         },
         "DELETE /blogs/site/import/{id}": {
-          summary: "Delete a blog import from the list of imports, or also the posts that it brought in."
+          summary: "Delete a blog import. The posts that it made stay."
         },
         "GET /conversations/messages/{messageId}/relations": {
-          summary: "Which contacts, opportunities and other records a message is linked to (associations)."
+          summary: "Which opportunities, companies and records of custom objects a message is linked to (associations)."
         },
         "GET /conversations/messages/email/{id}": {
-          summary: "Read one email of a thread in full, with its delivery status: delivered, opened, clicked."
+          summary: "Read one email of a thread in full, with its delivery status (sent, delivered). With the login of the app it also counts opened and clicked; in our runs they stayed 0."
         },
         "GET /conversations/{conversationId}/messages": {
-          summary: "Read a chat: each message with its channel, direction, state and attachments (files, pictures, voice notes), and the activity entries (invoices, payments, opportunities, appointments)."
+          summary: "Read a chat: each message with its channel, direction, state and attachments, and the activity entries, for example of an opportunity."
         },
         "PUT /objects/{objectKey}": {
-          summary: "Change a custom object: its names (one and many), its description, and the fields that a search looks in."
+          summary: "Change a custom object: its names (one and many) and its description."
         },
         "POST /associations/relations/": {
           summary: "Link two records with each other: contact, company, opportunity or a record of a custom object."
@@ -107198,7 +107222,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Create a template of a document (proposal, contract)."
         },
         "PUT /proposals/templates/{id}": {
-          summary: "Change a document template: its pages with texts, pictures, tables and fields to sign."
+          summary: "Change a document template: its name and its pages, for example a place to sign. Send the whole template."
         },
         "POST /conversations/messages/test": {
           summary: "Send a test email of an email campaign or template to one address."
@@ -107207,31 +107231,31 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Create a coupon: code, amount or percent, days, and what it counts for: products, or the tickets of an event."
         },
         "GET /stats/": {
-          summary: "The numbers of websites, funnels, forms, surveys and calendars as the sites analytics dashboard shows them: visits, views, opt-ins, sales."
+          summary: "The numbers of one funnel or website for each step and page: page views, opt-ins, sales."
         },
         "GET /stats/count/webinar": {
-          summary: "Webinar analytics: how many registered for a webinar funnel, for one webinar or a recurring one."
+          summary: "Webinar analytics: how many registered, for one webinar or a recurring one."
         },
         "GET /social-media-posting/{locationId}/accounts": {
-          summary: "List which outside accounts are connected for social posts (Facebook, Instagram, Google, LinkedIn, TikTok, and more), with their groups."
+          summary: "List which outside accounts are connected for social posts, with their groups."
         },
         "PUT /medias/delete-files": {
-          summary: "Put several files or folders of the media library into the bin (status trashed), or bring them back."
+          summary: "Put several files of the media library into the bin (status trashed). PUT /medias/update-files brings them back."
         },
         "POST /bulk-actions/request": {
-          summary: "Start a bulk action for many chosen contacts, for example add or update an opportunity for each of them."
+          summary: "Start a bulk action: change or delete many opportunities, or add or update an opportunity for each of many contacts."
         },
         "POST /associations/relations/bulk": {
-          summary: "Link an opportunity with several records at once: contacts, companies, custom objects."
+          summary: "Link a record (an opportunity, a task) with several other records at once, or take such links away."
         },
         "POST /locations/{locationId}/customFields": {
-          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign."
+          summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, date and time, time, choice, file, person (user), rich text and more; there is no kind for an address. A choice can have a picture."
         },
         "GET /audit/search/v2": {
           summary: "The audit log: who changed what and when, for one contact or for the whole sub-account."
         },
         "PUT /contacts/smartlist/{id}": {
-          summary: "Change a smart list of contacts: filters, columns, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
+          summary: "Change a smart list of contacts: name, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
         },
         "POST /associations/": {
           summary: "Make a kind of link (association) between two kinds of records, with a label, for example a contact in several companies."
@@ -107240,7 +107264,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Find companies, for example the ones that look alike before you make a new one."
         },
         "POST /qr-code/": {
-          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, a funnel page, or a business card (profile card). Set its colours, shape, logo and frame, and an end after a number of scans or on a day."
+          summary: "Create a QR code: for an address, a phone call, a text message, an email, a form, or a business card (profile card). It takes colours and a shape, and an end after a number of scans or after some hours."
         },
         "GET /links/id/{linkId}": {
           summary: "Read one trigger link."
@@ -107249,7 +107273,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Save a skill (Markdown) to the skill library of the AI agents, for example one that an AI chat drafted."
         },
         "POST /conversations/messages": {
-          summary: "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person."
+          summary: "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person."
         },
         "GET /qr-code/": {
           summary: "List and search the QR codes of the sub-account, and read what each one opens."
@@ -107259,6 +107283,63 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /contacts/{id}/notes": {
           summary: "Add a note to a contact. Reading, editing and deleting notes go by the id of the note."
+        },
+        "POST /affiliate-manager/{locationId}/campaigns": {
+          summary: "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page."
+        },
+        "POST /chat-widget/": {
+          summary: "Create a chat widget. chatType says the kind, for example emailChat, voiceAiChat (a web call with a voice AI agent) or allInOneChat (several channels in one)."
+        },
+        "POST /events-management/add-ons/{eventId}": {
+          summary: "Add an extra (add-on) to an event, with a price and a number of pieces."
+        },
+        "POST /forms/": {
+          summary: "Create a new form. It is public at once. Its questions are saved with POST /forms/{id}."
+        },
+        "POST /funnels/funnel/delete": {
+          summary: "Delete a funnel, a website or a blog site."
+        },
+        "POST /funnels/funnel/folder/create": {
+          summary: "Create a folder for funnels."
+        },
+        "POST /funnels/funnel/folder/rename": {
+          summary: "Rename a folder of funnels."
+        },
+        "POST /funnels/funnel/folder/delete": {
+          summary: "Delete a folder of funnels."
+        },
+        "POST /funnels/funnel/move": {
+          summary: "Move a funnel into a folder, or out of it."
+        },
+        "POST /funnels/funnel/update-settings": {
+          summary: "Change the settings of a blog site, a funnel or a website: title and description, tracking code, favicon, chat widget, and fonts that keep the privacy rules (GDPR)."
+        },
+        "POST /proposals/document": {
+          summary: "Create an empty document (proposal, contract)."
+        },
+        "PUT /blogs/site/create/import/{id}": {
+          summary: "Make posts out of the chosen items of a blog feed import. They are drafts."
+        },
+        "PUT /events-management/settings/{eventId}": {
+          summary: "Change the public page of an event: its colours, its template and its font pairing."
+        },
+        "PUT /membership/locations/{locationId}/settings/site-info/{siteInfoId}": {
+          summary: "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object."
+        },
+        "GET /stats/count": {
+          summary: "The numbers of the sites analytics dashboard, for all funnels, websites, blogs, forms and so on (type): page views, opt-ins, sales."
+        },
+        "GET /stats/graph/data": {
+          summary: "The visits of the sites analytics dashboard day by day."
+        },
+        "GET /stats/device/split": {
+          summary: "The visits of the sites analytics dashboard by device."
+        },
+        "POST /contacts/{id}/tags": {
+          summary: "Add one or more tags to a contact."
+        },
+        "PUT /objects/{key}/records/{id}": {
+          summary: "Change a record of a custom object: its fields, its owner and its followers."
         }
       }
     };
@@ -147007,6 +147088,141 @@ function fromHttpCode(status, body3) {
   return fail(`HTTP_${status}`, detail, "Unexpected upstream status \u2014 inspect detail.");
 }
 
+// core/find-words.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var STOP = new Set("a an the to of for and or in on with my me i it its is are was be been that this these those when how do does did we our us you your they their them he she his her can could want wants would like need needs please should will shall may might must at by from as into onto out up so if than then there here has have had get gets got all any some each every one ones what which who whom whose why where not no yes also just only about after before again still too very more most much many lot own same other another ".trim().split(/\s+/));
+function stem(w) {
+  let s = w;
+  if (s === "news") return s;
+  if (s.length > 4 && s.endsWith("ies")) s = s.slice(0, -3) + "y";
+  else if (s.length > 4 && /(ss|sh|ch|x|z)es$/.test(s)) s = s.slice(0, -2);
+  else if (s.length > 3 && s.endsWith("s") && !/(ss|us|is)$/.test(s)) s = s.slice(0, -1);
+  if (s.length > 5 && s.endsWith("ing")) s = s.slice(0, -3);
+  else if (s.length > 4 && s.endsWith("ed")) s = s.slice(0, -2);
+  if (s.length > 4 && /([bdgmnprt])\1$/.test(s)) s = s.slice(0, -1);
+  if (s.length > 4 && s.endsWith("e")) s = s.slice(0, -1);
+  return s;
+}
+var wordsOf2 = (text5) => String(text5 ?? "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+var stemsOf = (text5) => wordsOf2(text5).filter((w) => !STOP.has(w)).map(stem);
+var SAME = `
+customer client lead person people guest patient student buyer shopper member = contact
+booking book reservation visit slot = appointment calendar
+appointment = calendar event
+deal sale job = opportunity
+stage = pipeline
+bill = invoice
+quote offer = estimate
+contract agreement signature sign = document proposal
+text texting = sms message
+sms = message
+mail newsletter mailing = email campaign
+chat inbox talk = conversation message
+website site homepage = funnel page website
+landing = funnel page
+shop = store product
+goods = product item
+article = blog post
+dish meal food = item menu
+soldout stock = inventory availability
+voucher = coupon gift
+review rating star feedback = reputation review
+bot chatbot robot = agent conversation ai
+assistant = agent ai
+phone = call number voice
+picture photo image logo = media image file
+video film = media video
+staff employee team worker colleague = user
+automation flow = workflow
+class lesson course training = course membership
+reward bonus = loyalty point
+partner referral = affiliate
+money income revenue earning = payment transaction revenue
+paid pay = payment
+colour color look design font = style theme colour color
+hour opening = availability schedule hour
+statistic number figure result report = analytic stat report
+picker choice option = option dropdown
+address = url link address
+qr = qr code
+label = tag
+reminder = notification reminder
+alert = notification
+knowledge faq = knowledge base
+rename = name update edit
+change edit modify adjust correct = update edit change
+make add new write build = create
+erase remove cancel throw = delete remove
+show see list look find check read = list get
+switch turn enable disable activate = active status enable toggle
+pause stop hold = pause stop
+copy clone duplicate = duplicate clone copy
+send = send
+again repeat resend = resend retry
+`;
+var OWNER_WORDS = /* @__PURE__ */ new Map();
+for (const line2 of SAME.trim().split("\n")) {
+  const [left, right] = line2.split("=").map((s) => s.trim().split(/\s+/).map(stem));
+  for (const w of left) OWNER_WORDS.set(w, [.../* @__PURE__ */ new Set([...OWNER_WORDS.get(w) ?? [], ...right])].filter((x) => x !== w));
+}
+function questionOf(text5) {
+  const seen = /* @__PURE__ */ new Set(), out = [];
+  for (const w of stemsOf(String(text5 ?? "").replace(/\bsold[ -]out\b/gi, "soldout"))) if (!seen.has(w)) {
+    seen.add(w);
+    out.push({ word: w, also: OWNER_WORDS.get(w) ?? [] });
+  }
+  return out;
+}
+function indexOf(rows3, fieldsOf3) {
+  const docs = rows3.map((row2) => {
+    const at4 = /* @__PURE__ */ new Map();
+    let length = 0;
+    for (const [text5, weight] of fieldsOf3(row2)) {
+      const here = /* @__PURE__ */ new Map();
+      for (const w of stemsOf(text5)) here.set(w, (here.get(w) ?? 0) + 1);
+      for (const [w, n] of here) {
+        at4.set(w, (at4.get(w) ?? 0) + weight * (n / (n + 0.5)));
+      }
+      length += weight * Math.min(here.size, 40);
+    }
+    return { row: row2, at: at4, length };
+  });
+  const seenIn = /* @__PURE__ */ new Map();
+  for (const d of docs) for (const w of d.at.keys()) seenIn.set(w, (seenIn.get(w) ?? 0) + 1);
+  const mean = docs.reduce((n, d) => n + d.length, 0) / (docs.length || 1);
+  const rare = (w) => {
+    const n = seenIn.get(w) ?? 0;
+    return n ? Math.log(1 + (docs.length - n + 0.5) / (n + 0.5)) : 0;
+  };
+  return { docs, rare, mean };
+}
+var ALSO = 0.55;
+var LONG = 0.35;
+var FULL = 1.6;
+function scoreOf(index, doc, question) {
+  let sum = 0, asked = 0, met = 0;
+  const norm = 1 - LONG + LONG * (doc.length / index.mean);
+  const part = (w) => {
+    const f = doc.at.get(w) ?? 0;
+    return f ? index.rare(w) * (f * (FULL + 1)) / (f + FULL * norm) : 0;
+  };
+  for (const { word, also } of question) {
+    const own = part(word), other = also.reduce((m, w) => Math.max(m, part(w)), 0) * ALSO, best = Math.max(own, other);
+    const weight = Math.max(index.rare(word), ...also.map((w) => index.rare(w) * ALSO), 0);
+    asked += weight;
+    if (best > 0) {
+      met += own > 0 ? weight : weight * 0.7;
+      sum += best;
+    }
+  }
+  return asked ? sum * (0.4 + 0.6 * (met / asked)) : 0;
+}
+
 // core/export-file.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -147689,10 +147905,10 @@ function listOf2(element, value, at4) {
   at4.lists.push({ path: at4.path, list: list8 });
   return list8;
 }
-var SAME = [["intent", "query", "search", "q", "keywords", "keyword", "text", "searchTerm"], ["limit", "maxResults", "count", "topK"]];
+var SAME2 = [["intent", "query", "search", "q", "keywords", "keyword", "text", "searchTerm"], ["limit", "maxResults", "count", "topK"]];
 var plain = (key) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
 var has = (names5, key) => names5.some((name) => plain(name) === plain(key));
-var isSameWord = (a, b) => SAME.some((names5) => has(names5, a) && has(names5, b));
+var isSameWord = (a, b) => SAME2.some((names5) => has(names5, a) && has(names5, b));
 function readArgs(shape, args, { also = {}, ignores = [], joins = [] } = {}, at4 = { reads: false, path: [], lists: [], texts: [] }) {
   if (!isObject3(args)) return args;
   const out = { ...args };
@@ -147702,7 +147918,7 @@ function readArgs(shape, args, { also = {}, ignores = [], joins = [] } = {}, at4
       if (reads && out[key] === null && !accepts(shape[key], null) && accepts(shape[key], void 0)) delete out[key];
     } else if (has(ignores, key)) delete out[key];
     else {
-      const group = reads ? SAME.find((names5) => has(names5, key)) ?? [] : [];
+      const group = reads ? SAME2.find((names5) => has(names5, key)) ?? [] : [];
       const meant3 = Object.keys(shape).filter((name) => plain(name) === plain(key) || has(also[name] ?? [], key) || group.includes(name));
       if (meant3.length === 1 && out[meant3[0]] === void 0) {
         out[meant3[0]] = out[key];
@@ -147713,7 +147929,7 @@ function readArgs(shape, args, { also = {}, ignores = [], joins = [] } = {}, at4
   for (const key of Object.keys(out)) {
     if (!Object.hasOwn(shape, key)) continue;
     const isWords = reads && Array.isArray(out[key]) && out[key].every((w) => typeof w === "string") && !accepts(shape[key], out[key]);
-    const text5 = isWords && joins.includes(key) ? out[key].join(", ") : isWords && SAME[0].includes(key) ? out[key].join(" ") : null;
+    const text5 = isWords && joins.includes(key) ? out[key].join(", ") : isWords && SAME2[0].includes(key) ? out[key].join(" ") : null;
     out[key] = fit(shape[key], text5 ?? out[key], below(at4, key));
   }
   return out;
@@ -147825,9 +148041,9 @@ var distance = (a, b) => {
   }
   return row2[b.length];
 };
-var stem = (a, b) => a.endsWith("id") && b.endsWith("id") ? [a.slice(0, -2), b.slice(0, -2)] : [a, b];
+var stem2 = (a, b) => a.endsWith("id") && b.endsWith("id") ? [a.slice(0, -2), b.slice(0, -2)] : [a, b];
 var isTypo = (a, b) => {
-  const [x, y] = stem(a, b);
+  const [x, y] = stem2(a, b);
   const isIds = x !== a;
   return b.length > 3 && distance(x, y) <= (y.length > (isIds ? 7 : 6) ? 2 : 1);
 };
@@ -158659,7 +158875,7 @@ function placeStyles(meta3, named5, node = {}) {
   }
   return { maps, moved, notes, split: split2, placed };
 }
-var LONG = Object.freeze({
+var LONG2 = Object.freeze({
   margin: EDGES.map((edge) => `margin${edge}`),
   padding: EDGES.map((edge) => `padding${edge}`),
   background: ["backgroundColor", "backgroundImage", "backgroundPosition", "backgroundRepeat", "backgroundSize", "backgroundAttachment"],
@@ -158667,11 +158883,11 @@ var LONG = Object.freeze({
   borderRadius: ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"]
 });
 var shortFirst = (keys) => {
-  const late2 = keys.filter((key) => Object.keys(LONG).some((name) => keys.includes(name) && LONG[name].includes(key)));
+  const late2 = keys.filter((key) => Object.keys(LONG2).some((name) => keys.includes(name) && LONG2[name].includes(key)));
   return [...keys.filter((key) => !late2.includes(key)), ...late2];
 };
 function inFamilyOrder(map2, named5) {
-  const isKin2 = (key) => LONG[key] || Object.keys(LONG).some((name) => name in map2 && LONG[name].includes(key));
+  const isKin2 = (key) => LONG2[key] || Object.keys(LONG2).some((name) => name in map2 && LONG2[name].includes(key));
   for (const key of shortFirst(Object.keys(named5).filter((key2) => key2 in map2 && isKin2(key2)))) {
     const value = map2[key];
     delete map2[key];
@@ -181772,8 +181988,8 @@ function descriptorLocations(x) {
 var COMPARES = /^(condition|operator|comparator|comparison|op|matchtype)$/;
 var isEqual = (v) => typeof v === "string" && /^(eq|equals?|is|in|==?)$/i.test(v.trim());
 var TURNS = /^\$?(ne|neq|nin|nor|not|none|not[_-]?(in|eq|equals?)|is[_-]?not|must[_-]?not|exclud(e|es|ed|ing)|except|without|negated?|invert(ed)?)$/i;
-var wordsOf2 = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9!]+/).filter(Boolean);
-var turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes("!") || wordsOf2(k).some((w) => TURNS.test(w));
+var wordsOf3 = (k) => String(k).replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9!]+/).filter(Boolean);
+var turnsIn = (k) => TURNS.test(String(k).trim()) || String(k).includes("!") || wordsOf3(k).some((w) => TURNS.test(w));
 var FILTER = /filter|quer(y|ies)|criteri|condition|where|segment|^(must|should|bool|and|or|rules?)$/;
 var LOGIC = /^(condition|operator|comparator|comparison|op|matchtype|logic|group|grouptype|relation|type|mode|join|combinator)$/;
 var groupTurns = (o) => Object.entries(o).some(([k, x]) => turnsIn(k) && typeof x !== "object" && meansYes(x) || LOGIC.test(bare(k)) && [x].flat().some((w) => typeof w === "string" && (/^(type|mode)$/.test(bare(k)) ? turnsIn(w) || /^(or|any|should)$/i.test(w.trim()) : !/^(and|all|must|eq|equals?|&&)?$/i.test(w.trim()))));
@@ -183423,9 +183639,9 @@ function withBoxMargins(sheet, node) {
   return { ...node, wrapper: { ...node.wrapper, ...Object.fromEntries(all.map(([side]) => [side, AUTO])) }, ...Object.fromEntries(devices.filter(([, map2]) => Object.keys(map2).length).map(([layer, map2]) => [layer, { ...node[layer], ...map2 }])) };
 }
 var frameOnBox = (sheet, node, before) => FRAME.some((key) => isStray(sheet, node, before.styles, key));
-var shortOf = (key) => ["padding", "margin"].find((name) => LONG[name].includes(key));
+var shortOf = (key) => ["padding", "margin"].find((name) => LONG2[name].includes(key));
 var WIDTHS2 = ["width", "maxWidth"];
-var isBorder = (key) => key === "border" || LONG.border.includes(key);
+var isBorder = (key) => key === "border" || LONG2.border.includes(key);
 function widthNote(sheet, node, before, layer, keys) {
   if (TEXT_KINDS.has(node.meta) || node.meta === "qr-code") return [];
   const [query, own] = DEVICE[layer] ?? [];
@@ -183440,9 +183656,9 @@ function widthNote(sheet, node, before, layer, keys) {
 }
 function withFamily(sheet, node, styles, keys, isPlaced) {
   const isOn2 = (key) => !keys.includes(key) && isStray(sheet, node, styles, key);
-  const over = keys.flatMap((key) => LONG[key] ?? []).filter(isOn2);
+  const over = keys.flatMap((key) => LONG2[key] ?? []).filter(isOn2);
   const isText = TEXT_KINDS.has(node.meta);
-  const short2 = Object.keys(LONG).filter((name) => LONG[name].some((key) => keys.includes(key)) && name !== "margin" && (isText || name !== "padding"));
+  const short2 = Object.keys(LONG2).filter((name) => LONG2[name].some((key) => keys.includes(key)) && name !== "margin" && (isText || name !== "padding"));
   const frame = keys.some(isBorder) ? FRAME : [];
   return { over, along: [.../* @__PURE__ */ new Set([...frame, ...short2, ...isPlaced ? WIDTHS2 : []])].filter((key) => !over.includes(key) && isOn2(key)) };
 }
@@ -183470,7 +183686,7 @@ function deviceStrayCss(sheet, node, layer, keys, isPlaced = false) {
   return back + [...stray, ...sides].filter((key) => cssValue(node[own]?.[key]) === void 0).map((key) => onBox(node, key, cssValue(node.wrapper?.[key]) ?? "unset", query)).join("");
 }
 var shortCss = (node, layer, keys) => {
-  const long = keys.flatMap((key) => LONG[key] ?? []).filter((key) => !keys.includes(key) && node[layer]?.[key] !== void 0);
+  const long = keys.flatMap((key) => LONG2[key] ?? []).filter((key) => !keys.includes(key) && node[layer]?.[key] !== void 0);
   return long.length ? namedCss({ ...node, [layer]: {} }, layer, long) : "";
 };
 var distanceCss = (sheet, node, moved) => moved.filter(([layer, key]) => {
@@ -268973,7 +269189,7 @@ function lookAt(kind, csv) {
 var cellOf = (v) => /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
 var wholeFile = (columns, names5, rows3) => [columns, ...rows3.map((r) => columns.map((c) => r[names5.indexOf(small2(c))] ?? ""))].map((r) => r.map(cellOf).join(",")).join("\n");
 var inner2 = (json3) => json3 && typeof json3 === "object" && json3.data && typeof json3.data === "object" && !Array.isArray(json3.data) ? { ...json3, ...json3.data } : json3 ?? {};
-var wordsOf3 = (x) => typeof x === "string" ? x : x && typeof x === "object" ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") : String(x);
+var wordsOf4 = (x) => typeof x === "string" ? x : x && typeof x === "object" ? Object.entries(x).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(", ") : String(x);
 function shownBy(kind, seen, csv) {
   if (!["products", "invoices", "blog_posts"].includes(kind)) return {};
   const [head, ...rows3] = csvRows(csv), at4 = (c) => head.findIndex((x) => small2(x) === small2(c)), cell = (r, c) => String(r[at4(c)] ?? "").trim();
@@ -268991,7 +269207,7 @@ function shownBy(kind, seen, csv) {
 var FAILED = /fail|error|invalid|cancel/i;
 var countOf2 = (v) => Array.isArray(v) ? v.length : Number(v ?? 0) || 0;
 var rowsSaid = (o) => ({ failed: countOf2(o?.failedRows ?? o?.failed ?? o?.errorCount), skipped: countOf2(o?.skippedRows ?? o?.skipped), imported: [o?.importedRows, o?.imported].find((v) => typeof v === "number") ?? null });
-var faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?.errorMessage ?? []].flat()).filter(Boolean).map(wordsOf3);
+var faultsOf = (...o) => o.flatMap((x) => [x?.errors ?? [], x?.error ?? [], x?.errorMessage ?? []].flat()).filter(Boolean).map(wordsOf4);
 var badEnd = (about2, documentId, said5, faults) => fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: ${said5}${faults.length ? `. It says: ${faults.slice(0, 10).join(" | ")}` : ""}. (kind ${about2.kind}, ${about2.rows} rows, documentId ${documentId})`, "Do not send the whole file again: rows that came in would come in twice. Read the list, and send only the rows that are missing, after a repair.");
 var BRIDGE = "/data-bridge/import-csv";
 async function bringInvoices({ gw, loc: loc2, args, about: about2, csv, wait }) {
@@ -289027,9 +289243,9 @@ var BOOKS = /(?<!\b(?:team|staff|colleague|somebody|someone|person|specialist|ad
 var LINK = /https?:\/\/|\{\{[^{}]*(?:link|url|calendar)[^{}]*\}\}/i;
 var EMPTY3 = /\{\{\s*(?:contact\.(?:tags|owner[\w.]*|assigned_?to[\w.]*)|user\.[\w.]+)\s*\}\}/gi;
 var near = (s, m) => s.slice(Math.max(0, m.index - 20), m.index + m[0].length + 20).replace(/\s+/g, " ").trim();
-var wordsOf4 = (s) => new Set(text4(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
+var wordsOf5 = (s) => new Set(text4(s).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) ?? []);
 var alike3 = (a, b) => {
-  const [x, y] = [wordsOf4(a), wordsOf4(b)], small3 = Math.min(x.size, y.size);
+  const [x, y] = [wordsOf5(a), wordsOf5(b)], small3 = Math.min(x.size, y.size);
   return small3 >= 3 && [...x].filter((w) => y.has(w)).length / small3 >= 0.6;
 };
 var KINDS7 = {
@@ -290203,36 +290419,38 @@ var intentVerbs = (terms) => ({
   mutating: terms.some((t) => MUTATION_VERBS.has(t)),
   destructive: terms.some((t) => DESTRUCTIVE_VERBS.has(t))
 });
-var scoreEndpoint = (e9, terms, verbs = intentVerbs(terms)) => {
-  if (!terms.length) return 0;
-  const path = String(e9.path || "").toLowerCase();
-  const segs = new Set(path.split(/[^a-z0-9]+/).filter(Boolean));
-  const words3 = endpointWords(e9);
-  const hay = `${e9.method} ${e9.origin ?? e9.base ?? ""} ${e9.path} ${e9.service ?? ""} ${e9.serviceClass ?? ""} ${words3.summary ?? ""} ${words3.note ?? ""}`.toLowerCase();
-  let score = 0, segHits = 0;
-  for (const t of terms) {
-    const stem2 = t.length > 4 ? t.replace(/(ing|ed|es|s)$/, "") : t;
-    const hit = (v) => v === t || v === stem2 || v.startsWith(stem2);
-    if ([...segs].some(hit)) {
-      score += 25;
-      segHits++;
-    } else if (path.includes(stem2)) {
-      score += 10;
-      segHits++;
-    }
-    if (hay.includes(stem2)) score += 3;
-    if ((words3.summary ?? "").toLowerCase().includes(stem2)) {
-      score += 12;
-      segHits++;
-    }
-  }
-  score += segHits * segHits * 8;
-  score -= (path.match(/:/g) ?? []).length;
-  if (String(e9.origin ?? e9.base ?? "").includes("backend.") && e9.path.startsWith("/workflow")) score += 5;
+var ENDPOINT_INDEX = null;
+var endpointIndex = () => ENDPOINT_INDEX ??= indexOf(endpoints(), (e9) => {
+  const w = endpointWords(e9);
+  return [
+    [w.summary, 3],
+    [e9.path, 2],
+    [(e9.coveredBy ?? []).join(" "), 1.5],
+    [e9.service, 1.5],
+    [e9.serviceClass, 1],
+    [w.note, 0.7],
+    // Many DELETE rows have no sentence, so the word stood nowhere in them, and only the delete of another thing came up.
+    [e9.method === "DELETE" ? "delete" : "", 2]
+  ];
+});
+var CHANGES = /\b(add|set|put|turn|switch|write|give|take|save|mark|assign|connect|upload|import|schedule|generate|copy|clone|duplicate|rename|cancel|approve|reply|answer|book|sell|share|invite|allow|block|hide|charge|refund|erase)\b/i;
+var DESTROYS = /\b(cancel|erase|take (it |them )?away|get rid of|throw away|revoke|disconnect)\b/i;
+var ONLY_ASKS = /^\s*(who|whose|which|what|when|where|why|how (many|much|long|often|old|far)|did|do|does|is|are|was|were|has|have|had|show|list|see|read|give me)\b/i;
+var ASKS_THE_WAY = /\b(can|do|should|must|could) (i|we)\b|\bpossible to\b|\b(endpoint|route|request|call|way|tool)\b.*\b(to|that|for)\b/i;
+var ACTS = /\/(send|start|schedule|cancel|publish|trigger|execute|resume|pause)(\/|$)/;
+var readQuestion = (intent) => {
+  const verbs = intentVerbs(cardWords(intent)), asks = ONLY_ASKS.test(intent) && !ASKS_THE_WAY.test(intent);
+  return { words: questionOf(intent), asks, verbs: { mutating: !asks && (verbs.mutating || CHANGES.test(intent)), destructive: !asks && (verbs.destructive || DESTROYS.test(intent)) } };
+};
+var scoreEndpoint = (doc, { words: words3, verbs, asks }) => {
+  const e9 = doc.row;
+  let score = scoreOf(endpointIndex(), doc, words3);
+  if (!score) return 0;
+  score *= 1 - 0.02 * Math.min(5, (e9.path.match(/[:{]/g) ?? []).length);
   const kind = endpointKind(e9);
   if (kind === "destructive" && !verbs.destructive) return 0;
-  if (kind === "write" && !verbs.mutating) score -= 40;
-  if (endpointWords(e9).reach === "refused") score -= 60;
+  if (kind === "write" && !verbs.mutating) score *= asks && ACTS.test(e9.path) ? 0.35 : 0.6;
+  if (endpointWords(e9).reach === "refused") score *= 0.4;
   return score;
 };
 var FILTER_FIELDS3 = null;
@@ -290288,35 +290506,18 @@ var endpointStub = (e9, callerClass = null) => {
 };
 var CARD_STOP = /* @__PURE__ */ new Set(["a", "an", "the", "to", "of", "for", "and", "or", "in", "on", "with", "my", "me", "i", "it", "is", "that", "this", "when", "how", "do", "does", "add", "set", "use"]);
 var cardWords = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !CARD_STOP.has(w));
-var scoreCard = (card2, terms) => {
-  if (!terms.length) return 0;
-  const type = String(card2.type || "").toLowerCase();
-  const slug = new Set(type.split(/[^a-z0-9]+/).filter(Boolean));
-  const hay = [
-    card2.type,
-    card2.title,
-    card2.summary,
-    card2.family,
-    card2.validator,
-    ...(card2.fields ?? []).map((f) => f.name)
-  ].join(" ").toLowerCase();
-  let score = 0, slugHits = 0;
-  for (const t of terms) {
-    if (slug.has(t)) {
-      score += 25;
-      slugHits++;
-    } else if (type.includes(t)) {
-      score += 10;
-      slugHits++;
-    }
-    if (hay.includes(t)) score += 4;
-  }
-  if (type === terms.join("_") || type === terms.join("")) score += 200;
-  score += slugHits * slugHits * 8;
-  if (slugHits === slug.size && slug.size > 1) score += 15;
-  if (card2.fields?.length) score += 2;
-  if (!card2.family?.includes("marketplace")) score += 6;
-  return score;
+var CARD_INDEX = null;
+var cardIndex = () => CARD_INDEX ??= indexOf(typeCards(), (c) => [
+  [c.type, 3],
+  [c.title, 2],
+  [c.summary, 2],
+  [c.family, 0.3],
+  [(c.fields ?? []).map((f) => f.name).join(" "), 0.4]
+]);
+var scoreCard = (doc, question, named5) => {
+  const c = doc.row, score = scoreOf(cardIndex(), doc, question);
+  if (named5.includes(String(c.type).toLowerCase())) return score + 1e3;
+  return c.family?.includes("marketplace") ? score * 0.8 : score;
 };
 var cardStub = (card2) => ({
   type: card2.type,
@@ -298191,10 +298392,11 @@ var TOOLS2 = [
     }, { ignores: ["locationId"] }),
     capabilities: [],
     handler: async (args) => guard(async () => {
-      const terms = cardWords(args.intent);
-      let pool = typeCards();
-      if (args.family) pool = pool.filter((c) => c.family === args.family);
-      const ranked = pool.map((c) => ({ c, score: scoreCard(c, terms) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.c.type.length - b.c.type.length || a.c.type.localeCompare(b.c.type)).slice(0, args.limit ?? 10);
+      const question = questionOf(args.intent), said5 = String(args.intent ?? "").trim().toLowerCase(), named5 = [said5, said5.replace(/[^a-z0-9]+/g, "_"), said5.replace(/[^a-z0-9]+/g, "-"), cardWords(said5).join("_")];
+      let pool = typeCards().length ? cardIndex().docs : [];
+      if (args.family) pool = pool.filter((d) => d.row.family === args.family);
+      const hits = pool.map((d) => ({ c: d.row, score: scoreCard(d, question, named5) })).filter((x) => x.score > 0);
+      const ranked = hits.sort((a, b) => b.score - a.score || a.c.type.length - b.c.type.length || a.c.type.localeCompare(b.c.type)).slice(0, args.limit ?? 10);
       if (!ranked.length) {
         return {
           ok: true,
@@ -298209,7 +298411,7 @@ var TOOLS2 = [
         ok: true,
         data: {
           results: ranked.map((x) => cardStub(x.c)),
-          total: pool.filter((c) => scoreCard(c, terms) > 0).length,
+          total: hits.length,
           next: "describe_step_type with the type you want \u2014 the stub is not enough to build from"
         }
       };
@@ -300033,8 +300235,8 @@ var TOOLS2 = [
     capabilities: [],
     handler: async (args, deps) => guard(async () => {
       const callerClass = callerCredentialClass(deps?.state);
-      const terms = cardWords(args.intent);
-      let pool = endpoints();
+      const question = readQuestion(args.intent);
+      let pool = endpoints().length ? endpointIndex().docs : [];
       if (!pool.length) {
         return fail(
           CODES.VALIDATION_FAILED,
@@ -300044,9 +300246,9 @@ var TOOLS2 = [
       }
       const methods = String(args.method ?? "").toUpperCase().split(/[^A-Z]+/).filter((m) => m && m !== "ANY" && m !== "ALL");
       const wanted = methods.length ? methods.join(", ") : null;
-      if (wanted) pool = pool.filter((e9) => methods.includes(e9.method));
-      const verbs = intentVerbs(terms);
-      const ranked = pool.map((e9) => ({ e: e9, score: scoreEndpoint(e9, terms, verbs) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || a.e.path.length - b.e.path.length).slice(0, args.limit ?? 10);
+      if (wanted) pool = pool.filter((d) => methods.includes(d.row.method));
+      const hits = pool.map((d) => ({ e: d.row, score: scoreEndpoint(d, question) })).filter((x) => x.score > 0);
+      const ranked = hits.sort((a, b) => b.score - a.score || a.e.path.length - b.e.path.length).slice(0, args.limit ?? 10);
       if (!ranked.length) {
         return { ok: true, data: {
           results: [],
@@ -300059,7 +300261,7 @@ var TOOLS2 = [
         // Reach is per credential class. A result carries `reachForYou` only where the evidence
         // does NOT already cover this class: refused for it, or reached only by other classes.
         ...callerClass ? { yourCredentialClass: callerClass } : {},
-        total: pool.filter((e9) => scoreEndpoint(e9, terms, verbs) > 0).length,
+        total: hits.length,
         next: "describe_endpoint with the method and path you want"
       } };
     })

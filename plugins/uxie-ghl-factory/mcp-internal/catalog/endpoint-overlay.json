@@ -163,7 +163,7 @@
     "GET /agent-logs/metrics-layouts": {
       "kind": "read",
       "reach": "proven",
-      "summary": "The saved dashboards of the agent logs with their widgets. The widget catalogue of the \"Add widget\" drawer is a fixed list in the app.",
+      "summary": "The saved dashboards of the agent logs with their widgets.",
       "note": "Live-proven read 2026-09-03 on the designated sandbox (agency Bearer OR token-id alone — either credential reaches this surface). Returns {layouts: []} when none exist — and the UI reacts to that by POSTing a default layout, so opening the Metrics tab in a browser WRITES. The populated shape is unproven. requiredQuery discovered by the 2026-09-10 probe retry pass: the endpoint answered 400/422 naming these keys, and the same call succeeded once they were supplied. The row did not declare them.",
       "requiredQuery": [
         "locationId"
@@ -285,7 +285,7 @@
       "reach": "proven",
       "credentialClass": "agency-admin-bearer",
       "note": "Proven live 2026-09-19: every runtime proof in the workflows suite reads a probe contact's tags back through it, and the tags a step adds appear on it — a discriminating read, not a bare 200.",
-      "summary": "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: why a channel is blocked or somebody has opted out."
+      "summary": "Read the record of one contact: names, addresses, tags, custom fields, owner and followers, and DND: which channels are closed."
     },
     "GET /contacts/{contactId}/appointments": {
       "reach": "proven",
@@ -306,7 +306,7 @@
         "locationId"
       ],
       "note": "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
-      "summary": "Numbers of the emails that a workflow, a campaign or a bulk action sends: sent, delivered, opened, clicked, bounced."
+      "summary": "Numbers of the emails that a workflow or a campaign sent: sent, delivered, opened, clicked, bounced."
     },
     "GET /conversations-reporting/messages": {
       "requiredQuery": [
@@ -1016,7 +1016,8 @@
       "reach": "proven"
     },
     "GET /workflow/{locationId}/workflow-templates": {
-      "reach": "proven"
+      "reach": "proven",
+      "summary": "HighLevel's ready workflow recipes, to create a workflow from a recipe."
     },
     "GET /workflow/{locationId}/{workflowId}": {
       "note": "?version=N is ACCEPTED, silently IGNORED, and the CURRENT document is returned wearing its real version number (live 2026-09-02: ?version=1 -> \"version\": 3). Nothing errors, so a 'recovery' read can restore the corruption over itself and look successful. Use the version-history rail instead -- history / history-by-number -- which the typed get_workflow_version already does."
@@ -1468,7 +1469,8 @@
     },
     "POST /templates/template/load": {
       "kind": "write",
-      "note": "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder › Create workflow › template library."
+      "note": "Creates a workflow from an AGENCY-owned library template: {templateId, product:'workflow', locationId, parentId?} (services host); may bump a usage counter on the agency's object. Not executed (coordinator ruling 2026-09-29), body captured blocked from the builder (workflows wave25). IF THE USER WANTS IT: builder › Create workflow › template library.",
+      "summary": "Bring a template out of HighLevel's gallery into the account: a design for emails, or a funnel with its pages."
     },
     "POST /triggers/dynamic-source/{key}": {
       "note": "ABSENT at this path 2026-09-19: the framework's 'Cannot POST'. A MIS-BASED spelling of POST /workflows-marketplace/triggers/dynamic-source/{key}.",
@@ -2329,7 +2331,7 @@
       "reach": "proven"
     },
     "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
-      "summary": "Change an affiliate campaign: the share as a percent or a fixed sum, shares over several levels (tiers), the products it is bound to with their own share, auto-approve, and the welcome email and email templates.",
+      "summary": "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template. Send the whole campaign.",
       "reach": "proven"
     },
     "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
@@ -2377,11 +2379,11 @@
       "reach": "proven"
     },
     "GET /ai-wrapper/usage/time-series": {
-      "summary": "How much AI the sub-account used and what it cost, by day, by product and by person.",
+      "summary": "How much AI the sub-account used and what it cost, day by day. groupBy=product splits it by product.",
       "reach": "proven"
     },
     "GET /ai-wrapper/usage/transactions": {
-      "summary": "The single AI charges.",
+      "summary": "Each single AI use: its model, its product, what it cost and what paid for it. A row does not name the agent or the workflow.",
       "reach": "proven"
     },
     "POST /blogs/comments": {
@@ -2524,7 +2526,7 @@
       "reach": "proven"
     },
     "POST /emails/schedule": {
-      "summary": "Make an email campaign, from a template or from the feed of a blog (RSS). It is a draft until it starts.",
+      "summary": "Make an email campaign from a template. It is a draft until it starts.",
       "reach": "proven"
     },
     "PUT /emails/schedule/action/cancel/{locationId}/{scheduleId}": {
@@ -2564,7 +2566,7 @@
       "reach": "proven"
     },
     "POST /emails/schedule/start": {
-      "summary": "Send an email campaign now, on a day, in parts (batches), or at the best hour for each person (smart send). It goes to real contacts.",
+      "summary": "Send an email campaign now, on a day, in parts (batches), at the best hour for each person (smart send), or from a feed of a blog (type rss). It goes to real contacts.",
       "reach": "proven"
     },
     "DELETE /emails/schedule/{locationId}/{scheduleId}": {
@@ -2664,7 +2666,7 @@
       "reach": "proven"
     },
     "POST /events-management/events/{eventId}/advertisements": {
-      "summary": "Make an advertisement in the event app.",
+      "summary": "Add an advert (advertisement) to an event.",
       "reach": "proven"
     },
     "DELETE /events-management/events/{eventId}/advertisements/{advertisementId}": {
@@ -2713,7 +2715,7 @@
       "reach": "proven"
     },
     "GET /invoices/contact/{contactId}/opportunity/{opportunityId}": {
-      "summary": "The invoices of a contact for one opportunity.",
+      "summary": "The invoices of a contact for one opportunity: a summary of what was paid on this deal.",
       "reach": "proven"
     },
     "POST /invoices/download": {
@@ -2943,7 +2945,7 @@
       "reach": "proven"
     },
     "GET /proposals/templates/content-library/recent": {
-      "summary": "Ready templates and contents of the document library of HighLevel that were used last.",
+      "summary": "Ready document templates of HighLevel (contentLibraryCategory=featured).",
       "reach": "proven"
     },
     "POST /proposals/templates/publish": {
@@ -3038,7 +3040,7 @@
       "reach": "proven"
     },
     "PUT /reporting/dashboards/{dashboardId}": {
-      "summary": "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter, look), or embed a page or a table from outside.",
+      "summary": "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter), or embed a page from outside.",
       "reach": "proven"
     },
     "POST /reporting/dashboards/{dashboardId}/breadcrumb-widgets": {
@@ -3179,7 +3181,7 @@
       "reach": "proven"
     },
     "PUT /reputation/builder/template": {
-      "summary": "Change the print template of a review QR code, picture or poster, or bring the standard design back.",
+      "summary": "Change the print page of a review QR code. Send the whole design; the standard design comes from /reputation/builder/template/default.",
       "reach": "proven"
     },
     "GET /reputation/builder/template/default": {
@@ -3295,7 +3297,7 @@
       "reach": "proven"
     },
     "PUT /reputation/widgets/configs": {
-      "summary": "Save a review widget and make it live: create it from a layout template, change its layout (grid, carousel, column, slider, masonry), its look and its rating markup for search engines.",
+      "summary": "Change a review widget: its layout (list, grid, carousel, columns, slider, masonry, flash), heading and colours, and its rating markup for search engines.",
       "reach": "proven"
     },
     "GET /reputation/widgets/configs/all": {
@@ -3416,7 +3418,7 @@
       "reach": "proven"
     },
     "PATCH /restaurants/menus/items/{itemId}": {
-      "summary": "Change a restaurant dish (menu item).",
+      "summary": "Change a restaurant dish (menu item), also the suggestions for more dishes before a guest pays.",
       "reach": "proven"
     },
     "PUT /restaurants/menus/items/{itemId}/availability": {
@@ -3617,7 +3619,7 @@
       "reach": "proven"
     },
     "GET /reputation/builder/templates": {
-      "summary": "List the designs of review QR codes, pictures and posters.",
+      "summary": "List the print pages of review QR codes.",
       "reach": "proven"
     },
     "GET /reputation/settings/review-request/email/templates": {
@@ -3711,7 +3713,7 @@
       "reach": "proven"
     },
     "PUT /reporting/dashboards/{dashboardId}/timezone": {
-      "summary": "Choose the clock of a dashboard: location_timezone or user_timezone.",
+      "summary": "The time zone of a dashboard: the one of the sub-account (location_timezone) or the one of the user who looks at it (user_timezone).",
       "reach": "proven"
     },
     "POST /social-media-posting/media/{locationId}/document-to-image": {
@@ -3784,7 +3786,7 @@
       "reach": "proven"
     },
     "POST /content/posts": {
-      "summary": "Let the AI writer write a text for a place in the app: a social post, the body of an email (type email_builder), or a new wording of a text that stands already. Costs AI.",
+      "summary": "Let the AI writer write a text: a blog text, a social post, or the body of an email (type email_builder). Costs AI.",
       "reach": "proven"
     },
     "GET /content/posts/{id}": {
@@ -3836,7 +3838,7 @@
       "reach": "proven"
     },
     "POST /copilot/ask-ai/dictation/transcribe": {
-      "summary": "Turn a recording of speech into words, as the microphone of Ask AI does. Ask AI is asked nothing.",
+      "summary": "Speak a question instead of typing it: this turns the recording into words, as the microphone of Ask AI does. Ask AI itself is asked nothing.",
       "note": "Read in the code of the app in December 2026, not run live yet. Form data (audio, provider, language), with companyId and locationId in the address, so raw_request cannot send it: use upload_file_to_place, place question_sound. HighLevel names no price.",
       "reach": "source-only"
     },
@@ -3875,7 +3877,7 @@
       "reach": "proven"
     },
     "POST /agent-studio/agents/{agentId}/versions/{versionId}/execute": {
-      "summary": "Ask a version of a flow agent one thing in its test chat. It asks an AI model.",
+      "summary": "Ask a version of a flow agent one thing in its test chat. With triggerId it tests a trigger, for example a start by a tag. It asks an AI model.",
       "reach": "proven"
     },
     "GET /agent-studio/super-agent/agents/{agentId}/routines": {
@@ -3891,7 +3893,7 @@
       "reach": "proven"
     },
     "POST /blogs-backend/blog-ai/chat": {
-      "summary": "Ask the AI of the blog to write or change a post. It may give the whole post back, so compare before you save.",
+      "summary": "Generate a blog post with AI, or let the AI change one. It may give the whole post back, so compare before you save.",
       "reach": "proven"
     },
     "GET /blogs-backend/blog-ai/history/{postId}": {
@@ -4095,7 +4097,7 @@
       "reach": "proven"
     },
     "POST /visibility-ai/{locationId}/projects": {
-      "summary": "AI visibility: make a project for one website. HighLevel then asks the AI engines by itself, again and again.",
+      "summary": "AI visibility: create a tracked project for one website. HighLevel then asks the AI engines by itself, again and again.",
       "reach": "proven"
     },
     "GET /visibility-ai/{locationId}/projects/regional-markets": {
@@ -4224,7 +4226,7 @@
       "reach": "proven"
     },
     "POST /agent-studio/agents/anton/chat": {
-      "summary": "Build or edit the flow of a chat agent with AI (Anton) from a wish in plain words. Costs AI. It shows a drawing; a second request applies it to the draft.",
+      "summary": "Build or change the flow of a chat agent with AI (Anton) from a wish. It asks an AI model. It shows a preview; POST /agent-studio/agents/anton/apply puts it into the draft.",
       "note": "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
       "reach": "proven"
     },
@@ -4244,12 +4246,12 @@
       "reach": "proven"
     },
     "PATCH /emails/schedule/{locationId}/{scheduleId}": {
-      "summary": "Change a draft email campaign, for example into an A/B test with two subjects.",
+      "summary": "Change a draft email campaign: subject, sender, first line, who gets it (contacts, or a filter by tag), or an A/B test with two subjects.",
       "note": "Body {type: \"abtest\", abTestInfo: {…, variations: [{documentId, subject}, …]}}. It ran on a draft without a list.",
       "reach": "proven"
     },
     "GET /affiliate-manager/{locationId}/affiliates/{id}": {
-      "summary": "Read one partner (affiliate): name, address, company, state and campaigns."
+      "summary": "Read one partner (affiliate): name, address, company, and if the partner is active."
     },
     "POST /ai-employees/interactions/trial": {
       "summary": "Test your bot: one question to a chat bot in the trial chat. It asks an AI model; nobody gets a message."
@@ -4258,7 +4260,7 @@
       "summary": "Create a flow agent: the flow builder for a chat bot, or for a voice agent (productId). The first version is an empty draft."
     },
     "PUT /chat-widget/data/{locationId}/{widgetId}": {
-      "summary": "Save the settings of a chat widget. It holds the whole builder: chat type (live chat, SMS or email, WhatsApp, voice AI web call, all in one), theme colours and typography, placement, position and size, chat icon and avatar, title and welcome text, contact form, legal consent, HIPAA checkbox and A2P compliance notice, voice AI avatar (visualiser), redirect button (call to action), agency branding and support contact, notification sound, voice notes and attachments, language, deferred loading."
+      "summary": "Save the settings of a chat widget; the app sends the whole settings object: theme, typography, placement, chat icon and avatar, title and welcome text, legal consent, HIPAA and A2P compliance, agency branding, sound, voice notes, attachments, language, deferred loading. A redirect button (call to action) is stored, but no visitor saw one."
     },
     "GET /chat-widget/code/{locationId}": {
       "summary": "The install code (embed code) of the chat widget for a website."
@@ -4270,31 +4272,31 @@
       "summary": "Performance AI: read the evaluation agent, the copy of an agent that the tests register and run on."
     },
     "GET /usage/prompt-optimizer/daily": {
-      "summary": "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them (limits: chat in messages, voice in seconds)."
+      "summary": "Performance AI: the free test runs of the prompt optimizer for each day and what is used of them."
     },
     "GET /agent-studio/plugins/default": {
-      "summary": "The plugins (apps) and their skills that an AI agent can use, as the plugin browser shows them."
+      "summary": "The built-in plugin (app) \"Default\" with the skills that an AI agent can use."
     },
     "PATCH /agent-studio/agents/versions/{versionId}": {
-      "summary": "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node (standard), capture text, email, phone or a single choice, text generation, router, API call (external API), bot transfer, appointment booking (find, book, move and call off a visit), a step that works without speaking. An exported agent JSON is imported this way."
+      "summary": "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import)."
     },
     "POST /agent-studio/vera/chat": {
-      "summary": "Build a voice flow with AI (Vera) from a description in plain words. Costs AI. The drawing stays a draft until you keep it."
+      "summary": "Build a voice flow with AI (Vera) from a description. It asks an AI model. With autoBuild the drawing goes into the draft at once; without it the next save keeps it."
     },
     "PUT /voice-ai/actions/{actionId}": {
-      "summary": "Change one action in the actions list of a voice agent (call transfer, SMS, workflow, booking, custom API)."
+      "summary": "Change one action of a voice agent."
     },
     "POST /voice-ai/consent/validate-greeting-disclaimer": {
       "summary": "Check that a greeting of a voice agent holds the AI disclosure for outbound calls."
     },
     "POST /agent-studio/super-agent/agents/{id}/test": {
-      "summary": "Test a draft of a Managed Agent, also on a real record (test on record). It asks an AI model."
+      "summary": "Send a message to a draft of a Managed Agent in its test panel. It asks an AI model."
     },
     "GET /ai-wrapper/usage/v2/snapshots": {
-      "summary": "How much AI was used and what it cost in this period, product by product (the meter)."
+      "summary": "How much AI was used this month and what it cost, for each product (the meter)."
     },
     "PUT /blogs/{kind}/{id}": {
-      "summary": "Change a blog site: title, description, and blog-wide tracking code, favicon, chat widget and GDPR-compliant fonts."
+      "summary": "Change a blog category or a blog author."
     },
     "GET /blogs/comments/admin": {
       "summary": "List, search and filter the comments of the blogs."
@@ -4303,22 +4305,22 @@
       "summary": "Choose who gets an email when a new blog comment comes (the recipients), and if a comment has to be approved first."
     },
     "PUT /blogs/site/import/link/{id}": {
-      "summary": "Choose which posts of a scanned blog feed to import, and if they are published or stay drafts."
+      "summary": "Leave posts of a scanned blog feed out of the import."
     },
     "DELETE /blogs/site/import/{id}": {
-      "summary": "Delete a blog import from the list of imports, or also the posts that it brought in."
+      "summary": "Delete a blog import. The posts that it made stay."
     },
     "GET /conversations/messages/{messageId}/relations": {
-      "summary": "Which contacts, opportunities and other records a message is linked to (associations)."
+      "summary": "Which opportunities, companies and records of custom objects a message is linked to (associations)."
     },
     "GET /conversations/messages/email/{id}": {
-      "summary": "Read one email of a thread in full, with its delivery status: delivered, opened, clicked."
+      "summary": "Read one email of a thread in full, with its delivery status (sent, delivered). With the login of the app it also counts opened and clicked; in our runs they stayed 0."
     },
     "GET /conversations/{conversationId}/messages": {
-      "summary": "Read a chat: each message with its channel, direction, state and attachments (files, pictures, voice notes), and the activity entries (invoices, payments, opportunities, appointments)."
+      "summary": "Read a chat: each message with its channel, direction, state and attachments, and the activity entries, for example of an opportunity."
     },
     "PUT /objects/{objectKey}": {
-      "summary": "Change a custom object: its names (one and many), its description, and the fields that a search looks in."
+      "summary": "Change a custom object: its names (one and many) and its description."
     },
     "POST /associations/relations/": {
       "summary": "Link two records with each other: contact, company, opportunity or a record of a custom object."
@@ -4333,7 +4335,7 @@
       "summary": "Create a template of a document (proposal, contract)."
     },
     "PUT /proposals/templates/{id}": {
-      "summary": "Change a document template: its pages with texts, pictures, tables and fields to sign."
+      "summary": "Change a document template: its name and its pages, for example a place to sign. Send the whole template."
     },
     "POST /conversations/messages/test": {
       "summary": "Send a test email of an email campaign or template to one address."
@@ -4342,31 +4344,31 @@
       "summary": "Create a coupon: code, amount or percent, days, and what it counts for: products, or the tickets of an event."
     },
     "GET /stats/": {
-      "summary": "The numbers of websites, funnels, forms, surveys and calendars as the sites analytics dashboard shows them: visits, views, opt-ins, sales."
+      "summary": "The numbers of one funnel or website for each step and page: page views, opt-ins, sales."
     },
     "GET /stats/count/webinar": {
-      "summary": "Webinar analytics: how many registered for a webinar funnel, for one webinar or a recurring one."
+      "summary": "Webinar analytics: how many registered, for one webinar or a recurring one."
     },
     "GET /social-media-posting/{locationId}/accounts": {
-      "summary": "List which outside accounts are connected for social posts (Facebook, Instagram, Google, LinkedIn, TikTok, and more), with their groups."
+      "summary": "List which outside accounts are connected for social posts, with their groups."
     },
     "PUT /medias/delete-files": {
-      "summary": "Put several files or folders of the media library into the bin (status trashed), or bring them back."
+      "summary": "Put several files of the media library into the bin (status trashed). PUT /medias/update-files brings them back."
     },
     "POST /bulk-actions/request": {
-      "summary": "Start a bulk action for many chosen contacts, for example add or update an opportunity for each of them."
+      "summary": "Start a bulk action: change or delete many opportunities, or add or update an opportunity for each of many contacts."
     },
     "POST /associations/relations/bulk": {
-      "summary": "Link an opportunity with several records at once: contacts, companies, custom objects."
+      "summary": "Link a record (an opportunity, a task) with several other records at once, or take such links away."
     },
     "POST /locations/{locationId}/customFields": {
-      "summary": "Create a custom field for contacts or opportunities. Kinds: text, number, date, choice, file, and the new ones: address, date and time, time, person (user), rich text. A choice can have a picture or a sign."
+      "summary": "Create a custom field for contacts or opportunities. Kinds: text, number, date, date and time, time, choice, file, person (user), rich text and more; there is no kind for an address. A choice can have a picture."
     },
     "GET /audit/search/v2": {
       "summary": "The audit log: who changed what and when, for one contact or for the whole sub-account."
     },
     "PUT /contacts/smartlist/{id}": {
-      "summary": "Change a smart list of contacts: filters, columns, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
+      "summary": "Change a smart list of contacts: name, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
     },
     "POST /associations/": {
       "summary": "Make a kind of link (association) between two kinds of records, with a label, for example a contact in several companies."
@@ -4375,7 +4377,7 @@
       "summary": "Find companies, for example the ones that look alike before you make a new one."
     },
     "POST /qr-code/": {
-      "summary": "Create a QR code: for an address, a phone call, a text message, an email, a form, a funnel page, or a business card (profile card). Set its colours, shape, logo and frame, and an end after a number of scans or on a day."
+      "summary": "Create a QR code: for an address, a phone call, a text message, an email, a form, or a business card (profile card). It takes colours and a shape, and an end after a number of scans or after some hours."
     },
     "GET /links/id/{linkId}": {
       "summary": "Read one trigger link."
@@ -4384,7 +4386,7 @@
       "summary": "Save a skill (Markdown) to the skill library of the AI agents, for example one that an AI chat drafted."
     },
     "POST /conversations/messages": {
-      "summary": "Send a message to a contact: SMS, email (also a reply or a forward in a thread), WhatsApp, live chat or social. Attach files from the media library, voice notes, snippets, custom values, trigger links and emoji. It goes to a real person."
+      "summary": "Send a message to a contact: email (also a reply or a forward in a thread), SMS or live chat. It takes files of the media library (a picture, a sound), custom values, and the text of a snippet. It goes to a real person."
     },
     "GET /qr-code/": {
       "summary": "List and search the QR codes of the sub-account, and read what each one opens."
@@ -4394,6 +4396,63 @@
     },
     "POST /contacts/{id}/notes": {
       "summary": "Add a note to a contact. Reading, editing and deleting notes go by the id of the note."
+    },
+    "POST /affiliate-manager/{locationId}/campaigns": {
+      "summary": "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page."
+    },
+    "POST /chat-widget/": {
+      "summary": "Create a chat widget. chatType says the kind, for example emailChat, voiceAiChat (a web call with a voice AI agent) or allInOneChat (several channels in one)."
+    },
+    "POST /events-management/add-ons/{eventId}": {
+      "summary": "Add an extra (add-on) to an event, with a price and a number of pieces."
+    },
+    "POST /forms/": {
+      "summary": "Create a new form. It is public at once. Its questions are saved with POST /forms/{id}."
+    },
+    "POST /funnels/funnel/delete": {
+      "summary": "Delete a funnel, a website or a blog site."
+    },
+    "POST /funnels/funnel/folder/create": {
+      "summary": "Create a folder for funnels."
+    },
+    "POST /funnels/funnel/folder/rename": {
+      "summary": "Rename a folder of funnels."
+    },
+    "POST /funnels/funnel/folder/delete": {
+      "summary": "Delete a folder of funnels."
+    },
+    "POST /funnels/funnel/move": {
+      "summary": "Move a funnel into a folder, or out of it."
+    },
+    "POST /funnels/funnel/update-settings": {
+      "summary": "Change the settings of a blog site, a funnel or a website: title and description, tracking code, favicon, chat widget, and fonts that keep the privacy rules (GDPR)."
+    },
+    "POST /proposals/document": {
+      "summary": "Create an empty document (proposal, contract)."
+    },
+    "PUT /blogs/site/create/import/{id}": {
+      "summary": "Make posts out of the chosen items of a blog feed import. They are drafts."
+    },
+    "PUT /events-management/settings/{eventId}": {
+      "summary": "Change the public page of an event: its colours, its template and its font pairing."
+    },
+    "PUT /membership/locations/{locationId}/settings/site-info/{siteInfoId}": {
+      "summary": "Change the settings of a community group, for example the blocked keywords of its moderation. Send the whole object."
+    },
+    "GET /stats/count": {
+      "summary": "The numbers of the sites analytics dashboard, for all funnels, websites, blogs, forms and so on (type): page views, opt-ins, sales."
+    },
+    "GET /stats/graph/data": {
+      "summary": "The visits of the sites analytics dashboard day by day."
+    },
+    "GET /stats/device/split": {
+      "summary": "The visits of the sites analytics dashboard by device."
+    },
+    "POST /contacts/{id}/tags": {
+      "summary": "Add one or more tags to a contact."
+    },
+    "PUT /objects/{key}/records/{id}": {
+      "summary": "Change a record of a custom object: its fields, its owner and its followers."
     }
   }
 }
