@@ -230,3 +230,27 @@ test('activate takes sendingNumber only: any other key (a channel, enabled) is r
     assert.deepEqual(p.calls, []);
   }
 });
+
+// ---- the wait before the first message (1.75) ----
+const LIMITS = { triggerTypes: ['contact_tag', 'contact_created'], minMinutes: 1, maxMinutes: 1440 }, HOURS = { mode: 'delay', value: 2, unit: 'hours' };
+const row = (o = {}) => ({ type: 'contact_tag', config: TAG, enabled: false, ...o });
+
+test('a wait goes along in the create and in the change, in the exact words of the app', () => {
+  const made = planOutbound(state({ waitLimits: LIMITS }), { triggers: [row({ waitTime: HOURS })] }, IDS); assert.equal(made.refused, undefined);
+  assert.deepEqual(made.calls.map((c) => c.body), [{ locationId: L, agentId: A, type: 'contact_tag', config: TAG, enabled: false, waitTime: HOURS }]); assert.deepEqual(made.expect.triggers[0].waitTime, HOURS);
+  const put = planOutbound(state({ triggers: [trigger({ waitTime: HOURS })], waitLimits: LIMITS }), { triggers: [row({ waitTime: { mode: 'immediately' } })] }, IDS);
+  assert.deepEqual(put.calls.map((c) => [c.method, c.body]), [['PUT', { locationId: L, config: TAG, enabled: false, waitTime: { mode: 'immediately' } }]]);
+});
+
+test('a wait that nobody names stays: the stored one goes along, and without one the body is as before', () => {
+  const kept = planOutbound(state({ triggers: [trigger({ waitTime: { ...HOURS, note: 'x' } })] }), { triggers: [{ type: 'contact_tag', enabled: true }] }, IDS); assert.deepEqual(kept.calls[0].body, { locationId: L, config: TAG, enabled: true, waitTime: HOURS });
+  const plain = planOutbound(state({ triggers: [trigger()] }), { triggers: [{ type: 'contact_tag', enabled: true }] }, IDS); assert.deepEqual(plain.calls[0].body, { locationId: L, config: TAG, enabled: true });
+  for (const [stored, asked] of [[HOURS, HOURS], [HOURS, undefined], [undefined, { mode: 'immediately' }]]) assert.equal(planOutbound(state({ triggers: [trigger({ waitTime: stored })], waitLimits: LIMITS }), { triggers: [row({ waitTime: asked })] }, IDS).calls.length, 0, JSON.stringify([stored, asked]));
+});
+
+test('a wait that HighLevel does not offer, or in other words, stops the plan', () => {
+  const plan = (waitTime, limits = LIMITS, more = {}) => planOutbound(state({ waitLimits: limits }), { triggers: [row({ waitTime, ...more })] }, IDS);
+  for (const w of ['2 hours', null, {}, { mode: 'later' }, { mode: 'delay' }, { ...HOURS, value: 0 }, { ...HOURS, value: 1.5 }, { ...HOURS, value: '2' }, { ...HOURS, unit: 'days' }]) { const p = plan(w); assert.equal(p.refused?.code, 'BAD_WAIT_TIME', JSON.stringify(w)); assert.equal(p.calls.length, 0); }
+  assert.equal(plan({ ...HOURS, seconds: 1 }).refused.code, 'BAD_TRIGGER_CONFIG'); assert.match(plan({ ...HOURS, value: 25 }).refused.message, /outside the limits/); assert.match(plan(HOURS, undefined ?? null).refused.message, /names no wait/);
+  assert.match(plan(HOURS, LIMITS, { type: 'form_submitted', config: { formIds: ['f'] } }).refused.message, /takes no wait/); assert.equal(plan({ mode: 'immediately' }, null).refused, undefined);
+});

@@ -39,7 +39,7 @@ const numbersEnvelope = (numbers = [NUM]) => ({
 // configsRead / triggersRead / employeeRead / numbersRead: a number = that HTTP status for the GET; a function = a
 // custom envelope. tamper: a write path whose 2xx is NOT stored. failAt: the n-th write (1-based) answers 500.
 function fixture({ configs = [], triggers = [], mode = 'off', numbers = [NUM], configsRead, triggersRead, employeeRead, numbersRead,
-  tamper = null, failAt = null } = {}) {
+  tamper = null, failAt = null, losesWait = false } = {}) {
   const db = { configs: structuredClone(configs), triggers: structuredClone(triggers), mode };
   const calls = [];
   let writes = 0; let seq = 0;
@@ -91,11 +91,11 @@ function fixture({ configs = [], triggers = [], mode = 'off', numbers = [NUM], c
       const trg = /^\/agent-deployment\/outbound-triggers\/([^/]+)$/.exec(path);
       if (trg && method === 'PATCH') return { ok: false, status: 404, json: { message: `Cannot PATCH ${path}` } };
       if (trg && method === 'PUT') {
-        const extra = Object.keys(body).filter((k) => !['locationId', 'config', 'enabled'].includes(k));
+        const extra = Object.keys(body).filter((k) => !['locationId', 'config', 'enabled', 'waitTime'].includes(k));
         if (extra.length) return { ok: false, status: 422, json: { message: extra.map((k) => `property ${k} should not exist`) } };
         const row = db.triggers.find((t) => t.id === trg[1]);
         if (!row) return status(404);
-        if (stored) Object.assign(row, { config: body.config, enabled: body.enabled, updatedAt: '2026-10-30T00:00:00.000Z' });
+        if (stored) Object.assign(row, { config: body.config, enabled: body.enabled, ...(body.waitTime && !losesWait ? { waitTime: body.waitTime } : {}), updatedAt: '2026-10-30T00:00:00.000Z' });
         return { ok: true, status: 200, json: row };
       }
       return status(404);
@@ -443,4 +443,12 @@ test('M5: a sendingNumber whose capabilities do not read sms:true is SENDING_NUM
     assert.equal(out.code, 'SENDING_NUMBER_UNVERIFIED', `${label}: ${JSON.stringify(out)}`);
     assert.deepEqual(f.writes(), [], label);
   }
+});
+
+test('the wait before the first message: the limits come from the same read, the human sees it, and a wait that is not stored is a fault (1.75)', async () => {
+  const waitTime = { mode: 'delay', value: 2, unit: 'hours' }, triggersRead = (db) => ({ triggers: structuredClone(db.triggers), waitTime: { triggerTypes: ['contact_tag'], minMinutes: 1, maxMinutes: 1440 } });
+  const args = { triggers: [{ type: 'contact_tag', enabled: true, waitTime }] }, go = async (f) => { const p = await run(f, args); return { p, out: await run(f, { ...args, confirm: true, acknowledge: p.data.preview.sendClass.ackToken }) }; };
+  const good = await go(fixture({ triggers: [triggerRow()], triggersRead })); assert.match(good.p.data.preview.consequence, /whenever that event happens, 2 hours later/); assert.equal(good.out.ok, true, JSON.stringify(good.out)); assert.deepEqual(good.out.data.readBack.triggers[0].waitTime, waitTime);
+  const lost = await go(fixture({ triggers: [triggerRow()], triggersRead, losesWait: true })); assert.equal(lost.out.code, 'OUTBOUND_NOT_APPLIED'); assert.ok(lost.out.data.mismatches.some((m) => m.field === 'waitTime'));
+  const none = fixture({ triggers: [triggerRow()] }), refused = await run(none, { ...args, confirm: true }); assert.equal(refused.code, 'BAD_WAIT_TIME'); assert.equal(none.writes().length, 0);
 });

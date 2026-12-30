@@ -215,7 +215,7 @@ import { compileVoiceAiAgent, compileVoiceAiUpdate, compileVoiceAiS2sFollowUp } 
 import { compileSuperAgentCreate, compileSuperAgentUpdate, compileSuperAgentFromTemplate, templateOverrides, disablesTriggers } from '../../engines/ai/studio-compiler.mjs';
 import { refuseUnappliedStudioKeys, parseSuperAgentTemplateIR, STUDIO_TEMPLATE_IDS } from '../../engines/ai/studio-ir.mjs';
 import { IRError, normalizeMode } from '../../engines/ai/convai-ir.mjs';
-import { planOutbound, armedFrom, sameValue, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRIGGERS_PATH, OUTBOUND_CHANNEL, EXECUTABLE_TRIGGER_TYPES } from '../../engines/ai/outbound.mjs';
+import { planOutbound, armedFrom, sameValue, sameWait, waitOf, OUTBOUND_CONFIGS_PATH, OUTBOUND_TRIGGERS_PATH, OUTBOUND_CHANNEL, EXECUTABLE_TRIGGER_TYPES } from '../../engines/ai/outbound.mjs';
 import { executeAgentPlan, executeAgentUpdate, serverMessage } from '../../engines/ai/driver.mjs';
 import { compileVoiceAiPartialUpdate, executeVoiceAiUpdate } from '../../engines/ai/voiceai-update.mjs';
 import { compileDeploymentIntent, executeDeployment, DEPLOY_PATH, CHANNELS } from '../../engines/ai/deployment.mjs';
@@ -2999,7 +2999,7 @@ async function readOutboundState(gw, { locationId, agentId }) {
     // never written to.
     const unsafe = list.filter((row) => !isSafeIdSegment(row.id));
     if (unsafe.length) return { error: `${route} returned ${unsafe.length} row(s) whose id is not one safe path segment; nothing here writes to them` };
-    return { rows: list };
+    return { rows: list, waitTime: r.json.waitTime };
   };
   const configs = await rows(OUTBOUND_CONFIGS_PATH, 'configs');
   const triggers = await rows(OUTBOUND_TRIGGERS_PATH, 'triggers');
@@ -3032,7 +3032,7 @@ function outboundConsequence(planned, sendCalls) {
   for (const c of sendCalls) {
     if (c.effect === 'config-create') parts.push(`Activating SMS outbound from ${c.body.sendingNumber} records the SMS compliance acknowledgement (A2P registration, opt-out language, Sender ID, Texas Safeguard and this agent's outbound configuration) in the token owner's name, and makes the agent campaign-eligible.`);
     else if (c.effect === 'config-enable') parts.push(`Switching SMS outbound on from ${c.body.sendingNumber} re-stamps the SMS compliance acknowledgement in the token owner's name, and makes the agent campaign-eligible.`);
-    else if (c.body.enabled === true) parts.push(`The ${c.type} trigger will be ENABLED: the agent texts a contact on its own whenever that event happens.`);
+    else if (c.body.enabled === true) parts.push(`The ${c.type} trigger will be ENABLED: the agent texts a contact on its own whenever that event happens${c.body.waitTime?.mode === 'delay' ? `, ${c.body.waitTime.value} ${c.body.waitTime.unit} later` : ''}.`);
     else parts.push(`Creating the ${c.type} trigger (disabled) is send-class on every door; it sends nothing until enabled.`);
   }
   const { armedAfter, arms } = planned;
@@ -3069,13 +3069,15 @@ function outboundMismatches(planned, before, after) {
     if (rows.length !== 1) { out.push({ object: 'trigger', type: w.type, field: 'count', expected: 1, actual: rows.length }); continue; }
     if (rows[0].enabled !== w.enabled) out.push({ object: 'trigger', type: w.type, field: 'enabled', expected: w.enabled, actual: rows[0].enabled ?? null });
     if (!sameValue(rows[0].config, w.config)) out.push({ object: 'trigger', type: w.type, field: 'config', expected: w.config, actual: rows[0].config ?? null });
+    if (w.waitTime && !sameWait(rows[0].waitTime, w.waitTime)) out.push({ object: 'trigger', type: w.type, field: 'waitTime', expected: w.waitTime, actual: rows[0].waitTime ?? null });
   }
   const named = new Set(planned.expect.triggers.map((t) => t.type));
   for (const b of before.triggers) {
     if (named.has(b?.type)) continue;
     const a = after.triggers.find((t) => t?.id === b.id);
-    if (!a || a.enabled !== b.enabled || !sameValue(a.config, b.config)) {
-      out.push({ object: 'trigger', type: b.type, id: b.id, field: 'collateral', expected: { enabled: b.enabled, config: b.config }, actual: a ? { enabled: a.enabled, config: a.config } : null });
+    if (!a || a.enabled !== b.enabled || !sameValue(a.config, b.config) || !sameWait(a.waitTime, b.waitTime)) {
+      const shown = (t) => ({ enabled: t.enabled, config: t.config, ...(waitOf(t.waitTime) ? { waitTime: waitOf(t.waitTime) } : {}) });
+      out.push({ object: 'trigger', type: b.type, id: b.id, field: 'collateral', expected: shown(b), actual: a ? shown(a) : null });
     }
   }
   return out;
@@ -3106,7 +3108,7 @@ async function setConvaiOutbound(args, deps) {
     const mine = record && String(record.id ?? record._id ?? '') === agentId;
     mode = mine && typeof record.mode === 'string' ? normalizeMode(record.mode) : null;
   } catch { mode = null; }
-  const current = { configs: read.configs.rows, triggers: read.triggers.rows, mode };
+  const current = { configs: read.configs.rows, triggers: read.triggers.rows, mode, ...(read.triggers.waitTime ? { waitLimits: read.triggers.waitTime } : {}) };
   const planned = planOutbound(current, { activate: args.activate, triggers: args.triggers }, ids);
   if (planned.refused) {
     const { code, message, ...extra } = planned.refused;
@@ -3660,20 +3662,20 @@ export const TOOLS = [
       + 'captured bodies (contact_tag {tagFilter:{action:"added", tagNames}}, contact_created {}, form_submitted {formIds}, '
       + 'appointment_status_updated {calendarIds, events booked|confirmed}, opportunity_status_updated {events created|stage_changed, '
       + 'pipelineIds, stageIds, statuses}, missed_call {callStatuses noanswer|busy}); all six created live, only contact_tag has fired; unknown keys refused; config may be omitted to '
-      + 'switch an existing trigger. Lead-form types (facebook/google/tiktok) are refused: no body was ever captured. An existing type '
-      + 'is edited by PUT (type is fixed), a new one created; there is no delete — disable instead. 🔴 Switching a config on makes '
+      + 'switch an existing trigger. waitTime {mode:"immediately"} or {mode:"delay", value, unit:"minutes"|"hours"}: the wait before the first message (left out, it stays). Lead-form types (facebook/google/tiktok) are refused: no body was captured. An existing type '
+      + 'is edited, a new one created; there is no delete — disable instead. 🔴 Switching a config on makes '
       + 'GHL record the SMS compliance acknowledgement (A2P, opt-out, Sender ID, Texas Safeguard) in the token owner\'s name. The '
       + 'agent\'s MODE gates firing (measured: mode off sent nothing, auto-pilot sent the opener); this tool does not change mode '
-      + '(update_convai_agent). Preview (reads configs, triggers, the agent, and the numbers when switching on; no write) returns '
+      + '(update_convai_agent). Preview (only reads) returns '
       + 'calls, armedAfter true|false|null and consequence. SEND-CLASS: any enabling call (config on, trigger create or enable) also '
       + 'needs acknowledge:<data.preview.sendClass.ackToken> — ask the human first; a plan that only switches off needs confirm alone. '
-      + 'Writes run in order, then configs and triggers are read back; a 2xx not reflected is OUTBOUND_NOT_APPLIED, a failure '
+      + 'Writes are read back; a 2xx not reflected is OUTBOUND_NOT_APPLIED, a failure '
       + 'mid-way reports partialProgress with a re-read armedAfter. One config per channel and one trigger per type are assumed [source-derived].'),
     inputSchema: schema({
       locationId: z.string(),
       agentId: z.string(),
       activate: z.union([z.literal(false), z.object({ sendingNumber: z.string() }).passthrough()]).optional(),
-      triggers: z.array(z.object({ type: z.string(), config: z.unknown().optional(), enabled: z.unknown() }).passthrough()).optional(),
+      triggers: z.array(z.object({ type: z.string(), config: z.unknown().optional(), enabled: z.unknown(), waitTime: z.unknown().optional() }).passthrough()).optional(),
       confirm: z.boolean().default(false),
       // An enabling plan needs this set to the ackToken its preview handed out (core/send-class.mjs).
       acknowledge: z.string().optional(),
@@ -10964,9 +10966,9 @@ export const TOOLS = [
       // for a route that really takes no body. core/raw-request-guards.mjs refuseEmptyWriteBody.
       allowEmptyBody: z.boolean().default(false),
       writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer, and for a file such as a PDF'),
+      asForm: z.boolean().optional().describe('sends the parts of body as form fields, without a file. Only for POST /calendars/bookings/create with a filled-in form: body {bookingData: {…}, formId, formData: {…}}'),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
-      asForm: z.boolean().optional().describe('sends the parts of body as form fields, without a file. Only for POST /calendars/bookings/create with a filled-in form: body {bookingData: {…}, formId, formData: {…}}'),
       acknowledge: z.string().optional(),
       // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
       ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it, and for that one call: you know from elsewhere that the object is of this account'),
@@ -11026,11 +11028,11 @@ export const TOOLS = [
         );
       }
 
-      // R-95 (backlog 10): `POST /workflow/{loc}/trigger` binds the trigger to its workflow from a
-      // camelCase root `workflowId` ONLY. The STORED shape (what export_workflow returns and the
       // FORM FIELDS (core/raw-form.mjs): a short list of requests. The body stays an object for every check below, and the gateway makes the form.
       if (args.asForm === true) { const fault = formFault({ method, path: args.path, host, body }); if (fault) return fail(CODES.VALIDATION_FAILED, fault.message, fault.hint); }
 
+      // R-95 (backlog 10): `POST /workflow/{loc}/trigger` binds the trigger to its workflow from a
+      // camelCase root `workflowId` ONLY. The STORED shape (what export_workflow returns and the
       // per-trigger PUT takes) carries snake `workflow_id`, and a POST of that shape returns 200
       // with a fresh id that is attached to nothing — invisible in the builder, absent from every
       // list, unreachable by id. Four orphans were minted on a client account before the cause was

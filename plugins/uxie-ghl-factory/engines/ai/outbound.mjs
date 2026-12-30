@@ -10,6 +10,10 @@
 //   POST  /agent-deployment/outbound-triggers {locationId, agentId, type, config, enabled} → 201.
 //   PUT   /agent-deployment/outbound-triggers/{triggerId} {locationId, config, enabled} → 200; agentId and type are
 //         refused (422 "property … should not exist"). There is no PATCH (404) and no removal route was found.
+//   Both trigger writes take waitTime, how long the agent waits before its first message: {mode:"immediately"} or {mode:"delay",
+//   value, unit:"minutes"|"hours"} (code of the app, 2026-12-30). The list read names the types and the limits beside its rows:
+//   waitTime {triggerTypes, minMinutes, maxMinutes}. What a PUT without waitTime does to a stored wait was never measured, so a
+//   stored wait goes along in every PUT.
 //   The mode gates firing (measured: an enabled trigger on an activated agent sent nothing with mode off and sent the
 //   opener with mode auto-pilot).
 //
@@ -116,13 +120,30 @@ function checkType(type) {
 }
 
 // Same value regardless of key order (the read-back compares stored config to what was sent).
+/** The wait in the words that the server takes, or undefined when nobody named one. */
+export const waitOf = (w) => (!isObj(w) ? undefined : w.mode === 'delay' ? { mode: 'delay', value: w.value, unit: w.unit } : { mode: w.mode });
+const waitWords = 'waitTime is {mode:"immediately"} or {mode:"delay", value: a whole number from 1, unit:"minutes"|"hours"}';
+function checkWait(type, w, limits) {
+  if (!isObj(w) || !['immediately', 'delay'].includes(w.mode)) refuse('BAD_WAIT_TIME', `${type}: ${waitWords}`);
+  onlyKeys(`${type} waitTime`, w, w.mode === 'delay' ? ['mode', 'value', 'unit'] : ['mode']);
+  if (w.mode === 'immediately') return { mode: 'immediately' };
+  if (!Number.isInteger(w.value) || w.value < 1 || !['minutes', 'hours'].includes(w.unit)) refuse('BAD_WAIT_TIME', `${type}: ${waitWords}`);
+  if (!isObj(limits) || !Array.isArray(limits.triggerTypes)) refuse('BAD_WAIT_TIME', `${type}: HighLevel names no wait for this agent, so it could answer at once although a wait was asked`);
+  if (!limits.triggerTypes.includes(type)) refuse('BAD_WAIT_TIME', `${type} takes no wait (HighLevel offers it for ${limits.triggerTypes.join(', ') || 'no type'})`);
+  const minutes = w.value * (w.unit === 'hours' ? 60 : 1), { minMinutes: min, maxMinutes: max } = limits;
+  if ((Number.isFinite(min) && minutes < min) || (Number.isFinite(max) && minutes > max)) refuse('BAD_WAIT_TIME', `${type}: ${w.value} ${w.unit} is outside the limits of HighLevel (${min ?? '?'} to ${max ?? '?'} minutes)`);
+  return waitOf(w);
+}
+
 const canon = (v) => (Array.isArray(v) ? v.map(canon)
   : isObj(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 export const sameValue = (a, b) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));
+/** No stored wait is the same as none: the first message goes out at once. */
+export const sameWait = (a, b) => sameValue(waitOf(a) ?? { mode: 'immediately' }, waitOf(b) ?? { mode: 'immediately' });
 
 /**
- * @param current {configs: row[], triggers: row[], mode: string|null}  (the GET envelopes' rows and the employee's mode)
- * @param desired {activate?: {sendingNumber} | false, triggers?: [{type, config?, enabled}]}
+ * @param current {configs: row[], triggers: row[], mode: string|null, waitLimits?}  (the GET envelopes' rows, the employee's mode, and the waits that HighLevel offers)
+ * @param desired {activate?: {sendingNumber} | false, triggers?: [{type, config?, enabled, waitTime?}]}
  * @param ids     {locationId, agentId}
  * @returns {calls: [{method, path, body, effect, type?}], expect, armedAfter: true|false|null, arms, refused?}
  */
@@ -158,11 +179,11 @@ function plan(current, desired, { locationId, agentId }) {
     }
   }
   const asked = desired.triggers ?? [];
-  if (!Array.isArray(asked)) refuse('BAD_TRIGGER_CONFIG', 'triggers must be a list of {type, config, enabled}');
+  if (!Array.isArray(asked)) refuse('BAD_TRIGGER_CONFIG', 'triggers must be a list of {type, config, enabled, waitTime?}');
   const seen = new Set();
   const wanted = asked.map((t, i) => {
-    if (!isObj(t)) refuse('BAD_TRIGGER_CONFIG', `triggers[${i}] must be {type, config, enabled}`);
-    onlyKeys(`triggers[${i}]`, t, ['type', 'config', 'enabled']);
+    if (!isObj(t)) refuse('BAD_TRIGGER_CONFIG', `triggers[${i}] must be {type, config, enabled, waitTime?}`);
+    onlyKeys(`triggers[${i}]`, t, ['type', 'config', 'enabled', 'waitTime']);
     checkType(t.type);
     if (seen.has(t.type)) refuse('DUPLICATE_TRIGGER_TYPE', `${t.type} is listed twice; an agent keeps one trigger per type [source-derived]`);
     seen.add(t.type);
@@ -175,7 +196,9 @@ function plan(current, desired, { locationId, agentId }) {
     const existing = rows[0] ?? null;
     // An existing trigger may be switched without retyping its config: the stored config is re-sent whole.
     const config = t.config === undefined && existing ? existing.config : CONFIG[t.type](t.config === undefined ? {} : t.config);
-    return { type: t.type, enabled: t.enabled, config, existing };
+    // A wait that nobody names stays as it is stored.
+    const waitTime = t.waitTime === undefined ? waitOf(existing?.waitTime) : checkWait(t.type, t.waitTime, current.waitLimits);
+    return { type: t.type, enabled: t.enabled, config, ...(waitTime ? { waitTime } : {}), existing };
   });
 
   const calls = [];
@@ -202,12 +225,12 @@ function plan(current, desired, { locationId, agentId }) {
 
   for (const w of wanted) {
     if (w.existing) {
-      if (w.existing.enabled === w.enabled && sameValue(w.existing.config, w.config)) continue;
+      if (w.existing.enabled === w.enabled && sameValue(w.existing.config, w.config) && sameWait(w.existing.waitTime, w.waitTime)) continue;
       calls.push({ method: 'PUT', path: `${OUTBOUND_TRIGGERS_PATH}/${encodeURIComponent(w.existing.id)}`,
-        body: { locationId, config: w.config, enabled: w.enabled }, effect: 'trigger-update', type: w.type });
+        body: { locationId, config: w.config, enabled: w.enabled, ...(w.waitTime ? { waitTime: w.waitTime } : {}) }, effect: 'trigger-update', type: w.type });
     } else {
       calls.push({ method: 'POST', path: OUTBOUND_TRIGGERS_PATH,
-        body: { locationId, agentId, type: w.type, config: w.config, enabled: w.enabled }, effect: 'trigger-create', type: w.type });
+        body: { locationId, agentId, type: w.type, config: w.config, enabled: w.enabled, ...(w.waitTime ? { waitTime: w.waitTime } : {}) }, effect: 'trigger-create', type: w.type });
     }
   }
 
@@ -224,7 +247,7 @@ function plan(current, desired, { locationId, agentId }) {
     ...(activate !== undefined ? { config: activate === false
       ? (cfg ? { channel: OUTBOUND_CHANNEL, enabled: false } : null)
       : { channel: OUTBOUND_CHANNEL, enabled: true, sendingNumber: activate.sendingNumber } } : {}),
-    triggers: wanted.map((w) => ({ type: w.type, config: w.config, enabled: w.enabled })),
+    triggers: wanted.map((w) => ({ type: w.type, config: w.config, enabled: w.enabled, ...(w.waitTime ? { waitTime: w.waitTime } : {}) })),
   };
   return { calls: [...disableCalls, ...calls, ...enableCalls], expect, armedAfter, arms };
 }
