@@ -26,7 +26,7 @@ commit bodies carry the detail.
 - When HighLevel answers a write with an error of its server, the answer says the status, for example 500. Before, it said only that nobody knows if the write is saved
 
 ### Not proven
-- Nothing in this list has a finished live run yet: a booking sent as form fields, the wait before the first message, the three switches of a chat bot, and a workflow that a link starts. A link made two entries in the workflow in our first run, and we do not know yet if that is always so
+- These have no finished live run yet: a booking sent as form fields, the wait before the first message, the three switches of a chat bot, and a workflow that a link starts. A link made two entries in the workflow in our first run, and we do not know yet if that is always so
 
 ## [1.74.0] — 2026-12-30
 
