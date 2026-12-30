@@ -254,3 +254,8 @@ test('a wait that HighLevel does not offer, or in other words, stops the plan', 
   assert.equal(plan({ ...HOURS, seconds: 1 }).refused.code, 'BAD_TRIGGER_CONFIG'); assert.match(plan({ ...HOURS, value: 25 }).refused.message, /outside the limits/); assert.match(plan(HOURS, undefined ?? null).refused.message, /names no wait/);
   assert.match(plan(HOURS, LIMITS, { type: 'form_submitted', config: { formIds: ['f'] } }).refused.message, /takes no wait/); assert.equal(plan({ mode: 'immediately' }, null).refused, undefined);
 });
+
+test('a stored wait with a word that we do not know goes back with its value and its unit', () => {
+  const odd = { mode: 'business_hours', value: 3, unit: 'days' }, p = planOutbound(state({ triggers: [trigger({ waitTime: odd })] }), { triggers: [{ type: 'contact_tag', enabled: true }] }, IDS);
+  assert.deepEqual(p.calls[0].body, { locationId: L, config: TAG, enabled: true, waitTime: odd }); assert.deepEqual(p.expect.triggers[0].waitTime, odd);
+});

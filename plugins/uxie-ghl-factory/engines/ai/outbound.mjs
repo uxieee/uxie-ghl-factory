@@ -121,7 +121,8 @@ function checkType(type) {
 
 // Same value regardless of key order (the read-back compares stored config to what was sent).
 /** The wait in the words that the server takes, or undefined when nobody named one. */
-export const waitOf = (w) => (!isObj(w) ? undefined : w.mode === 'delay' ? { mode: 'delay', value: w.value, unit: w.unit } : { mode: w.mode });
+// A stored wait with a word that we do not know keeps its value and its unit: it goes back as it stands.
+export const waitOf = (w) => (!isObj(w) ? undefined : w.mode === 'immediately' ? { mode: 'immediately' } : Object.fromEntries(['mode', 'value', 'unit'].filter((k) => w[k] !== undefined).map((k) => [k, w[k]])));
 const waitWords = 'waitTime is {mode:"immediately"} or {mode:"delay", value: a whole number from 1, unit:"minutes"|"hours"}';
 function checkWait(type, w, limits) {
   if (!isObj(w) || !['immediately', 'delay'].includes(w.mode)) refuse('BAD_WAIT_TIME', `${type}: ${waitWords}`);
