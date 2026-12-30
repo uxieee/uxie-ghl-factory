@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.75.0] — 2026-12-30
+
+**`raw_request` books a rental together with its filled-in form.**
+The workflow tools know the start "Association Created" and warn that one link starts a workflow twice. `set_convai_outbound` can set a wait before the first message of a chat bot.
+
 ### Added
 - `raw_request` can send plain form fields (`asForm: true`), without a file. Only one request may use it now: a booking with a filled-in form, `POST /calendars/bookings/create`. Every check still reads the body as an object: another sub-account in any part of it is refused before anything is sent
 - `set_convai_outbound` knows the wait before the first message of a chat bot: `waitTime`, at once or after a number of minutes or hours. The tool reads the limits from HighLevel. A wait that you do not name stays as it is
