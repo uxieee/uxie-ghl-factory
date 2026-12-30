@@ -24,6 +24,7 @@ import { outwardStepsOf, digestOf } from './publish-confirmation.mjs';
 import { neverStoreTheMark, refuseMark, refuseMarkOf, refuseNewMark } from './never-store-the-mark.mjs';
 import { CONTENT_KEYS, fitPageFile, isUnchangedPageFile, pageFileOf, readContentFile } from './page-file.mjs';
 import { outlineOf } from './page-outline.mjs';
+import { formFault } from './raw-form.mjs';
 import { refuseRawRequest, refuseEmptyWriteBody, matchCatalogRow, refuseRedactedWrite, restoreRedactedForValidation } from './raw-request-guards.mjs';
 import { sendClassFor, sendClassWithToken, requireSendAck, nonCanonicalPathReason, cleanPath } from './send-class.mjs';
 import { scanPage, judge, judgeVersions, judgeRouting, judgePathCollisions, judgePageRecord, judgeRendered, judgeStyles, normaliseTag } from './site-audit.mjs';
@@ -10965,6 +10966,7 @@ export const TOOLS = [
       writeTo: z.string().optional().describe('absolute path: the whole answer goes to this new file, and the reply holds only its outline. For a large answer, and for a file such as a PDF'),
       // A send-class write (core/send-class.mjs) needs this set to the ackToken its preview handed out
       // for this exact request, as well as confirm:true. Ignored on every other call.
+      asForm: z.boolean().optional().describe('sends the parts of body as form fields, without a file. Only for POST /calendars/bookings/create with a filled-in form: body {bookingData: {…}, formId, formData: {…}}'),
       acknowledge: z.string().optional(),
       // A bound server refuses a write to an object whose account nothing names (core/foreign-accounts.mjs). The refusal says what to look at first.
       ownerUnknown: z.literal('checked').optional().describe('only after a refusal that asks for it, and for that one call: you know from elsewhere that the object is of this account'),
@@ -11026,6 +11028,9 @@ export const TOOLS = [
 
       // R-95 (backlog 10): `POST /workflow/{loc}/trigger` binds the trigger to its workflow from a
       // camelCase root `workflowId` ONLY. The STORED shape (what export_workflow returns and the
+      // FORM FIELDS (core/raw-form.mjs): a short list of requests. The body stays an object for every check below, and the gateway makes the form.
+      if (args.asForm === true) { const fault = formFault({ method, path: args.path, host, body }); if (fault) return fail(CODES.VALIDATION_FAILED, fault.message, fault.hint); }
+
       // per-trigger PUT takes) carries snake `workflow_id`, and a POST of that shape returns 200
       // with a fresh id that is attached to nothing — invisible in the builder, absent from every
       // list, unreachable by id. Four orphans were minted on a client account before the cause was
@@ -11099,7 +11104,7 @@ export const TOOLS = [
               ? ` This is a ${sendClass.class}-class write: tell the human what data.preview.sendClass.consequence says and get their yes, then send it with confirm:true AND acknowledge set to data.preview.sendClass.ackToken (required; it is bound to this exact method, path and body).`
               : ''),
           ),
-          { preview: { method, path: args.path, ...(body === undefined ? {} : { body }), ...(trap ? { trap } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
+          { preview: { method, path: args.path, ...(body === undefined ? {} : { body }), ...(args.asForm === true ? { sentAs: 'form fields (multipart/form-data), with the sub-account in the header' } : {}), ...(trap ? { trap } : {}), ...(look.notes.length ? { notChecked: look.notes } : {}),
             ...(sendClass ? { sendClass: sendClassWithToken(sendClass, sendCtx) } : {}) } },
         );
       }
@@ -11146,7 +11151,7 @@ export const TOOLS = [
         },
       };
       const writeCall = await safeGatewayCall(
-        () => gw.call(method, args.path, body, callOpts),
+        () => gw.call(method, args.path, body, args.asForm === true ? { ...callOpts, asForm: args.locationId } : callOpts),
       );
       if (writeCall.threw) {
         partialProgress.write.ambiguous = true;

@@ -12,6 +12,7 @@
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
 // name stay, and auth_status says so.
 import { CODES, fail } from './errors.mjs';
+import { flatOf } from './raw-form.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
 import { alsoToHold, readBefore } from './raw-saves.mjs';
 import { wirePathname } from './send-class.mjs';
@@ -491,7 +492,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
 
   const send = async (run, target, method, path, body, options) => {
     if (violation) throw thrown(violation);      // a tool that hides an error does not go on
-    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? undefined : body, copyOf: [options?.copyOf ?? []].flat(Infinity) };
+    const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? undefined : typeof options?.asForm === 'string' && body !== undefined ? flatOf(body, options.asForm) : body, copyOf: [options?.copyOf ?? []].flat(Infinity) };
     const isWrite = verb !== 'GET' && !isRead(verb, String(path)), check = checks(verb, path), changes = isWrite && !check;
     const now = listOf(state); if ((now.status !== 'on' || !now.complete) && (namesId(String(path), mayBeOther) || holdsPlace(request.body, mayBeOther))) { const list = start(); if (isWrite) await list.ready; }
     // The body holds the id of another account: perhaps the stored object holds it already, and the save sends it along. The table of saves knows the read.

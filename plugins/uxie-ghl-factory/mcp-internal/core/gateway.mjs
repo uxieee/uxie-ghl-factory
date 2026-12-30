@@ -5,6 +5,7 @@
 import { FRAMES_TYPE, MOST_FRAME_BYTES, frameOf, framesOf } from './connect-frames.mjs';
 import { readCredentials, requireAiCredentials } from './auth.mjs';
 import { CODES } from './errors.mjs';
+import { formOf } from './raw-form.mjs';
 import { readBack } from './read-back.mjs';
 
 export const BASE = 'https://backend.leadconnectorhq.com';
@@ -232,7 +233,10 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
       : headers(method !== 'GET', options.headers, base);
     if (!signedUpload && rail === 'jwt' && base === BASE && loc && ACCOUNT_IN_HEADER.test(path)) requestHeaders.locationid = loc;
     // A file goes out as form data. fetch writes the content type itself, for only it knows the boundary between the parts.
-    const isForm = !signedUpload && typeof FormData !== 'undefined' && body instanceof FormData;
+    // asForm (core/raw-form.mjs): the account that the request is for. The body came here as an object, so that every check could read it, and only now it becomes a form.
+    const isFields = !signedUpload && typeof options.asForm === 'string' && body !== undefined; if (isFields) requestHeaders.locationid = options.asForm;
+    const sentBody = isFields ? formOf(body) : body;
+    const isForm = !signedUpload && typeof FormData !== 'undefined' && sentBody instanceof FormData;
     if (isForm) { for (const name of Object.keys(requestHeaders)) if (name.toLowerCase() === 'content-type') delete requestHeaders[name]; }
     // One message of a Connect stream goes out as one frame (core/connect-frames.mjs). Only a caller that asks for it (frames) sends or gets frames.
     const isFrames = !signedUpload && !isForm && options.frames === true && body !== undefined;
@@ -240,7 +244,7 @@ export function makeGateway({ tokenFile, loc, rail = 'jwt', fetchImpl = fetch, s
     const res = await fetchImpl(signedTarget ?? (base + path), {
       method,
       headers: requestHeaders,
-      body: body === undefined ? undefined : (signedUpload || isForm ? body : isFrames ? frameOf(body) : JSON.stringify(body)),
+      body: body === undefined ? undefined : (signedUpload || isForm ? sentBody : isFrames ? frameOf(body) : JSON.stringify(body)),
     });
     return res;
   };
