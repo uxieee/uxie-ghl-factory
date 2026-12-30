@@ -342,7 +342,7 @@ const schema = (shape, options) => lenient(z.object(openNested(shape)).passthrou
 let sharedAuditLimiter = null;
 let sharedAuditCircuit = null;
 // ── Step/trigger type cards ───────────────────────────────────────────────────────────────
-// The corpus documents 524 step and trigger type cards (523 keys: 147 native, 376 marketplace; since
+// The corpus documents 606 step and trigger type cards (524 in October 2026: 147 native keys, 376 marketplace; since
 // wave18 every marketplace STEP key has its own card, not only its app's page) with their real field
 // tables; the plugin used to ship only 68 single step examples, and one example pins ONE value of every
 // discriminator (see create-ghl-workflow/references/step-shapes.md). Loading them all is not an
@@ -351,7 +351,7 @@ let sharedAuditCircuit = null;
 //
 //   whole catalog  ~134,000 tokens     one search page  ~360     one card  ~400
 //
-// Read lazily and cached: a session that never builds a workflow never pays for it.
+// Read once and cached. The text of search_step_types names the number of cards, so the file is read at the start (about 3 ms).
 let TYPE_CARDS = null;
 const typeCards = () => {
   if (TYPE_CARDS) return TYPE_CARDS;
