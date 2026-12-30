@@ -364,8 +364,8 @@ Legend: ✅ verified-live (round-tripped against a live account) · ◐ bundle-d
 - ◐ `affiliate_created` (highlevel) — filters: In campaign (`campaign.id`), Has tag (`contact.tags`), Doesn't have tag (`contact.tags`)
 
 ### appointments
-- ✅ `appointment` (highlevel) — filters: In calendar (`calendar.id`), Appointment status is (`appointment.statusId`), Appointment status is (`appointment.status`), Has tag (`contact.tags`), Event type (`appointment.eventType`), Created by/modified by (`appointment.modifiedBy`)
-- ✅ `customer_appointment` (highlevel) — filters: In calendar (`calendar.id`), Has tag (`contact.tags`)
+- ✅ `appointment` (highlevel) — filters: In calendar (`calendar.id`), Appointment status is (`appointment.statusId`), Appointment status is (`appointment.status`), Has tag (`contact.tags`), Event type (`appointment.eventType`), Created by/modified by (`appointment.modifiedBy`). 🔴 Not the older `appointment_v3`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30); the build warns with OLD_START
+- ✅ `customer_appointment` (highlevel) — filters: In calendar (`calendar.id`), Has tag (`contact.tags`). 🔴 Not the older `customer_appointment_v3`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30); the build warns with OLD_START
 - ▫ `rental_booking` (internal) — filters: Has Tag (`contact.tags`), Created By / Modified By (`modifiedBy`), Booking Status (`status`), In Listing (`listings`), In Rental Categories (`listingCategories`)
 - ▫ `service_booking` (internal) — filters: In Service (`services`), In Service Category (`serviceCategories`), Appointment Status (`status`), Has Tag (`contact.tags`), Created By / Modified By (`modifiedBy`), In Service Locations (`serviceLocations`)
 

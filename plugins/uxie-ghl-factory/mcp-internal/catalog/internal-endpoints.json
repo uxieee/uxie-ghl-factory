@@ -23131,6 +23131,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
+      "note": "paymentMethods {stripe: {enableBankDebitOnly: true}}: read it back. Without a connected payment provider HighLevel took it for a new template and a new draft bill and stored false (live, 30 December 2026, by the official commands).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,

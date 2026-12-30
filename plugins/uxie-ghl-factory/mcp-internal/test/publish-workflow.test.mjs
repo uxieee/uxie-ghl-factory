@@ -754,3 +754,10 @@ test('an acknowledged publish of a workflow that was already published is saved 
   const never = await publish(publishGateway({ initial, staleReads: 99 }).gw);
   assert.equal(never.code, 'VERIFY_FAILED', JSON.stringify(never).slice(0, 500)); assert.match(never.detail, /reads published, version 3 \(before: published, version 3\)/);
 });
+
+test('publish_workflow says that an old start of a visit stays silent, in the preview and in the result, and still publishes', async () => {
+  const at = (type) => publishGateway({ initialTriggers: [{ id: 'tr1', name: 'Visit', type, active: false }] }), old = (r) => (JSON.stringify(r).match(/OLD_START: 'Visit' has the type 'customer_appointment_v3'/g) ?? []).length;
+  const seen = at('customer_appointment_v3'), preview = await publishTool().handler({ locationId: 'LOC', workflowId: 'WID' }, deps(seen.gw)); assert.equal(old(preview), 1);
+  const { gw, calls } = at('customer_appointment_v3'), done = await publishTool().handler(publishArgs(), deps(gw)); assert.equal(done.ok, true, JSON.stringify(done)); assert.equal(publishPuts(calls).length, 1); assert.ok(old(done) >= 1, JSON.stringify(done.data));
+  assert.doesNotMatch(JSON.stringify(await publishTool().handler({ locationId: 'LOC', workflowId: 'WID' }, deps(at('customer_appointment').gw))), /OLD_START/);
+});

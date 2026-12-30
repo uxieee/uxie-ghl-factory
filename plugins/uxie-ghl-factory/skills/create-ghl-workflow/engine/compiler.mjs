@@ -35,6 +35,7 @@ import { readContainerForms } from './container-forms.mjs';
 import { MAX_SPLIT_PATHS, STORED_SPLIT_CONDITION, splitModeOf, TYPES_OUTSIDE_CATALOG } from './ir.mjs';
 import OBSERVED_TRIGGER_FILTERS from '../catalog/observed-trigger-filters.json' with { type: 'json' };
 import { checkScheduleTimes, reminderHourWarning } from './trigger-times.mjs';
+import { oldStart } from './old-starts.mjs';
 import { stepSender } from './email-sender.mjs';
 
 // NINE step types take a DEDICATED attribute builder instead of the generic normalizeAttrs path,
@@ -3190,7 +3191,9 @@ function customDateReminderParts(t, ctx) {
 // opts.storedRows: the rows are the stored ones that an edit of something else sends back, so a wrong time in them is told, not refused.
 export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = false } = {}) {
   const meta = ctx.catalog.trigger(t.type);
-  if (!meta && t.marketplace !== true && t.masterType === undefined) {
+  const old = oldStart(t);
+  if (old) ctx?.warn?.(old);
+  else if (!meta && t.marketplace !== true && t.masterType === undefined) {
     ctx?.warn?.(`TRIGGER_UNKNOWN: '${t.name ?? t.type}' has the type '${t.type}', which this tool does not know. It is stored as masterType 'highlevel'. HighLevel's own newer starts are 'internal', and with the wrong word a start `
       + "can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.");
   }

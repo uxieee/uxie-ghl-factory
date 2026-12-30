@@ -23308,6 +23308,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
+          note: "paymentMethods {stripe: {enableBankDebitOnly: true}}: read it back. Without a connected payment provider HighLevel took it for a new template and a new draft bill and stored false (live, 30 December 2026, by the official commands).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -110867,6 +110868,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
           note: "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
           reach: "proven"
+        },
+        "POST /invoices/template": {
+          note: "paymentMethods {stripe: {enableBankDebitOnly: true}}: read it back. Without a connected payment provider HighLevel took it for a new template and a new draft bill and stored false (live, 30 December 2026, by the official commands)."
         }
       }
     };
@@ -265033,6 +265037,17 @@ function reminderKept(name, sent, row2) {
   return said5.length ? `${head} ${said5.join(" and ")}. HighLevel kept its own value; the same call again changes nothing.` : null;
 }
 
+// ../skills/create-ghl-workflow/engine/old-starts.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+var TODAY = /* @__PURE__ */ new Map([["appointment_v3", "appointment"], ["customer_appointment_v3", "customer_appointment"]]);
+var oldStart = (t) => TODAY.has(t?.type) ? `OLD_START: '${t.name ?? t.type}' has the type '${t.type}'. HighLevel stores it and switches it on, but in a live test a new visit did not start it (2026-12-30), and the same visit started '${TODAY.get(t.type)}'. Use the type '${TODAY.get(t.type)}'.` : null;
+var oldStarts = (triggers) => (Array.isArray(triggers) ? triggers : []).map(oldStart).filter(Boolean);
+
 // ../skills/create-ghl-workflow/engine/email-sender.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -267590,7 +267605,9 @@ function customDateReminderParts(t, ctx) {
 }
 function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = false } = {}) {
   const meta3 = ctx.catalog.trigger(t.type);
-  if (!meta3 && t.marketplace !== true && t.masterType === void 0) {
+  const old = oldStart(t);
+  if (old) ctx?.warn?.(old);
+  else if (!meta3 && t.marketplace !== true && t.masterType === void 0) {
     ctx?.warn?.(`TRIGGER_UNKNOWN: '${t.name ?? t.type}' has the type '${t.type}', which this tool does not know. It is stored as masterType 'highlevel'. HighLevel's own newer starts are 'internal', and with the wrong word a start can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.`);
   }
   if (t.type === "relation_created") {
@@ -285825,6 +285842,8 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
       // addTrigger, so a copy matches its workflow instead of the absent-status default.
       case "duplicateTrigger": {
         const t = resolveTrigger(op, existing);
+        const old = oldStart(t);
+        if (old) ctx?.warn?.(old);
         const { id: _i, _id: _ii, date_added: _da, date_updated: _du, deleted: _d, ...rest } = t;
         const body3 = { ...JSON.parse(JSON.stringify(rest)), name: op.newName ?? `${t.name ?? t.type} (Copy)`, active: false, status: targetStatus, workflow_id: wid };
         if (body3.predeterminedId && ctx.idGen) body3.predeterminedId = ctx.idGen();
@@ -297781,6 +297800,7 @@ var TOOLS2 = [
         workflowId: args.workflowId,
         validated: args.templates ? "the stored document with the supplied templates" : "the stored document",
         ...conditions.length ? { conditionIssues: conditions, conditionNote: 'Found by the engine, not by GHL: its validator reads no condition, so `valid` says nothing about them. publish_workflow refuses those with severity "refuse".' } : {},
+        ...oldStarts(triggers).length ? { startIssues: oldStarts(triggers) } : {},
         triggersSent: triggers.length,
         ...placeholders,
         ...verdict2
@@ -301827,6 +301847,7 @@ var TOOLS2 = [
       if (current?.paused) {
         publishWarnings.push(`SCHEDULED_PAUSE_ACTIVE: this workflow is draft because a scheduled pause is running (paused by '${current.paused}', pause config ${current.pauseUpdatedById ?? "unknown"}). Publishing it now ends that pause early; the pause would re-publish it on its own when its window closes. Read GET /workflow/{loc}/scheduled-pause/config for the window.`);
       }
+      publishWarnings.push(...oldStarts(listed2.triggers));
       const publishCatalog = loadCatalog();
       const senderDomain = await senderDomainFor(
         gw,

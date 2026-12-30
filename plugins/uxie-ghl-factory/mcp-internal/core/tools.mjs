@@ -126,6 +126,7 @@ import { INNER_ATTRIBUTE_TYPE, CATALOG_CORRECTIONS } from '../../skills/create-g
 import { validateForWrite } from '../../skills/create-ghl-workflow/engine/write-validation.mjs';
 import { bypassed, onlyIfCertain } from '../../skills/create-ghl-workflow/engine/allowed-faults.mjs';
 import { reminderKept } from '../../skills/create-ghl-workflow/engine/trigger-times.mjs';
+import { oldStarts } from '../../skills/create-ghl-workflow/engine/old-starts.mjs';
 import { webhookIdNote } from '../../skills/create-ghl-workflow/engine/webhook-rail.mjs';
 import { senderLine } from '../../skills/create-ghl-workflow/engine/email-sender.mjs';
 import { layOver } from '../../skills/create-ghl-workflow/engine/settings.mjs';
@@ -4515,6 +4516,7 @@ export const TOOLS = [
         validated: args.templates ? 'the stored document with the supplied templates' : 'the stored document',
         ...(conditions.length ? { conditionIssues: conditions, conditionNote: 'Found by the engine, not by GHL: its validator reads no condition, so `valid` says '
           + 'nothing about them. publish_workflow refuses those with severity "refuse".' } : {}),
+        ...(oldStarts(triggers).length ? { startIssues: oldStarts(triggers) } : {}),
         triggersSent: triggers.length,
         ...placeholders,
         ...verdict,
@@ -8768,6 +8770,7 @@ export const TOOLS = [
           + 'ends that pause early; the pause would re-publish it on its own when its window closes. '
           + 'Read GET /workflow/{loc}/scheduled-pause/config for the window.');
       }
+      publishWarnings.push(...oldStarts(listed.triggers));
       const publishCatalog = loadCatalog();
       const senderDomain = await senderDomainFor(gw, args.locationId, args.workflowId,
         current?.senderAddress?.from_email, publishCatalog);

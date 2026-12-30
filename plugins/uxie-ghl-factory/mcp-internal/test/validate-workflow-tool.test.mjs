@@ -109,3 +109,9 @@ test('CONTROL: templates with no placeholder carry no redactedPlaceholders block
   const res = await run(gw, { templates: [{ id: 's1', type: 'sms', attributes: { body: 'edited' } }] });
   assert.equal('redactedPlaceholders' in res.data, false);
 });
+
+test('a stored start that a new visit does not start is named, although HighLevel says valid (OLD_START)', async () => {
+  const verdict = { ok: true, status: 200, json: { valid: true, assetWarnings: [] } }, stored = (type) => ({ ok: true, status: 200, json: [{ id: 'T1', type, name: 'Visit', conditions: [] }] });
+  const old = await run(gwStub({ triggers: stored('appointment_v3'), verdict })); assert.equal(old.data.valid, true); assert.equal(old.data.startIssues.length, 1); assert.match(old.data.startIssues[0], /^OLD_START: 'Visit'.*Use the type 'appointment'\.$/);
+  const now = await run(gwStub({ triggers: stored('appointment'), verdict })); assert.equal('startIssues' in now.data, false);
+});

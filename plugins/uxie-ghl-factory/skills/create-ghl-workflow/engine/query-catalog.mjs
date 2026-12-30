@@ -11,6 +11,7 @@
 //   node scripts/query-catalog-cli.mjs --md > references/capabilities.md
 import CATALOG_DATA from './catalog.data.json' with { type: 'json' };
 import { correctSteps, correctTriggers } from './catalog.mjs';
+import { olderKindOf } from './old-starts.mjs';
 
 // Apply the same hand-maintained corrections the compiler runs on. Without this, the
 // generated capabilities.md kept advertising conversationai_end's WRONG keys
@@ -226,7 +227,7 @@ export function renderMarkdown(d) {
       // docNote surfaces a trigger-side TRIGGER_CORRECTIONS entry (required-fields.mjs) — see
       // conv_ai_autonomous_trigger's operator note. Keeps this doc GENERATED rather than
       // hand-edited, so the sync check below stays meaningful.
-      const note = t.docNote ? `. ${t.docNote}` : '';
+      const old = olderKindOf(t.type), note = (t.docNote ? `. ${t.docNote}` : '') + (old ? `. 🔴 Not the older \`${old}\`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30); the build warns with OLD_START` : '');
       out.push(`- ${TIER_MARK[t.confidence] ?? ''} \`${t.type}\` (${masterTypeLabel(t)})${rows ? ' — filters: ' + rows : ''}${note}`);
     }
   }

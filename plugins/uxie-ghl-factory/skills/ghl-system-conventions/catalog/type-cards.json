@@ -2514,13 +2514,13 @@
    "family": "triggers",
    "title": "appointment_v3",
    "status": "proven-live",
-   "lastVerified": "2026-09-30",
-   "summary": "A legacy trigger key: the recovered registry lists it, the trigger picker does not offer it (the picker's own entries for this area are the marketplace-internal triggers, see [`../triggers-marketplace/`](../triggers-marketplace/)). `build_workflow` still authors it and GHL stores it.",
+   "lastVerified": "2026-12-30",
+   "summary": "Do not use this old start, use `appointment`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
    "hasCanonicalExample": false,
    "configSurface": "none",
    "ranLive": {
     "seen": false,
-    "why": "a legacy trigger the picker no longer offers and no current product surface emits its event"
+    "why": "a new visit did not start it, and the same visit started appointment (30 December 2026); a moved or a cancelled visit was not tried"
    }
   },
   {
@@ -12972,13 +12972,13 @@
    "family": "triggers",
    "title": "customer_appointment_v3",
    "status": "proven-live",
-   "lastVerified": "2026-09-30",
-   "summary": "A legacy trigger key: the recovered registry lists it, the trigger picker does not offer it (the picker's own entries for this area are the marketplace-internal triggers, see [`../triggers-marketplace/`](../triggers-marketplace/)). `build_workflow` still authors it and GHL stores it.",
+   "lastVerified": "2026-12-30",
+   "summary": "Do not use this old start, use `customer_appointment`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
    "hasCanonicalExample": false,
    "configSurface": "none",
    "ranLive": {
     "seen": false,
-    "why": "a legacy trigger the picker no longer offers and no current product surface emits its event"
+    "why": "a new visit did not start it, and the same visit started customer_appointment (30 December 2026); a moved or a cancelled visit was not tried"
    }
   },
   {

@@ -30,6 +30,7 @@ import { readContainerForms, readStepForm } from './container-forms.mjs';
 import { STICKY_OPS } from './sticky-notes.mjs';
 import { SETTINGS_WITH_PARTS, laterPart } from './settings.mjs';
 import { checkScheduleTimes } from './trigger-times.mjs';
+import { oldStart } from './old-starts.mjs';
 export { STICKY_OPS };
 
 // Triggers live in a SEPARATE document from workflowData.templates, with their own CRUD
@@ -378,6 +379,7 @@ export function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workf
       // addTrigger, so a copy matches its workflow instead of the absent-status default.
       case 'duplicateTrigger': {
         const t = resolveTrigger(op, existing);
+        const old = oldStart(t); if (old) ctx?.warn?.(old);
         const { id: _i, _id: _ii, date_added: _da, date_updated: _du, deleted: _d, ...rest } = t;
         // `name` selects the SOURCE (resolveTrigger); the copy's name is `newName`, default "<name> (Copy)" like the UI.
         // `active: false` is kept for read-back fidelity of the request shape even though the
