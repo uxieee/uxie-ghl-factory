@@ -17,10 +17,12 @@ commit bodies carry the detail.
 - `raw_request` can send plain form fields (`asForm: true`), without a file. Only one request may use it now: a booking with a filled-in form, `POST /calendars/bookings/create`. Every check still reads the body as an object: another sub-account in any part of it is refused before anything is sent
 - `set_convai_outbound` knows the wait before the first message of a chat bot: `waitTime`, at once or after a number of minutes or hours. The tool reads the limits from HighLevel. A wait that you do not name stays as it is
 - The workflow tools know the start "Association Created" (`relation_created`), which a link between two records makes
+- The skill for stores says how a shipping zone takes only some post codes
 
 ### Changed
 - A workflow start that the tool does not know is still stored, and now the answer says so. Before, it was stored with the word for HighLevel's older starts, and nothing told you
 - The request that books a service or a rental has a note in the endpoint list: a rental booking without the product id of the listing failed three times in our test
+- When HighLevel answers a write with an error of its server, the answer says the status, for example 500. Before, it said only that nobody knows if the write is saved
 
 ### Not proven
 - Nothing in this list has a finished live run yet: a booking sent as form fields, the wait before the first message, and a workflow that a link starts

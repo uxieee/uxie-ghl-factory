@@ -188416,6 +188416,8 @@ function formFault({ method, path, host: host3 = "workflow", body: body3 }) {
   if (!isMap4(body3) || Object.keys(body3).length !== names5.length || !names5.every((n) => Object.hasOwn(body3, n))) return no7(`a form for ${form2.route} has exactly the parts ${names5.join(", ")}`, `${shape}. The server writes the objects as text itself.`);
   const bad2 = names5.find((n) => form2.parts[n] === "id" ? typeof body3[n] !== "string" || !/^[\w-]{10,40}$/.test(body3[n]) : !isMap4(body3[n]) || !Object.keys(body3[n]).length);
   if (bad2) return no7(`the part ${bad2} is ${form2.parts[bad2] === "id" ? "no id" : "no object with values"}`, `${shape}. Give an object and not a text, so that the server can check what it holds.`);
+  const twice = Object.keys(body3[form2.flat]).find((k) => names5.some((n) => n.toLowerCase() === k.toLowerCase()));
+  if (twice !== void 0) return no7(`${form2.flat} holds a field with the name of a part (${names5.find((n) => n.toLowerCase() === twice.toLowerCase())})`, `${shape}. Each part stands once, beside ${form2.flat} and not in it.`);
   const main = body3[form2.flat], slot = isMap4(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
   if ([main, slot, ...[slot.services].flat().filter(isMap4)].some((o) => NO_ACCOUNT2.some((k) => Object.hasOwn(o, k)))) return no7(`${form2.flat} names a sub-account (${NO_ACCOUNT2.join(" or ")})`, "Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.");
   return null;
@@ -188423,7 +188425,10 @@ function formFault({ method, path, host: host3 = "workflow", body: body3 }) {
 function flatOf(body3, account) {
   if (!isMap4(body3)) return body3;
   const { flat } = FORMS2.find((f) => isMap4(body3[f.flat])) ?? {};
-  return flat ? { ...Object.fromEntries(Object.entries(body3).filter(([k]) => k !== flat)), ...body3[flat], locationId: account } : { ...body3, locationId: account };
+  if (!flat) return { ...body3, locationId: account };
+  const beside = Object.fromEntries(Object.entries(body3).filter(([k]) => k !== flat)), inside = Object.keys(body3[flat]);
+  if (inside.some((k) => k === flat || k === "locationId" || Object.hasOwn(beside, k))) throw new Error("a form names one part twice; nothing was sent");
+  return { ...beside, ...body3[flat], locationId: account };
 }
 function formOf(body3) {
   const form2 = new FormData();
@@ -189854,7 +189859,7 @@ function watchWrites({ rule: rule2, args, deps, isRead }) {
     const failure2 = readBackFailure(judgedAs, {
       what: named5(open2.filter((e10) => !lost.includes(e10))),
       next,
-      seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named5(lost)}.` : ""].filter(Boolean).join(" "),
+      seen: [judgedAs.answer === "unclear" && Number.isInteger(statusOf(worst)) ? `HighLevel answered HTTP ${statusOf(worst)} to it${result?.ok === false ? " (data.writeError has its words)" : ""}.` : "", worst.plan?.seen?.(), lost.length ? `Not saved: ${named5(lost)}.` : ""].filter(Boolean).join(" "),
       adds: worst.plan?.adds,
       ...others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? "" : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}
     });
