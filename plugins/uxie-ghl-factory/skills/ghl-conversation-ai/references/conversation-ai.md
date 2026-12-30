@@ -728,6 +728,13 @@ Live-proven 2026-10-29/30 on a test sub-account (`ui-capture-10-flowv2.json`, `l
   rescheduleEnabled}`. That partial PUT merges and leaves the graph alone (2026-10-30).
 - **The name lives in three places** (employee, Agent Studio agent, the version's `versionName`/`flowName`); the
   rename's own requests were not captured. Rename in the editor.
+- **The fields that an AI Agent block collects** (the schema builder; stored and changed live 2026-12-30 by `raw_request`,
+  read back each time): at the block, `isRuntimeVariableExtraction: true` and `runtimeVariables: [{key, name, type:
+  "json", description, required, source: <id of the block>, schema: {fields: [...]}}]`. A field is `{id:
+  "field-<time>-<9 signs>", name, type, description, required}`; types: `string`, `number`, `boolean`, `enum`
+  (`enumValues`), `object` (`children`), `array` (`arrayItemType`, with `arrayItemEnumValues` for choices). A plain
+  variable has `type: "string"` and no `schema`. Each save sends the whole graph, so a field that you leave out goes
+  away. No talk that fills the fields was tried.
 - **What it lacks:** mode Off and Auto-pilot only (no Suggestive), no rich elements, no Outbound deploy section, and
   the AI Agent node's model list is a hard-coded GPT-only list of 19 (no Claude or Gemini, no roster read). No Publish
   control was found; the version stays `staging`.

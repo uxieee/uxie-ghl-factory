@@ -5016,6 +5016,30 @@
     },
     "GET /opportunities/pipelines": {
       "summary": "List the pipelines with their stages and positions."
+    },
+    "GET /workflow/agent/{locationId}/shared-agents": {
+      "summary": "List the hosted chat pages of the AI Agent steps in a workflow.",
+      "note": "A page belongs to one AI step of one workflow. A page that is deleted is not in the list.",
+      "reach": "proven"
+    },
+    "POST /workflow/agent/{locationId}/shared-agents": {
+      "summary": "Make a hosted chat page for an AI Agent step of a workflow.",
+      "note": "{workflowId, stepId, slug, appearance: {displayName, welcomeMessage, avatarInitials, unavailableMessage}}. The new page is off, and it lets in only a person whom the account knows, with a code by email.",
+      "reach": "proven"
+    },
+    "GET /workflow/agent/{locationId}/shared-agents/{sharedAgentId}": {
+      "summary": "Read one hosted chat page of an AI Agent step: its words, and if it is on.",
+      "note": "It still answers after the delete, with the word deleted. Read the list to see what is there.",
+      "reach": "proven"
+    },
+    "PATCH /workflow/agent/{locationId}/shared-agents/{sharedAgentId}": {
+      "summary": "Change a hosted chat page of an AI Agent step, or switch it on or off.",
+      "note": "slug, appearance, or {enabled: true}. A page that is on opens to visitors when the workflow is published; while it is a draft the page stays offline. HighLevel takes the price of each answer from the wallet: ask the user before you switch it on.",
+      "reach": "proven"
+    },
+    "DELETE /workflow/agent/{locationId}/shared-agents/{sharedAgentId}": {
+      "summary": "Delete a hosted chat page of an AI Agent step.",
+      "reach": "proven"
     }
   }
 }

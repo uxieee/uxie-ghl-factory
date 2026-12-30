@@ -1507,7 +1507,7 @@
    "family": "steps",
    "title": "ai_agent",
    "status": "source-derived",
-   "lastVerified": "2026-09-30",
+   "lastVerified": "2026-12-30",
    "summary": "LLM agent step that runs a prompt against a model and (optionally) emits structured output or invokes tools.",
    "meta": {
     "Section": "`workflow_ai` (per `[private capture]]`)",
