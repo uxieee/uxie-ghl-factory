@@ -16,17 +16,19 @@ commit bodies carry the detail.
 ### Added
 - `raw_request` can send plain form fields (`asForm: true`), without a file. Only one request may use it now: a booking with a filled-in form, `POST /calendars/bookings/create`. Every check still reads the body as an object: another sub-account in any part of it is refused before anything is sent
 - `set_convai_outbound` knows the wait before the first message of a chat bot: `waitTime`, at once or after a number of minutes or hours. The tool reads the limits from HighLevel. A wait that you do not name stays as it is
-- The workflow tools know the start "Association Created" (`relation_created`), which a link between two records makes
-- The endpoint list names three switches of a chat bot that `raw_request` can set: answers in several short messages, a small mistake as a person makes one, and the sign in WhatsApp that somebody types
+- The workflow tools know the start "Association Created" (`relation_created`), which a link between two records makes. One link starts the workflow twice, once for each side, and the tools and the skill say so: a step that sends a message could send it twice
+- The skills say how a rental gets a fee, how a workflow asks when a rental begins, and where the account keeps the reason why a chat bot was switched off for a person
+- The endpoint list names three switches of a chat bot that `raw_request` can set: answers in up to 5 short messages (with token-based pricing HighLevel charges each extra message separately), a small mistake as a person makes one, and the sign in WhatsApp that somebody types (it also marks the message of the person as read)
 - The skill for stores says how a shipping zone takes only some post codes
 
 ### Changed
 - A workflow start that the tool does not know is still stored, and now the answer says so. Before, it was stored with the word for HighLevel's older starts, and nothing told you
-- The request that books a service or a rental has a note in the endpoint list: a rental booking without the product id of the listing failed three times in our test
+- The request that books a service or a rental has a note in the endpoint list: HighLevel answered HTTP 500 to three rental bookings without the product id of the listing
 - When HighLevel answers a write with an error of its server, the answer says the status, for example 500. Before, it said only that nobody knows if the write is saved
 
 ### Not proven
-- These have no finished live run yet: a booking sent as form fields, the wait before the first message, the three switches of a chat bot, and a workflow that a link starts. A link made two entries in the workflow in our first run, and we do not know yet if that is always so
+- A booking sent as form fields did not run yet
+- The three switches of a chat bot and the wait before its first message were stored and read back, with a bot that is off and by `raw_request`. Nobody has seen how a reply or a first message comes out with them, and `set_convai_outbound` itself did not run with a wait
 
 ## [1.74.0] — 2026-12-30
 

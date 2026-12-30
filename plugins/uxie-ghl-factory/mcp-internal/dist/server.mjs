@@ -1941,7 +1941,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.',
+          note: 'Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent.',
           reach: "source-only",
           coveredBy: [
             "update_convai_agent"
@@ -2769,6 +2769,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The audit log: who changed what and when, for one contact or for the whole sub-account.",
+          note: "It also says why a chat bot was switched off for a person: documentType=CONVERSATION_AI_ACTIVITY, with locationId, page and pageSize. The row of the person holds the state before and after, until when the bot is off (sleepingTill) and a reason (live, 30 December 2026).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -3938,7 +3939,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          note: "Three bookings of a rental with productId '' in the row of the listing answered HTTP 500, and nothing was booked (live, 30 December 2026). In the code of the app, not run yet: the row holds the product id of the listing. Without a form the booking goes as JSON; with a filled-in form it goes as form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData. HighLevel can write to the person who is booked.",
+          note: "Books a rental as plain JSON: three bookings ran (live, 30 December 2026). The row in selectedSlotInfo.services needs the productId of the listing (GET /calendars/services/{id}?industryType=rental); with '' HighLevel answers HTTP 500. With a filled-in form the app sends form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData; that way did not run yet. HighLevel can write to the person who is booked, and a booking can start workflows.",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -67939,7 +67940,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.',
+          note: 'Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent.',
           reach: "source-only",
           coveredBy: [
             "update_convai_agent"
@@ -69617,6 +69618,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "read",
           summary: "The audit log: who changed what and when, for one contact or for the whole sub-account.",
+          note: "It also says why a chat bot was switched off for a person: documentType=CONVERSATION_AI_ACTIVITY, with locationId, page and pageSize. The row of the person holds the state before and after, until when the bot is off (sleepingTill) and a reason (live, 30 December 2026).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -109953,7 +109955,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Create a custom field for contacts or opportunities. Kinds: text, number, date, date and time, time, choice, file, person (user), rich text and more; there is no kind for an address. A choice can have a picture."
         },
         "GET /audit/search/v2": {
-          summary: "The audit log: who changed what and when, for one contact or for the whole sub-account."
+          summary: "The audit log: who changed what and when, for one contact or for the whole sub-account.",
+          note: "It also says why a chat bot was switched off for a person: documentType=CONVERSATION_AI_ACTIVITY, with locationId, page and pageSize. The row of the person holds the state before and after, until when the bot is off (sleepingTill) and a reason (live, 30 December 2026)."
         },
         "PUT /contacts/smartlist/{id}": {
           summary: "Change a smart list of contacts: name, columns that are worked out from other data (dynamic columns), rows in groups, colour rules for rows and cells, and the board with what each card shows."
@@ -110571,10 +110574,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /calendars/bookings/create": {
-          note: "Three bookings of a rental with productId '' in the row of the listing answered HTTP 500, and nothing was booked (live, 30 December 2026). In the code of the app, not run yet: the row holds the product id of the listing. Without a form the booking goes as JSON; with a filled-in form it goes as form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData. HighLevel can write to the person who is booked."
+          note: "Books a rental as plain JSON: three bookings ran (live, 30 December 2026). The row in selectedSlotInfo.services needs the productId of the listing (GET /calendars/services/{id}?industryType=rental); with '' HighLevel answers HTTP 500. With a filled-in form the app sends form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData; that way did not run yet. HighLevel can write to the person who is booked, and a booking can start workflows."
         },
         "PUT /ai-employees/employees/{employeeId}": {
-          note: 'Three switches of a chat bot that no tool sets: replyInParts (a long answer goes out as several short messages), humanLikeMistakes (only together with replyInParts) and whatsappTypingIndicator (WhatsApp shows that somebody types). raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. The names are from the code of the app (30 December 2026); no run has shown them yet. For everything else use update_convai_agent.'
+          note: 'Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent.'
         }
       }
     };
@@ -261662,7 +261665,18 @@ var resolveDynamicRows = (rows3) => rows3.map((r) => Array.isArray(r.options) &&
 var DYNAMIC_REASON = "bl-481: the generated filterRows carry unresolved {__dynamic__} enum objects as option values, and expandFilter's label match wrote that object to the wire. Resolved from the recovered enum source; retire when the extractor resolves these enums (the staleness test will say so).";
 var TRIGGER_ADDITIONS = {
   // The list of starts and steps that HighLevel sends to an account (GET /workflows-marketplace/location/{id}/assets), read 2026-12-30: app "Associations", INTERNAL, no filter rows.
-  relation_created: { type: "relation_created", kind: "trigger", masterType: "internal", workflowsTriggerType: "INTERNAL", category: "custom_object", confidence: "live-schema", display_name: "Association Created", schemaFilters: [], source: "asset list of an account, 2026-12-30" }
+  relation_created: {
+    type: "relation_created",
+    kind: "trigger",
+    masterType: "internal",
+    workflowsTriggerType: "INTERNAL",
+    category: "custom_object",
+    confidence: "live-schema",
+    display_name: "Association Created",
+    schemaFilters: [],
+    source: "asset list of an account, 2026-12-30",
+    docNote: "\u{1F534} **One link starts the workflow TWICE**, once for each side: one entry for the record and one for the person (live 2026-12-30, two links, two entries each). A step that sends a message could send it twice, so let one side go on only."
+  }
 };
 var TRIGGER_CORRECTIONS = {
   mailgun_email_event: { reason: DYNAMIC_REASON, correctFilterRows: resolveDynamicRows },
@@ -267289,6 +267303,9 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = fals
   const meta3 = ctx.catalog.trigger(t.type);
   if (!meta3 && t.marketplace !== true && t.masterType === void 0) {
     ctx?.warn?.(`TRIGGER_UNKNOWN: '${t.name ?? t.type}' has the type '${t.type}', which this tool does not know. It is stored as masterType 'highlevel'. HighLevel's own newer starts are 'internal', and with the wrong word a start can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.`);
+  }
+  if (t.type === "relation_created") {
+    ctx?.warn?.(`LINK_STARTS_TWICE: '${t.name ?? t.type}' starts the workflow twice for one link, once for each side (the record and the person; live 2026-12-30). A step that sends a message could send it twice: let only one side go on, or do only what may happen twice.`);
   }
   const rows3 = meta3?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows3, { ctx, meta: meta3 }));
@@ -292244,7 +292261,7 @@ function checkType(type) {
   const hint = NEAR_MISS[type] ? ` Did you mean ${NEAR_MISS[type]}?` : "";
   refuse5("UNSUPPORTED_TRIGGER_TYPE", `unknown outbound trigger type ${JSON.stringify(type)}.${hint} Executable: ${executable.join(", ")}.`, { executable });
 }
-var waitOf = (w) => !isObj8(w) ? void 0 : w.mode === "delay" ? { mode: "delay", value: w.value, unit: w.unit } : { mode: w.mode };
+var waitOf = (w) => !isObj8(w) ? void 0 : w.mode === "immediately" ? { mode: "immediately" } : Object.fromEntries(["mode", "value", "unit"].filter((k) => w[k] !== void 0).map((k) => [k, w[k]]));
 var waitWords = 'waitTime is {mode:"immediately"} or {mode:"delay", value: a whole number from 1, unit:"minutes"|"hours"}';
 function checkWait2(type, w, limits) {
   if (!isObj8(w) || !["immediately", "delay"].includes(w.mode)) refuse5("BAD_WAIT_TIME", `${type}: ${waitWords}`);

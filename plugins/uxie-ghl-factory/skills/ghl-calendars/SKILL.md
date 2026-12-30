@@ -167,8 +167,11 @@ appointment-created automations to see it.
 A listing is `POST /calendars/services` with `industryType: "rental"`, `bookingUnit`, `pricingRule`. Fees are
 `/calendars/service-entities` (`entityType: "additionalFee"`, flat or percentage); add-ons are
 `/calendars/service-addons`. 🔴 The same idea is spelled `perBookingUnit` on fees and `per_booking` on add-ons. Attaching a
-fee is a whole-document listing PUT (`serviceEntities[]`). Partial payments, deposits and the self-serve cancellation
-window are Global settings; a rental booking needs a connected payment provider and has **not** been executed here.
+fee is a whole-document listing PUT (`serviceEntities[]`). An active fee counts at once, flat for each day or as a percentage; it stands
+beside the price of the days as a line of its own on the bill (seen in the price that HighLevel works out, live 2026-12-30).
+More than one piece needs `hasQuantityEnabled: true`. Partial payments, deposits and the self-serve cancellation window are Global
+settings. **Book one**: `POST /calendars/bookings/create` as JSON (backend host), with the `productId` of the listing in the row; an
+empty one gives HTTP 500. Three free rentals were booked this way (live 2026-12-30); a paid one was not.
 
 ## Notifications (meetings)
 

@@ -129,6 +129,10 @@ symptom: contacts get created, no reply, no enrolment, no error anywhere. Diagno
 2. Only after that: the per-contact switch, `mode`, `channels[]`, then the prompt. The switch is
    `get_contact_ai_status` (read) and `set_contact_ai_status` (a write: confirm with the user first). To see why the bot
    wrote one reply, `get_ai_response_details` returns the prompt, history and retrieval behind that one outbound message.
+   Who or what switched the bot off for a person, and until when: `raw_request` GET `/audit/search/v2` with
+   `documentType=CONVERSATION_AI_ACTIVITY`, `locationId`, `page` and `pageSize` (default host; live 2026-12-30). The row names a reason, such as "User Update".
+   Longer replies in up to 5 short messages (`replyInParts`; each extra message can cost), a small mistake as a person makes one, and
+   the WhatsApp typing sign are switches for `raw_request`: `describe_endpoint` of PUT `/ai-employees/employees/{employeeId}` names them.
 3. Hours that the editor "saved" with **no channel ticked** were never stored, without an error. Read
    `GET /ai-employees/employees/{agentId}/working-hours` (404 = no record).
 
