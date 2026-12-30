@@ -5073,6 +5073,9 @@
     "PUT /membership/locations/{locationId}/offers/{id}": {
       "note": "{showInDiscover: true, locationId} put a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
       "reach": "proven"
+    },
+    "POST /calendars/bookings/create": {
+      "note": "Three bookings of a rental with productId '' in the row of the listing answered HTTP 500, and nothing was booked (live, 30 December 2026). In the code of the app, not run yet: the row holds the product id of the listing. Without a form the booking goes as JSON; with a filled-in form it goes as form fields: raw_request asForm:true with body {bookingData, formId, formData}, and no sub-account inside bookingData. HighLevel can write to the person who is booked."
     }
   }
 }
