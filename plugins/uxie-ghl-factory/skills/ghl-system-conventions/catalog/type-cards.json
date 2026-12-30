@@ -15517,7 +15517,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": true,
-    "day": "2026-11-22"
+    "day": "2026-11-09"
    }
   },
   {
@@ -32817,7 +32817,8 @@
    "notes": "- The asset's custom-variable list is empty (`customVars: []`), so the trigger exposes no `{{user_log_in.*}}` variables of its own.\n- The asset is in the unfiltered assets read; whether it appears under every `workflowTypes` value was not checked here (the catalogue depends on the workflow type — see `[private corpus]`).",
    "hasCanonicalExample": false,
    "ranLive": {
-    "seen": false
+    "seen": false,
+    "why": "a member has to sign in to the client portal, and a sign-in is never made by us"
    }
   },
   {
