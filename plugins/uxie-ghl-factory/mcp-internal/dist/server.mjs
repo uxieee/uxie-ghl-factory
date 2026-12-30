@@ -17217,8 +17217,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Make a link that lets everybody copy a funnel.",
-          note: '{funnelId, shareWith: "ALL", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.',
+          summary: "Make a link with which others can copy a funnel.",
+          note: '{funnelId, shareWith: "ALL", companyId}. Below the 497 dollar plan only the delete of the funnel ends it. The one copy that was made by such a link came without steps. Ask the user first.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -88988,8 +88988,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          note: "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
-          reach: "source-only",
+          note: "{showInDiscover: true, locationId} put a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
+          reach: "proven",
           coveredBy: [
             "build_course"
           ],
@@ -110550,8 +110550,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /funnels/builder/funnel-share-url": {
-          summary: "Make a link that lets everybody copy a funnel.",
-          note: '{funnelId, shareWith: "ALL", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.',
+          summary: "Make a link with which others can copy a funnel.",
+          note: '{funnelId, shareWith: "ALL", companyId}. Below the 497 dollar plan only the delete of the funnel ends it. The one copy that was made by such a link came without steps. Ask the user first.',
           reach: "proven"
         },
         "GET /funnels/builder/funnel-share-details/{funnelId}": {
@@ -110564,7 +110564,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /membership/locations/{locationId}/offers/{id}": {
-          note: "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts."
+          note: "{showInDiscover: true, locationId} put a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
+          reach: "proven"
         }
       }
     };
@@ -272597,7 +272598,7 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, rows: rows3, wait,
   if (/^(failed|error|cancell?ed)$/i.test(String(state2)) || bad2) return fail(CODES.ENGINE_ABORT, `HighLevel took the file, and the import did not end well: the state is "${state2}", ${made} records were made, ${bad2} failed. (import ${id})`, "Do not send the whole file again: some deals can be there already. Read the deals of the pipeline first.");
   const wanted = (rows3.length - 1) * (people ? 2 : 1);
   if (/^completed?$/i.test(String(state2)) && made === wanted) return ok({ imported: true, finished: true, ...about2, ...more, ...numbers, note: `HighLevel says that it is through and counts ${made} new records${people ? " (deals and contacts together)" : ""}. Read the deals of the pipeline to see them.` });
-  return ok({ imported: null, finished: /^completed?$/i.test(String(state2)), ...about2, ...more, ...numbers, note: `${/^completed?$/i.test(String(state2)) ? `HighLevel says that it is through, but it counts ${made} new records and the file asks for ${wanted}` : "The import has started. A small file was in after some seconds once, and after seven minutes another time"}. Do not send the file again: read the deals of the pipeline (now, and once more after ten minutes). HighLevel shows the import under Settings, Import data.` });
+  return ok({ imported: null, finished: /^completed?$/i.test(String(state2)), ...about2, ...more, ...numbers, note: `${/^completed?$/i.test(String(state2)) ? `HighLevel says that it is through, but it counts ${made} new records and the file asks for ${wanted}` : "The import has started. A small file was in after about half a minute once, and after seven minutes another time"}. Do not send the file again: read the deals of the pipeline (now, and once more after ten minutes). HighLevel shows the import under Settings, Import data.` });
 }
 
 // core/import-more.mjs
@@ -272999,7 +273000,7 @@ function makeImportTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND7 });
   return [{
     name: "import_csv",
-    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or else a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-30. Not partners: HighLevel said ok three times, and none came.)"),
+    description: describe4("import_csv", "Import a CSV file into the sub-account, as the import windows of HighLevel do it: products, orders, transactions, invoices, blog posts, product reviews, partners (affiliates), reviews of the business, QR codes (columns url and name), or deals. kind says which; csv is the text of the file. Without confirm nothing leaves this computer: the tool checks the rows and names the columns. Leave out the columns that you do not use. With confirm the file goes to HighLevel, and the import starts only when its own check finds no fault; an import with failed rows is an error. risk: write. An import cannot be taken back: each row is deleted by hand, and imported orders and transactions have no delete. Orders and transactions can make contacts; an order started no workflow in one test. An invoice file needs dateFormat (how its dates are written) and, when it names taxes, taxes: which tax of the sub-account is meant by each name; its customers can become contacts. A bill of a file is never a draft: a row with the state Draft came in as sent, and it cannot be deleted, only made void; its first day came in one day too early. An order of a file came in as fulfilled. A file of blog posts needs blogId, and the columns Blog Post Title and Blog Post Content. A file of partners needs First Name and Email: a contact is made for an address that HighLevel does not know, and the partners stand in no campaign yet; a partner who is there already stays as they are, except with updateExisting: true. A file of reviews needs name and rating (1 to 5); dates are written as 2026-12-31; a review widget can show such a review at once. A file of deals needs Opportunity Name, Pipeline and Stage (names that the account has), and a person in each row: Contact ID, or else a name, Phone or Email, which makes a contact; workflows for new deals and contacts start. Not for contacts alone. (Proven live by 2026-12-30. Deals: with a full name, not yet by Contact ID, phone or email. Not partners: none came.)"),
     inputSchema: schema2({ locationId: external_exports.string(), kind: external_exports.enum(["products", "orders", "transactions", "product_reviews", "invoices", "blog_posts", "partners", "reviews", "qr_codes", "deals"]), csv: external_exports.string().min(1), storeId: external_exports.string().optional(), blogId: external_exports.string().optional(), dateFormat: external_exports.enum(DATE_FORMATS).optional(), taxes: external_exports.record(external_exports.string(), external_exports.string()).optional(), updateExisting: external_exports.boolean().optional(), confirm: external_exports.boolean().default(false) }),
     capabilities: [
       cap("POST", "/products/{locationId}/upload-csv"),

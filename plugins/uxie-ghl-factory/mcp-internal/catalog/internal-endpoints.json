@@ -17040,8 +17040,8 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Make a link that lets everybody copy a funnel.",
-      "note": "{funnelId, shareWith: \"ALL\", companyId}. It cannot be taken back below the 497 dollar plan; it ends when the funnel is deleted. Ask the user first.",
+      "summary": "Make a link with which others can copy a funnel.",
+      "note": "{funnelId, shareWith: \"ALL\", companyId}. Below the 497 dollar plan only the delete of the funnel ends it. The one copy that was made by such a link came without steps. Ask the user first.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -88799,8 +88799,8 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "note": "{showInDiscover: true, locationId} puts a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
-      "reach": "source-only",
+      "note": "{showInDiscover: true, locationId} put a published offer into Discover of the client portal (live, 30 December 2026). Read it with GET /courses/locations/{locationId}/offers/{offerId}/discover-conflicts.",
+      "reach": "proven",
       "coveredBy": [
         "build_course"
       ],
