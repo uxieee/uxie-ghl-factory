@@ -480,10 +480,12 @@ const DESTROYS = /\b(cancel|erase|take (it |them )?away|get rid of|throw away|re
 // A question that only asks is no order: "did the client answer my email" holds the word "answer" and wants no send.
 // "How do I ..." is not on this list, because it asks for the way to do something.
 const ONLY_ASKS = /^\s*(who|whose|which|what|when|where|why|how (many|much|long|often|old|far)|did|do|does|is|are|was|were|has|have|had|show|list|see|read|give me)\b/i;
+// Unless it asks for the WAY to do something: "where can I delete an old blog import", "which request sends a campaign".
+const ASKS_THE_WAY = /\b(can|do|should|must|could) (i|we)\b|\bpossible to\b|\b(endpoint|route|request|call|way|tool)\b.*\b(to|that|for)\b/i;
 // Rows that make something happen at once, by the last word of their path.
 const ACTS = /\/(send|start|schedule|cancel|publish|trigger|execute|resume|pause)(\/|$)/;
 const readQuestion = (intent) => {
-  const verbs = intentVerbs(cardWords(intent)), asks = ONLY_ASKS.test(intent);
+  const verbs = intentVerbs(cardWords(intent)), asks = ONLY_ASKS.test(intent) && !ASKS_THE_WAY.test(intent);
   return { words: questionOf(intent), asks, verbs: { mutating: !asks && (verbs.mutating || CHANGES.test(intent)), destructive: !asks && (verbs.destructive || DESTROYS.test(intent)) } };
 };
 

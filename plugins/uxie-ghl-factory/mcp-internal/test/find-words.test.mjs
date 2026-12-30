@@ -55,3 +55,9 @@ test('an order to delete shows the delete of THIS thing', async () => {
     const rows = (await ask('search_endpoints', q)).filter((r) => r.method === 'DELETE'); assert.ok(rows.some((r) => r.path.startsWith(right)), `${q}: ${rows.map((r) => r.path).join(', ')}`);
   }
 });
+
+test('a question for the way to do something finds the row that does it', async () => {
+  for (const [q, right] of [['where can I delete an old blog import', /^DELETE .*blogs/], ['what do I call to send a campaign', /^(POST|PUT) .*(emails|campaign)/], ['is it possible to delete a chat widget', /^DELETE \/chat-widget\//]]) {
+    const rows = (await ask('search_endpoints', q)).map((r) => `${r.method} ${r.path}`); assert.ok(rows.some((r) => right.test(r)), `${q}: ${rows.join(', ')}`);
+  }
+});
