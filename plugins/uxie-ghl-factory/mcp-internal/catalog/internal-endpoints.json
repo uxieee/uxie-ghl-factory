@@ -1213,7 +1213,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The partners and campaigns that a workflow can filter by.",
+      "summary": "The partners (affiliates) that a workflow can filter by.",
       "note": "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
       "reach": "proven",
       "provenFor": [
@@ -6563,7 +6563,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "List the community groups of the signed-in user.",
+      "summary": "List the community groups of one member.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -8077,7 +8077,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The old goals (intents) of the chat bot.",
+      "summary": "The old prompt of the chat bot.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -10058,7 +10058,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The own data that is stored for the inbox.",
+      "summary": "List the custom values that a message can use.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -23784,7 +23784,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "destructive",
-      "summary": "Delete a saved contact list (smart list). There is no way back.",
+      "summary": "Delete a saved view of the deals. There is no way back. A contact list stays on the contacts screen.",
       "note": "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -29476,7 +29476,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The offers and courses that a workflow step can choose.",
+      "summary": "The chapters or lessons that a workflow can choose.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -32253,7 +32253,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The state of the Stripe connection.",
+      "summary": "The link with which a person connects Stripe.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -46617,7 +46617,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Switch a connection of an AI Studio site on or off, for example forms or a calendar.",
+      "summary": "Put away the hint about a connection of an AI Studio site.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47481,7 +47481,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The settings of an AI Studio site: title, text and picture for search engines, and more.",
+      "summary": "If the pages of an AI Studio site are made ready for search engines (prerender).",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47528,7 +47528,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Change the settings of an AI Studio site.",
+      "summary": "Change if the pages of an AI Studio site are made ready for search engines (prerender).",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47622,7 +47622,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Mark an AI Studio site as a favourite.",
+      "summary": "Mark an AI Studio site as a favourite, or take the mark away: each call turns it around.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -47913,7 +47913,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Mark a version of an AI Studio site.",
+      "summary": "Mark a version of an AI Studio site. It takes the id of a message.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -65897,7 +65897,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "summary": "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import).",
+      "summary": "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number (capture-phone) or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -76173,7 +76173,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
-      "summary": "The old goals (intents) of the chat bot.",
+      "summary": "The old prompt of the chat bot.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -80671,7 +80671,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The colours that a new form gets in this account.",
+      "summary": "The own colours in the colour picker of the form editor.",
       "proof": "executed",
       "reach": "proven",
       "provenFor": [
@@ -80711,7 +80711,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "write",
-      "summary": "Change the colours that a new form gets in this account.",
+      "summary": "Change the own colours in the colour picker of the form editor. Send the whole list.",
       "proof": "executed",
       "reach": "proven",
       "coveredBy": [],
@@ -82826,7 +82826,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "write",
-      "summary": "Save an invoice in the editor, also a draft. It sends nothing.",
+      "summary": "Save an invoice in the editor. A draft was saved and not sent.",
       "note": "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
       "reach": "proven",
       "provenFor": [
@@ -97823,7 +97823,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
-      "summary": "If the ready answers (snippets) have folders.",
+      "summary": "If a name for a folder of ready answers (snippets) is taken already.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"
@@ -103896,7 +103896,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
-      "summary": "If the yes to AI phone calls was given.",
+      "summary": "When the yes to AI phone calls was checked last.",
       "reach": "proven",
       "provenFor": [
         "agency-admin-bearer"

@@ -1390,7 +1390,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The partners and campaigns that a workflow can filter by.",
+          summary: "The partners (affiliates) that a workflow can filter by.",
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
           reach: "proven",
           provenFor: [
@@ -6740,7 +6740,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "List the community groups of the signed-in user.",
+          summary: "List the community groups of one member.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -8254,7 +8254,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The old goals (intents) of the chat bot.",
+          summary: "The old prompt of the chat bot.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -10235,7 +10235,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The own data that is stored for the inbox.",
+          summary: "List the custom values that a message can use.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -23961,7 +23961,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "destructive",
-          summary: "Delete a saved contact list (smart list). There is no way back.",
+          summary: "Delete a saved view of the deals. There is no way back. A contact list stays on the contacts screen.",
           note: "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -29653,7 +29653,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The offers and courses that a workflow step can choose.",
+          summary: "The chapters or lessons that a workflow can choose.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -32430,7 +32430,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The state of the Stripe connection.",
+          summary: "The link with which a person connects Stripe.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -46794,7 +46794,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Switch a connection of an AI Studio site on or off, for example forms or a calendar.",
+          summary: "Put away the hint about a connection of an AI Studio site.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47658,7 +47658,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The settings of an AI Studio site: title, text and picture for search engines, and more.",
+          summary: "If the pages of an AI Studio site are made ready for search engines (prerender).",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47705,7 +47705,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change the settings of an AI Studio site.",
+          summary: "Change if the pages of an AI Studio site are made ready for search engines (prerender).",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -47799,7 +47799,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Mark an AI Studio site as a favourite.",
+          summary: "Mark an AI Studio site as a favourite, or take the mark away: each call turns it around.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -48090,7 +48090,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Mark a version of an AI Studio site.",
+          summary: "Mark a version of an AI Studio site. It takes the id of a message.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -66086,7 +66086,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import).",
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number (capture-phone) or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -76362,7 +76362,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "The old goals (intents) of the chat bot.",
+          summary: "The old prompt of the chat bot.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -80860,7 +80860,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The colours that a new form gets in this account.",
+          summary: "The own colours in the colour picker of the form editor.",
           proof: "executed",
           reach: "proven",
           provenFor: [
@@ -80900,7 +80900,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Change the colours that a new form gets in this account.",
+          summary: "Change the own colours in the colour picker of the form editor. Send the whole list.",
           proof: "executed",
           reach: "proven",
           coveredBy: [],
@@ -83015,7 +83015,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          summary: "Save an invoice in the editor, also a draft. It sends nothing.",
+          summary: "Save an invoice in the editor. A draft was saved and not sent.",
           note: "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
           reach: "proven",
           provenFor: [
@@ -98012,7 +98012,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "If the ready answers (snippets) have folders.",
+          summary: "If a name for a folder of ready answers (snippets) is taken already.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -104085,7 +104085,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "If the yes to AI phone calls was given.",
+          summary: "When the yes to AI phone calls was checked last.",
           reach: "proven",
           provenFor: [
             "agency-admin-bearer"
@@ -105435,7 +105435,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
             "locationId"
           ],
           note: "Live-probed 2026-08-25: the endpoint returned 400 naming locationId as required. The builder passes these through a spread the source miner can only read as an open map, so they are recorded from the wire, not from the source.",
-          summary: "The partners and campaigns that a workflow can filter by."
+          summary: "The partners (affiliates) that a workflow can filter by."
         },
         "GET /affiliate-manager/{locationId}/campaigns": {
           reach: "proven",
@@ -105640,7 +105640,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         },
         "GET /conversations-ai/intents/{locationId}": {
           reach: "proven",
-          summary: "The old goals (intents) of the chat bot."
+          summary: "The old prompt of the chat bot."
         },
         "GET /conversations-reporting/emails": {
           requiredQuery: [
@@ -105683,7 +105683,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         },
         "GET /custom-data/conversations": {
           reach: "proven",
-          summary: "The own data that is stored for the inbox."
+          summary: "List the custom values that a message can use."
         },
         "GET /email-isv/feature/domain/domain-selection-list": {
           kind: "read",
@@ -105916,7 +105916,7 @@ var init_define_ENDPOINT_OVERLAY = __esm({
         },
         "GET /membership/smart-list/location/{locationId}/workflow": {
           reach: "proven",
-          summary: "The offers and courses that a workflow step can choose."
+          summary: "The chapters or lessons that a workflow can choose."
         },
         "GET /membership/smart-list/offers-products/{locationId}": {
           reach: "proven",
@@ -107606,7 +107606,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           credentialClass: "agency-admin-bearer",
           kind: "destructive",
           note: "Final: the view reads 404 'Smartlist does not exist' afterwards; there is no restore. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
-          summary: "Delete a saved contact list (smart list). There is no way back."
+          summary: "Delete a saved view of the deals. There is no way back. A contact list stays on the contacts screen."
         },
         "GET /lists/dynamic/{locationId}/{smartListId}": {
           reach: "proven",
@@ -107627,7 +107627,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           credentialClass: "agency-admin-bearer",
           kind: "write",
           note: "The invoice editor's SAVE, drafts included: it did not send (read back status draft, sentAt null). It needs the contact's email and an E.164 phone in contactDetails (422 otherwise, which the UI swallows). opportunityDetails.opportunityId links the card. (pipelines-opportunities, proven live on the designated sandbox 2026-09-25..28; knowledge corpus pipelines-opportunities/20-api)",
-          summary: "Save an invoice in the editor, also a draft. It sends nothing."
+          summary: "Save an invoice in the editor. A draft was saved and not sent."
         },
         "GET /marketplace/apps/templates/ai/search": {
           reach: "proven",
@@ -109705,7 +109705,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: 'The built-in plugin (app) "Default" with the skills that an AI agent can use.'
         },
         "PATCH /agent-studio/agents/versions/{versionId}": {
-          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import)."
+          summary: "Save the drawing of a flow agent (a draft version): its blocks and lines, the global prompt, the variables (global, input, runtime) and the start form. Blocks: AI agent, custom message, wait, sequential node, capture of a text, an email, a phone number (capture-phone) or a choice, text generation, router, API call, bot transfer, appointment booking, and an AI agent that works without speaking (muteAgent). HighLevel stores each of them; not every one was seen to run. The drawing of one agent goes into another one the same way (export and import)."
         },
         "POST /agent-studio/vera/chat": {
           summary: "Build a voice flow with AI (Vera) from a description. It asks an AI model. With autoBuild the drawing goes into the draft at once; without it the next save keeps it."
@@ -110089,10 +110089,10 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "The own colours that are saved for an account."
         },
         "GET /forms/default-colors": {
-          summary: "The colours that a new form gets in this account."
+          summary: "The own colours in the colour picker of the form editor."
         },
         "POST /forms/default-colors": {
-          summary: "Change the colours that a new form gets in this account."
+          summary: "Change the own colours in the colour picker of the form editor. Send the whole list."
         },
         "POST /forms/duplicate/{id}": {
           summary: "Copy a form."
@@ -110137,7 +110137,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "List the community groups of an account."
         },
         "GET /communities/{locationId}/users/groups": {
-          summary: "List the community groups of the signed-in user."
+          summary: "List the community groups of one member."
         },
         "GET /membership/locations/{locationId}/analytics/net-revenue": {
           summary: "The money that the courses brought in (net revenue)."
@@ -110209,7 +110209,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Which payment providers are connected (Stripe, PayPal and others), and how."
         },
         "GET /payments/stripe/connect": {
-          summary: "The state of the Stripe connection."
+          summary: "The link with which a person connects Stripe."
         },
         "GET /phone-system/number-pools": {
           summary: "List the number pools: phone numbers that count which advert a call came from."
@@ -110233,7 +110233,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Move an AI Studio site into a folder."
         },
         "PATCH /vibe-ai/projects/{projectId}/integration-status": {
-          summary: "Switch a connection of an AI Studio site on or off, for example forms or a calendar."
+          summary: "Put away the hint about a connection of an AI Studio site."
         },
         "GET /vibe-ai/projects/{projectId}/integrations/{key}/options": {
           summary: "What can be chosen for a connection of an AI Studio site, for example which calendar."
@@ -110254,19 +110254,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Delete a secret key of an AI Studio site."
         },
         "GET /vibe-ai/projects/{projectId}/settings": {
-          summary: "The settings of an AI Studio site: title, text and picture for search engines, and more."
+          summary: "If the pages of an AI Studio site are made ready for search engines (prerender)."
         },
         "PATCH /vibe-ai/projects/{projectId}/settings": {
-          summary: "Change the settings of an AI Studio site."
+          summary: "Change if the pages of an AI Studio site are made ready for search engines (prerender)."
         },
         "PATCH /vibe-ai/projects/{projectId}/slug": {
           summary: "Change the web address of an AI Studio site."
         },
         "PATCH /vibe-ai/projects/{projectId}/star": {
-          summary: "Mark an AI Studio site as a favourite."
+          summary: "Mark an AI Studio site as a favourite, or take the mark away: each call turns it around."
         },
         "PATCH /vibe-ai/projects/{projectId}/versions/bookmark": {
-          summary: "Mark a version of an AI Studio site."
+          summary: "Mark a version of an AI Studio site. It takes the id of a message."
         },
         "GET /vibe-ai/projects/{projectId}/versions/{versionId}/download": {
           summary: "Download the code of a version of an AI Studio site."
@@ -110299,7 +110299,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "If the account may let an AI make phone calls."
         },
         "GET /voice-ai/consent/location/{id}/status": {
-          summary: "If the yes to AI phone calls was given."
+          summary: "When the yes to AI phone calls was checked last."
         },
         "GET /voice-ai/consent/outbound/{locationId}": {
           summary: "The yes of the account to calls that an AI makes (outbound)."
@@ -110335,7 +110335,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Which sending domain is used for which kind of email."
         },
         "GET /snippets/{locationId}/folders/check": {
-          summary: "If the ready answers (snippets) have folders."
+          summary: "If a name for a folder of ready answers (snippets) is taken already."
         },
         "GET /snippets/{locationId}/folders/list": {
           summary: "List the folders of the ready answers (snippets)."

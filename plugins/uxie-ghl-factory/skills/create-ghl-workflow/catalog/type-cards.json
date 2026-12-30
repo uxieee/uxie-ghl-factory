@@ -1464,7 +1464,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/agent-studio.md",
    "ranLive": {
     "seen": false,
-    "why": "a premium step of unknown price that HighLevel takes from the wallet, and it needs a public agent (question 13)"
+    "why": "HighLevel takes the price of this step from the wallet and names no price, and it needs a public agent"
    }
   },
   {
@@ -2477,7 +2477,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/communication.md",
    "ranLive": {
     "seen": true,
-    "day": "2026-12-25"
+    "day": "2026-12-26"
    }
   },
   {
@@ -10241,7 +10241,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": true,
-    "day": "2026-12-29"
+    "day": "2026-12-30"
    }
   },
   {
@@ -10682,7 +10682,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": true,
-    "day": "2026-12-29"
+    "day": "2026-12-30"
    }
   },
   {
@@ -10874,7 +10874,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": false,
-    "why": "a service needs a person of the staff; the only one of ours is the TEST user, and a booking on this user needs a yes (question 9)"
+    "why": "it needs a bookable service with a real person of the team"
    }
   },
   {
@@ -14416,7 +14416,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": false,
-    "why": "it starts when a visitor opens an outside page with the tracking code of HighLevel; this code stands on our TEST page since 29 December 2026, and the start was not tried with it yet"
+    "why": "it starts when a visitor opens an outside page with the tracking code of HighLevel; the start was not tried yet"
    }
   },
   {
@@ -14999,7 +14999,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/customobjects.md",
    "ranLive": {
     "seen": false,
-    "why": "asset isHidden:true with a companyIds allowlist of one agency that is not this one (3CF companyId)"
+    "why": "HighLevel hides this step: it is open only for one other agency"
    }
   },
   {
@@ -15517,7 +15517,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": true,
-    "day": "2026-11-08"
+    "day": "2026-11-22"
    }
   },
   {
@@ -16775,7 +16775,7 @@
    "hasCanonicalExample": true,
    "ranLive": {
     "seen": true,
-    "day": "2026-09-25"
+    "day": "2026-09-29"
    }
   },
   {
@@ -18721,7 +18721,7 @@
    "configSurface": "none",
    "ranLive": {
     "seen": false,
-    "why": "only an AI Agent step can ask it, and HighLevel takes that from the wallet (question 13)"
+    "why": "only the AI step of a workflow can use it, and HighLevel takes the price of that step from the wallet"
    }
   },
   {
@@ -24876,7 +24876,7 @@
    "hasCanonicalExample": false,
    "ranLive": {
     "seen": true,
-    "day": "2026-11-08"
+    "day": "2026-11-09"
    }
   },
   {
@@ -28847,7 +28847,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/associations.md",
    "ranLive": {
     "seen": false,
-    "why": "asset isHidden:true with a companyIds allowlist of one agency that is not this one (3CF companyId)"
+    "why": "HighLevel hides this step: it is open only for one other agency"
    }
   },
   {
@@ -29068,7 +29068,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/loyalty.md",
    "ranLive": {
     "seen": false,
-    "why": "HighLevel skips the loyalty steps of a workflow (\"not included in the agency plan\"), and its app has no other way to bring a person into a programme than the public page of the programme"
+    "why": "it ran, but nobody was in a programme, so no effect was seen. HighLevel skips the other loyalty steps (\"not included in the agency plan\")"
    }
   },
   {
@@ -30481,7 +30481,7 @@
    "hasCanonicalExample": true,
    "ranLive": {
     "seen": true,
-    "day": "2026-09-25"
+    "day": "2026-09-28"
    }
   },
   {
@@ -31563,7 +31563,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/communication.md",
    "ranLive": {
     "seen": false,
-    "why": "TikTok is not connected (3CF /integrations/tiktok integration:null) and the step answers an inbound message (inbound is blocked)"
+    "why": "it answers a message on TikTok, and no TikTok account is connected"
    }
   },
   {
@@ -33821,7 +33821,7 @@
    "page": "corpus/workflows/30-types/steps-marketplace/ai-actions.md",
    "ranLive": {
     "seen": false,
-    "why": "same allowlist (and it requires the inbound_trigger trigger)"
+    "why": "HighLevel offers this step only to other accounts that it names"
    }
   },
   {

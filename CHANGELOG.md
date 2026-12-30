@@ -20,14 +20,14 @@ The search for requests and for workflow steps is new. The release text names wh
 
 ### Changed
 - `search_endpoints` and `search_step_types` weigh the words of a question in a new way. A rare word counts more than a common one, only whole words count, and the word of an owner also finds HighLevel's word: "bill" finds an invoice, "quote" an estimate, "newsletter" an email campaign
-- We measured it with 74 questions in the words of an owner. Somebody who did not build the search wrote them, and the builder did not read them. The right request stands under the first ten answers for 38 of them; with 1.72.0 it was 13. Together with the search of the official server it is 42 of 74, before 18
+- We measured it with 74 questions in the words of an owner. Somebody who did not build the search wrote them, and the builder did not read them. The right request stands under the first ten answers for 37 of them; with 1.72.0 it was 13. Together with the search of the official server it is 41 of 74, before 18
 - By the name of a feature alone, the right way is found for 930 of 1,101 features (1.72.0: 700). 149 of the 930 are found only by the search of the official server. "Found" means that the right row is in sight. It does not mean that Claude takes it
 - A question that only asks ("did the client answer my email") no longer shows a request that sends or starts something on top. A question for a delete shows the delete of that thing. For "delete a chat widget", the deletes of two other widgets stood above it before
 - 252 requests in the endpoint list that had no sentence have one now, for example "Bring a deleted deal back" and "Copy a form". 32 sentences have new words
 
 ### Added
 - Each card of a workflow step says if it ran live in a test account: `ranLive` in the answer of `search_step_types` holds the last day, or `false`. `describe_step_type` says why not. 177 steps and starts ran, 129 did not; before, 115 of those that ran said only "source-derived". For the other cards we do not say it
-- 37 step and start types of workflows have a card: loyalty, client portal, access roles, events, live chat, records of a deal, companies. HighLevel skipped four of the five loyalty steps in our test account: "not included in the agency plan". The step that takes a person out of the program did run
+- 37 step and start types of workflows have a card: loyalty, client portal, access roles, events, live chat, records of a deal, companies. HighLevel skipped four of the five loyalty steps in our test account: "not included in the agency plan". The step that takes a person out ran, but nobody was in a programme, so we saw no effect
 - 45 more requests that ran live stand in the endpoint list, for example: send an email campaign again to those who did not open it, pause it and let it go on, steps of an email sequence, pictures and texts with AI, the blocked words of a community group
 
 ### Fixed

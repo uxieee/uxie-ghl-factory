@@ -266,7 +266,7 @@ YYYY-MM-DD, with the previous period and each row's per-interval series).
 
 | capability | where in GHL | why, or how by `raw_request` |
 |---|---|---|
-| funnel folders (create, rename, delete, move a funnel into one) | Sites → Funnels / Websites → Create folder / row Actions → Move to folder | by `raw_request`, each `POST` and read back live: `/funnels/funnel/folder/create {locationId, name, type: "funnel"}`, `/funnels/funnel/folder/rename {folderId, name}`, `/funnels/funnel/move {folderId, funnelId}` (out again: `folderId: "root"`), `/funnels/funnel/folder/delete {id}`. Empty a folder before you delete it. `find_ghl_site list:true folders:true` lists them, and `create_funnel folderId` files a NEW funnel in one |
+| funnel folders (create, rename, delete, move a funnel into one) | Sites → Funnels / Websites → Create folder / row Actions → Move to folder | by `raw_request`, each `POST` and read back live: `/funnels/funnel/folder/create {locationId, name, type: "funnel"}`, `/funnels/funnel/folder/rename {folderId, name}`, `/funnels/funnel/move {folderId, funnelId}` (out again: `folderId: "root"`), `/funnels/funnel/folder/delete {id}`. Each body also needs `locationId` and `userId`; without `userId` HighLevel refuses it. Empty a folder before you delete it. `find_ghl_site list:true folders:true` lists them, and `create_funnel folderId` files a NEW funnel in one |
 | a bare extra page on a step | — | `POST /funnels/page/create-page` makes an ORPHAN page on no step (measured); `create-step` makes a step with its page, `split-test add-variation` adds a second |
 | the builder's autosave on/off switch | page builder toolbar | a browser-local preference (`localStorage`); every tool write is already one explicit autosave |
 | Build with AI (funnels list) | Sites → Funnels → Build with AI | the AI builder; 🔴 it creates a funnel and a step the moment it is clicked. Use `create_funnel` + `build_funnel_page` |
@@ -493,11 +493,11 @@ Writes on an existing post, category or author need its current title or name as
 write previews until `confirm:true` and reads back after.
 
 **No tool of its own, but it ran live by `raw_request`** (each read back):
-- a blog site is a funnel of the type `blog`: `POST /funnels/funnel/update-settings` for its title, description, tracking codes, favicon and privacy fonts; `POST /funnels/funnel/delete` takes it away (delete its posts first)
+- a blog site is a funnel of the type `blog`: `POST /funnels/funnel/update-settings` for its title, description, tracking codes, favicon and privacy fonts (read the settings and send them whole; a part is refused); `POST /funnels/funnel/delete`, with `userId`, takes it away (delete its posts first)
 - posts: `POST /blogs/posts/move {blogPostId: [id], blogId, locationId}`, `POST /blogs/posts/restore/blog-post?locationId= {postIds, blogId}` (back as a draft), `POST /blogs/posts/version-restore {postId, versionId, locationId}` (the words come back, the title stays)
 - `description`, `imageAltText`, categories, author, tags and `canonicalLink` of a post: the official `blogs-v3__update-blog-post`. Own HTML or CSS stands in its text (`rawHTML`)
 - comments: read, answer, approve and delete, and their settings (row "blog comments" above)
-- feeds: `/blogs/site/rss` lists, makes, changes and deletes a feed; `POST /blogs/site/import-rss` imports from a feed that the open internet can read
+- feeds: `/blogs/site/rss` lists, makes, changes and deletes a feed; `POST /blogs/site/import-rss` begins an import from a feed that the open internet can read. It makes no post by itself: read the items that it found, then `PUT /blogs/site/create/import/{importId}` makes the posts
 
 **Only in the GHL UI:** the domain and the sitemap of a blog (they need a connected domain), an import from a web address, migrating, previews, unarchiving a post, and a permanent delete (`delete_blog_post` is a soft delete).
 The AI writer costs money: never without the operator's yes.
