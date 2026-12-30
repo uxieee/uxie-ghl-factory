@@ -33,7 +33,7 @@ commit bodies carry the detail.
 
 ### Not proven
 - A booking with a filled-in form ran once, for a free rental. A paid one, a service, and a form with a file or a signature did not run
-- The three switches of a chat bot and the wait before its first message were stored and read back, with a bot that is off and by `raw_request`. Nobody has seen how a reply or a first message comes out with them, and `set_convai_outbound` itself did not run with a wait
+- The three switches of a chat bot and the wait before its first message were stored and read back, with a bot that is off and by `raw_request`. Nobody has seen how a reply or a first message comes out with them. `set_convai_outbound` itself stored a wait, kept it when only the tag changed, and took it away, also with a bot that is off
 
 ## [1.74.0] — 2026-12-30
 

@@ -90,7 +90,7 @@ per agent `[source-derived]`; whether the server refuses a second of the same ty
   Only configs take a PATCH.
 - **No removal route was found.** Disable with the PUT. A `deleted` flag is stored, but nothing known sets it.
 - **The wait before the first message** is `waitTime` in the POST and the PUT: `{mode:"immediately"}` or `{mode:"delay", value, unit:"minutes"|"hours"}`,
-  1 to 1440 minutes; `set_convai_outbound` takes it. Stored and read back with a bot that is off (live 2026-12-30); a first message after its wait was not seen.
+  1 to 1440 minutes; `set_convai_outbound` takes it, and keeps it when you do not name it. Stored and read back with a bot that is off (live 2026-12-30); a first message after its wait was not seen.
 - **A trigger goes away with its agent**: after the delete of the agent the list and the read by id do not show it any more (404, live 2026-12-30).
 - Not measured: whether the server validates `config` per type or refuses an unknown type; a PUT without `config`.
 
