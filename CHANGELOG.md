@@ -13,11 +13,17 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.72.0] — 2026-12-30
+
+**HighLevel's AI writes emails, bill pages and agents, and a bill page can not hide code any more.**
+The release text names what we have not seen in a live account. Say it to the client before you count on it.
+
 ### Added
 - A page tells how HighLevel's AI writes a whole email with its design, and which word to leave out so that the design comes in the answer. The design is not stored in the template by this: the page says so
 - The texts about agents say what a test in December showed: a wait in the test panel is only a trial, an agent can read the affiliate program with one named skill, HighLevel's AI can draw a voice agent into an empty draft, and the text that a block of a flow agent has just written does not reach its next message
 - The endpoint list has 4 more requests for the AI of the email editor: open a talk, send a message, read the talk, delete it. All of them ran live
 - The endpoint list has 4 more requests that ran live: lend one bot to one chat widget, take it back, and ask who answers in one widget or in several. The first two change who answers the visitors of a website. All four need `confirm: true`, as every POST of `raw_request`. The skill `ghl-conversation-ai` said that this choice can be made only in the app: that was wrong, and it names the four requests now
+- The endpoint list has 7 more requests that ran live: put the draft of a menu import into the menu, and take it out again; let an AI draw or change a chat agent, and store it; put a site of AI Studio into a shipping profile; make an A/B test of an email
 - `upload_file_to_place` has the place `question_sound`: a recording of speech (webm, m4a or ogg) goes to HighLevel, and the answer holds the words, as the microphone of Ask AI does. Ask AI is asked nothing
 - `manage_document_layouts` has the action `draft_with_ai`: HighLevel's AI writes the page of a bill, and the tool gives back its html and css, or the questions of the AI. Nothing is stored before `create` or `update`. HighLevel names no price for it, and the talk with the AI stays at HighLevel
 
@@ -25,16 +31,22 @@ commit bodies carry the detail.
 - `raw_request` can keep or discard the drawing that "Build with AI" made of a voice agent (`POST /agent-studio/vera/review`), and delete one talk with the AI of the email editor (`DELETE /email-ai/chat`). Both name a build or a talk under `sessionId`, and the tool took that word for a secret. Each request takes only the form of its own name
 - "Build with AI" of a voice agent asks for a second yes (`acknowledge`): for each message (`POST /agent-studio/vera/chat`), for "keep" and for "apply". HighLevel can store the drawing at once, and nobody has measured what that does to an agent that is live. "Discard" goes with `confirm: true` alone
 - The same two rules hold for a chat agent that HighLevel's AI draws (`POST /agent-studio/agents/anton/chat`, then `apply`): each message and "apply" ask for a second yes, and "apply" may name its build under `sessionId`
-- `manage_document_layouts`: a page that customers open could hold code that runs, when the code was written in an unusual way (`<svg/onload=…>`, `<img src="x"onerror=…>`, a link with `java&#115;cript:`, or a field in the middle of the word, as in `<scr{{!x}}ipt>`, or a field that writes the name of a tag, of an attribute or the start of a link). `create` and `update` let such a page through. Now the tool reads the page as a browser does, also with its fields empty, and refuses it. We know of no layout that was made this way
+- `manage_document_layouts`: a page that customers open could hold code that runs, when the code was written in an unusual way (`<svg/onload=…>`, `<img src="x"onerror=…>`, a link with `java&#115;cript:`, or a field in the middle of the word, as in `<scr{{!x}}ipt>`, or a field that writes the name of a tag, of an attribute or the start of a link). `create` and `update` let such a page through. Now the tool reads the page as a browser does, also with its fields empty, and refuses it. We know of no layout that was made this way. A page with an `{{else}}` inside a link or inside a tag can be refused; put the `{{#if}}` around the whole tag
 
 ### What ran
 - Live in a test account, through this version: an AI drew a voice agent two times into an empty draft. The first drawing was discarded, and the draft was empty again. The second one was kept, and a discard after it did not take it away. A talk with the AI of the email editor was deleted. The tool asked for the second yes before each drawing and before the "keep"
 - An AI drew a chat agent into an empty draft, and `apply` stored it. One block of the drawing had a tool, although we had asked for no actions. We did not see which one: read the tools of each block before you publish it.
 - The AI of the email editor changed the headline of an email and left the rest. The AI of a blog read a word on a picture
+- A menu out of a picture went into the menu of a restaurant whose page is not public. HighLevel's "undo" took out exactly our two dishes and their category
+- The AI changed the greeting of a chat agent that stood in a draft, and left the other blocks as they were
+- The AI wrote a page for a bill with our sentence. Our check did not find our title in it. Read the page before you store it. One page made HighLevel's AI read about 490,000 tokens. We saw no charge on the meter shortly after
+- `question_sound` gave the words of one spoken sentence, as m4a and as webm
 
 ### Not seen live
 - What "keep" does to a voice agent that is live. Our agent was a draft with no number
-- `question_sound` and `draft_with_ai`: both are built from the code of the app
+- A page of the AI that was stored as a layout
+- The questions of the AI, and a change of a page that you pass to `draft_with_ai`
+- `question_sound` with an ogg file, a person who speaks, and noise
 - A bot in a chat widget that answers a visitor: the bot was off when it was lent
 - The design of an email by the AI in a stored template: a step of its own that we have not done
 

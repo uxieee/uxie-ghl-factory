@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2509,
+  "count": 2516,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -11430,6 +11430,58 @@
       }
     },
     {
+      "id": "live--patch-emails-schedule-by-id",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/emails/schedule/{locationId}/{scheduleId}",
+      "path": "/emails/schedule/{locationId}/{scheduleId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Change a draft email campaign, for example into an A/B test with two subjects.",
+      "note": "Body {type: \"abtest\", abTestInfo: {…, variations: [{documentId, subject}, …]}}. It ran on a draft without a list.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "locationId"
+        },
+        {
+          "name": "scheduleId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "abTestInfo",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
       "id": "live--put-emails-schedule-action-cancel",
       "method": "PUT",
       "url": "https://backend.leadconnectorhq.com/emails/schedule/action/cancel/{locationId}/{scheduleId}",
@@ -11573,6 +11625,51 @@
             "name": "byUserName",
             "type": "any",
             "optional": true
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--post-emails-schedule-ab-variation",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/emails/schedule/create-ab-variation",
+      "path": "/emails/schedule/create-ab-variation",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Make version A or B of the email of a draft campaign for an A/B test.",
+      "note": "variationIndex is 0 or 1. The answer names its documentId, for the change of the campaign.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "campaignId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variationIndex",
+            "type": "number",
+            "optional": false
           }
         ],
         "confidence": "proven-live"
@@ -37939,6 +38036,55 @@
       ]
     },
     {
+      "id": "live--post-menus-import-commit",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/menus/import/jobs/{id}/commit",
+      "path": "/restaurants/menus/import/jobs/{id}/commit",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Add the draft of a menu import to the menu of the restaurant.",
+      "note": "🔴 THE DISHES ARE ON AT ONCE: guests see them when the page or a menu widget is public. Body {locationId, draft: as GET of the import gave it}. The answer has no ids; read the import until it says committed, then read the menu. Way back: undo.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "draft",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
       "id": "typed--upload_file_to_place--jobs-start",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/restaurants/menus/import/jobs/{id}/start",
@@ -37976,6 +38122,50 @@
       "sources": [
         "capability-manifest.json (upload_file_to_place)"
       ]
+    },
+    {
+      "id": "live--post-menus-import-undo",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/menus/import/jobs/{id}/undo",
+      "path": "/restaurants/menus/import/jobs/{id}/undo",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Take out again what a menu import has added to the menu.",
+      "note": "Seen once: exactly the added dishes and their category went. Read the import until it says undone, then read the menu.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "id"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
     },
     {
       "id": "typed--upload_file_to_place--import-uploads",
@@ -43304,6 +43494,70 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "live--patch-store-shipping-profile",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/store/shipping-profile/{profileId}",
+      "path": "/store/shipping-profile/{profileId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Put one site of AI Studio into a shipping profile, or take it out.",
+      "note": "Body {altId: the sub-account, altType: \"location\", entity: \"projectIds\", operation: \"add\" or \"remove\", value: the project}. The prices stay.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "store",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "profileId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "altId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "altType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "entity",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "operation",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
       }
     },
     {
@@ -63500,6 +63754,106 @@
         "query": "documented",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "live--post-agents-anton-apply",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/agent-studio/agents/anton/apply",
+      "path": "/agent-studio/agents/anton/apply",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "summary": "Store the drawing that the AI made for a chat agent in its draft.",
+      "note": "sessionId is the name of the build, out of the answer of anton/chat. It ran on drafts only.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "agent-studio",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "sessionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--post-agents-anton-chat",
+      "method": "POST",
+      "url": "https://services.leadconnectorhq.com/agent-studio/agents/anton/chat",
+      "path": "/agent-studio/agents/anton/chat",
+      "origin": "https://services.leadconnectorhq.com",
+      "rail": "ai",
+      "kind": "write",
+      "summary": "Let an AI draw or change the blocks of a chat agent. It asks an AI model.",
+      "note": "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "agent-studio",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "message",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "versionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "channel",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
       }
     },
     {

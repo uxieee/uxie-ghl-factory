@@ -4204,6 +4204,41 @@
       "summary": "Delete one talk with the AI of the email editor.",
       "note": "Query locationId and sessionId. The template stays.",
       "reach": "proven"
+    },
+    "POST /restaurants/menus/import/jobs/{id}/commit": {
+      "summary": "Add the draft of a menu import to the menu of the restaurant.",
+      "note": "🔴 THE DISHES ARE ON AT ONCE: guests see them when the page or a menu widget is public. Body {locationId, draft: as GET of the import gave it}. The answer has no ids; read the import until it says committed, then read the menu. Way back: undo.",
+      "reach": "proven"
+    },
+    "POST /restaurants/menus/import/jobs/{id}/undo": {
+      "summary": "Take out again what a menu import has added to the menu.",
+      "note": "Seen once: exactly the added dishes and their category went. Read the import until it says undone, then read the menu.",
+      "reach": "proven"
+    },
+    "POST /agent-studio/agents/anton/chat": {
+      "summary": "Let an AI draw or change the blocks of a chat agent. It asks an AI model.",
+      "note": "On a draft. The answer is a stream; state preview means: nothing is stored yet, anton/apply stores it. Read the tools of each block before you publish.",
+      "reach": "proven"
+    },
+    "POST /agent-studio/agents/anton/apply": {
+      "summary": "Store the drawing that the AI made for a chat agent in its draft.",
+      "note": "sessionId is the name of the build, out of the answer of anton/chat. It ran on drafts only.",
+      "reach": "proven"
+    },
+    "PATCH /store/shipping-profile/{profileId}": {
+      "summary": "Put one site of AI Studio into a shipping profile, or take it out.",
+      "note": "Body {altId: the sub-account, altType: \"location\", entity: \"projectIds\", operation: \"add\" or \"remove\", value: the project}. The prices stay.",
+      "reach": "proven"
+    },
+    "POST /emails/schedule/create-ab-variation": {
+      "summary": "Make version A or B of the email of a draft campaign for an A/B test.",
+      "note": "variationIndex is 0 or 1. The answer names its documentId, for the change of the campaign.",
+      "reach": "proven"
+    },
+    "PATCH /emails/schedule/{locationId}/{scheduleId}": {
+      "summary": "Change a draft email campaign, for example into an A/B test with two subjects.",
+      "note": "Body {type: \"abtest\", abTestInfo: {…, variations: [{documentId, subject}, …]}}. It ran on a draft without a list.",
+      "reach": "proven"
     }
   }
 }

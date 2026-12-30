@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "trees": [
     {
       "tree": "workflow-builder",
@@ -26,7 +26,7 @@
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
   "discoveredCallSites": 2206,
   "skippedCallSites": 1225,
-  "count": 2401,
+  "count": 2408,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -75381,6 +75381,299 @@
         "path": "proven-live",
         "query": "proven-live",
         "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-menus-import-commit",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/restaurants/menus/import/jobs/{id}/commit",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "draft",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-menus-import-undo",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/restaurants/menus/import/jobs/{id}/undo",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-agents-anton-chat",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/agent-studio/agents/anton/chat",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "agent-studio",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "message",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "versionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "channel",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-agents-anton-apply",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/agent-studio/agents/anton/apply",
+      "authRail": "bearer+token-id",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "agent-studio",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "sessionId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--patch-store-shipping-profile",
+      "method": "PATCH",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/store/shipping-profile/{profileId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "store",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "altId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "altType",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "entity",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "operation",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-emails-schedule-ab-variation",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/create-ab-variation",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "campaignId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variationIndex",
+            "type": "number",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--patch-emails-schedule-by-id",
+      "method": "PATCH",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/emails/schedule/{locationId}/{scheduleId}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "emails",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "type",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "abTestInfo",
+            "type": "object",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
         "returns": "none-observed"
       },
       "serviceClass": null,
