@@ -3194,6 +3194,9 @@ export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows
     ctx?.warn?.(`TRIGGER_UNKNOWN: '${t.name ?? t.type}' has the type '${t.type}', which this tool does not know. It is stored as masterType 'highlevel'. HighLevel's own newer starts are 'internal', and with the wrong word a start `
       + "can stay silent. If HighLevel lists it as INTERNAL (GET /workflows-marketplace/location/{locationId}/assets), give masterType:'internal'; for a start of an app give marketplace:true.");
   }
+  if (t.type === 'relation_created') {
+    ctx?.warn?.(`LINK_STARTS_TWICE: '${t.name ?? t.type}' starts the workflow twice for one link, once for each side (the record and the person; live 2026-12-30). A step that sends a message could send it twice: let only one side go on, or do only what may happen twice.`);
+  }
   const rows = meta?.filterRows ?? [];
   let conditions = (t.filters ?? []).map((f) => expandFilter(f, rows, { ctx, meta }));
   if (t.type === 'scheduler_trigger') checkScheduleTimes(conditions, t.name ?? t.ref ?? t.type, { stored: storedRows, warn: ctx?.warn });
