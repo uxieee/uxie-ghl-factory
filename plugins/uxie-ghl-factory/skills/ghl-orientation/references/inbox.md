@@ -52,6 +52,18 @@ send-class.** There is no second acknowledgement: `confirm:true` is the only gat
 | **What a message said** | `search_messages` | the other two searches did not match message text (seen once) |
 | One thread and its messages | `GET /conversations/{conversationId}`, `GET /conversations/{conversationId}/messages` | the list includes activity entries |
 | One message or one e-mail | `GET /conversations/messages/{messageId}`, `GET /conversations/messages/email/{emailId}` | an e-mail send answers a `messageId` that is the **e-mail record** id; its `threadId` leads to the message |
+| **Why does this person get no more messages?** | the state of today: `dndSettings` of the contact (`status: "active"` = closed for that channel). When and by what: `GET /contacts/{contactId}/dnd-history?page=1&pageSize=25&sortBy=date&sortDir=desc` | see "Closed for messages" |
+
+### Closed for messages (Do-Not-Disturb), seen live 30 December 2026
+
+- `rows` holds each step, the newest first: `eventTime` (when), `channel`, `eventType` (`DND_ENABLED` = closed, `DND_DISABLED` = open
+  again), and `actor` and `source` (by what). `&statuses=ENABLED` shows only the closing steps, `&channels=SMS` only one channel.
+- `GET /contacts/{contactId}/dnd-history/summary` says whether there is a history (`hasHistory`) and gives the last step.
+  `GET /contacts/{contactId}/dnd-history/export?sortBy=date&sortDir=desc&scope=all` answers with the list as CSV text; no email goes out.
+- All three are on the backend host and answer when the Lab for the history is off in the app.
+- Seen only for a person who was closed for emails and opened again by a request: actor `SYSTEM`, source "Public API". How a STOP by text,
+  an unsubscribe link or a workflow looks there was not seen. An empty history was seen only for a new contact, so read `dndSettings` too.
+- Show the steps, and do not open a person again without a yes of the owner: the person may have asked for the stop.
 
 ## Changing things
 

@@ -5080,6 +5080,29 @@
     },
     "PUT /ai-employees/employees/{employeeId}": {
       "note": "Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host \"ai\", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent."
+    },
+    "GET /contacts/{contactId}/dnd-history": {
+      "summary": "Why a contact gets no more messages: each step of Do-Not-Disturb, with when, channel and by what.",
+      "note": "eventType is DND_ENABLED (closed) or DND_DISABLED (open again); by what: actor and source. Answers with the Lab off (live, 30 December 2026). Seen only for emails closed and opened by a request. The state of today is dndSettings of the contact.",
+      "reach": "proven"
+    },
+    "GET /contacts/{contactId}/dnd-history/summary": {
+      "summary": "Whether a contact has a Do-Not-Disturb history (hasHistory), and its last step.",
+      "reach": "proven"
+    },
+    "GET /contacts/{contactId}/dnd-history/export": {
+      "summary": "The Do-Not-Disturb history of one contact as CSV text in the answer. No email goes out.",
+      "reach": "proven"
+    },
+    "POST /calendars/services/reorder": {
+      "summary": "The order of the rentals: {services: [{id, position}]}, from 0.",
+      "note": "The answer holds only success and traceId: read position back from the list of the listings. Ran with all listings of the account (two); a list of only some of them, and services, did not run (live, 30 December 2026).",
+      "reach": "proven"
+    },
+    "POST /calendars/bookings/pricing/calculate": {
+      "summary": "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
+      "note": "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
+      "reach": "proven"
     }
   }
 }

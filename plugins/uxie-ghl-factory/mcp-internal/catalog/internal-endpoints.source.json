@@ -26,7 +26,7 @@
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
   "discoveredCallSites": 2206,
   "skippedCallSites": 1225,
-  "count": 2456,
+  "count": 2461,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -77648,6 +77648,232 @@
         "path": "proven-live",
         "query": "none-observed",
         "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-contacts-dnd-history",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/contacts/{contactId}/dnd-history",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "contacts",
+      "query": [
+        {
+          "name": "page",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "pageSize",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "sortBy",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "sortDir",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "statuses",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "channels",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-contacts-dnd-history-summary",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/contacts/{contactId}/dnd-history/summary",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "contacts",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-contacts-dnd-history-export",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/contacts/{contactId}/dnd-history/export",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "blob",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "contacts",
+      "query": [
+        {
+          "name": "sortBy",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "sortDir",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-calendars-services-reorder",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/calendars/services/reorder",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "calendars",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "services",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-calendars-bookings-pricing-calculate",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/calendars/bookings/pricing/calculate",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "calendars",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "serviceId",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "startTime",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "endTime",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "quantity",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "previewBreakdown",
+            "type": "boolean",
+            "optional": false
+          },
+          {
+            "name": "addOns",
+            "type": "array",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
         "returns": "none-observed"
       },
       "serviceClass": null,

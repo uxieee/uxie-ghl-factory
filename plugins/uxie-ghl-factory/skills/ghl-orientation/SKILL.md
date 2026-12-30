@@ -213,6 +213,7 @@ Say plainly what these cannot do:
 Read `references/inbox.md` before touching the inbox. In short: read and send messages on the public MCP when it is
 connected. The internal server has **no** tool that sends or reads a thread; it has `search_messages`,
 `read_conversation_settings`, `manage_snippets`, `manage_inbox_items` and the AI status and log tools.
+"Why does this person get no more messages?": the same page, "Closed for messages" (when, which channel, by what).
 
 🔴 **A send is real, and `raw_request` gates it with `confirm:true` alone** (no send-class acknowledgement). Get the
 user's yes to the recipients and the exact text before anything is sent, deleted or posted to internal chat. **"Send it

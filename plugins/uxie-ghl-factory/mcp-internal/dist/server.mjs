@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-30",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2564,
+      count: 2569,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -3961,6 +3961,76 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
+          id: "live--post-calendars-bookings-pricing-calculate",
+          method: "POST",
+          url: "https://backend.leadconnectorhq.com/calendars/bookings/pricing/calculate",
+          path: "/calendars/bookings/pricing/calculate",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
+          note: "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "calendars",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "serviceId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "startTime",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "endTime",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "quantity",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "timezone",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "previewBreakdown",
+                type: "boolean",
+                optional: false
+              },
+              {
+                name: "addOns",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "calendars--services-payment-summary",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/calendars/bookings/services/payment-summary",
@@ -6939,6 +7009,162 @@ var init_define_ENDPOINT_CATALOG = __esm({
             "contacts-v3__get-appointments-for-contact",
             "contacts__get-appointments-for-contact"
           ]
+        },
+        {
+          id: "live--get-contacts-dnd-history",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/contacts/{contactId}/dnd-history",
+          path: "/contacts/{contactId}/dnd-history",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Why a contact gets no more messages: each step of Do-Not-Disturb, with when, channel and by what.",
+          note: "eventType is DND_ENABLED (closed) or DND_DISABLED (open again); by what: actor and source. Answers with the Lab off (live, 30 December 2026). Seen only for emails closed and opened by a request. The state of today is dndSettings of the contact.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "contacts",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "contactId"
+            }
+          ],
+          query: [
+            {
+              name: "page",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "pageSize",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "sortBy",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "sortDir",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "statuses",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "channels",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-contacts-dnd-history-export",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/contacts/{contactId}/dnd-history/export",
+          path: "/contacts/{contactId}/dnd-history/export",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The Do-Not-Disturb history of one contact as CSV text in the answer. No email goes out.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: false,
+          transport: "json",
+          responseMode: "blob",
+          extraHeaders: [],
+          operation: "read",
+          service: "contacts",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "contactId"
+            }
+          ],
+          query: [
+            {
+              name: "sortBy",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "sortDir",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "scope",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-contacts-dnd-history-summary",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/contacts/{contactId}/dnd-history/summary",
+          path: "/contacts/{contactId}/dnd-history/summary",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Whether a contact has a Do-Not-Disturb history (hasHistory), and its last step.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "contacts",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "contactId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
         },
         {
           id: "workflows--contacts-notes-put",
@@ -74390,6 +74616,46 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--post-calendars-services-reorder",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/calendars/services/reorder",
+          path: "/calendars/services/reorder",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "The order of the rentals: {services: [{id, position}]}, from 0.",
+          note: "The answer holds only success and traceId: read position back from the list of the listings. Ran with all listings of the account (two); a list of only some of them, and services, did not run (live, 30 December 2026).",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: null,
+          service: "calendars",
+          tree: "live-runs",
+          pathParams: [],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "services",
+                type: "array",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "calendars--calendars-statuses",
           method: "GET",
           url: "https://services.leadconnectorhq.com/calendars/statuses/{module}",
@@ -110578,6 +110844,29 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "PUT /ai-employees/employees/{employeeId}": {
           note: 'Three switches of a chat bot that no tool sets. replyInParts: a long answer goes out as up to 5 short messages, and it can COST MORE: with token-based pricing HighLevel charges each extra message separately. Not in suggestive mode, and an email stays one message. humanLikeMistakes: only together with replyInParts. whatsappTypingIndicator: WhatsApp shows that somebody types, and it also marks the message of the person as read. raw_request, host "ai", body {locationId, <switch>: true}; read it back with GET of the same path. Each was stored and read back with a bot that is off (live, 30 December 2026); how a reply comes out with them was not seen. For everything else use update_convai_agent.'
+        },
+        "GET /contacts/{contactId}/dnd-history": {
+          summary: "Why a contact gets no more messages: each step of Do-Not-Disturb, with when, channel and by what.",
+          note: "eventType is DND_ENABLED (closed) or DND_DISABLED (open again); by what: actor and source. Answers with the Lab off (live, 30 December 2026). Seen only for emails closed and opened by a request. The state of today is dndSettings of the contact.",
+          reach: "proven"
+        },
+        "GET /contacts/{contactId}/dnd-history/summary": {
+          summary: "Whether a contact has a Do-Not-Disturb history (hasHistory), and its last step.",
+          reach: "proven"
+        },
+        "GET /contacts/{contactId}/dnd-history/export": {
+          summary: "The Do-Not-Disturb history of one contact as CSV text in the answer. No email goes out.",
+          reach: "proven"
+        },
+        "POST /calendars/services/reorder": {
+          summary: "The order of the rentals: {services: [{id, position}]}, from 0.",
+          note: "The answer holds only success and traceId: read position back from the list of the listings. Ran with all listings of the account (two); a list of only some of them, and services, did not run (live, 30 December 2026).",
+          reach: "proven"
+        },
+        "POST /calendars/bookings/pricing/calculate": {
+          summary: "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
+          note: "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
+          reach: "proven"
         }
       }
     };

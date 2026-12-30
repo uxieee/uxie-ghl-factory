@@ -290,8 +290,10 @@ field(s) and merges the caller's `actionParameters` over any capture-grounded de
   `{actionId, agentId}`. The agent's other actions are untouched.
 - `DATA_INJECTION` is an enum value only. No form and no parameter shape exist; do not write one.
 - **Basic-mode "details to collect": the old field is gone.** `PUT {extractDataFields: [...]}` → **422 "property
-  extractDataFields should not exist"**. The new field is `contactFieldActions`. With `advancedSettingsEnabled: false`
-  one box alone (address) was stored and read back; name and email together were not. With `true` nothing was stored
+  extractDataFields should not exist"**. The new field is `contactFieldActions`. A new agent has the
+  advanced mode on. First send `advancedSettingsEnabled: false` with `contactFieldActions: []`: the first save only
+  switches the mode, and boxes in it are lost without an error. Then `false` with the boxes stores all four (`name`,
+  `email`, `address`, `otherDetails`). Each save replaces the list. With `true` nothing was stored
   (live 2026-12-30). No call was made with it, so collect data with an Update contact field action.
 - **MCP servers:** `GET /voice-ai/mcp/servers?locationId=&agentId=` → `{servers[]}` (read, live). Adding one makes
   GHL fetch the tool list from the URL server-side. That was **not** exercised here (no approved endpoint), so the
