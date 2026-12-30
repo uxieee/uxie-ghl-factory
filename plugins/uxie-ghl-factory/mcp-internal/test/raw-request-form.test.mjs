@@ -17,7 +17,7 @@ function world({ status = 201, json = { serviceBooking: { _id: 'b1', locationId:
   const answer = (o, code = 200) => new Response(JSON.stringify(o), { status: code, headers: { 'content-type': 'application/json' } });
   const gw = makeGateway({ tokenFile: file, loc: MINE, throttleMs: 0, jitterMs: 0, fetchImpl: async (url, init) => { const { pathname } = new URL(url); if (init.method === 'POST' && pathname === PATH) { sent.push(init); return answer(json, status); } return pathname.startsWith('/contacts/') ? answer(contact) : pathname.startsWith('/locations/search') ? answer({ hit: [{ count: 2 }], locations: [{ _id: MINE }, { _id: OTHER }] }) : answer({}, 404); } });
   const state = allowed ? { allowedLocations: new Set(allowed) } : {};
-  const run = async (more = {}) => { const args = { locationId: MINE, method: 'POST', path: PATH, body: BODY(), asForm: true, confirm: true, ...more }, deps = { state, makeGw: () => gw }; if (!allowed) return tool.handler(args, deps); const g = guardCall({ tool, args, deps, waits: { read: 60, write: 400, again: 60_000 } }); return g.before() ?? await g.after(await tool.handler(args, g.deps)); };
+  const run = async (more = {}) => { const args = { locationId: MINE, method: 'POST', path: PATH, body: BODY(), asForm: true, confirm: true, ...more }, deps = { state, makeGw: () => Object.assign(Object.create(gw), { uid: 'U', companyId: 'C' }) }; if (!allowed) return tool.handler(args, deps); const g = guardCall({ tool, args, deps, waits: { read: 60, write: 400, again: 60_000 } }); return g.before() ?? await g.after(await tool.handler(args, g.deps)); };
   return { sent, run };
 }
 
@@ -57,4 +57,19 @@ test('the checks of a body read the parts: another account anywhere, a hidden va
 
 test('flatOf shows a form as the one object that it means', () => {
   assert.deepEqual(flatOf({ bookingData: { contactId: 'c' }, formId: 'f', formData: { a: 1 } }, MINE), { formId: 'f', formData: { a: 1 }, contactId: 'c', locationId: MINE }); assert.equal(flatOf(undefined, MINE), undefined);
+});
+
+test('a part that stands inside bookingData too is refused: it would hide the one that goes out', async () => {
+  const b = BODY(), inside = (more, outer = {}) => ({ body: { ...b, ...outer, bookingData: { ...b.bookingData, ...more } } });
+  for (const more of [inside({ formId: b.formId }, { formId: 'FormOfOthers00000003' }), inside({ formData: b.formData }, { formData: { locationId: OTHER } }), inside({ bookingData: b.bookingData }), inside({ FORMID: 'x' }), inside({ formId: undefined })]) for (const [confirm, allowed] of [[true, null], [false, null], [true, [MINE]]]) {
+    const w = world({ allowed }), r = await w.run({ ...more, confirm, ownerUnknown: 'checked' }); assert.equal(r.ok, false); assert.match(`${r.code} ${r.detail}`, /name of a part|another account/); assert.equal(w.sent.length, 0); }
+  for (const x of [{ formId: 'a' }, { formData: {} }, { bookingData: {} }, { locationId: OTHER }]) assert.throws(() => flatOf({ ...b, bookingData: { ...b.bookingData, ...x } }, MINE), /names one part twice/);
+  // A form that an earlier answer showed as one of another account does not go out, also when bookingData is clean.
+  const w = world({ allowed: [MINE] }), r = await w.run({ body: { ...b, formData: { ...b.formData, note: OTHER } }, ownerUnknown: 'checked' }); assert.equal(r.code, 'LOCATION_FORBIDDEN'); assert.equal(w.sent.length, 0);
+});
+
+test('what HighLevel answered to a write is never lost: a 5xx is unclear and says its status and words, a 4xx is a plain refusal', async () => {
+  const ask = (status, json) => tool.handler({ locationId: MINE, method: 'POST', path: PATH, body: { locationId: MINE, contactId: ANA }, confirm: true }, { state: {}, makeGw: () => ({ loc: MINE, call: async (method) => (method === 'GET' ? { ok: false, status: 404, json: {} } : { ok: false, status, json }) }) });
+  const lost = await ask(500, { message: 'Cast to ObjectId failed' }); assert.equal(lost.code, 'VERIFY_UNCLEAR'); assert.match(lost.detail, /HighLevel answered HTTP 500/); assert.equal(lost.data.writeAnswer, 500); assert.equal(lost.data.writeError.code, 'HTTP_500'); assert.match(lost.data.writeError.detail, /Cast to ObjectId failed/);
+  for (const [status, code] of [[400, 'HTTP_400'], [422, 'VALIDATION_FAILED'], [403, 'ACCESS_DENIED']]) { const no = await ask(status, { message: 'no such listing' }); assert.equal(no.code, code); assert.match(no.detail, /no such listing/); }
 });

@@ -24,6 +24,9 @@ export function formFault({ method, path, host = 'workflow', body }) {
   if (!isMap(body) || Object.keys(body).length !== names.length || !names.every((n) => Object.hasOwn(body, n))) return no(`a form for ${form.route} has exactly the parts ${names.join(', ')}`, `${shape}. The server writes the objects as text itself.`);
   const bad = names.find((n) => (form.parts[n] === 'id' ? typeof body[n] !== 'string' || !/^[\w-]{10,40}$/.test(body[n]) : !isMap(body[n]) || !Object.keys(body[n]).length));
   if (bad) return no(`the part ${bad} is ${form.parts[bad] === 'id' ? 'no id' : 'no object with values'}`, `${shape}. Give an object and not a text, so that the server can check what it holds.`);
+  // A part named again inside the flat part would hide the outer one from the checks, and the outer one goes out.
+  const twice = Object.keys(body[form.flat]).find((k) => names.some((n) => n.toLowerCase() === k.toLowerCase()));
+  if (twice !== undefined) return no(`${form.flat} holds a field with the name of a part (${names.find((n) => n.toLowerCase() === twice.toLowerCase())})`, `${shape}. Each part stands once, beside ${form.flat} and not in it.`);
   const main = body[form.flat], slot = isMap(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
   if ([main, slot, ...[slot.services].flat().filter(isMap)].some((o) => NO_ACCOUNT.some((k) => Object.hasOwn(o, k)))) return no(`${form.flat} names a sub-account (${NO_ACCOUNT.join(' or ')})`, 'Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.');
   return null;
@@ -31,7 +34,11 @@ export function formFault({ method, path, host = 'workflow', body }) {
 
 export function flatOf(body, account) {
   if (!isMap(body)) return body; const { flat } = FORMS.find((f) => isMap(body[f.flat])) ?? {};
-  return flat ? { ...Object.fromEntries(Object.entries(body).filter(([k]) => k !== flat)), ...body[flat], locationId: account } : { ...body, locationId: account };
+  if (!flat) return { ...body, locationId: account };
+  const beside = Object.fromEntries(Object.entries(body).filter(([k]) => k !== flat)), inside = Object.keys(body[flat]);
+  // formFault refuses this before. No check may ever see less than what goes out.
+  if (inside.some((k) => k === flat || k === 'locationId' || Object.hasOwn(beside, k))) throw new Error('a form names one part twice; nothing was sent');
+  return { ...beside, ...body[flat], locationId: account };
 }
 
 export function formOf(body) {

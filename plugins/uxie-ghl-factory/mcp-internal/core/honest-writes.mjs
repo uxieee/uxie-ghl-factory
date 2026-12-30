@@ -298,7 +298,7 @@ function watchWrites({ rule, args, deps, isRead }) {
     const isLost = (e) => e.result?.answer === 'not-saved';
     const named = (list) => { const all = [...new Set(list.map((e) => e.plan?.what ?? `the write (${e.method} ${pathOf(e.path)})`))]; return `${all.slice(0, MOST_NAMED).join(', ')}${all.length > MOST_NAMED ? ` and ${all.length - MOST_NAMED} more` : ''}`; };
     const lost = judgedAs.answer === 'not-saved' ? [] : open.filter(isLost);
-    const failure = readBackFailure(judgedAs, { what: named(open.filter((e) => !lost.includes(e))), next, seen: [worst.plan?.seen?.(), lost.length ? `Not saved: ${named(lost)}.` : ''].filter(Boolean).join(' '), adds: worst.plan?.adds,
+    const failure = readBackFailure(judgedAs, { what: named(open.filter((e) => !lost.includes(e))), next, seen: [judgedAs.answer === 'unclear' && Number.isInteger(statusOf(worst)) ? `HighLevel answered HTTP ${statusOf(worst)} to it${result?.ok === false ? ' (data.writeError has its words)' : ''}.` : '', worst.plan?.seen?.(), lost.length ? `Not saved: ${named(lost)}.` : ''].filter(Boolean).join(' '), adds: worst.plan?.adds,
       ...(others > 0 ? { again: `${others} other write(s) of this call are saved. ${worst.plan?.adds || !next ? '' : `Read: ${readCall(next)}. `}Send only what is missing.` } : {}) });
     const also = rule.also?.(result?.data ?? {});
     return { ...failure, ...(also ? { remediation: `${failure.remediation} ${also}` } : {}), ...dataOf({ ...(isObject(result?.data) ? result.data : {}), ...readBackData({ ...judgedAs, writeAnswer: statusOf(worst) }, next),
