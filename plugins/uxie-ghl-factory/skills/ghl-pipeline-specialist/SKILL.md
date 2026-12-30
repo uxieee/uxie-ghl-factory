@@ -37,7 +37,7 @@ Tell the user GHL does these, and where. Do not say they are impossible.
 | Capability | Where in GHL | Why no tool |
 |---|---|---|
 | Export opportunities to CSV | Opportunities › ⋮ › Export | the browser builds the file; for data, page the public search instead |
-| Import opportunities from CSV | Opportunities › Import | **`import_csv` with `kind: "deals"` does it** for new deals (live 30 December 2026): the preview first, then `confirm`. Each row names a pipeline and a stage of the account, and one person: a Contact ID, or else a name, phone or email, which makes a contact. New deals and contacts can start workflows. To update deals that are there already, use the screen |
+| Import opportunities from CSV | Opportunities › Import | **`import_csv` with `kind: "deals"` does it** for new deals (live 30 December 2026, seen with a full name only): the preview first, then `confirm`. Each row names a pipeline and a stage of the account, and one person: a Contact ID, or else a name, phone or email, which makes a contact. New deals and contacts can start workflows. To update deals that are there already, use the screen |
 | Choose which fields the opportunity search matches | Settings › Custom Fields › ⋮ › Edit searchable fields (per object) | account-wide: it changes every user's search bar and global search at once; set it in the UI |
 | Bulk edit / bulk delete / restore a bulk delete | list view › select › Edit / Delete; Opportunities › Bulk Actions tab (a delete run has Restore) | not yet decided; edit_pipeline moves up to 100 cards itself |
 | Saved views (smart lists) and smart tags on the board | Opportunities › "+ List"; Pipelines › Edit › Smart tags | rare configuration; raw calls with the catalogue's trap notes |

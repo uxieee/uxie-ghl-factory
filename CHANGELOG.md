@@ -22,7 +22,7 @@ Three more things that the skills called "only in HighLevel" have a way now: a c
 - `import_csv` with `kind: "deals"`. A file with Opportunity Name, Pipeline and Stage becomes new deals. Each row names one person: a Contact ID, or else a name, phone or email, which makes a new contact. Before anything goes out, the tool checks the rows and the names of the pipelines and stages. It stops when HighLevel would put a column into a wrong field
 - The answer says which column went into which field. When HighLevel gives no clear answer to the start, the tool looks at the list of the imports and says "Do NOT send the file again"
 - `raw_request` sends the name of a talk (`sessionId`, a plain uuid) with a thumb under an answer of the AI beside a blog post. HighLevel refuses the thumb without it
-- Three more requests that ran live stand in the endpoint list: read and set which field of a form on an outside website fills which field of the contact, and read whether an offer stands in Discover. 11 requests have new sentences
+- Three more requests that ran live stand in the endpoint list: read and set which field of a form on an outside website fills which field of the contact, and read whether an offer stands in Discover. 9 other requests have a new sentence
 
 ### Changed
 - The skills name the requests for these things: put a course offer into Discover, make a share link for a funnel, set the fields of an outside form, and make, change, switch and delete the hosted chat page of an AI step. Each says what it costs or what cannot be taken back
