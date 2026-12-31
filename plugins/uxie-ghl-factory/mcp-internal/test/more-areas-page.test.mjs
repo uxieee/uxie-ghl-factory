@@ -58,3 +58,8 @@ test('the third page of problems goes on with row 36: each row complete, with a 
   for (const c of lines) { assert.equal(c.length, 6, c[1]); assert.ok(['proven', 'not proven by us'].includes(c[5]) && c.every(Boolean), c[1]); const names = [...c[4].matchAll(/`([^`]+)`/g)].map((m) => m[1]); assert.ok(names.length, c[1]); for (const n of names) assert.ok(existsSync(join(ORIENTATION, '..', n, 'SKILL.md')), `${c[1]}: no skill ${n}`); }
   assert.ok(skill.includes('references/problem-index-areas.md'));
 });
+
+test('the neighbour skills point to these pages: outside websites, domains, phone numbers', () => {
+  const of = (n) => readFileSync(join(ORIENTATION, '..', n, 'SKILL.md'), 'utf8').slice(0, 3000);
+  assert.match(of('ghl-forms'), /being-found-and-extras\.md/); assert.match(of('ghl-funnels-pages'), /being-found-and-extras\.md/); assert.match(of('ghl-voice-ai'), /more-areas\.md/);
+});

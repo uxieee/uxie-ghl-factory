@@ -5,6 +5,8 @@ description: "Build or fix a GoHighLevel funnel, landing page, website or webina
 
 # GHL funnels, pages and websites
 
+**Is a domain free, what does it cost, buy or keep?** `ghl-orientation` → `references/being-found-and-extras.md`, "Domains". To connect a domain to a page: here. **"Nobody finds us on Google"**: the same page has the order that costs least.
+
 Writes to a GHL account through the undocumented internal API. Everything here was executed against
 a live account and read back; anything unproven says so in those words.
 

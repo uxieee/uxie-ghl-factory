@@ -5,6 +5,8 @@ description: "Set up or fix a GoHighLevel phone agent (Voice AI) that answers or
 
 # GHL Voice AI
 
+**No phone number yet?** Search, price, purchase and the registration for texts: `ghl-orientation` → `references/more-areas.md`, "Phone".
+
 > **MCP routing:** if `uxie-ghl-internal-mcp` is registered, prefer `create_voiceai_agent` —
 > it wraps this skill's compiler behind a confirmation gate and round-trip verification.
 

@@ -5,6 +5,8 @@ description: "Create, edit or embed a GoHighLevel form, survey or quiz: add a qu
 
 # Forms, surveys and quizzes
 
+**The form stands on a website outside HighLevel** (Wix, WordPress, own code)? It can stay there: `ghl-orientation` → `references/being-found-and-extras.md`, "A website that is not in HighLevel". This page is for forms that are made in HighLevel, also when they are embedded somewhere else.
+
 The builders under **Sites → Forms / Surveys**. Corpus: `knowledge/corpus/forms/`, mapped and
 live-proven 2026-09-06 across 133 saved probes.
 
