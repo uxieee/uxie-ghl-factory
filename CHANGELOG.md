@@ -13,6 +13,20 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**The skills know the areas that they passed over before: tickets, projects, field services, phone, WhatsApp, reselling, adverts, domains, listings and SEO.**
+For each one they say what it solves, what it needs, what it costs, the way to do it, and what we have never run.
+
+### Added
+- Two pages for areas without a skill of their own. The first: help desk, projects, field services, reselling (SaaS mode), phone, WhatsApp, kinds of messages, adverts. The second: being found on Google, business listings, the SEO tool, domains, a website outside HighLevel, and the paid extras of an agency
+- Twelve more problems of a business, in the words of an owner, with the features that help and a simpler way: "requests get lost", "my people drive to customers", "customers write to my private WhatsApp", "nobody finds us on Google"
+- 26 other apps in workflows, such as Slack, HubSpot, Notion, Asana and Calendly: the keys of all 207 steps and 107 starts that HighLevel opens to every account, and that a run can cost money
+- The endpoint list has 25 requests of the SEO tool, read in the code of the app only. Five requests for phone numbers and for kinds of messages say what they do now
+
+### Not proven
+- Most of the ways on the two pages were never run by us; each line says so. Field services, help desk, projects and reselling need HighLevel's plan of 497 dollars, and our test account does not have it
+- None of the 314 steps and starts of other apps ever ran: they were stored in drafts
+- No phone call, no WhatsApp message and no advert was sent
+
 ## [1.76.0] — 2027-01-01
 
 **The workflow tools warn about two old starts of a visit that look right and never run.**

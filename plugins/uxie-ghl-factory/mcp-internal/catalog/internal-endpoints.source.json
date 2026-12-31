@@ -26,7 +26,7 @@
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
   "discoveredCallSites": 2206,
   "skippedCallSites": 1225,
-  "count": 2490,
+  "count": 2515,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -79104,6 +79104,681 @@
         "path": "documented",
         "query": "none-observed",
         "body": "documented",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-product-config",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/product-config",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-location-subscriptions",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/location-subscriptions",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-get-location-usage",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/get-location-usage",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-site-projects",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/site-projects",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [
+        {
+          "name": "page",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
+        {
+          "name": "pageSize",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-new-site-project",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/new-site-project",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "url",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-site-audit",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/site-audit",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-get-additional-site-audit",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/get-additional-site-audit",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-issue-categories",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/issue-categories",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-issue-suggestions",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/issue-suggestions",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-seo-fixes",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/seo-fixes",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-fix",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/fix",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-revert",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/revert",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-external-site-fixed-issues",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/external-site-fixed-issues",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-external-site-fix",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/external-site-fix",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-patch-update-seo-suggestion-recommended-value",
+      "method": "PATCH",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/update-seo-suggestion-recommended-value",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-generate-ai-recommendation",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/generate-ai-recommendation",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-organic-keywords-listing",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/organic-keywords-listing",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-add-keyword",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/add-keyword",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-search-local-seo",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/search-local-seo",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
+        {
+          "name": "searchType",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-local-seo-listing",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/local-seo-listing",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-add-local-seo",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/add-local-seo",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "searchType",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeUrl",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-delete-delete-local-seo-project",
+      "method": "DELETE",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/delete-local-seo-project",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-get-pixel-html",
+      "method": "GET",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/pixel-html/{projectUuid}",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-installation-diagnostics",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/installation-diagnostics",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "unresolved"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "app-code--seo-post-delete-site-project-and-revert-fixes",
+      "method": "POST",
+      "origin": "https://services.leadconnectorhq.com",
+      "path": "/seo/delete-site-project-and-revert-fixes",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "documented",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "seo",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "none-observed",
         "returns": "unresolved"
       },
       "serviceClass": null,

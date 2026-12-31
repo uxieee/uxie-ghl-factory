@@ -5272,6 +5272,110 @@
       "summary": "Buys a phone number. It costs money each month.",
       "note": "🔴 A purchase: name the number and its price, and wait for a typed yes. Live once in the first test account, 30 September 2026, and read back in the list of numbers. The first number becomes the default sender of the account.",
       "reach": "proven"
+    },
+    "GET /seo/product-config": {
+      "summary": "The price list of the paid SEO tool.",
+      "note": "It answered once on 1 January 2027, in an account that has not bought the tool (locationId in the address)."
+    },
+    "GET /seo/location-subscriptions": {
+      "summary": "Shows if the paid SEO tool is bought for this sub-account.",
+      "note": "It answered once on 1 January 2027, in an account that has not bought the tool (locationId in the address)."
+    },
+    "GET /seo/get-location-usage": {
+      "summary": "What is used up of the SEO tool this month.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/site-projects": {
+      "summary": "The websites that the SEO tool watches.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/new-site-project": {
+      "summary": "Adds a website to the SEO tool.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/site-audit": {
+      "summary": "The faults that the SEO tool found on a website.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/get-additional-site-audit": {
+      "summary": "Lets the SEO tool look at a website once more.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "kind": "write"
+    },
+    "GET /seo/issue-categories": {
+      "summary": "The kinds of faults that the SEO tool knows.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/issue-suggestions": {
+      "summary": "What the SEO tool proposes for a fault.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/seo-fixes": {
+      "summary": "The corrections that the SEO tool made.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/fix": {
+      "summary": "Puts a correction of the SEO tool on the live website.",
+      "note": "🔴 It changes the live website. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/revert": {
+      "summary": "Takes a correction of the SEO tool back.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/external-site-fixed-issues": {
+      "summary": "The corrections on a website outside HighLevel.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/external-site-fix": {
+      "summary": "Corrects a fault on a website outside HighLevel.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "PATCH /seo/update-seo-suggestion-recommended-value": {
+      "summary": "Changes the words that the SEO tool proposes.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/generate-ai-recommendation": {
+      "summary": "Lets the AI of the SEO tool write another proposal.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "kind": "write"
+    },
+    "GET /seo/organic-keywords-listing": {
+      "summary": "The words with which people find a website.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/add-keyword": {
+      "summary": "Watches one more word in the search.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/search-local-seo": {
+      "summary": "Finds a business on the map for the local search.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/local-seo-listing": {
+      "summary": "The place of a business in the local search.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/add-local-seo": {
+      "summary": "Watches the place of a business in the local search.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "DELETE /seo/delete-local-seo-project": {
+      "summary": "Stops watching a business in the local search.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "GET /seo/pixel-html/{projectUuid}": {
+      "summary": "The code of the SEO tool for a website.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\"."
+    },
+    "POST /seo/installation-diagnostics": {
+      "summary": "Looks if the code of the SEO tool stands on the website.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "kind": "write"
+    },
+    "POST /seo/delete-site-project-and-revert-fixes": {
+      "summary": "Deletes a website in the SEO tool and takes all its corrections back.",
+      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "kind": "destructive"
     }
   }
 }
