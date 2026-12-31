@@ -13,6 +13,8 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.77.0] — 2027-01-01
+
 **The skills know the areas that they passed over before: tickets, projects, field services, phone, WhatsApp, reselling, adverts, domains, listings and SEO.**
 For each one they say what it solves, what it needs, what it costs, the way to do it, and what we have never run.
 
@@ -21,14 +23,16 @@ For each one they say what it solves, what it needs, what it costs, the way to d
 - Twelve more problems of a business, in the words of an owner, with the features that help and a simpler way: "requests get lost", "my people drive to customers", "customers write to my private WhatsApp", "nobody finds us on Google"
 - 26 other apps in workflows, such as Slack, HubSpot, Notion, Asana and Calendly: the keys of all 207 steps and 107 starts that HighLevel opens to every account, and that a run can cost money
 - The endpoint list has 25 requests of the SEO tool, read in the code of the app only. Five requests for phone numbers and for kinds of messages say what they do now
+- Four reads of the Trust Center of an agency (the registrations for US texts of all sub-accounts) and one that says which networks social listening can read. All five ran live on 1 January 2027
 
 ### Fixed
-- `create_form` always writes what happens after a form is sent (`formAction`), and `update_form_data` keeps it, or adds the default thank-you message where a form has none. Without it, a form embedded in another page does not get the address or the cookie answer of that page
+- `create_form` always writes what happens after a form is sent (`formAction`), and `update_form_data` keeps it, or adds the default thank-you message where a form has none. Without it, a form embedded in another page does not hear the visitor's cookie answer (seen live) and does not get the address of that page (read in the code)
 
 ### Not proven
 - Most of the ways on the two pages were never run by us; each line says so. Field services, help desk, projects and reselling need HighLevel's plan of 497 dollars, and our test account does not have it
 - None of the 314 steps and starts of other apps ever ran: they were stored in drafts
 - No phone call, no WhatsApp message and no advert was sent
+- The Trust Center of our test agency held no brand and no campaign, so we have not seen what such a row says
 
 ## [1.76.0] — 2027-01-01
 

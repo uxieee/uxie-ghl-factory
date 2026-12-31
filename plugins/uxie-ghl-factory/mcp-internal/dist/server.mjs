@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-31",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2623,
+      count: 2628,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -10461,6 +10461,154 @@ var init_define_ENDPOINT_CATALOG = __esm({
             query: "none-observed",
             body: "unresolved",
             returns: "unresolved"
+          }
+        },
+        {
+          id: "live--a2p-console-brands",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/cpaas/compliance/a2p-console/brands",
+          path: "/cpaas/compliance/a2p-console/brands",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The brands that the sub-accounts registered for US texts (A2P).",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "platform",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--a2p-console-campaigns",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/cpaas/compliance/a2p-console/campaigns",
+          path: "/cpaas/compliance/a2p-console/campaigns",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The campaigns that the sub-accounts registered for US texts (A2P).",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "platform",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--a2p-console-overview",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/cpaas/compliance/a2p-console/overview",
+          path: "/cpaas/compliance/a2p-console/overview",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "platform",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--a2p-console-sub-accounts",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/cpaas/compliance/a2p-console/sub-accounts",
+          path: "/cpaas/compliance/a2p-console/sub-accounts",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The sub-accounts that the Trust Center of the agency looks at.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "platform",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "companyId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -33394,6 +33542,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
+          summary: "The phone numbers of an account, with the name of each one.",
+          note: "Live in the first test account, 30 September 2026: it showed the bought number and its new name.",
           reach: "proven",
           coveredBy: [
             "set_convai_outbound"
@@ -45081,6 +45231,43 @@ var init_define_ENDPOINT_CATALOG = __esm({
             product: "conversations",
             job: "use",
             decision: "undecided"
+          }
+        },
+        {
+          id: "live--social-listening-platforms-capabilities",
+          method: "GET",
+          url: "https://backend.leadconnectorhq.com/social-listening/platforms/capabilities",
+          path: "/social-listening/platforms/capabilities",
+          origin: "https://backend.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "Which networks social listening can read, and its limits.",
+          note: "Live 1 January 2027, locationId in the address. listeningEnabled says if the service is on, maxTopics how many topics are allowed; also the names of the networks and the number of public Facebook pages. It says nothing about the length or the kind of a post.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "social-media-posting",
+          tree: "live-runs",
+          pathParams: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
           }
         },
         {
@@ -96575,6 +96762,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
+          summary: "The phone numbers of an account, with the name of each one.",
+          note: "Live in the first test account, 30 September 2026: it showed the bought number and its new name.",
           reach: "source-only",
           coveredBy: [
             "set_convai_outbound"
@@ -113513,6 +113702,35 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Deletes a website in the SEO tool and takes all its corrections back.",
           note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
           kind: "destructive"
+        },
+        "GET /cpaas/compliance/a2p-console/overview": {
+          summary: "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+          reach: "proven"
+        },
+        "GET /cpaas/compliance/a2p-console/brands": {
+          summary: "The brands that the sub-accounts registered for US texts (A2P).",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          reach: "proven"
+        },
+        "GET /cpaas/compliance/a2p-console/campaigns": {
+          summary: "The campaigns that the sub-accounts registered for US texts (A2P).",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          reach: "proven"
+        },
+        "GET /cpaas/compliance/a2p-console/sub-accounts": {
+          summary: "The sub-accounts that the Trust Center of the agency looks at.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+          reach: "proven"
+        },
+        "GET /social-listening/platforms/capabilities": {
+          summary: "Which networks social listening can read, and its limits.",
+          note: "Live 1 January 2027, locationId in the address. listeningEnabled says if the service is on, maxTopics how many topics are allowed; also the names of the networks and the number of public Facebook pages. It says nothing about the length or the kind of a post.",
+          reach: "proven"
+        },
+        "GET /phone-system/numbers/v2/location/{locationId}": {
+          summary: "The phone numbers of an account, with the name of each one.",
+          note: "Live in the first test account, 30 September 2026: it showed the bought number and its new name."
         }
       }
     };

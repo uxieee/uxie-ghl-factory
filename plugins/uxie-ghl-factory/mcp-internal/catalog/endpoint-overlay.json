@@ -5376,6 +5376,35 @@
       "summary": "Deletes a website in the SEO tool and takes all its corrections back.",
       "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
       "kind": "destructive"
+    },
+    "GET /cpaas/compliance/a2p-console/overview": {
+      "summary": "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+      "reach": "proven"
+    },
+    "GET /cpaas/compliance/a2p-console/brands": {
+      "summary": "The brands that the sub-accounts registered for US texts (A2P).",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+      "reach": "proven"
+    },
+    "GET /cpaas/compliance/a2p-console/campaigns": {
+      "summary": "The campaigns that the sub-accounts registered for US texts (A2P).",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+      "reach": "proven"
+    },
+    "GET /cpaas/compliance/a2p-console/sub-accounts": {
+      "summary": "The sub-accounts that the Trust Center of the agency looks at.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+      "reach": "proven"
+    },
+    "GET /social-listening/platforms/capabilities": {
+      "summary": "Which networks social listening can read, and its limits.",
+      "note": "Live 1 January 2027, locationId in the address. listeningEnabled says if the service is on, maxTopics how many topics are allowed; also the names of the networks and the number of public Facebook pages. It says nothing about the length or the kind of a post.",
+      "reach": "proven"
+    },
+    "GET /phone-system/numbers/v2/location/{locationId}": {
+      "summary": "The phone numbers of an account, with the name of each one.",
+      "note": "Live in the first test account, 30 September 2026: it showed the bought number and its new name."
     }
   }
 }

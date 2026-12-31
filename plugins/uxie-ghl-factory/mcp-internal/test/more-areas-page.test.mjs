@@ -32,13 +32,14 @@ test('commands of version 4 only are named with the version of the server that h
 });
 
 test('each request of the app stands in our list', () => {
-  const at = [...page.matchAll(/`(?:GET|POST|PUT)?[`, ]*(\/(?:phone-system|conversations)\/[^`?\s]+)/g)].map((m) => m[1]); assert.ok(at.length >= 4, `${at.length}`);
+  const at = [...page.matchAll(/`(?:GET|POST|PUT)?[`, ]*(\/(?:phone-system|conversations|cpaas)\/[^`?\s]+)/g)].map((m) => m[1]); assert.ok(at.length >= 4, `${at.length}`);
   for (const p of at) assert.ok(list.some((r) => r.path === p || r.path.replace(/\{\w+\}/g, '{}') === p.replace(/\{\w+\}/g, '{}')), p);
 });
 
 test('it promises nothing: what was not run, money, real messages, and what stays for good', () => {
   for (const f of [/"Not run by us" stands for every way here/, /Never advise this plan only to try something/, /sends a real email/, /cannot be changed: only the owner makes it/, /Lists replace/, /pause-location` locks a customer out/, /wait for a typed yes/, /24 hours after the last message/,
-    /A yes to emails is no yes to WhatsApp/, /can never be deleted/, /The first read makes default lists that stay/, /opens four of these areas/, /that spends money at once/]) assert.match(page, f);
+    /A yes to emails is no yes to WhatsApp/, /can never be deleted/, /The first read makes default lists that stay/, /opens four of these areas/, /that spends money at once/, /tell counts, and no names of other customers/, /answered 401 "The token is not authorized for this scope"/]) assert.match(page, f);
+  for (const end of ['overview', 'brands', 'campaigns', 'sub-accounts']) { const r = list.find((x) => x.path === `/cpaas/compliance/a2p-console/${end}`); assert.equal(r?.reach, 'proven', end); assert.match(r.note, /use counts only/); }
   assert.ok(page.length < 12000, `${page.length}`); assert.ok(skill.split('references/more-areas.md').length >= 3, 'the skill names the page');
 });
 

@@ -53,7 +53,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 ## Reselling HighLevel (SaaS mode)
 
 **Solves:** an agency wants to sell its own software: plans, sign-up, automatic payment, limits.
-**Needs:** an agency with HighLevel's plan of 497 dollars, Stripe connected by the owner, and a token of the agency. Our token of a sub-account is refused.
+**Needs:** an agency with HighLevel's plan of 497 dollars, Stripe connected by the owner, and a token of the agency. The token of a sub-account is refused: `saas-api__get-saas-locations` answered 401 "The token is not authorized for this scope" (seen on 1 January 2027).
 
 - Read first: `saas-api__get-agency-plans`, `saas-api__get-saas-locations`, `saas-api__get-location-subscription`.
 - **Each write here is money or the lock on somebody's door.** `enable-saas-location` starts a subscription, `pause-location` locks a customer out, `update-rebilling` changes what a customer pays. One sub-account at a time, each with its own yes. Leave `bulk-enable-saas` and `bulk-disable-saas` to the owner.
@@ -74,6 +74,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 
 - **Buying is a purchase:** name the number and its price, and wait for a typed yes. The first number of an account becomes its default sender at once.
 - **Texts in the USA need a registered brand and campaign** (Trust Center, "Business texting"). The owner does it, with the papers of the firm, and approval takes days. Without it the phone companies refuse the text, although HighLevel accepts it: this happened in our test.
+- **An agency sees the registrations of all its sub-accounts at once:** `GET /cpaas/compliance/a2p-console/overview?companyId={agencyId}` and its sisters `/brands`, `/campaigns`, `/sub-accounts` (live, 1 January 2027, with the login of an agency user; we had no brand and no campaign to see). The answers name every sub-account: tell counts, and no names of other customers.
 - Made in the app, not from here: forwarding and ring time, the menu that a caller hears, voicemail, recording, giving a number back. A menu can also be a workflow: the steps for calls ("IVR") are stored by our tools and never ran.
 - **A person who picks up:** `ghl-voice-ai`. **Text back after a missed call:** `ghl-workflow-specialist`.
 - Recording a call without telling the caller is against the law in many places. Ask the owner what holds for them.

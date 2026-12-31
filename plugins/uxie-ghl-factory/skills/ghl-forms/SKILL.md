@@ -81,8 +81,9 @@ A verifier that compares on what it sent reports a mismatch on a perfectly good 
    (`first_name`, `email`, `phone`), and a submit button is `{tag: "button", type: "submit"}`.
 4. **`formAction.actionType: "2"`** with an empty `redirect_url` shows `thankyouText`; put a URL in
    `redirect_url` to redirect instead. **A form needs a `formAction`.** Without one, a form embedded in another
-   page breaks before it asks that page for its address and its cookie answer: no prefill from the page's address, and the
-   cookie setting of the embed code does nothing (read in the code of the public page, 1 January 2027). `create_form` always writes one,
+   page breaks before it asks that page for its address and its cookie answer. Seen live on 1 January 2027: without it the
+   form heard nothing about the cookies, and with it the answer of the visitor arrived. Prefill from the page's address
+   goes the same way (read in the code of the public page). `create_form` always writes one,
    and `update_form_data` keeps yours, or adds the default thank-you message where a form has none; both say `formActionAdded`.
 5. **Verify by rendering**, not only by reading: `GET https://api.leadconnectorhq.com/widget/form/{id}`
    with no auth returns the rendered form; look for `<input name="<tag>">` per field. The label text alone
