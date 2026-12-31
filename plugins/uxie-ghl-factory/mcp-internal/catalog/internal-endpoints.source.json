@@ -78352,11 +78352,6 @@
             "name": "name",
             "type": "string",
             "optional": false
-          },
-          {
-            "name": "copyFromVariantId",
-            "type": "string",
-            "optional": false
           }
         ],
         "confidence": "proven-live"

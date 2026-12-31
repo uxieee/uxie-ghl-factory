@@ -40038,8 +40038,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Makes another layout for a floor plan, also out of one that is there.",
-          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables.',
+          summary: "Makes another layout for a floor plan; the first one that you make is empty.",
+          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables. copyFromVariantId was only read in the code of the app: to copy a layout use /duplicate.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -40065,11 +40065,6 @@ var init_define_ENDPOINT_CATALOG = __esm({
               },
               {
                 name: "name",
-                type: "string",
-                optional: false
-              },
-              {
-                name: "copyFromVariantId",
                 type: "string",
                 optional: false
               }
@@ -112462,8 +112457,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants": {
-          summary: "Makes another layout for a floor plan, also out of one that is there.",
-          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables.',
+          summary: "Makes another layout for a floor plan; the first one that you make is empty.",
+          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables. copyFromVariantId was only read in the code of the app: to copy a layout use /duplicate.',
           reach: "proven"
         },
         "PUT /restaurants/floor/{floorPlanId}/variants/{variantId}": {
