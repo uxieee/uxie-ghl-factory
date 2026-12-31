@@ -2515,7 +2515,7 @@
    "title": "appointment_v3",
    "status": "proven-live",
    "lastVerified": "2026-12-30",
-   "summary": "Do not use this old start, use `appointment`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
+   "summary": "Do not use this old start, use `appointment`: HighLevel stores it, and the workflow with it can be published, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
    "hasCanonicalExample": false,
    "configSurface": "none",
    "ranLive": {
@@ -12973,7 +12973,7 @@
    "title": "customer_appointment_v3",
    "status": "proven-live",
    "lastVerified": "2026-12-30",
-   "summary": "Do not use this old start, use `customer_appointment`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
+   "summary": "Do not use this old start, use `customer_appointment`: HighLevel stores it, and the workflow with it can be published, but a new visit did not start it (live 2026-12-30). The registry of the app lists it, the trigger picker does not offer it. `build_workflow` still authors it, with a warning.",
    "hasCanonicalExample": false,
    "configSurface": "none",
    "ranLive": {

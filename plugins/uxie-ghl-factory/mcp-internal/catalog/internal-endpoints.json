@@ -3790,7 +3790,7 @@
       "path": "/calendars/bookings/pricing/calculate",
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
-      "kind": "write",
+      "kind": "read",
       "summary": "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
       "note": "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
       "reach": "proven",

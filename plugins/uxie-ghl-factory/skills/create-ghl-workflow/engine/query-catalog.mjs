@@ -227,7 +227,7 @@ export function renderMarkdown(d) {
       // docNote surfaces a trigger-side TRIGGER_CORRECTIONS entry (required-fields.mjs) — see
       // conv_ai_autonomous_trigger's operator note. Keeps this doc GENERATED rather than
       // hand-edited, so the sync check below stays meaningful.
-      const old = olderKindOf(t.type), note = (t.docNote ? `. ${t.docNote}` : '') + (old ? `. 🔴 Not the older \`${old}\`: HighLevel stores it and switches it on, but a new visit did not start it (live 2026-12-30); the build warns with OLD_START` : '');
+      const old = olderKindOf(t.type), note = (t.docNote ? `. ${t.docNote}` : '') + (old ? `. 🔴 Not the older \`${old}\`: HighLevel stores it, and the workflow with it can be published, but a new visit did not start it (live 2026-12-30); the build warns with OLD_START` : '');
       out.push(`- ${TIER_MARK[t.confidence] ?? ''} \`${t.type}\` (${masterTypeLabel(t)})${rows ? ' — filters: ' + rows : ''}${note}`);
     }
   }

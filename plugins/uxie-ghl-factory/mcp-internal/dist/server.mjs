@@ -3967,7 +3967,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           path: "/calendars/bookings/pricing/calculate",
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
-          kind: "write",
+          kind: "read",
           summary: "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
           note: "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
           reach: "proven",
@@ -110865,6 +110865,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "POST /calendars/bookings/pricing/calculate": {
+          kind: "read",
           summary: "What a rental costs, before a booking: the price of the days, each fee, each add-on.",
           note: "finalPrice is the price of the days ALONE: additionalFees (amount) and addOns (subtotal) stand beside it and are not in it. startTime and endTime are numbers in milliseconds (live, 30 December 2026).",
           reach: "proven"
@@ -265045,7 +265046,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var TODAY = /* @__PURE__ */ new Map([["appointment_v3", "appointment"], ["customer_appointment_v3", "customer_appointment"]]);
-var oldStart = (t) => TODAY.has(t?.type) ? `OLD_START: '${t.name ?? t.type}' has the type '${t.type}'. HighLevel stores it and switches it on, but in a live test a new visit did not start it (2026-12-30), and the same visit started '${TODAY.get(t.type)}'. Use the type '${TODAY.get(t.type)}'.` : null;
+var oldStart = (t) => TODAY.has(t?.type) ? `OLD_START: '${t.name ?? t.type}' has the type '${t.type}'. HighLevel stores it, and the workflow with it can be published, but a new visit did not start it (live 2026-12-30). The same visit started '${TODAY.get(t.type)}'. Use the type '${TODAY.get(t.type)}'.` : null;
 var oldStarts = (triggers) => (Array.isArray(triggers) ? triggers : []).map(oldStart).filter(Boolean);
 
 // ../skills/create-ghl-workflow/engine/email-sender.mjs

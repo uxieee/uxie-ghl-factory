@@ -60,6 +60,7 @@ send-class.** There is no second acknowledgement: `confirm:true` is the only gat
   again), and `actor` and `source` (by what). `&statuses=ENABLED` shows only the closing steps, `&channels=SMS` only one channel.
 - `GET /contacts/{contactId}/dnd-history/summary` says whether there is a history (`hasHistory`) and gives the last step.
   `GET /contacts/{contactId}/dnd-history/export?sortBy=date&sortDir=desc&scope=all` answers with the list as CSV text; no email goes out.
+  `raw_request` saves it with `writeTo` (an absolute path of a new file): a JSON file that holds the CSV text in the field `json`.
 - All three are on the backend host and answer when the Lab for the history is off in the app.
 - Seen only for a person who was closed for emails and opened again by a request: actor `SYSTEM`, source "Public API". How a STOP by text,
   an unsubscribe link or a workflow looks there was not seen. An empty history was seen only for a new contact, so read `dndSettings` too.
