@@ -2724,7 +2724,7 @@
       "reach": "proven"
     },
     "GET /events-management/check-in/staff": {
-      "summary": "The staff who may check guests in.",
+      "summary": "The persons of the staff who may check guests in.",
       "reach": "proven"
     },
     "PATCH /events-management/event/{eventId}/archive": {
@@ -5249,7 +5249,7 @@
       "note": "Read in the code of the app only (1 January 2027), not run yet."
     },
     "GET /conversations/preferences/custom-subtypes": {
-      "summary": "The kinds of messages that a person can choose, such as offers or news.",
+      "summary": "The kinds of messages, such as offers or news, that can be switched off one by one.",
       "note": "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
       "reach": "proven"
     },

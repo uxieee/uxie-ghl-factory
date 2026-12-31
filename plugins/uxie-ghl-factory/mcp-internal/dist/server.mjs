@@ -9060,7 +9060,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          summary: "The kinds of messages that a person can choose, such as offers or news.",
+          summary: "The kinds of messages, such as offers or news, that can be switched off one by one.",
           note: "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
           reach: "proven",
           coveredBy: [
@@ -81434,7 +81434,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          summary: "The staff who may check guests in.",
+          summary: "The persons of the staff who may check guests in.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -110861,7 +110861,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "GET /events-management/check-in/staff": {
-          summary: "The staff who may check guests in.",
+          summary: "The persons of the staff who may check guests in.",
           reach: "proven"
         },
         "PATCH /events-management/event/{eventId}/archive": {
@@ -113386,7 +113386,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           note: "Read in the code of the app only (1 January 2027), not run yet."
         },
         "GET /conversations/preferences/custom-subtypes": {
-          summary: "The kinds of messages that a person can choose, such as offers or news.",
+          summary: "The kinds of messages, such as offers or news, that can be switched off one by one.",
           note: "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
           reach: "proven"
         },

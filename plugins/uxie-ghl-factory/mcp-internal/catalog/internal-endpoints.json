@@ -8883,7 +8883,7 @@
       "origin": "https://backend.leadconnectorhq.com",
       "rail": "workflow",
       "kind": "read",
-      "summary": "The kinds of messages that a person can choose, such as offers or news.",
+      "summary": "The kinds of messages, such as offers or news, that can be switched off one by one.",
       "note": "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
       "reach": "proven",
       "coveredBy": [
@@ -81245,7 +81245,7 @@
       "origin": "https://services.leadconnectorhq.com",
       "rail": "ai",
       "kind": "read",
-      "summary": "The staff who may check guests in.",
+      "summary": "The persons of the staff who may check guests in.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
