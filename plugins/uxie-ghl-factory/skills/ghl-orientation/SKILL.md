@@ -180,6 +180,7 @@ AI auto-replies. **AI visibility** (do ChatGPT and other AI engines name the bus
 | a CSV with deals, products, orders, payments, invoices, blog posts, partners, reviews or QR codes | `import_csv` |
 
 Each one says first what would go out, and sends only with `confirm:true`. The address of a file is open for everybody who has it.
+A drawing of the **Creator Studio** (beside the media library) can be made, changed and deleted by request: `/creator-studio/api/projects`. Seen live with one page and a plain text; read the notes of these requests first (`describe_endpoint`), because you choose the id. Pictures and films with AI cost money and were not tried, nor were the brand board, versions and a download.
 Never load up a file with passwords, keys or data of a person who did not agree.
 
 ## App store (reads)

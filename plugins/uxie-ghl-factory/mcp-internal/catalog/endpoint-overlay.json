@@ -5107,6 +5107,129 @@
     },
     "POST /invoices/template": {
       "note": "paymentMethods {stripe: {enableBankDebitOnly: true}}: read it back. Without a connected payment provider HighLevel took it for a new template and a new draft bill and stored false (live, 30 December 2026, by the official commands)."
+    },
+    "GET /creator-studio/api/projects": {
+      "summary": "The drawings of the Creator Studio of one account.",
+      "note": "alt_id is the account, alt_type=location (live, 30 December 2026).",
+      "reach": "proven"
+    },
+    "GET /creator-studio/api/projects/{projectId}": {
+      "summary": "One drawing of the Creator Studio with its pages and texts.",
+      "note": "404 {\"error\":\"project not found\"} says that the id is free. Ask this before you make a drawing, because the app chooses the id itself.",
+      "reach": "proven"
+    },
+    "POST /creator-studio/api/projects": {
+      "summary": "Makes a drawing in the Creator Studio: {project, alt_id, alt_type}.",
+      "note": "The id stands in project.id and is chosen by you (\"proj-\" and a uuid). Read this id first, and go on only when the answer is 404 {\"error\":\"project not found\"}: what happens to a drawing that has the id already was not tried. One white page with a plain text ran (live, 30 December 2026); pictures and films with AI cost money and were not tried.",
+      "reach": "proven"
+    },
+    "PUT /creator-studio/api/projects/{projectId}/schema": {
+      "summary": "Writes a whole drawing of the Creator Studio again, with its title.",
+      "note": "The body is the same as in the create: the app sends the whole drawing. Read the drawing first, and send all of it (live, 30 December 2026, with one page and one text).",
+      "reach": "proven"
+    },
+    "DELETE /creator-studio/api/projects/{projectId}": {
+      "summary": "Deletes a drawing of the Creator Studio.",
+      "note": "alt_id and alt_type=location stand in the address. A separate read answered 404 afterwards (live, 30 December 2026).",
+      "reach": "proven"
+    },
+    "GET /restaurants/floor/{floorPlanId}/joins": {
+      "summary": "The tables of one floor plan that are put together for big parties.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/joins": {
+      "summary": "Puts two or more tables together, with the fewest and the most guests.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. use: \"fallback\" (only when no single table fits) or \"first\" (always)."
+    },
+    "PATCH /restaurants/floor/{floorPlanId}/joins/{joinId}": {
+      "summary": "Changes tables that are put together: name, tables, guests.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "DELETE /restaurants/floor/{floorPlanId}/joins/{joinId}": {
+      "summary": "Takes tables apart again.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "GET /restaurants/floor/{floorPlanId}/variants": {
+      "summary": "The layouts of a floor plan, their rules, and which one runs.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants": {
+      "summary": "Makes another layout for a floor plan, also out of one that is there.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "PUT /restaurants/floor/{floorPlanId}/variants/{variantId}": {
+      "summary": "Renames a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate": {
+      "summary": "Copies a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview": {
+      "summary": "What another default layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default": {
+      "summary": "Makes a layout the one that runs without a rule.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview": {
+      "summary": "What the delete of a layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete": {
+      "kind": "destructive",
+      "summary": "Deletes a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variant-rules/preview": {
+      "summary": "What a rule for a layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variant-rules": {
+      "summary": "Says on which days and hours a layout runs.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names. kind: \"date\", \"range\" or \"weekly\"."
+    },
+    "PUT /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}": {
+      "summary": "Changes the days or hours of a layout.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview": {
+      "summary": "What the delete of a rule would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete": {
+      "kind": "destructive",
+      "summary": "Deletes the rule of a layout.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+    },
+    "GET /restaurants/site-languages": {
+      "summary": "The languages of the restaurant website and their settings.",
+      "note": "The read answered (1 January 2027). The other requests of the languages were only read in the code of the app."
+    },
+    "PUT /restaurants/site-languages": {
+      "summary": "Settings of the languages: original, default, switch by the browser.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. The app has no request that takes back that an original language was saved."
+    },
+    "POST /restaurants/site-languages": {
+      "summary": "Adds a language to the restaurant website, hidden or visible.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. visible: true shows it to guests. Nobody knows yet if every setting of before can come back."
+    },
+    "PUT /restaurants/site-languages/{language}": {
+      "summary": "Shows or hides a language of the restaurant website, or changes its flag.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "DELETE /restaurants/site-languages/{language}": {
+      "summary": "Deletes a language and all its translations for good.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "GET /restaurants/site-languages/{language}/translations": {
+      "summary": "The translations of the restaurant website, text by text.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
+    },
+    "PUT /restaurants/site-languages/{language}/translations": {
+      "summary": "Writes translations by hand: [{key, original, text}].",
+      "note": "Read in the code of the app only (1 January 2027), not run yet."
     }
   }
 }

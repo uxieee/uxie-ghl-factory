@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-30",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2569,
+  "count": 2598,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -10278,6 +10278,253 @@
         "query": "none-observed",
         "body": "unresolved",
         "returns": "unresolved"
+      }
+    },
+    {
+      "id": "live--get-creator-studio-projects",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/creator-studio/api/projects",
+      "path": "/creator-studio/api/projects",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The drawings of the Creator Studio of one account.",
+      "note": "alt_id is the account, alt_type=location (live, 30 December 2026).",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "creator-studio",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "alt_id",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "alt_type",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "limit",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--post-creator-studio-projects",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/creator-studio/api/projects",
+      "path": "/creator-studio/api/projects",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Makes a drawing in the Creator Studio: {project, alt_id, alt_type}.",
+      "note": "The id stands in project.id and is chosen by you (\"proj-\" and a uuid). Read this id first, and go on only when the answer is 404 {\"error\":\"project not found\"}: what happens to a drawing that has the id already was not tried. One white page with a plain text ran (live, 30 December 2026); pictures and films with AI cost money and were not tried.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "creator-studio",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "project",
+            "type": "object",
+            "optional": false
+          },
+          {
+            "name": "alt_id",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "alt_type",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--delete-creator-studio-projects",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/creator-studio/api/projects/{projectId}",
+      "path": "/creator-studio/api/projects/{projectId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "summary": "Deletes a drawing of the Creator Studio.",
+      "note": "alt_id and alt_type=location stand in the address. A separate read answered 404 afterwards (live, 30 December 2026).",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "creator-studio",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "projectId"
+        }
+      ],
+      "query": [
+        {
+          "name": "alt_id",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "alt_type",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--get-creator-studio-projects-id",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/creator-studio/api/projects/{projectId}",
+      "path": "/creator-studio/api/projects/{projectId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "One drawing of the Creator Studio with its pages and texts.",
+      "note": "404 {\"error\":\"project not found\"} says that the id is free. Ask this before you make a drawing, because the app chooses the id itself.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "creator-studio",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "projectId"
+        }
+      ],
+      "query": [
+        {
+          "name": "alt_id",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        },
+        {
+          "name": "alt_type",
+          "type": "string",
+          "required": false,
+          "source": "live-run"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "proven-live",
+        "body": "none-observed",
+        "returns": "none-observed"
+      }
+    },
+    {
+      "id": "live--put-creator-studio-projects-schema",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/creator-studio/api/projects/{projectId}/schema",
+      "path": "/creator-studio/api/projects/{projectId}/schema",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Writes a whole drawing of the Creator Studio again, with its title.",
+      "note": "The body is the same as in the create: the app sends the whole drawing. Read the drawing first, and send all of it (live, 30 December 2026, with one page and one text).",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "creator-studio",
+      "tree": "live-runs",
+      "pathParams": [
+        {
+          "name": "projectId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "project",
+            "type": "object",
+            "optional": false
+          },
+          {
+            "name": "alt_id",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "alt_type",
+            "type": "string",
+            "optional": false
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
       }
     },
     {
@@ -39093,6 +39340,1001 @@
       }
     },
     {
+      "id": "app-code--get-floor-joins",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins",
+      "path": "/restaurants/floor/{floorPlanId}/joins",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The tables of one floor plan that are put together for big parties.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
+        {
+          "name": "variantId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-joins",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins",
+      "path": "/restaurants/floor/{floorPlanId}/joins",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Puts two or more tables together, with the fewest and the most guests.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. use: \"fallback\" (only when no single table fits) or \"first\" (always).",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "variantId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "tableIds",
+            "type": "array",
+            "optional": true
+          },
+          {
+            "name": "minGuests",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "maxGuests",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "use",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onlineBooking",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "allowParts",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--delete-floor-joins",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins/{joinId}",
+      "path": "/restaurants/floor/{floorPlanId}/joins/{joinId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "summary": "Takes tables apart again.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "joinId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--patch-floor-joins",
+      "method": "PATCH",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins/{joinId}",
+      "path": "/restaurants/floor/{floorPlanId}/joins/{joinId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Changes tables that are put together: name, tables, guests.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "joinId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "tableIds",
+            "type": "array",
+            "optional": true
+          },
+          {
+            "name": "minGuests",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "maxGuests",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "use",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onlineBooking",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "allowParts",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variant-rules",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules",
+      "path": "/restaurants/floor/{floorPlanId}/variant-rules",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Says on which days and hours a layout runs.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names. kind: \"date\", \"range\" or \"weekly\".",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "variantId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "startDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "endDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "weekdays",
+            "type": "array",
+            "optional": true
+          },
+          {
+            "name": "fromTime",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "toTime",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--put-floor-variant-rules",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}",
+      "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Changes the days or hours of a layout.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "ruleId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "variantId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "startDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "endDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "weekdays",
+            "type": "array",
+            "optional": true
+          },
+          {
+            "name": "fromTime",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "toTime",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variant-rules-delete",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete",
+      "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "summary": "Deletes the rule of a layout.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "ruleId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variant-rules-delete-preview",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview",
+      "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "What the delete of a rule would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "ruleId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variant-rules-preview",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/preview",
+      "path": "/restaurants/floor/{floorPlanId}/variant-rules/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "What a rule for a layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "variantId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "startDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "endDate",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "weekdays",
+            "type": "array",
+            "optional": true
+          },
+          {
+            "name": "fromTime",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "toTime",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ruleId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--get-floor-variants",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants",
+      "path": "/restaurants/floor/{floorPlanId}/variants",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The layouts of a floor plan, their rules, and which one runs.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants",
+      "path": "/restaurants/floor/{floorPlanId}/variants",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Makes another layout for a floor plan, also out of one that is there.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "copyFromVariantId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--put-floor-variants",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Renames a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants-default",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/default",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/default",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Makes a layout the one that runs without a rule.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants-default-preview",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "What another default layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants-delete",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/delete",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "summary": "Deletes a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants-delete-preview",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "What the delete of a layout would do to reservations.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-floor-variants-duplicate",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate",
+      "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Copies a layout of a floor plan.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "floorPlanId"
+        },
+        {
+          "name": "variantId"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
       "id": "live--post-restaurants-floor-plans",
       "method": "POST",
       "url": "https://backend.leadconnectorhq.com/restaurants/floor/plans",
@@ -41233,6 +42475,343 @@
         "query": "none-observed",
         "body": "none-observed",
         "returns": "none-observed"
+      }
+    },
+    {
+      "id": "app-code--get-site-languages",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages",
+      "path": "/restaurants/site-languages",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The languages of the restaurant website and their settings.",
+      "note": "The read answered (1 January 2027). The other requests of the languages were only read in the code of the app.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--post-site-languages",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages",
+      "path": "/restaurants/site-languages",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Adds a language to the restaurant website, hidden or visible.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. visible: true shows it to guests. Nobody knows yet if every setting of before can come back.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "flag",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "visible",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--put-site-languages",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages",
+      "path": "/restaurants/site-languages",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Settings of the languages: original, default, switch by the browser.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet. The app has no request that takes back that an original language was saved.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "originalLanguage",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "originalFlag",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultLanguage",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "autoSwitch",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--delete-site-languages",
+      "method": "DELETE",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages/{language}",
+      "path": "/restaurants/site-languages/{language}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "destructive",
+      "summary": "Deletes a language and all its translations for good.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "language"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--put-site-languages-language",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages/{language}",
+      "path": "/restaurants/site-languages/{language}",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Shows or hides a language of the restaurant website, or changes its flag.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "language"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "flag",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "visible",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--get-site-languages-translations",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages/{language}/translations",
+      "path": "/restaurants/site-languages/{language}/translations",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "The translations of the restaurant website, text by text.",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "language"
+        }
+      ],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "documented",
+        "body": "none-observed",
+        "returns": "unresolved"
+      }
+    },
+    {
+      "id": "app-code--put-site-languages-translations",
+      "method": "PUT",
+      "url": "https://backend.leadconnectorhq.com/restaurants/site-languages/{language}/translations",
+      "path": "/restaurants/site-languages/{language}/translations",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Writes translations by hand: [{key, original, text}].",
+      "note": "Read in the code of the app only (1 January 2027), not run yet.",
+      "reach": "source-only",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "restaurants",
+      "tree": "documented",
+      "pathParams": [
+        {
+          "name": "language"
+        }
+      ],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "locationId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "translations",
+            "type": "array",
+            "optional": true
+          }
+        ],
+        "confidence": "documented"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "documented",
+        "query": "none-observed",
+        "body": "documented",
+        "returns": "unresolved"
       }
     },
     {
