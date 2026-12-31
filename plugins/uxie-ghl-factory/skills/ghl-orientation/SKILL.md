@@ -1,6 +1,6 @@
 ---
 name: ghl-orientation
-description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, account record, inbox (find, send, snippets), reviews, ads, reports, app store. Routes to workflows, social and email, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
+description: "Start here for any GoHighLevel (GHL) task or question, even with no GHL tool: a business problem (such as missed calls, no-shows, few reviews, unpaid invoices), what an account holds, a map of it, what a term means, which skill or API fits. Covers contacts, custom fields and values, tags, tasks, smart lists, inbox, reviews, ads, reports, phone numbers, WhatsApp, tickets, projects, SEO. Routes to workflows, social and email, chat and voice AI, calendars, forms, funnels, blogs, courses, events, payments, stores, pipelines, snapshots, AI Studio and setup."
 ---
 
 # GHL Orientation
@@ -11,6 +11,10 @@ Read the reference that matches your gap; don't load them all by default:
   further and combine features when that helps more
 - references/problem-index-more.md — the second part of that page (friends who bring customers, flyers, regulars, vouchers, spam folder,
   spreadsheets of cars or pets, who clicked, doubles, dashboards, reviews on the website, blog, AI engines that name others): read it too when no row fits
+- references/problem-index-areas.md — the third part (requests that get lost, "how far is my project?", crews that drive to customers, WhatsApp,
+  unsubscribes, own software, phone numbers, Google, old addresses, a website outside HighLevel, domains): read it too when no row fits
+- references/more-areas.md and references/being-found-and-extras.md — areas without a skill of their own: what each one needs and costs, the way to do
+  it, and what we have not run
 - references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
   widgets and dashboards, which have no skill of their own
 - references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
@@ -130,7 +134,8 @@ cannot reach, and for the workflow builder.
 | **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
 | **loyalty programmes, restaurant menus and floor plans** (field services: `references/more-areas.md`) | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
 | **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
-| **help desk tickets, projects (task boards), phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages, the SEO tool** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |
+| **help desk tickets, projects (task boards), field services, phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |
+| **business listings, the SEO tool, domains, a website outside HighLevel, paid extras of an agency** | `references/being-found-and-extras.md` |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |

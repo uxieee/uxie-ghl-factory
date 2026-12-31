@@ -9150,7 +9150,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          summary: "Puts a kind of message away, or brings it back.",
+          summary: "Puts a kind of message away.",
           note: "Live in the first test account, December 2026. Body {archived: true}, locationId in the address. Only this field was tried.",
           reach: "proven",
           coveredBy: [],
@@ -112567,7 +112567,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           reach: "proven"
         },
         "PUT /conversations/preferences/custom-subtypes/{subtypeId}": {
-          summary: "Puts a kind of message away, or brings it back.",
+          summary: "Puts a kind of message away.",
           note: "Live in the first test account, December 2026. Body {archived: true}, locationId in the address. Only this field was tried.",
           reach: "proven"
         },

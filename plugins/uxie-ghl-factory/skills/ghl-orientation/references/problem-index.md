@@ -1,11 +1,11 @@
 # From a business problem to the features that help
 
-These rows are examples, not the menu. Find the best answer for this business, also when it is not here. Rows 22 to 41: `problem-index-more.md`.
+These rows are examples, not the menu. Find the best answer for this business, also if it is not here. More rows: `problem-index-more.md`, `problem-index-areas.md`.
 
-- **Start with the problem and its cause.** Read the account and ask what happens today. The same complaint can have different causes.
+- **Start with the problem and its cause.** Read the account and ask what happens today. One complaint can have many causes.
 - **Use a row when it fits,** and read the line with its number under the table: limits, and when to choose something else.
 - **When no row fits, or you see a better answer, build your own.** Combine features across areas. Do not force the nearest row. Search for what you do not know: `search_endpoints`, `search_actions` on the official server, and the area's skill.
-- **Offer the simplest answer first.** Add a more inventive one when it would really help more, and say why.
+- **Offer the simplest answer first.** Add a more inventive one when it helps more, and say why.
 - **Label each part** "proven", "not proven by us" or "new idea, not proven by us". A part is proven only if a row or its skill says so. Try anything not proven on one TEST contact first.
 
 **No idea skips these rules:**

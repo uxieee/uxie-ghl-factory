@@ -1,20 +1,20 @@
-// The page for nine areas that we mostly have not run (ghl-orientation/references/more-areas.md). The danger of such a page is a
+// The pages for areas that we mostly have not run (ghl-orientation/references/more-areas.md and being-found-and-extras.md). The danger of such a page is a
 // command that does not exist, and a promise. So the tests hold it to this: each command exists, each area says what it solves and
 // needs, it says what was not run, and the warnings about money, real messages and things that stay for good stand on it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ORIENTATION = resolve(HERE, '../../skills/ghl-orientation');
-const page = readFileSync(join(ORIENTATION, 'references/more-areas.md'), 'utf8'), skill = readFileSync(join(ORIENTATION, 'SKILL.md'), 'utf8');
+const page = readFileSync(join(ORIENTATION, 'references/more-areas.md'), 'utf8'), found = readFileSync(join(ORIENTATION, 'references/being-found-and-extras.md'), 'utf8'), skill = readFileSync(join(ORIENTATION, 'SKILL.md'), 'utf8');
 const ops = new Map(JSON.parse(readFileSync(resolve(HERE, '../catalog/public-ops.json'), 'utf8')).ops.map((o) => [o.id, o]));
 const rows = JSON.parse(readFileSync(resolve(HERE, '../catalog/internal-endpoints.json'), 'utf8')), list = rows.rows ?? rows.endpoints;
 const areas = page.split(/^## /m).slice(1).map((s) => ({ name: s.split('\n')[0], text: s }));
 
-test('all nine areas stand there, and each says what it solves and what it needs', () => {
-  assert.equal(areas.length, 9);
+test('all eight areas stand there, and each says what it solves and what it needs', () => {
+  assert.equal(areas.length, 8);
   for (const a of areas) { assert.match(a.text, /\*\*Solves:\*\*/, a.name); assert.match(a.text, /\*\*(Needs|What it does):\*\*/, a.name); }
 });
 
@@ -38,6 +38,23 @@ test('each request of the app stands in our list', () => {
 
 test('it promises nothing: what was not run, money, real messages, and what stays for good', () => {
   for (const f of [/"Not run by us" stands for every way here/, /Never advise this plan only to try something/, /sends a real email/, /cannot be changed: only the owner makes it/, /Lists replace/, /pause-location` locks a customer out/, /wait for a typed yes/, /24 hours after the last message/,
-    /A yes to emails is no yes to WhatsApp/, /can never be deleted/, /We have no way to it from here/, /that spends money at once/]) assert.match(page, f);
+    /A yes to emails is no yes to WhatsApp/, /can never be deleted/, /The first read makes default lists that stay/, /opens four of these areas/, /that spends money at once/]) assert.match(page, f);
   assert.ok(page.length < 12000, `${page.length}`); assert.ok(skill.split('references/more-areas.md').length >= 3, 'the skill names the page');
+});
+
+test('the second page: being found, domains, outside websites and extras, with the free things first and nothing that buys', () => {
+  for (const h of ['Nobody finds us on Google', 'Business listings', 'The SEO tool', 'Domains', 'A website that is not in HighLevel', 'Extras of an agency']) assert.ok(found.includes(`## ${h}`), h);
+  assert.ok(found.indexOf('1. **The page itself, free:**') < found.indexOf('4. **Business listings, paid:**'));
+  for (const f of [/Nothing on this page is bought from here/, /can never be deleted/, /One wrong line stops the email of the whole firm/, /Show each correction to the owner before you send it/, /Do not touch the requests for the subscription/, /say both/, /the owner sends it/]) assert.match(found, f);
+  const at = [...found.matchAll(/`(?:GET|POST|PUT|PATCH)?[`, ]*(\/(?:domains|external-tracking|yext)\/[^`?\s]*)`/g)].map((m) => m[1]); assert.ok(at.length >= 6, `${at.length}`);
+  for (const p of at) assert.ok(list.some((r) => r.path === p), p);
+  assert.ok(found.length < 9000, `${found.length}`); assert.ok(skill.includes('references/being-found-and-extras.md'));
+});
+
+test('the third page of problems goes on with row 36: each row complete, with a builder that exists and a line about what was not seen', () => {
+  const third = readFileSync(join(ORIENTATION, 'references/problem-index-areas.md'), 'utf8'), lines = third.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const limits = new Map([...third.slice(third.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
+  assert.match(third, /\*\*Read that page first:\*\*/); assert.deepEqual(lines.map((c) => Number(c[0])), Array.from({ length: 12 }, (_, i) => 36 + i)); assert.deepEqual([...limits.keys()], lines.map((c) => Number(c[0]))); assert.ok(third.length < 9000);
+  for (const c of lines) { assert.equal(c.length, 6, c[1]); assert.ok(['proven', 'not proven by us'].includes(c[5]) && c.every(Boolean), c[1]); const names = [...c[4].matchAll(/`([^`]+)`/g)].map((m) => m[1]); assert.ok(names.length, c[1]); for (const n of names) assert.ok(existsSync(join(ORIENTATION, '..', n, 'SKILL.md')), `${c[1]}: no skill ${n}`); }
+  assert.ok(skill.includes('references/problem-index-areas.md'));
 });

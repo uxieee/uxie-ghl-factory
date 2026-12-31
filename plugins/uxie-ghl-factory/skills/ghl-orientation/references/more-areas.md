@@ -1,13 +1,14 @@
-# Nine areas that we know and mostly have not run
+# Eight areas that we know and mostly have not run
 
-Tickets, projects, field services, reselling (SaaS mode), phone, WhatsApp, kinds of messages, the SEO tool, adverts.
+Tickets, projects, field services, reselling (SaaS mode), phone, WhatsApp, kinds of messages, adverts.
+Listings, the SEO tool, domains, outside websites and paid extras: `being-found-and-extras.md`.
 For each: which problem it solves, what it needs, the way to do it, and what to look out for.
 
 **Read this first**
 - **"Not run by us" stands for every way here, unless the line says otherwise.** The commands exist on HighLevel's pages; no live test of ours shows that they work. Say this to the user. Read first, change one TEST thing, read it back.
 - **Find the command by its job:** `search_actions` on the official server (`ghl`), then `describe_action`. Requests of the app: `search_endpoints` here, then `raw_request`.
 - **An error 401, 403 or 404 on the first read** often means that the plan, a Lab or a permission is missing, and not that the address is wrong. Tell the user what is missing. Do not try to get around it.
-- HighLevel's **plan of 497 dollars** opens three of these areas: help desk, projects and field services. Never advise this plan only to try something; say what else solves the problem.
+- HighLevel's **plan of 497 dollars** opens four of these areas: help desk, projects, field services and reselling. Never advise this plan only to try something; say what else solves the problem.
 
 ## Help desk (tickets)
 
@@ -18,7 +19,7 @@ For each: which problem it solves, what it needs, the way to do it, and what to 
 |---|---|
 | make, read, change, delete a ticket | `ticketing-v3__create-ticket`, `…get-ticket`, `…update-ticket`, `…delete-ticket` |
 | search tickets, answer one, internal notes, history, time left to answer | `ticketing-v4__search-tickets`, `…reply-to-ticket`, `…add-ticket-note`, `…list-ticket-notes`, `…get-ticket-activity`, `…get-ticket-sla` (server 1.4.0 and later) |
-| own states, priorities, categories | `ticketing-v3__list-ticket-statuses` and its sisters |
+| own states, priorities, categories | `ticketing-v3__list-ticket-statuses` and its sisters. 🔴 The first read makes default lists that stay: ask before you read them in an account that has no help desk yet |
 
 - `reply-to-ticket` sends a real email, also to cc and bcc. A note stays inside the team. Do not mix them up: show the text and the receiver first.
 - Workflows know tickets too: starts for a new, changed or answered ticket and for a missed time goal, and steps that make, change, assign and answer one. In our tests they were stored in drafts and never ran.
@@ -52,7 +53,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 ## Reselling HighLevel (SaaS mode)
 
 **Solves:** an agency wants to sell its own software: plans, sign-up, automatic payment, limits.
-**Needs:** an agency with HighLevel's plan for this, Stripe connected by the owner, and a token of the agency. Our token of a sub-account is refused.
+**Needs:** an agency with HighLevel's plan of 497 dollars, Stripe connected by the owner, and a token of the agency. Our token of a sub-account is refused.
 
 - Read first: `saas-api__get-agency-plans`, `saas-api__get-saas-locations`, `saas-api__get-location-subscription`.
 - **Each write here is money or the lock on somebody's door.** `enable-saas-location` starts a subscription, `pause-location` locks a customer out, `update-rebilling` changes what a customer pays. One sub-account at a time, each with its own yes. Leave `bulk-enable-saas` and `bulk-disable-saas` to the owner.
@@ -66,8 +67,8 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 | Job | Way | Seen |
 |---|---|---|
 | look for free numbers and prices | `GET /phone-system/numbers/location/{locationId}/available?countryCode=US&numberTypes=local,tollFree` | live, first test account, 30 September 2026: 20 numbers, 1.15 dollars a month for a local one and 2.15 for toll free |
-| list the numbers of the account | `phone-system-v3__active-numbers` | live, the same day |
-| buy one | `phone-system-v3__purchase-number-for-location` | live, the same day, with the owner's yes |
+| list the numbers of the account | `phone-system-v3__active-numbers` | the same request of the app ran live, the same day; the official command was not run |
+| buy one | `phone-system-v3__purchase-number-for-location` | the same: the request of the app, once, with the owner's yes |
 | which advert made it ring | a number pool: `GET /phone-system/number-pools` | read only |
 | call results ("no answer", "booked") | `GET`, `POST /phone-system/call-dispositions` | read live |
 
@@ -83,8 +84,8 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 **Needs:** a WhatsApp Business number that the owner connects by signing in at Meta. Meta and HighLevel both charge for it.
 
 - **The rule of 24 hours decides everything.** For 24 hours after the last message of the customer you may write freely. After that only a **template** that Meta has approved goes out. A reminder for tomorrow is therefore a template and not a text.
-- Templates: read them with `GET /phone-system/whatsapp/location/{locationId}/template` (it answered live), and the numbers with `…/phone-numbers`. A new template is written in the app and waits for Meta. Write what the customer asked for; adverts are refused more often and cost more.
-- In workflows: the step for WhatsApp, for the typing sign and for a WhatsApp form (Flow). Stored in drafts, never run. `whatsapp_24h_window` asks if the 24 hours are still open; we have not stored it. There is an older way with an outside app: `create-ghl-workflow` → `references/goghl-whatsapp.md`.
+- Templates: read them with `GET /phone-system/whatsapp/location/{locationId}/template` (it answered live), and the numbers with `…/phone-numbers`. A new template is written in the app and waits for Meta.
+- In workflows: the step for WhatsApp, for the typing sign and for a WhatsApp form (Flow). Stored in drafts, never run. `whatsapp_24h_window` asks if the 24 hours are still open (stored in a draft too). There is an older way with an outside app: `create-ghl-workflow` → `references/goghl-whatsapp.md`.
 - A person has to agree to WhatsApp messages. A yes to emails is no yes to WhatsApp.
 
 ## Kinds of messages that a person can choose
@@ -97,13 +98,6 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 - Then choose the kind in the email step of a workflow or in the campaign ("Preference type"). The field shows only when the Lab for preferences is on.
 - Not seen: the page on which a person chooses, and an email that was held back because of a choice.
 - What stops ALL messages of a channel for a person is Do-Not-Disturb: `inbox.md`.
-
-## The SEO tool
-
-**Solves:** the website is not found, and nobody knows why.
-**Needs:** a paid add-on in the account. It watches a website, lists faults, corrects some by itself through a code on the page, and follows the place of words in the search. We have no way to it from here: the owner opens it in the app.
-
-First do what costs nothing: title, description and address of each page (`ghl-funnels-pages`), the stars of reviews that search engines read (review widget), a blog that answers real questions, and the free look at AI visibility (`ai-visibility.md`). Often this is enough for a small local firm.
 
 ## Adverts
 

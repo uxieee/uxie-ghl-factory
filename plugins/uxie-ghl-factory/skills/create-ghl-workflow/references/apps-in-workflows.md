@@ -4,8 +4,10 @@ HighLevel's own list of 1 January 2027, for an account without a special agreeme
 How to write such a step or start: `marketplace-steps.md`.
 
 - **What we have seen:** each of these 207 steps and 107 starts was stored in a draft with invented values and read back (30 December 2026 and 1 January 2027). **None of them ever ran:** no account of these apps was connected.
-- **Needs:** the owner connects the account of the app in HighLevel, by an own sign-in. Never ask for a password or a key in the chat. Without it the workflow stays a draft.
-- **It costs money:** HighLevel marks all 314 parts of these apps as premium. Each run is paid out of the wallet of the account. Say this before you build.
+- **Needs:** the owner connects the account of the app in HighLevel, by an own sign-in. Never ask for a password or a key in the chat. Until then keep the workflow a draft.
+- **It can cost money:** HighLevel marks all 314 parts of these apps as premium. A run can cost money from the wallet; look at the price in the account first, and say it before you build.
+- **Look twice:** `lc_klaviyo_send_campaign` sends to a whole list. The steps with `delete` and `archive` in their name take something away in the other app, and HighLevel cannot bring it back.
+- **A message to Slack** is not in this list: it is the built-in step `slack_message`.
 - **The fields:** read them live, they change: `GET /workflows-marketplace/location/{locationId}/assets` → the app → the key → `inputs` (`field`, `required`, `fieldType`). Fields that name a list, a board or a sheet are filled out of the connected account.
 - **A part that is not in the live answer** is not open to this account. Do not store it by guess.
 - Is there a simpler way? For a message to the team use HighLevel's internal notification. For bookings use its own calendars. An outside app is right when the team already works there.
@@ -49,6 +51,6 @@ Stored in drafts in the same way, never run. What each area needs: `ghl-orientat
 |---|---|---|
 | Help desk tickets (plan of 497 dollars) | `ia_ticket_add_note`, `ia_ticket_assign`, `ia_ticket_create`, `ia_ticket_find`, `ia_ticket_send_email_reply`, `ia_ticket_update` | `it_ticket_created`, `it_ticket_customer_replied`, `it_ticket_sla_breached`, `it_ticket_sla_warning`, `it_ticket_updated` |
 | Field services (the same plan and the industry) | `field_service_create_job`, `field_service_create_request` | `field_service_job`, `field_service_request`, `field_service_visit` |
-| WhatsApp (a connected number) | `send_whatsapp_flow` (a form in the chat), `whatsapp_typing_indicator`, `whatsapp_24h_window` (asks if the 24 hours are still open; not stored by us) | – |
+| WhatsApp (a connected number) | `send_whatsapp_flow` (a form in the chat), `whatsapp_typing_indicator`, `whatsapp_24h_window` (asks if the 24 hours are still open) | – |
 
 `ia_ticket_send_email_reply` sends a real email to the customer. `field_service_create_job` can start other workflows that write to the customer.

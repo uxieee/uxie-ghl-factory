@@ -100,7 +100,7 @@ node scripts/query-catalog-cli.mjs           # coverage summary
 
 Full scannable index (every type, with attribute keys and trigger filter fields):
 `references/capabilities.md` (its `premium` tag on `text_formatter` / `datetime_formatter` is stale: GHL's 09-29 builder does
-not mark them premium, and `ai_agent` is no longer beta — trust the type cards until the catalogue is re-pinned). Marketplace-app steps (219 of the 316) build fine but
+not mark them premium, and `ai_agent` is no longer beta — trust the type cards until the catalogue is re-pinned). Marketplace-app steps (keys and starts of 26 apps: `references/apps-in-workflows.md`) build fine but
 only RUN if the app is installed on the location. A catalog miss doesn't prove GHL
 lacks the type — harvest a live example (`scripts/harvest-step.js`) and extend the
 catalog rather than improvising a shape.
