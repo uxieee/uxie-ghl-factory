@@ -84,7 +84,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 
 - **The rule of 24 hours decides everything.** For 24 hours after the last message of the customer you may write freely. After that only a **template** that Meta has approved goes out. A reminder for tomorrow is therefore a template and not a text.
 - Templates: read them with `GET /phone-system/whatsapp/location/{locationId}/template` (it answered live), and the numbers with `…/phone-numbers`. A new template is written in the app and waits for Meta. Write what the customer asked for; adverts are refused more often and cost more.
-- In workflows: the step for WhatsApp, for the typing sign and for a WhatsApp form (Flow). Stored in drafts, never run. There is an older way with an outside app: `create-ghl-workflow` → `references/goghl-whatsapp.md`.
+- In workflows: the step for WhatsApp, for the typing sign and for a WhatsApp form (Flow). Stored in drafts, never run. `whatsapp_24h_window` asks if the 24 hours are still open; we have not stored it. There is an older way with an outside app: `create-ghl-workflow` → `references/goghl-whatsapp.md`.
 - A person has to agree to WhatsApp messages. A yes to emails is no yes to WhatsApp.
 
 ## Kinds of messages that a person can choose

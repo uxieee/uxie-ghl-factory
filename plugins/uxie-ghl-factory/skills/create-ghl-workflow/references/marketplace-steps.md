@@ -11,6 +11,9 @@ one in place — see "Editing an existing workflow" in SKILL.md. Every guard on 
 applies identically on both. The per-location index is fetched only when an op actually
 carries the flag, so a native edit stays network-identical to what it was before.
 
+**Which steps and starts exist for ClickUp, Slack, HubSpot, Notion, Jira, Calendly and 20 other apps, and for tickets, field services and WhatsApp:**
+`apps-in-workflows.md`.
+
 For the underlying endpoint shapes and the reverse-engineering evidence this is built on,
 see the research corpus: `docs/marketplace-rail.md` in `ghl-internal-api-research`. This
 page is the authoring-syntax half; that one is the wire-shape half.
