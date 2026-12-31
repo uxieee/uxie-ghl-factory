@@ -296569,6 +296569,8 @@ function carries(sent, stored2) {
   }
   return sent === stored2;
 }
+var AFTER_SENDING = Object.freeze({ actionType: "2", thankyouText: "<p>Thank you for taking the time to complete this form.</p>" });
+var AFTER_SENDING_ADDED = "The form had no formAction, so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.";
 
 // core/form-builder-shapes.mjs
 init_define_BUILDER_VALIDATORS();
@@ -307668,7 +307670,7 @@ var TOOLS2 = [
   },
   {
     name: "create_form",
-    description: `${describe3("create_form", "Create a form and save its document \u2014 risk: write")}. Preview by default; confirm:true writes. Runs the whole proven sequence: create, WAIT for the replica (a save sent immediately answers 404 "Form does not exist or is deleted", seven times out of seven), save the document, then poll a read-back until the tags you sent come back. A form is LIVE at its public widget URL the moment it exists \u2014 there is no draft state \u2014 and everything in formData is world-readable, so never put anything private in it. GHL stores fields verbatim and the widget renders each by its \`type\`: one without a type is saved but never shown. A built-in tag (first_name, email, phone, button, \u2026) sent without type gets the builder's shape (type, standard, hiddenFieldQueryKey, required default), listed under \`completed\`; any other field without a renderer type is refused by name. A form with no required input takes a blank submit and creates an empty contact \u2014 \`blankSubmit\` warns.`,
+    description: `${describe3("create_form", "Create a form and save its document \u2014 risk: write")}. Preview by default; confirm:true writes. Runs the whole proven sequence: create, WAIT for the replica (a save sent immediately answers 404 "Form does not exist or is deleted", seven times out of seven), save the document, then poll a read-back until the tags you sent come back. A form is LIVE at its public widget URL the moment it exists \u2014 there is no draft state \u2014 and everything in formData is world-readable, so never put anything private in it. GHL stores fields verbatim and the widget renders each by its \`type\`: one without a type is saved but never shown. A built-in tag (first_name, email, phone, button, \u2026) sent without type gets the builder's shape (type, standard, hiddenFieldQueryKey, required default), listed under \`completed\`; any other field without a renderer type is refused by name. A form with no required input takes a blank submit and creates an empty contact \u2014 \`blankSubmit\` warns. Without formAction the default thank-you message is saved.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       name: external_exports.string(),
@@ -307714,7 +307716,7 @@ var TOOLS2 = [
         form: {
           fields: grouped.fields,
           ...grouped.address ? { address: grouped.address } : {},
-          ...args.formAction ? { formAction: args.formAction } : {},
+          formAction: args.formAction ?? { ...AFTER_SENDING },
           ...args.style ? { style: args.style } : {}
         }
       };
@@ -307725,6 +307727,7 @@ var TOOLS2 = [
         ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         warning: "The form is PUBLIC the moment it is created \u2014 there is no draft state, and formData is readable with no credentials.",
+        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED },
         ...blank ? { blankSubmit: blank } : {}
       };
       if (args.confirm !== true) {
@@ -307782,6 +307785,7 @@ var TOOLS2 = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit ?? want,
         widgetUrl: `https://api.leadconnectorhq.com/widget/form/${formId}`,
+        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED },
         ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         ...blank ? { blankSubmit: blank } : {},
@@ -307856,6 +307860,11 @@ var TOOLS2 = [
       const after = { ...before };
       for (const k of patch) after[k] = args[k];
       if (grouped?.address) after.address = grouped.address;
+      const added = !after.formAction && !form2.formData?.slides;
+      if (added) {
+        after.formAction = { ...AFTER_SENDING };
+        if (!patch.includes("formAction")) patch.push("formAction");
+      }
       const name = args.name ?? form2.name;
       const preview2 = {
         formId: args.formId,
@@ -307867,6 +307876,7 @@ var TOOLS2 = [
         })),
         ...args.name !== void 0 && args.name !== form2.name ? { rename: { from: form2.name, to: args.name } } : {},
         preservedKeys: Object.keys(before).filter((k) => !patch.includes(k)),
+        ...added ? { formActionAdded: AFTER_SENDING_ADDED } : {},
         ...shaped?.filled.length ? { completed: shaped.filled } : {},
         ...builderShaped?.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         ...blank ? { blankSubmit: blank } : {},
@@ -307904,6 +307914,7 @@ var TOOLS2 = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit?.tags ?? wantTags,
         preservedKeys: preview2.preservedKeys,
+        ...added ? { formActionAdded: AFTER_SENDING_ADDED } : {},
         ...preview2.completed ? { completed: preview2.completed } : {},
         ...preview2.builderShape ? { builderShape: preview2.builderShape } : {},
         ...blank ? { blankSubmit: blank } : {},

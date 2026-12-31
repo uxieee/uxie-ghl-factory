@@ -228,7 +228,7 @@ import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
 import { funnelReadBack, nextFunnelRead, recordReads } from './funnel-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
-import { renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
+import { AFTER_SENDING, AFTER_SENDING_ADDED, renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
 import { stepCardExtras } from './step-card-extras.mjs';
 import { StudioApi, queryProjectHistory, filterRoutes, classifySite, nameWarning,
@@ -12149,7 +12149,7 @@ export const TOOLS = [
       + 'but never shown. A built-in tag (first_name, email, phone, button, …) sent without type gets the '
       + 'builder\'s shape (type, standard, hiddenFieldQueryKey, required default), listed under `completed`; any '
       + 'other field without a renderer type is refused by name. A form with no required input takes a blank '
-      + 'submit and creates an empty contact — `blankSubmit` warns.',
+      + 'submit and creates an empty contact — `blankSubmit` warns. Without formAction the default thank-you message is saved.',
     inputSchema: schema({
       locationId: z.string(),
       name: z.string(),
@@ -12192,7 +12192,7 @@ export const TOOLS = [
         form: {
           fields: grouped.fields,
           ...(grouped.address ? { address: grouped.address } : {}),
-          ...(args.formAction ? { formAction: args.formAction } : {}),
+          formAction: args.formAction ?? { ...AFTER_SENDING },
           ...(args.style ? { style: args.style } : {}),
         },
       };
@@ -12203,6 +12203,7 @@ export const TOOLS = [
         ...(filled.length ? { completed: filled } : {}),
         ...(builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {}),
         warning: 'The form is PUBLIC the moment it is created — there is no draft state, and formData is readable with no credentials.',
+        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED }),
         ...(blank ? { blankSubmit: blank } : {}),
       };
       if (args.confirm !== true) {
@@ -12257,6 +12258,7 @@ export const TOOLS = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit ?? want,
         widgetUrl: `https://api.leadconnectorhq.com/widget/form/${formId}`,
+        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED }),
         ...(filled.length ? { completed: filled } : {}),
         ...(builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {}),
         ...(blank ? { blankSubmit: blank } : {}),
@@ -12336,6 +12338,9 @@ export const TOOLS = [
       const after = { ...before };
       for (const k of patch) after[k] = args[k];
       if (grouped?.address) after.address = grouped.address;
+      // A form without formAction breaks inside the frame of another page (form-fields.mjs). A quiz has slides and its own document.
+      const added = !after.formAction && !form.formData?.slides;
+      if (added) { after.formAction = { ...AFTER_SENDING }; if (!patch.includes('formAction')) patch.push('formAction'); }
       const name = args.name ?? form.name;
       const preview = {
         formId: args.formId,
@@ -12347,6 +12352,7 @@ export const TOOLS = [
         })),
         ...(args.name !== undefined && args.name !== form.name ? { rename: { from: form.name, to: args.name } } : {}),
         preservedKeys: Object.keys(before).filter((k) => !patch.includes(k)),
+        ...(added ? { formActionAdded: AFTER_SENDING_ADDED } : {}),
         ...(shaped?.filled.length ? { completed: shaped.filled } : {}),
         ...(builderShaped?.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {}),
         ...(blank ? { blankSubmit: blank } : {}),
@@ -12398,6 +12404,7 @@ export const TOOLS = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit?.tags ?? wantTags,
         preservedKeys: preview.preservedKeys,
+        ...(added ? { formActionAdded: AFTER_SENDING_ADDED } : {}),
         ...(preview.completed ? { completed: preview.completed } : {}),
         ...(preview.builderShape ? { builderShape: preview.builderShape } : {}),
         ...(blank ? { blankSubmit: blank } : {}),

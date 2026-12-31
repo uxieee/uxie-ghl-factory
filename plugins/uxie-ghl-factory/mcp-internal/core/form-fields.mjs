@@ -171,3 +171,11 @@ export function carries(sent, stored) {
   }
   return sent === stored;
 }
+
+/**
+ * What happens after a form is sent, for a form that has none: the thank-you message, as the builder shows it by default.
+ * It has to be there: in the frame of another page the form reads `formAction.headerImageSrc` before it asks that page for its
+ * address and its cookie answer, and without `formAction` it breaks there (public code of the page, 1 January 2027).
+ */
+export const AFTER_SENDING = Object.freeze({ actionType: '2', thankyouText: '<p>Thank you for taking the time to complete this form.</p>' });
+export const AFTER_SENDING_ADDED = 'The form had no formAction, so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.';

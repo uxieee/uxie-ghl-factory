@@ -80,7 +80,10 @@ A verifier that compares on what it sent reports a mismatch on a perfectly good 
    what the widget renders and what the read-back compares on. Standard fields use their name
    (`first_name`, `email`, `phone`), and a submit button is `{tag: "button", type: "submit"}`.
 4. **`formAction.actionType: "2"`** with an empty `redirect_url` shows `thankyouText`; put a URL in
-   `redirect_url` to redirect instead.
+   `redirect_url` to redirect instead. **A form needs a `formAction`.** Without one, a form embedded in another
+   page breaks before it asks that page for its address and its cookie answer: no prefill from the page's address, and the
+   cookie setting of the embed code does nothing (read in the code of the public page, 1 January 2027). `create_form` always writes one,
+   and `update_form_data` keeps yours, or adds the default thank-you message where a form has none; both say `formActionAdded`.
 5. **Verify by rendering**, not only by reading: `GET https://api.leadconnectorhq.com/widget/form/{id}`
    with no auth returns the rendered form; look for `<input name="<tag>">` per field. The label text alone
    is not proof: the page's data payload carries every stored field, rendered or not. The Integrate tab's
