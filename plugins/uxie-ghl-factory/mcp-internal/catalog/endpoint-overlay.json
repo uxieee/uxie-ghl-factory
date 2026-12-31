@@ -5135,73 +5135,90 @@
     },
     "GET /restaurants/floor/{floorPlanId}/joins": {
       "summary": "The tables of one floor plan that are put together for big parties.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Each row holds the tables, the fewest and most guests, and the seats (live, 1 January 2027).",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/joins": {
       "summary": "Puts two or more tables together, with the fewest and the most guests.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. use: \"fallback\" (only when no single table fits) or \"first\" (always)."
+      "note": "use: \"fallback\" (only when no single table fits) or \"first\" (always). With two tables for four together HighLevel named free times for seven people, and none before (live, 1 January 2027).",
+      "reach": "proven"
     },
     "PATCH /restaurants/floor/{floorPlanId}/joins/{joinId}": {
       "summary": "Changes tables that are put together: name, tables, guests.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Name, guests, use and onlineBooking were changed and read back (live, 1 January 2027).",
+      "reach": "proven"
     },
     "DELETE /restaurants/floor/{floorPlanId}/joins/{joinId}": {
       "summary": "Takes tables apart again.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "The tables themselves stay (live, 1 January 2027). locationId stands in the address.",
+      "reach": "proven"
     },
     "GET /restaurants/floor/{floorPlanId}/variants": {
       "summary": "The layouts of a floor plan, their rules, and which one runs.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then."
+      "note": "Live, 1 January 2027, with no reservation there. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants": {
       "summary": "Makes another layout for a floor plan, also out of one that is there.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds \"Standard\", and yours is empty. Copy a layout to keep its tables.",
+      "reach": "proven"
     },
     "PUT /restaurants/floor/{floorPlanId}/variants/{variantId}": {
       "summary": "Renames a layout of a floor plan.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate": {
       "summary": "Copies a layout of a floor plan.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there. The copy has the tables of the layout.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview": {
       "summary": "What another default layout would do to reservations.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default": {
       "summary": "Makes a layout the one that runs without a rule.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+      "note": "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview": {
       "summary": "What the delete of a layout would do to reservations.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete": {
       "kind": "destructive",
       "summary": "Deletes a layout of a floor plan.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+      "note": "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variant-rules/preview": {
       "summary": "What a rule for a layout would do to reservations.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variant-rules": {
       "summary": "Says on which days and hours a layout runs.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names. kind: \"date\", \"range\" or \"weekly\"."
+      "note": "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names. Only kind \"date\" (startDate, fromTime, toTime) ran; \"range\" and \"weekly\" were read in the code of the app.",
+      "reach": "proven"
     },
     "PUT /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}": {
       "summary": "Changes the days or hours of a layout.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+      "note": "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview": {
       "summary": "What the delete of a rule would do to reservations.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet."
+      "note": "Live, 1 January 2027, with no reservation there.",
+      "reach": "proven"
     },
     "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete": {
       "kind": "destructive",
       "summary": "Deletes the rule of a layout.",
-      "note": "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+      "note": "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+      "reach": "proven"
     },
     "GET /restaurants/site-languages": {
       "summary": "The languages of the restaurant website and their settings.",

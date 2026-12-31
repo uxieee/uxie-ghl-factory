@@ -120,6 +120,10 @@ optional `fallbackCalendar` / `fallbackCalendarId`. Omit `triggerCondition` and 
 calendars with no basis for choosing between them. GHL ships
 `POST /voice-ai/actions/generate-with-ai/trigger-prompts` with `generateOnlyEmpty: true` to
 fill them.
+**To book for another person than the caller** (Lab "cross booking"), add `crossBooking: {enabled, verifyFields,
+maxAttempts, bookUnderCallerOnFailure}` to the `actionParameters` of `APPOINTMENT_BOOKING`; `verifyFields` says what the agent
+checks, such as the date of birth. The calendar has to be active, and the email or the phone number has to be collected.
+Stored, changed and read back live on 1 January 2027 with the Lab on; nobody called the agent.
 
 **6. The verifier reads nested.** The PUT sends ~55 fields flat; the GET returns most under
 `agentSettings`, wraps `voice`/`language` as objects, and renames `ringDurationSeconds` →

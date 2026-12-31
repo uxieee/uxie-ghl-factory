@@ -13,6 +13,33 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.76.0] — 2027-01-01
+
+**The workflow tools warn about two old starts of a visit that look right and never run.**
+The skills say how you find out why a person gets no more messages, and how a restaurant puts tables together for a big party.
+
+### Added
+- A warning, `OLD_START`, for the workflow starts `appointment_v3` and `customer_appointment_v3`. HighLevel stores them, and a workflow with one of them can be published, but a new visit did not start it. The tools say it when you build, edit, check or publish such a workflow, and they name the start to use
+- "Why does this person get no more messages?": the skill for the inbox says how to read when a person was closed for a channel, and by what. The history can go into a file
+- Restaurants: how two or more tables are put together for a big party. In a live test seven people got free times only while two tables for four were together
+- Restaurants: more than one layout for a floor, and a rule that says on which day and at which hours each one runs
+- The skill for voice agents says how an agent may book for another person than the caller, and what HighLevel wants for it: an active calendar, and the email or the phone number
+- A drawing of the Creator Studio by request: one page with a plain text was made, changed and deleted
+- The skill for the inbox says how a file goes to HighLevel's safe place for the files of a letter
+- The endpoint list has 34 more requests: the history above, the order and the price of rentals, drawings, tables and layouts, and the languages of a restaurant website. For the languages, and for the other parts that did not run, the note says so
+
+### Changed
+- The skill for voice agents says how all four boxes of the simple mode are stored: the first save only switches the mode, and the second one stores the boxes. Before, it said that name and email together were not stored
+- The note on `paymentMethods` for a new template says to read it back: without a connected payment provider HighLevel stored `false` for "bank debit only"
+
+### Not proven
+- The two old starts were tried with one new visit. A moved or a cancelled visit was not tried
+- The history of a closed person was seen only for emails that a request closed and opened again. How a STOP by text, an unsubscribe link or a workflow looks there was not seen
+- No reservation was made at tables that are together, and none stood there when a layout changed. Only a rule for one day ran, not one for several days or for each week
+- The booking for another person was stored and read back. Nobody called the agent, so nobody has heard it ask or seen it book
+- A letter with a file from the safe place was not sent, and nobody has seen when the link of the file ends
+- Pictures and films with AI in the Creator Studio cost money and were not tried. The languages of a restaurant website were only read in the code of the app
+
 ## [1.75.0] — 2026-12-30
 
 **`raw_request` books a rental together with its filled-in form.**

@@ -41,6 +41,8 @@ What stands here was run in a test account in December 2026 and read back, unles
 | taxes of a dish | `PUT /restaurants/menus/items/{id}/taxes` with `isTaxesEnabled`, `taxes`, `taxInclusive` (`inclusive`, `exclusive`, `global`) |
 | where a dish is sold | `PATCH /restaurants/menus/items/{id}/channels` with `channel`, `included`. The dish keeps only the places where it is **not** sold (`excludedChannels`) |
 | a floor plan with tables | `POST /restaurants/floor/plans/quick-setup` with `planName`, `tableCount`, `labelPrefix`, `startingNumber`, `defaultCapacity` |
+| tables together for a big party | `GET`, `POST /restaurants/floor/{floorPlanId}/joins` with `name`, `tableIds`, `minGuests`, `maxGuests`, `use` (`fallback`: only when no single table fits; `first`: always), `onlineBooking`; `PATCH`, `DELETE …/joins/{joinId}`. Seen live 1 January 2027: seven people got free times only while two tables for four were together. No reservation was made at them |
+| more than one layout for a floor | `GET`, `POST /restaurants/floor/{floorPlanId}/variants`; `GET` with `date` and `time` says which one runs. `POST …/variant-rules` with `variantId`, `kind: "date"`, `startDate`, `fromTime`, `toTime` says when. Seen live 1 January 2027 with a rule for one day and no reservation: a new floor plan has no layout, the first extra one starts empty, and `POST …/variants/{variantId}/duplicate` brings the tables along. A rule, another default or a delete can touch reservations: send its `preview` first. Rules for several days or each week did not run |
 | the menu or the hours on another website | `/restaurants/locations/{locationId}/widgets` (services host): `POST`, `PUT` with the whole body, `DELETE` |
 
 ### A menu out of a picture, a PDF or a table

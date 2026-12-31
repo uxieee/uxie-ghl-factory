@@ -78085,14 +78085,14 @@
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--get-floor-joins",
+      "id": "live--get-restaurants-floor-joins",
       "method": "GET",
-      "origin": "https://backend.leadconnectorhq.com",
+      "origin": "https://services.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/joins",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": "read",
       "service": "restaurants",
@@ -78101,35 +78101,29 @@
           "name": "locationId",
           "type": "string",
           "required": false,
-          "source": "app-code"
-        },
-        {
-          "name": "variantId",
-          "type": "string",
-          "required": false,
-          "source": "app-code"
+          "source": "live-run"
         }
       ],
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "documented",
-        "query": "documented",
+        "path": "proven-live",
+        "query": "proven-live",
         "body": "none-observed",
-        "returns": "unresolved"
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-joins",
+      "id": "live--post-restaurants-floor-joins",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/joins",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78140,70 +78134,65 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "variantId",
-            "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "name",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "tableIds",
             "type": "array",
-            "optional": true
+            "optional": false
           },
           {
             "name": "minGuests",
             "type": "number",
-            "optional": true
+            "optional": false
           },
           {
             "name": "maxGuests",
             "type": "number",
-            "optional": true
+            "optional": false
           },
           {
             "name": "use",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "onlineBooking",
             "type": "boolean",
-            "optional": true
+            "optional": false
           },
           {
             "name": "allowParts",
             "type": "boolean",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--patch-floor-joins",
+      "id": "live--patch-restaurants-floor-joins",
       "method": "PATCH",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/joins/{joinId}",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78214,65 +78203,65 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "name",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "tableIds",
             "type": "array",
-            "optional": true
+            "optional": false
           },
           {
             "name": "minGuests",
             "type": "number",
-            "optional": true
+            "optional": false
           },
           {
             "name": "maxGuests",
             "type": "number",
-            "optional": true
+            "optional": false
           },
           {
             "name": "use",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "onlineBooking",
             "type": "boolean",
-            "optional": true
+            "optional": false
           },
           {
             "name": "allowParts",
             "type": "boolean",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--delete-floor-joins",
+      "id": "live--delete-restaurants-floor-joins",
       "method": "DELETE",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/joins/{joinId}",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78281,29 +78270,29 @@
           "name": "locationId",
           "type": "string",
           "required": false,
-          "source": "app-code"
+          "source": "live-run"
         }
       ],
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "documented",
-        "query": "documented",
+        "path": "proven-live",
+        "query": "proven-live",
         "body": "none-observed",
-        "returns": "unresolved"
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--get-floor-variants",
+      "id": "live--get-restaurants-floor-variants",
       "method": "GET",
-      "origin": "https://backend.leadconnectorhq.com",
+      "origin": "https://services.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": "read",
       "service": "restaurants",
@@ -78312,41 +78301,41 @@
           "name": "locationId",
           "type": "string",
           "required": false,
-          "source": "app-code"
+          "source": "live-run"
         },
         {
           "name": "date",
           "type": "string",
           "required": false,
-          "source": "app-code"
+          "source": "live-run"
         },
         {
           "name": "time",
           "type": "string",
           "required": false,
-          "source": "app-code"
+          "source": "live-run"
         }
       ],
       "body": null,
       "returns": null,
       "confidence": {
-        "path": "documented",
-        "query": "documented",
+        "path": "proven-live",
+        "query": "proven-live",
         "body": "none-observed",
-        "returns": "unresolved"
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants",
+      "id": "live--post-restaurants-floor-variants",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78357,40 +78346,40 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "name",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "copyFromVariantId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--put-floor-variants",
+      "id": "live--put-restaurants-floor-variants",
       "method": "PUT",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78401,35 +78390,35 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "name",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants-duplicate",
+      "id": "live--post-restaurants-floor-variants-duplicate",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78440,35 +78429,35 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "name",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants-default-preview",
+      "id": "live--post-restaurants-floor-variants-default-preview",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78479,30 +78468,30 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants-default",
+      "id": "live--post-restaurants-floor-variants-default",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/default",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78513,30 +78502,30 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants-delete-preview",
+      "id": "live--post-restaurants-floor-variants-delete-preview",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78547,30 +78536,30 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variants-delete",
+      "id": "live--post-restaurants-floor-variants-delete",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78581,30 +78570,30 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variant-rules-preview",
+      "id": "live--post-restaurants-floor-variant-rules-preview",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variant-rules/preview",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78615,70 +78604,60 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "variantId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "kind",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "startDate",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "endDate",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "weekdays",
-            "type": "array",
-            "optional": true
+            "optional": false
           },
           {
             "name": "fromTime",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "toTime",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "ruleId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variant-rules",
+      "id": "live--post-restaurants-floor-variant-rules",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variant-rules",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78689,65 +78668,55 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "variantId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "kind",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "startDate",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "endDate",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "weekdays",
-            "type": "array",
-            "optional": true
+            "optional": false
           },
           {
             "name": "fromTime",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "toTime",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--put-floor-variant-rules",
+      "id": "live--put-restaurants-floor-variant-rules",
       "method": "PUT",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78758,65 +78727,55 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "variantId",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "kind",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "startDate",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "endDate",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "weekdays",
-            "type": "array",
-            "optional": true
+            "optional": false
           },
           {
             "name": "fromTime",
             "type": "string",
-            "optional": true
+            "optional": false
           },
           {
             "name": "toTime",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variant-rules-delete-preview",
+      "id": "live--post-restaurants-floor-variant-rules-delete-preview",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78827,30 +78786,30 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"
     },
     {
-      "id": "app-code--post-floor-variant-rules-delete",
+      "id": "live--post-restaurants-floor-variant-rules-delete",
       "method": "POST",
       "origin": "https://backend.leadconnectorhq.com",
       "path": "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete",
       "authRail": "bearer",
       "transport": "json",
       "responseMode": "json",
-      "tree": "documented",
+      "tree": "live-runs",
       "extraHeaders": [],
       "operation": null,
       "service": "restaurants",
@@ -78861,17 +78820,17 @@
           {
             "name": "locationId",
             "type": "string",
-            "optional": true
+            "optional": false
           }
         ],
-        "confidence": "documented"
+        "confidence": "proven-live"
       },
       "returns": null,
       "confidence": {
-        "path": "documented",
+        "path": "proven-live",
         "query": "none-observed",
-        "body": "documented",
-        "returns": "unresolved"
+        "body": "proven-live",
+        "returns": "none-observed"
       },
       "serviceClass": null,
       "serviceBasis": "inferred-from-path"

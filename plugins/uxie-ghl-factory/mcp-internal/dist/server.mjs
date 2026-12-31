@@ -39517,54 +39517,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           }
         },
         {
-          id: "app-code--get-floor-joins",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins",
-          path: "/restaurants/floor/{floorPlanId}/joins",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          summary: "The tables of one floor plan that are put together for big parties.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
-          coveredBy: [],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: "read",
-          service: "restaurants",
-          tree: "documented",
-          pathParams: [
-            {
-              name: "floorPlanId"
-            }
-          ],
-          query: [
-            {
-              name: "locationId",
-              type: "string",
-              required: false,
-              source: "app-code"
-            },
-            {
-              name: "variantId",
-              type: "string",
-              required: false,
-              source: "app-code"
-            }
-          ],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "documented",
-            query: "documented",
-            body: "none-observed",
-            returns: "unresolved"
-          }
-        },
-        {
-          id: "app-code--post-floor-joins",
+          id: "live--post-restaurants-floor-joins",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins",
           path: "/restaurants/floor/{floorPlanId}/joins",
@@ -39572,8 +39525,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Puts two or more tables together, with the fewest and the most guests.",
-          note: 'Read in the code of the app only (1 January 2027), not run yet. use: "fallback" (only when no single table fits) or "first" (always).',
-          reach: "source-only",
+          note: 'use: "fallback" (only when no single table fits) or "first" (always). With two tables for four together HighLevel named free times for seven people, and none before (live, 1 January 2027).',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39581,7 +39534,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39594,61 +39547,56 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
-              },
-              {
-                name: "variantId",
-                type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "name",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "tableIds",
                 type: "array",
-                optional: true
+                optional: false
               },
               {
                 name: "minGuests",
                 type: "number",
-                optional: true
+                optional: false
               },
               {
                 name: "maxGuests",
                 type: "number",
-                optional: true
+                optional: false
               },
               {
                 name: "use",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "onlineBooking",
                 type: "boolean",
-                optional: true
+                optional: false
               },
               {
                 name: "allowParts",
                 type: "boolean",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--delete-floor-joins",
+          id: "live--delete-restaurants-floor-joins",
           method: "DELETE",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins/{joinId}",
           path: "/restaurants/floor/{floorPlanId}/joins/{joinId}",
@@ -39656,8 +39604,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           summary: "Takes tables apart again.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "The tables themselves stay (live, 1 January 2027). locationId stands in the address.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39665,7 +39613,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39679,20 +39627,20 @@ var init_define_ENDPOINT_CATALOG = __esm({
               name: "locationId",
               type: "string",
               required: false,
-              source: "app-code"
+              source: "live-run"
             }
           ],
           body: null,
           returns: null,
           confidence: {
-            path: "documented",
-            query: "documented",
+            path: "proven-live",
+            query: "proven-live",
             body: "none-observed",
-            returns: "unresolved"
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--patch-floor-joins",
+          id: "live--patch-restaurants-floor-joins",
           method: "PATCH",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins/{joinId}",
           path: "/restaurants/floor/{floorPlanId}/joins/{joinId}",
@@ -39700,8 +39648,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Changes tables that are put together: name, tables, guests.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Name, guests, use and onlineBooking were changed and read back (live, 1 January 2027).",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39709,7 +39657,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39725,56 +39673,56 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "name",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "tableIds",
                 type: "array",
-                optional: true
+                optional: false
               },
               {
                 name: "minGuests",
                 type: "number",
-                optional: true
+                optional: false
               },
               {
                 name: "maxGuests",
                 type: "number",
-                optional: true
+                optional: false
               },
               {
                 name: "use",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "onlineBooking",
                 type: "boolean",
-                optional: true
+                optional: false
               },
               {
                 name: "allowParts",
                 type: "boolean",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variant-rules",
+          id: "live--post-restaurants-floor-variant-rules",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules",
           path: "/restaurants/floor/{floorPlanId}/variant-rules",
@@ -39782,8 +39730,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Says on which days and hours a layout runs.",
-          note: 'Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names. kind: "date", "range" or "weekly".',
-          reach: "source-only",
+          note: 'Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names. Only kind "date" (startDate, fromTime, toTime) ran; "range" and "weekly" were read in the code of the app.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39791,7 +39739,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39804,56 +39752,46 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "variantId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "kind",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "startDate",
                 type: "string",
-                optional: true
-              },
-              {
-                name: "endDate",
-                type: "string",
-                optional: true
-              },
-              {
-                name: "weekdays",
-                type: "array",
-                optional: true
+                optional: false
               },
               {
                 name: "fromTime",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "toTime",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--put-floor-variant-rules",
+          id: "live--put-restaurants-floor-variant-rules",
           method: "PUT",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}",
           path: "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}",
@@ -39861,8 +39799,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Changes the days or hours of a layout.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39870,7 +39808,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39886,56 +39824,46 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "variantId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "kind",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "startDate",
                 type: "string",
-                optional: true
-              },
-              {
-                name: "endDate",
-                type: "string",
-                optional: true
-              },
-              {
-                name: "weekdays",
-                type: "array",
-                optional: true
+                optional: false
               },
               {
                 name: "fromTime",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "toTime",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variant-rules-delete",
+          id: "live--post-restaurants-floor-variant-rules-delete",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete",
           path: "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete",
@@ -39943,8 +39871,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           summary: "Deletes the rule of a layout.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39952,7 +39880,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -39968,21 +39896,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variant-rules-delete-preview",
+          id: "live--post-restaurants-floor-variant-rules-delete-preview",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview",
           path: "/restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview",
@@ -39990,8 +39918,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "What the delete of a rule would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -39999,7 +39927,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40015,21 +39943,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variant-rules-preview",
+          id: "live--post-restaurants-floor-variant-rules-preview",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variant-rules/preview",
           path: "/restaurants/floor/{floorPlanId}/variant-rules/preview",
@@ -40037,8 +39965,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "What a rule for a layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40046,7 +39974,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40059,114 +39987,51 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "variantId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "kind",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "startDate",
                 type: "string",
-                optional: true
-              },
-              {
-                name: "endDate",
-                type: "string",
-                optional: true
-              },
-              {
-                name: "weekdays",
-                type: "array",
-                optional: true
+                optional: false
               },
               {
                 name: "fromTime",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "toTime",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "ruleId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--get-floor-variants",
-          method: "GET",
-          url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants",
-          path: "/restaurants/floor/{floorPlanId}/variants",
-          origin: "https://backend.leadconnectorhq.com",
-          rail: "workflow",
-          kind: "read",
-          summary: "The layouts of a floor plan, their rules, and which one runs.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then.",
-          reach: "source-only",
-          coveredBy: [],
-          rawCallable: true,
-          transport: "json",
-          responseMode: "json",
-          extraHeaders: [],
-          operation: "read",
-          service: "restaurants",
-          tree: "documented",
-          pathParams: [
-            {
-              name: "floorPlanId"
-            }
-          ],
-          query: [
-            {
-              name: "locationId",
-              type: "string",
-              required: false,
-              source: "app-code"
-            },
-            {
-              name: "date",
-              type: "string",
-              required: false,
-              source: "app-code"
-            },
-            {
-              name: "time",
-              type: "string",
-              required: false,
-              source: "app-code"
-            }
-          ],
-          body: null,
-          returns: null,
-          confidence: {
-            path: "documented",
-            query: "documented",
-            body: "none-observed",
-            returns: "unresolved"
-          }
-        },
-        {
-          id: "app-code--post-floor-variants",
+          id: "live--post-restaurants-floor-variants",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants",
           path: "/restaurants/floor/{floorPlanId}/variants",
@@ -40174,8 +40039,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Makes another layout for a floor plan, also out of one that is there.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40183,7 +40048,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40196,31 +40061,31 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "name",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "copyFromVariantId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--put-floor-variants",
+          id: "live--put-restaurants-floor-variants",
           method: "PUT",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}",
@@ -40228,8 +40093,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Renames a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40237,7 +40102,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40253,26 +40118,26 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "name",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variants-default",
+          id: "live--post-restaurants-floor-variants-default",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/default",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}/default",
@@ -40280,8 +40145,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Makes a layout the one that runs without a rule.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40289,7 +40154,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40305,21 +40170,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variants-default-preview",
+          id: "live--post-restaurants-floor-variants-default-preview",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview",
@@ -40327,8 +40192,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "What another default layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40336,7 +40201,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40352,21 +40217,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variants-delete",
+          id: "live--post-restaurants-floor-variants-delete",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/delete",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete",
@@ -40374,8 +40239,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "destructive",
           summary: "Deletes a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40383,7 +40248,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40399,21 +40264,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variants-delete-preview",
+          id: "live--post-restaurants-floor-variants-delete-preview",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview",
@@ -40421,8 +40286,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "What the delete of a layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40430,7 +40295,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40446,21 +40311,21 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
-          id: "app-code--post-floor-variants-duplicate",
+          id: "live--post-restaurants-floor-variants-duplicate",
           method: "POST",
           url: "https://backend.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate",
           path: "/restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate",
@@ -40468,8 +40333,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Copies a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet.",
-          reach: "source-only",
+          note: "Live, 1 January 2027, with no reservation there. The copy has the tables of the layout.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -40477,7 +40342,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           extraHeaders: [],
           operation: null,
           service: "restaurants",
-          tree: "documented",
+          tree: "live-runs",
           pathParams: [
             {
               name: "floorPlanId"
@@ -40493,22 +40358,22 @@ var init_define_ENDPOINT_CATALOG = __esm({
               {
                 name: "locationId",
                 type: "string",
-                optional: true
+                optional: false
               },
               {
                 name: "name",
                 type: "string",
-                optional: true
+                optional: false
               }
             ],
-            confidence: "documented"
+            confidence: "proven-live"
           },
           returns: null,
           confidence: {
-            path: "documented",
+            path: "proven-live",
             query: "none-observed",
-            body: "documented",
-            returns: "unresolved"
+            body: "proven-live",
+            returns: "none-observed"
           }
         },
         {
@@ -98390,6 +98255,100 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--get-restaurants-floor-joins",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/restaurants/floor/{floorPlanId}/joins",
+          path: "/restaurants/floor/{floorPlanId}/joins",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The tables of one floor plan that are put together for big parties.",
+          note: "Each row holds the tables, the fewest and most guests, and the seats (live, 1 January 2027).",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "floorPlanId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--get-restaurants-floor-variants",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/restaurants/floor/{floorPlanId}/variants",
+          path: "/restaurants/floor/{floorPlanId}/variants",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The layouts of a floor plan, their rules, and which one runs.",
+          note: "Live, 1 January 2027, with no reservation there. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "restaurants",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "floorPlanId"
+            }
+          ],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "date",
+              type: "string",
+              required: false,
+              source: "live-run"
+            },
+            {
+              name: "time",
+              type: "string",
+              required: false,
+              source: "live-run"
+            }
+          ],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "proven-live",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--get-restaurants-floor-plans",
           method: "GET",
           url: "https://services.leadconnectorhq.com/restaurants/floor/plans",
@@ -112479,73 +112438,90 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /restaurants/floor/{floorPlanId}/joins": {
           summary: "The tables of one floor plan that are put together for big parties.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Each row holds the tables, the fewest and most guests, and the seats (live, 1 January 2027).",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/joins": {
           summary: "Puts two or more tables together, with the fewest and the most guests.",
-          note: 'Read in the code of the app only (1 January 2027), not run yet. use: "fallback" (only when no single table fits) or "first" (always).'
+          note: 'use: "fallback" (only when no single table fits) or "first" (always). With two tables for four together HighLevel named free times for seven people, and none before (live, 1 January 2027).',
+          reach: "proven"
         },
         "PATCH /restaurants/floor/{floorPlanId}/joins/{joinId}": {
           summary: "Changes tables that are put together: name, tables, guests.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Name, guests, use and onlineBooking were changed and read back (live, 1 January 2027).",
+          reach: "proven"
         },
         "DELETE /restaurants/floor/{floorPlanId}/joins/{joinId}": {
           summary: "Takes tables apart again.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "The tables themselves stay (live, 1 January 2027). locationId stands in the address.",
+          reach: "proven"
         },
         "GET /restaurants/floor/{floorPlanId}/variants": {
           summary: "The layouts of a floor plan, their rules, and which one runs.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then."
+          note: "Live, 1 January 2027, with no reservation there. With date=YYYY-MM-DD&time=HH:MM, activeVariantId names the one that runs then.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants": {
           summary: "Makes another layout for a floor plan, also out of one that is there.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: 'Live, 1 January 2027, with no reservation there. A new floor plan shows no layout; with the first one that you make HighLevel adds "Standard", and yours is empty. Copy a layout to keep its tables.',
+          reach: "proven"
         },
         "PUT /restaurants/floor/{floorPlanId}/variants/{variantId}": {
           summary: "Renames a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/duplicate": {
           summary: "Copies a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there. The copy has the tables of the layout.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default/preview": {
           summary: "What another default layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/default": {
           summary: "Makes a layout the one that runs without a rule.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete/preview": {
           summary: "What the delete of a layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variants/{variantId}/delete": {
           kind: "destructive",
           summary: "Deletes a layout of a floor plan.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variant-rules/preview": {
           summary: "What a rule for a layout would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variant-rules": {
           summary: "Says on which days and hours a layout runs.",
-          note: 'Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names. kind: "date", "range" or "weekly".'
+          note: 'Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names. Only kind "date" (startDate, fromTime, toTime) ran; "range" and "weekly" were read in the code of the app.',
+          reach: "proven"
         },
         "PUT /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}": {
           summary: "Changes the days or hours of a layout.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete/preview": {
           summary: "What the delete of a rule would do to reservations.",
-          note: "Read in the code of the app only (1 January 2027), not run yet."
+          note: "Live, 1 January 2027, with no reservation there.",
+          reach: "proven"
         },
         "POST /restaurants/floor/{floorPlanId}/variant-rules/{ruleId}/delete": {
           kind: "destructive",
           summary: "Deletes the rule of a layout.",
-          note: "Read in the code of the app only (1 January 2027), not run yet. It can touch reservations: send the preview first and show the user what it names."
+          note: "Live, 1 January 2027, with no reservation there. It can touch reservations: send the preview first and show the user what it names.",
+          reach: "proven"
         },
         "GET /restaurants/site-languages": {
           summary: "The languages of the restaurant website and their settings.",
