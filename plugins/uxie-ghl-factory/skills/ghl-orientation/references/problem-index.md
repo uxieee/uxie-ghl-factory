@@ -1,6 +1,6 @@
 # From a business problem to the features that help
 
-These rows are examples, not the menu. Find the best answer for this business, also when it is not here. Rows 22 to 35: `problem-index-more.md`.
+These rows are examples, not the menu. Find the best answer for this business, also when it is not here. Rows 22 to 41: `problem-index-more.md`.
 
 - **Start with the problem and its cause.** Read the account and ask what happens today. The same complaint can have different causes.
 - **Use a row when it fits,** and read the line with its number under the table: limits, and when to choose something else.

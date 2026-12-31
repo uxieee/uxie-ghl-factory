@@ -9060,7 +9060,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "read",
-          reach: "source-only",
+          summary: "The kinds of messages that a person can choose, such as offers or news.",
+          note: "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
+          reach: "proven",
           coveredBy: [
             "read_conversation_settings"
           ],
@@ -9108,7 +9110,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          reach: "source-only",
+          summary: "Makes a kind of message that a person can switch off alone.",
+          note: 'Live in the first test account, December 2026. Body {name, description, channel: "email", language: "en"}, locationId in the address. \u{1F534} A kind can never be deleted, only put away: agree on the name first.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -9146,7 +9150,9 @@ var init_define_ENDPOINT_CATALOG = __esm({
           origin: "https://backend.leadconnectorhq.com",
           rail: "workflow",
           kind: "write",
-          reach: "source-only",
+          summary: "Puts a kind of message away, or brings it back.",
+          note: "Live in the first test account, December 2026. Body {archived: true}, locationId in the address. Only this field was tried.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -96481,7 +96487,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "read",
-          reach: "source-only",
+          summary: "Free phone numbers that can be bought, with their price.",
+          note: "Live in the first test account, 30 September 2026, with countryCode=US&numberTypes=local,tollFree: 20 rows, 1.15 dollars a month for a local number, 2.15 for toll free. The read buys nothing.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -96530,7 +96538,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
-          reach: "source-only",
+          summary: "Buys a phone number. It costs money each month.",
+          note: "\u{1F534} A purchase: name the number and its price, and wait for a typed yes. Live once in the first test account, 30 September 2026, and read back in the list of numbers. The first number becomes the default sender of the account.",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -112545,6 +112555,31 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "PUT /restaurants/site-languages/{language}/translations": {
           summary: "Writes translations by hand: [{key, original, text}].",
           note: "Read in the code of the app only (1 January 2027), not run yet."
+        },
+        "GET /conversations/preferences/custom-subtypes": {
+          summary: "The kinds of messages that a person can choose, such as offers or news.",
+          note: "Live in the first test account, December 2026. locationId in the address. Each row: id, name, channel, language, description, archived.",
+          reach: "proven"
+        },
+        "POST /conversations/preferences/custom-subtypes": {
+          summary: "Makes a kind of message that a person can switch off alone.",
+          note: 'Live in the first test account, December 2026. Body {name, description, channel: "email", language: "en"}, locationId in the address. \u{1F534} A kind can never be deleted, only put away: agree on the name first.',
+          reach: "proven"
+        },
+        "PUT /conversations/preferences/custom-subtypes/{subtypeId}": {
+          summary: "Puts a kind of message away, or brings it back.",
+          note: "Live in the first test account, December 2026. Body {archived: true}, locationId in the address. Only this field was tried.",
+          reach: "proven"
+        },
+        "GET /phone-system/numbers/location/{locationId}/available": {
+          summary: "Free phone numbers that can be bought, with their price.",
+          note: "Live in the first test account, 30 September 2026, with countryCode=US&numberTypes=local,tollFree: 20 rows, 1.15 dollars a month for a local number, 2.15 for toll free. The read buys nothing.",
+          reach: "proven"
+        },
+        "POST /phone-system/numbers/location/{locationId}/purchase": {
+          summary: "Buys a phone number. It costs money each month.",
+          note: "\u{1F534} A purchase: name the number and its price, and wait for a typed yes. Live once in the first test account, 30 September 2026, and read back in the list of numbers. The first number becomes the default sender of the account.",
+          reach: "proven"
         }
       }
     };

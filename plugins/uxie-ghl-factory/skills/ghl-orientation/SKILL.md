@@ -128,8 +128,9 @@ cannot reach, and for the workflow builder.
 | workflow builder | `create-ghl-workflow` (build/edit), `get-ghl-workflow-json` (export), `get-ghl-workflow-logs` (runtime), `ghl-workflow-fast-forward` |
 | memberships & courses | `ghl-memberships` |
 | **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
-| **loyalty programmes, restaurant menus and floor plans, field services** | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
+| **loyalty programmes, restaurant menus and floor plans** (field services: `references/more-areas.md`) | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
 | **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
+| **help desk tickets, projects (task boards), phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages, the SEO tool** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |
@@ -160,7 +161,7 @@ payment, read the object's mode on its own request; only test mode passes, and a
 
 **Ad Manager is read-only from here.** Use the documented public API (`public-api-mcp`, ad-publishing read scope) for
 campaigns, audiences, reports, attribution and previews. Nothing here creates, edits, pauses or publishes an ad, and
-connecting the Meta account is the owner's own sign-in.
+connecting the Meta account is the owner's own sign-in. What it solves and needs: `references/more-areas.md`.
 
 **Reviews and reputation have no typed tool.** Find routes with `search_endpoints`, or `search_actions` on the `ghl` MCP.
 Do not open the reputation screens expecting no change: Settings creates a default Reviews AI agent, the widget editor

@@ -70,4 +70,4 @@ What stands here was run in a test account in December 2026 and read back, unles
 
 ## Field services (jobs, visits, staff)
 
-In our test account the whole service answers 404: HighLevel has to switch it on. Try one read first. A 404 there means "not switched on", not "wrong address". No request of this area was run.
+In our test account the whole service answers 404. HighLevel opens it only on its plan of 497 dollars, and for a sub-account with the industry "Field services". A 404 there means "not switched on", not "wrong address". The way of a job, with the 83 official commands of 31 December 2026: `ghl-orientation` → `references/more-areas.md`. No request of this area was run.
