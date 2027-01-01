@@ -25,7 +25,7 @@ the space left and right away. So a coloured box touched the button above it, an
 ### Added
 - `build_funnel_page`: a column takes `vAlign` (`top`, `middle`, `bottom`), `mobilePadX` and `mobileGap`. Until now the text beside a long form always stood in the middle, and no call could change that
 - `ghl-events` says what to do when HighLevel answers "Events is not available for this sub-account"
-- `ghl-orientation`: the companies that HighLevel makes by itself out of a work address, and how to leave a domain out; and that the first save of a young account writes HighLevel's standard values into its record
+- `ghl-orientation`: the companies that HighLevel makes by itself out of a work address, and how to leave a domain out; and that a save of the record of a young account also wrote standard values of HighLevel into it (seen once)
 
 ### Fixed
 - `raw_request` on a server that is bound to sub-accounts, when the login cannot read the whole list of the agency's accounts (a login of the staff, for example). Since 1.79 an answer about the agency came back as `LOCATION_FORBIDDEN` when it held any id that the server did not know, also when everything in it was our own. After a create that was worse: HighLevel had taken it, and whoever sent it again made the thing twice. Now two ids do not count as strange any more: the `id` of a record that names our sub-account itself (`locationId`), and no other one, in a read and in a write; and the id of what was made, for the three creates in which HighLevel's app names the agency (a text and a picture of the AI writer, and a layout of the agent numbers)

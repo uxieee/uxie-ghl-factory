@@ -63,7 +63,7 @@ the same records when only the internal server is connected, and a few jobs of t
 | search tasks | `list_tasks` | read only, paged with `limit` and `skip` |
 | delete a task | `contacts-v3__delete-task` with `deleteTask: true` | without it the task only leaves the contact and stays in the account |
 | read the sub-account record, its timezone list, Labs flags | `get_location` | read only |
-| set the sub-account's Facebook URL | `update_location` | writes `facebookUrl` and **no other key**; never use it, or `raw_request`, to try timezone, business info, consent, messaging or reseller settings: change those in the app (calendar language is `set_location_calendar_language`). The first such save of a young account also writes about 70 standard values of HighLevel into the record (rights, missed-call sentence, listing price), and nobody can take them out: say that before the yes |
+| set the sub-account's Facebook URL | `update_location` | writes `facebookUrl` and **no other key**; never use it, or `raw_request`, to try timezone, business info, consent, messaging or reseller settings: change those in the app (calendar language is `set_location_calendar_language`). In one young account (1 January 2027) a save of another single key of this record also wrote about 70 standard values of HighLevel (rights, missed-call sentence, listing price). We know no way to take them out: say that before the yes |
 | list businesses (Companies) | `list_account_entities` (`businesses`) | names and ids only; no write tool |
 
 Writes preview until `confirm:true` and are read back afterwards. Updating or deleting a field, value or tag
