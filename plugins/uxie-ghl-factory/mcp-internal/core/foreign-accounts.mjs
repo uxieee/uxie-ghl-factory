@@ -11,7 +11,7 @@
 // Only for a server that is bound to accounts. The ids of the others stay in memory: no file, no log and no answer ever holds one.
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
 // name stay, and auth_status says so.
-import { agencyAsked, heldBack, namesClient, namesKnown, namesOthers, onlyOurs, sameName, showsAccount, snapshotAddress, withoutOtherIds } from './agency-answers.mjs';
+import { afterSend, agencyAsked, heldBack, namesClient, namesKnown, namesOthers, onlyOurs, sameName, showsAccount, snapshotAddress, taken, withoutOtherIds } from './agency-answers.mjs';
 import { safeSnapshots } from './snapshots.mjs';
 import { CODES, fail } from './errors.mjs';
 import { flatOf } from './raw-form.mjs';
@@ -253,6 +253,18 @@ const madeIn = (json, path) => {
   const named = (o) => Object.entries(o).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part);
   return layersOf(json).flatMap((top) => [top, ...named(top).flatMap((part) => (hasId(part) || !named(part).some(hasId) ? [part] : [part, ...named(part).filter(hasId)]))]);
 };
+/** A word of the made object for an id of another kind (templateId, folder_id), or its own id. Not a word for an account, an agency or a client. altId is one of an account, unless altType says another kind; `type` says nothing about it. */
+const isOwnWord = (key, o) => {
+  if (/^alt_?id$/i.test(key)) { const said = [o.altType, o.alt_type].filter((x) => typeof x === 'string' && x.trim()); return said.length > 0 && said.every((x) => x.trim().toLowerCase() !== 'location'); }
+  return /^_?id$/.test(key) || (/(?:[a-z0-9]Id|_id)$/.test(key) && !/location|account|client|compan|agenc|tenant|organi[sz]ation|business|^alt/i.test(key));
+};
+/** The answer of a create without the ids of what it made: of the record at the top, or of the part that the route names, and only its own plain fields. Every row of a list, every other part and everything deeper down stays. So the strict look at an
+ *  answer about the agency does not take the new object for an account of somebody else, when the login cannot read the list of the accounts. What is known as another account stays too, and so does a record that names one. */
+const withoutMade = (json, path, allowed, known) => {
+  const made = new Set(madeIn(json, path).filter((o) => accountsOf(o).every((id) => allowed.has(id))));
+  const copy = (v) => (Array.isArray(v) ? v.map(copy) : !isMap(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && isOwnWord(key, v) && typeof x === 'string' && !holdsId(x, known))).map(([key, x]) => [key, copy(x)])));
+  return copy(json);
+};
 function rememberMade(state, json, path, account, sent, other) {
   if (namesOther(json, (id) => id === account)) return;
   const seen = seenBy(state);
@@ -374,17 +386,22 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
 
   /** Stops the tool when the answer belongs to another account. words: {detail, remediation} of a tool that knows what this object is for: another
    *  folder is no way out for a part that OUR object names. */
-  const lookAt = (json, path, verb, wrote = false, words = null) => {
+  /** The id of what a create has made, when the answer says it surely: one record of its own, not one that the request names, not one of another account. */
+  const madeBy = (verb, path, json, body) => {
+    if (verb !== 'POST') return undefined; const sent = decoded(`${path} ${JSON.stringify(body) ?? ''}`);
+    const ids = [...new Set(madeIn(json, String(path)).filter((o) => hasId(o) && accountsOf(o).every((id) => mine().has(id))).map((o) => String(o.id ?? o._id)))].filter((id) => isObjectId(id) && !sent.includes(id) && !allowed.has(id) && !holdsId(id, theirs())); return ids.length === 1 ? ids[0] : undefined;
+  };
+  const lookAt = (json, path, verb, wrote = false, words = null, body = undefined) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json), foreign = owners.filter((id) => !mine().has(id));
     const rows = layersOf(json).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap).map((row) => row._id ?? row.id).filter(isId);
     const listed = rows.some((id) => theirs()(id) || (LIST_OF_ACCOUNTS.test(partsOf(path).map(decoded).join('/').replace(/\/{2,}/g, '/')) && !allowed.has(id)));
     if (!foreign.length && !listed) return;
-    const ofServer = !listed && foreign.every((id) => allowed.has(id));
+    const ofServer = !listed && foreign.every((id) => allowed.has(id)), made = wrote ? madeBy(verb, path, json, body) : undefined;
     if (!wrote) remember(state, json, '', theirs());      // whose these objects are is known now, for the next call
     if (words && !wrote) stop(fail(CODES.LOCATION_FORBIDDEN, words.detail, words.remediation));
-    stop(refusal(listed || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? ' than the one that the call names' : ''}`,
-      wrote ? 'HighLevel has taken this write: look at the object in HighLevel.' : `Nothing is shown, and this request changed nothing.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`));
+    stop(afterSend(wrote, made, listed || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer ? ' than the one that the call names' : ''}`,
+      `Nothing is shown, and this request changed nothing.${ofServer ? ' Call again with the locationId of the account that holds it.' : ''}`, HOW));
   };
 
   /**
@@ -541,16 +558,17 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (many && NOTIFICATIONS.test(String(path))) { const list = start(); await list.ready; answer = { ...answer, json: onlyOurs(answer.json, allowed, (text) => holdsId(text, theirs())) }; }
     else if (shelf) {
       // The gallery belongs to no client: only a known other account holds it back.
-      if (shelf === 'gallery' ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, 'this answer names snapshots, or places of them, of other clients of the agency', `${changes ? 'HighLevel has taken this write: look at it with list_snapshots.' : 'Nothing is shown, and this request changed nothing.'} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+      if (shelf === 'gallery' ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(afterSend(changes, madeBy(verb, path, answer.json, request.body), 'this answer names snapshots, or places of them, of other clients of the agency', 'Nothing is shown, and this request changed nothing.', `list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
       if (shelf !== 'gallery') answer = { ...answer, json: safeSnapshots(answer.json, allowed, shelf === 'parts') };
     }
     if (asked) {
       // Our account in the request decides only about a bare name that is no known account. What is known is held back either way, and without the whole list the look is the strict one.
+      // One thing is left out of the strict look: the ids of the object that a create with our account has made (withoutMade). HighLevel has made it already, and a login of the staff can not read the list of the accounts.
       const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds = (text) => holdsId(text, isOther), names = list.otherNames ?? new Set();
-      if (asked === 'ours' && sure && list.named) { answer = { ...answer, json: withoutOtherIds(answer.json, holds) }; if (namesOthers(answer.json, allowed, list.ourNames ?? null, holds, names)) stop(heldBack(changes)); }
-      else if (namesClient(answer.json, allowed, holds) || (sure && namesKnown(answer.json, holds, names))) stop(heldBack(changes));
+      if (asked === 'ours' && sure && list.named) { answer = { ...answer, json: withoutOtherIds(answer.json, holds) }; if (namesOthers(answer.json, allowed, list.ourNames ?? null, holds, names)) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body))); }
+      else if (namesClient(asked === 'ours' && changes && verb === 'POST' ? withoutMade(answer.json, String(path), allowed, theirs()) : answer.json, allowed, holds) || (sure && namesKnown(answer.json, holds, names))) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body)));
     }
-    lookAt(answer.json, path, verb, changes, options?.ifForeign); movedHere(request, answer.json);
+    lookAt(answer.json, path, verb, changes, options?.ifForeign, request.body); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
     let made = changes && verb === 'POST' ? madeFor(request) : null;
     if (made && !(await isKnown(answer.json, request))) made = null;
@@ -600,7 +618,9 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
         if (added) violation = refusal(`the argument ${nameOf(added.at)} holds the id of another account, and the stored object does not hold it`);
       }
       if (!violation) return result;
-      return landed ? { ...result, ok: false, otherAccount: violation.detail } : violation;
+      if (!landed) return violation; const { wrote, madeId } = violation;
+      // The answer of the write itself was held back: that it is done comes first. The words of the tool about a write whose end nobody knows do not fit then.
+      return { ...result, ok: false, otherAccount: violation.detail, ...(wrote ? { remediation: [tool.name === 'raw_request' ? violation.remediation : taken(madeId), tool.name === 'raw_request' ? null : result?.remediation].filter(Boolean).join(' '), ...(madeId ? { madeId } : {}) } : {}) };
     },
   };
 }

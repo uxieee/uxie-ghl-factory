@@ -28,7 +28,12 @@ const rowOf = (path) => { const at = folded(path); return AGENCY_ANSWERS.find(([
 export const agencyAnswer = (path) => rowOf(path)?.[1] ?? null;
 const ONLY = 'Only a server that is not bound to sub-accounts shows it, and only the owner of the agency should see it. No word in the call opens it here, and another tool is no way around it: ask the owner to open the page in the agency settings.';
 export const refuseAgencyAnswer = (path) => { const [, what, way] = rowOf(path) ?? []; return what === undefined ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, way ? `Nothing was sent. ${way} Only a server that is not bound to sub-accounts shows all of them. No word in the call opens it here.` : `Nothing was sent. ${ONLY}`); };
-export const heldBack = (landed) => fail(CODES.LOCATION_FORBIDDEN, 'this answer is about the agency and names other clients of the agency', `${landed ? 'HighLevel has taken this write: look at the object in HighLevel.' : 'Nothing is shown, and this request changed nothing.'} ${ONLY}`);
+/** An answer of a write that is held back says first that the write is done: whoever sends it again makes the thing twice. `id`: what was made, when that is sure. */
+export const taken = (id) => `HighLevel has taken this write. Do not send it again: that can make the same thing twice. ${id ? `The id of what was made is ${id}. ` : ''}Look at it in HighLevel.`;
+const markOf = (landed, id) => (landed ? { wrote: true, ...(id ? { madeId: id } : {}) } : {});
+/** A refusal for an answer. `landed`: it is the answer of a write. */
+export const afterSend = (landed, id, detail, nothing, more = '') => ({ ...fail(CODES.LOCATION_FORBIDDEN, detail, `${landed ? taken(id) : nothing}${more ? ` ${more}` : ''}`), ...markOf(landed, id) });
+export const heldBack = (landed, id) => afterSend(landed, id, 'this answer is about the agency and names other clients of the agency', 'Nothing is shown, and this request changed nothing.', ONLY);
 
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v), BOOKINGS = /^\/blade-platform\/transactions\/agency-level-transactions\/COMPANY\/([A-Za-z0-9]{20})$/;
 /** The one POST that a server without accounts may send: the bookings of the agency. Exactly this address on this host, and exactly this body. */
@@ -78,6 +83,7 @@ export const namesKnown = (json, isOther, otherNames) => someIn(json, (key, v) =
  * Our account in the request makes the look no weaker for what is known: with the whole list of the accounts, each known id and each known name holds the answer back (namesKnown).
  * So does an id of an account that nobody knows, in a field for an account, and a locationName or subAccountName that is none of our names. A bare name under accounts or
  * clients that is no known account may go: it can be one of our own ad accounts. Without the whole list the caller takes namesClient, as for a request without our account.
+ * Only the ids of the object that a create has made are left out of that look (withoutMade in foreign-accounts.mjs).
  */
 export function namesOthers(json, allowed, ourNames, isOther, otherNames) {
   if (namesKnown(json, isOther, otherNames)) return true; const own = (o) => Object.values(o).some((v) => typeof v === 'string' && allowed.has(v));

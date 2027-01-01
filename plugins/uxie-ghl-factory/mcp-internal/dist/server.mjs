@@ -188481,13 +188481,13 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-function randomId(kind, taken, rnd = Math.random) {
+function randomId(kind, taken2, rnd = Math.random) {
   for (let attempt = 0; attempt < 1e3; attempt++) {
     let s = "";
     for (let i = 0; i < 10; i++) s += ALPHABET[Math.floor(rnd() * ALPHABET.length)];
     const id = `${kind}-${s}`;
-    if (!taken.has(id)) {
-      taken.add(id);
+    if (!taken2.has(id)) {
+      taken2.add(id);
       return id;
     }
   }
@@ -188639,10 +188639,10 @@ function movedIndex(child, from, o) {
   const rest = child.filter((_, i) => i !== from);
   return positionIn(rest, o, "move");
 }
-function cloneSubtree(section, rootId, taken, rnd) {
+function cloneSubtree(section, rootId, taken2, rnd) {
   const ids3 = subtreeIds(section, rootId);
   const byId = new Map([[section.id, section.metaData ?? section], ...(section.elements ?? []).map((e10) => [e10.id, e10])]);
-  const map2 = new Map(ids3.map((id) => [id, randomId(id.replace(/-[^-]*$/, ""), taken, rnd)]));
+  const map2 = new Map(ids3.map((id) => [id, randomId(id.replace(/-[^-]*$/, ""), taken2, rnd)]));
   const rename = idRenamer(map2);
   const nodes = ids3.map((id) => {
     const copy2 = renameDeep(structuredClone(byId.get(id)), rename);
@@ -189001,7 +189001,10 @@ var refuseAgencyAnswer = (path) => {
   const [, what, way] = rowOf(path) ?? [];
   return what === void 0 ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, way ? `Nothing was sent. ${way} Only a server that is not bound to sub-accounts shows all of them. No word in the call opens it here.` : `Nothing was sent. ${ONLY}`);
 };
-var heldBack = (landed) => fail(CODES.LOCATION_FORBIDDEN, "this answer is about the agency and names other clients of the agency", `${landed ? "HighLevel has taken this write: look at the object in HighLevel." : "Nothing is shown, and this request changed nothing."} ${ONLY}`);
+var taken = (id) => `HighLevel has taken this write. Do not send it again: that can make the same thing twice. ${id ? `The id of what was made is ${id}. ` : ""}Look at it in HighLevel.`;
+var markOf = (landed, id) => landed ? { wrote: true, ...id ? { madeId: id } : {} } : {};
+var afterSend = (landed, id, detail, nothing, more = "") => ({ ...fail(CODES.LOCATION_FORBIDDEN, detail, `${landed ? taken(id) : nothing}${more ? ` ${more}` : ""}`), ...markOf(landed, id) });
+var heldBack = (landed, id) => afterSend(landed, id, "this answer is about the agency and names other clients of the agency", "Nothing is shown, and this request changed nothing.", ONLY);
 var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var BOOKINGS = /^\/blade-platform\/transactions\/agency-level-transactions\/COMPANY\/([A-Za-z0-9]{20})$/;
 function readsAgencyBookings({ method, host: host3, path, body: body3 } = {}) {
@@ -191257,10 +191260,10 @@ function moveNode(pageData, o) {
 function cloneNode(pageData, o) {
   const hit = findNode(pageData, o.nodeId);
   if (!hit) return { error: "no node with this id on the page" };
-  const taken = allIds(pageData);
+  const taken2 = allIds(pageData);
   const rnd = o.rnd ?? Math.random;
   if (hit.isSection) {
-    const { ids: ids4, nodes: nodes2 } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
+    const { ids: ids4, nodes: nodes2 } = cloneSubtree(hit.section, o.nodeId, taken2, rnd);
     const [meta3, ...elements] = nodes2;
     meta3.styles = { ...meta3.styles ?? {}, background: { value: "none" } };
     const newId = ids4.get(o.nodeId);
@@ -191272,7 +191275,7 @@ function cloneNode(pageData, o) {
   }
   const cur = parentOf(hit.section, o.nodeId);
   if (!cur) return { error: "this node has no parent" };
-  const { ids: ids3, nodes } = cloneSubtree(hit.section, o.nodeId, taken, rnd);
+  const { ids: ids3, nodes } = cloneSubtree(hit.section, o.nodeId, taken2, rnd);
   hit.section.elements = [...hit.section.elements, ...nodes];
   cur.parent.child = [...cur.parent.child.slice(0, cur.index + 1), ids3.get(o.nodeId), ...cur.parent.child.slice(cur.index + 1)];
   if (cur.parent.element && typeof cur.parent.element === "object") cur.parent.element.child = [...cur.parent.child];
@@ -194943,6 +194946,18 @@ var madeIn = (json3, path) => {
   const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap7(part) && names5(key)).map(([, part]) => part);
   return layersOf(json3).flatMap((top) => [top, ...named5(top).flatMap((part) => hasId(part) || !named5(part).some(hasId) ? [part] : [part, ...named5(part).filter(hasId)])]);
 };
+var isOwnWord = (key, o) => {
+  if (/^alt_?id$/i.test(key)) {
+    const said5 = [o.altType, o.alt_type].filter((x) => typeof x === "string" && x.trim());
+    return said5.length > 0 && said5.every((x) => x.trim().toLowerCase() !== "location");
+  }
+  return /^_?id$/.test(key) || /(?:[a-z0-9]Id|_id)$/.test(key) && !/location|account|client|compan|agenc|tenant|organi[sz]ation|business|^alt/i.test(key);
+};
+var withoutMade = (json3, path, allowed, known) => {
+  const made = new Set(madeIn(json3, path).filter((o) => accountsOf(o).every((id) => allowed.has(id))));
+  const copy2 = (v) => Array.isArray(v) ? v.map(copy2) : !isMap7(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && isOwnWord(key, v) && typeof x === "string" && !holdsId(x, known))).map(([key, x]) => [key, copy2(x)]));
+  return copy2(json3);
+};
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
   const seen = seenBy(state2);
@@ -195054,18 +195069,27 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (said5.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
-  const lookAt3 = (json3, path, verb, wrote2 = false, words3 = null) => {
+  const madeBy = (verb, path, json3, body3) => {
+    if (verb !== "POST") return void 0;
+    const sent = decoded5(`${path} ${JSON.stringify(body3) ?? ""}`);
+    const ids3 = [...new Set(madeIn(json3, String(path)).filter((o) => hasId(o) && accountsOf(o).every((id) => mine().has(id))).map((o) => String(o.id ?? o._id)))].filter((id) => isObjectId(id) && !sent.includes(id) && !allowed.has(id) && !holdsId(id, theirs()));
+    return ids3.length === 1 ? ids3[0] : void 0;
+  };
+  const lookAt3 = (json3, path, verb, wrote2 = false, words3 = null, body3 = void 0) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
     const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap7).map((row2) => row2._id ?? row2.id).filter(isId2);
     const listed2 = rows3.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
-    const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
+    const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id)), made = wrote2 ? madeBy(verb, path, json3, body3) : void 0;
     if (!wrote2) remember(state2, json3, "", theirs());
     if (words3 && !wrote2) stop(fail(CODES.LOCATION_FORBIDDEN, words3.detail, words3.remediation));
-    stop(refusal2(
+    stop(afterSend(
+      wrote2,
+      made,
       listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer2 ? " than the one that the call names" : ""}`,
-      wrote2 ? "HighLevel has taken this write: look at the object in HighLevel." : `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`
+      `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`,
+      HOW
     ));
   };
   const readFirst = async (target, { method, path, body: body3 }, options) => {
@@ -195267,7 +195291,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       await list8.ready;
       answer = { ...answer, json: onlyOurs(answer.json, allowed, (text6) => holdsId(text6, theirs())) };
     } else if (shelf) {
-      if (shelf === "gallery" ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, "this answer names snapshots, or places of them, of other clients of the agency", `${changes ? "HighLevel has taken this write: look at it with list_snapshots." : "Nothing is shown, and this request changed nothing."} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+      if (shelf === "gallery" ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(afterSend(changes, madeBy(verb, path, answer.json, request.body), "this answer names snapshots, or places of them, of other clients of the agency", "Nothing is shown, and this request changed nothing.", `list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
       if (shelf !== "gallery") answer = { ...answer, json: safeSnapshots(answer.json, allowed, shelf === "parts") };
     }
     if (asked) {
@@ -195276,10 +195300,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       const sure = list8.status === "on" && list8.complete, isOther2 = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds2 = (text6) => holdsId(text6, isOther2), names5 = list8.otherNames ?? /* @__PURE__ */ new Set();
       if (asked === "ours" && sure && list8.named) {
         answer = { ...answer, json: withoutOtherIds(answer.json, holds2) };
-        if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(changes));
-      } else if (namesClient(answer.json, allowed, holds2) || sure && namesKnown(answer.json, holds2, names5)) stop(heldBack(changes));
+        if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body)));
+      } else if (namesClient(asked === "ours" && changes && verb === "POST" ? withoutMade(answer.json, String(path), allowed, theirs()) : answer.json, allowed, holds2) || sure && namesKnown(answer.json, holds2, names5)) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body)));
     }
-    lookAt3(answer.json, path, verb, changes, options?.ifForeign);
+    lookAt3(answer.json, path, verb, changes, options?.ifForeign, request.body);
     movedHere(request, answer.json);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
     let made = changes && verb === "POST" ? madeFor(request) : null;
@@ -195329,7 +195353,9 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
         if (added) violation = refusal2(`the argument ${nameOf3(added.at)} holds the id of another account, and the stored object does not hold it`);
       }
       if (!violation) return result;
-      return landed ? { ...result, ok: false, otherAccount: violation.detail } : violation;
+      if (!landed) return violation;
+      const { wrote: wrote2, madeId } = violation;
+      return { ...result, ok: false, otherAccount: violation.detail, ...wrote2 ? { remediation: [tool.name === "raw_request" ? violation.remediation : taken(madeId), tool.name === "raw_request" ? null : result?.remediation].filter(Boolean).join(" "), ...madeId ? { madeId } : {} } : {} };
     }
   };
 }
@@ -199007,11 +199033,11 @@ function planAddProductPage({ funnel, locationId, name, url: url2, products }) {
     target: { store: funnel.name, path: pathCheck.path, products }
   };
 }
-function planAddStore({ funnel, domainName, taken }) {
+function planAddStore({ funnel, domainName, taken: taken2 }) {
   if (funnel.type && funnel.type !== "funnel") return { refuse: `add-store adds a store to a FUNNEL; this document is a ${funnel.type} (a website store is made with create_funnel kind store)` };
   if (funnel.isStoreActive === true) return { refuse: "this funnel already has a store (isStoreActive)" };
   if (!domainName) return { refuse: "the funnel has no domain; the store pages would get no public paths. Attach a domain first." };
-  if ((taken ?? []).length) return { refuse: `${taken.length} store path(s) are already held on ${domainName}: ${taken.join(", ")}. The store's paths are fixed and held per DOMAIN; what GHL does when they collide (suffix, fail or steal) is unmeasured, so nothing was sent. Free them or use a funnel on another domain.` };
+  if ((taken2 ?? []).length) return { refuse: `${taken2.length} store path(s) are already held on ${domainName}: ${taken2.join(", ")}. The store's paths are fixed and held per DOMAIN; what GHL does when they collide (suffix, fail or steal) is unmeasured, so nothing was sent. Free them or use a funnel on another domain.` };
   return {
     method: "POST",
     path: "/funnels/store/create-in-funnel",
@@ -267194,8 +267220,8 @@ function followStepNumbers(after, before) {
   const untouched = (t) => was.has(t.id) && JSON.stringify(was.get(t.id).attributes) === JSON.stringify(t.attributes);
   for (const m of moved) {
     const alsoFrom = same10.filter((t) => t.type === m.type && numberOf(was.get(t.id)) === m.from).length > 1;
-    const taken = after.filter((t) => t?.type === m.type && numberOf(t) === m.to).length > 1;
-    if (!alsoFrom && !taken) continue;
+    const taken2 = after.filter((t) => t?.type === m.type && numberOf(t) === m.to).length > 1;
+    if (!alsoFrom && !taken2) continue;
     const readers = [];
     for (const t of after.filter(untouched)) mapRefs(t.attributes, (type, n) => {
       if (type === m.type && (n === m.from || n === m.to)) readers.push(`'${t.name ?? t.id}'`);
@@ -276898,18 +276924,18 @@ async function bringDeals({ gw, ai, loc: loc2, about: about2, rows: rows3, wait,
   if (!first.ok) return fromHttp(first.status, first.json);
   const said5 = first.json?.data?.importRequestId ? first.json.data : first.json ?? {}, id = said5.importRequestId, heads = Array.isArray(said5.fileData) ? said5.fileData : [];
   if (typeof id !== "string" || !SAFE_ID6.test(id) || !heads.length) return fail(CODES.ENGINE_ABORT, "HighLevel took the file and did not say how it reads it. No deal was made.", "Try again once. If it stays so, import the file in HighLevel.");
-  const keyMap = {}, tied = /* @__PURE__ */ new Map(), taken = /* @__PURE__ */ new Map();
+  const keyMap = {}, tied = /* @__PURE__ */ new Map(), taken2 = /* @__PURE__ */ new Map();
   for (const h of heads) if (h?.column && h.documentType) {
     (keyMap[h.documentType] ??= {})[h.fileColumn] = h.column;
     const c = small(h.fileColumn), to = `${h.documentType}.${h.column}`;
     tied.set(c, [...tied.get(c) ?? [], { side: h.documentType, field: h.column }]);
-    taken.set(to, [...taken.get(to) ?? [], h.fileColumn]);
+    taken2.set(to, [...taken2.get(to) ?? [], h.fileColumn]);
   }
   const used = rows3[0].filter((c) => column(rows3, c).some(Boolean)), aims = (c) => tied.get(small(c)) ?? [], sides = people ? [DEAL, WHO] : [DEAL], right = (c, t) => {
     const [side, field2] = FIELD_OF[small(c)];
     return sides.includes(t.side) && (side === EITHER || t.side === side) && field2.test(t.field);
   };
-  const astray = used.filter((c) => FIELD_OF[small(c)] && aims(c).some((t) => !right(c, t))).map((c) => `${c} \u2192 ${aims(c).map((t) => `${t.field} of the ${t.side === WHO ? "person" : "deal"}`).join(" and ")}`), lost = used.filter((c) => FIELD_OF[small(c)] && !aims(c).length), double = [...taken].filter(([, l]) => new Set(l.map(small)).size > 1).map(([to, l]) => `${l.join(" and ")} \u2192 ${to}`);
+  const astray = used.filter((c) => FIELD_OF[small(c)] && aims(c).some((t) => !right(c, t))).map((c) => `${c} \u2192 ${aims(c).map((t) => `${t.field} of the ${t.side === WHO ? "person" : "deal"}`).join(" and ")}`), lost = used.filter((c) => FIELD_OF[small(c)] && !aims(c).length), double = [...taken2].filter(([, l]) => new Set(l.map(small)).size > 1).map(([to, l]) => `${l.join(" and ")} \u2192 ${to}`);
   if (astray.length || lost.length || double.length) return no2(`HighLevel would put columns of the file into the wrong field, or into none: ${[...astray, ...lost.map((c) => `${c} \u2192 nowhere`), ...double].join("; ")}. No deal was made.`, "Name the columns as in the sample file, take the column out, or import the file in HighLevel and set the fields by hand.");
   const nowhere = used.filter((c) => !tied.has(small(c))), began = now(), importName2 = `deals-${id.slice(-6)}-${day(began).replace(/[ :]/g, "_")}`;
   const start = { value: null, threw: false, error: null };
@@ -280520,13 +280546,13 @@ function makeRoom(page, borrowed, edits) {
   const known = new Set(borrowed.map((s) => s.id));
   const globals = (page.sections ?? []).filter((s) => s.isGlobal === true);
   for (const own of globals) if (!known.has(own.id)) for (const section of borrowed) refuseShared(own, section);
-  const taken = /* @__PURE__ */ new Set([...wanted, ...groupsOf3(page).flatMap((g) => [...idsOf(g)])]);
+  const taken2 = /* @__PURE__ */ new Set([...wanted, ...groupsOf3(page).flatMap((g) => [...idsOf(g)])]);
   const newIds = /* @__PURE__ */ new Map();
   for (const group of groupsOf3(page)) if (group.isGlobal !== true) {
     for (const id of idsOf(group)) if (wanted.has(id) && !newIds.has(id)) {
       let n = 1;
-      while (taken.has(`${id}N${n}`)) n += 1;
-      taken.add(`${id}N${n}`);
+      while (taken2.has(`${id}N${n}`)) n += 1;
+      taken2.add(`${id}N${n}`);
       newIds.set(id, `${id}N${n}`);
     }
   }
@@ -280629,7 +280655,7 @@ async function globalSectionsFor(specs, { gw, args }) {
   }
   const sections = wanted.flatMap(({ globalSection: { id, fromPageId } }) => (read.get(fromPageId).sections ?? []).filter((s) => s.id === id && s.isGlobal === true && Array.isArray(s.elements)));
   refuseSharedIds(sections);
-  const taken = [];
+  const taken2 = [];
   const take = ({ globalSection: { id, fromPageId } }) => {
     const source = read.get(fromPageId);
     const sections2 = source.sections ?? [];
@@ -280639,10 +280665,10 @@ async function globalSectionsFor(specs, { gw, args }) {
     if (!Array.isArray(found.elements) || !found.metaData) refuse4(`the copy of the global section ${id} on page ${fromPageId} has no content`, "Nothing was written. Take it from another page that has it, or save that page in the page builder first.");
     const section = { ...structuredClone(found), pageId: args.pageId, funnelId: args.funnelId, locationId: args.locationId };
     section.general = { ...section.general, sectionStyles: section.general?.sectionStyles ?? "" };
-    taken.push({ section, source, fromPageId });
+    taken2.push({ section, source, fromPageId });
     return section;
   };
-  return { sections, pages: [...read.values()], take, lend: (pageData) => taken.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
+  return { sections, pages: [...read.values()], take, lend: (pageData) => taken2.flatMap(({ section, source, fromPageId }) => [...lendStyle(pageData, section, source, fromPageId), ...leftThere(pageData, section, source, fromPageId)]) };
 }
 
 // core/workflow-runtime-window.mjs
@@ -299784,10 +299810,10 @@ async function createWorkflowFromVersion(args, deps, gw, wf) {
       "this is the flow of a chat bot, and nobody has seen yet what HighLevel makes of a new workflow that gets its steps. Nothing was written.",
       `Make the second flow with build_workflow, from ${readCall({ tool: "export_workflow", args: { locationId: args.locationId, workflowId: args.workflowId, format: "spec" } })}, and with a name and a bot of its own. Then save the steps of the version into it with repair_workflow and allowStepIdChange:true. The steps are in ${readCall({ tool: "get_workflow_version", args: { locationId: args.locationId, workflowId: args.workflowId, version: args.version } })}.`
     );
-  const taken = await workflowIdsNamed(gw, args.locationId, newName);
-  if (!taken) return fail(CODES.ENGINE_ABORT, "the workflow list could not be read, so the new name could not be checked. Nothing was written.", "Retry; the name check is not skipped.");
-  if (taken.length)
-    return withFailureData2(fail(CODES.VALIDATION_FAILED, `a workflow named "${newName}" already exists on this location. Nothing was written.`, "Pick a name no workflow carries."), { existing: taken });
+  const taken2 = await workflowIdsNamed(gw, args.locationId, newName);
+  if (!taken2) return fail(CODES.ENGINE_ABORT, "the workflow list could not be read, so the new name could not be checked. Nothing was written.", "Retry; the name check is not skipped.");
+  if (taken2.length)
+    return withFailureData2(fail(CODES.VALIDATION_FAILED, `a workflow named "${newName}" already exists on this location. Nothing was written.`, "Pick a name no workflow carries."), { existing: taken2 });
   const templates = version2.workflowData.templates ?? [];
   const preview2 = {
     mode: "createFromVersion",
@@ -310699,7 +310725,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
           if (!e10.remediation) throw e10;
           return fail(CODES.VALIDATION_FAILED, e10.message, e10.remediation);
         }
-        const taken = (args.sections ?? []).filter(isReference).map((spec) => spec.globalSection.id);
+        const taken2 = (args.sections ?? []).filter(isReference).map((spec) => spec.globalSection.id);
         let letters;
         try {
           letters = lettersBeside(isEdit ? [] : globals.sections);
@@ -310877,7 +310903,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
           note: args.publish === true ? "This writes a draft AND PUBLISHES it: the public sees it at its mapped path, if that address is open (a new page is hidden until edit_funnel op publish-page). It does not map a path that does not already exist." : "This writes a DRAFT. It does not publish, and it does not map a public path. A page that was never published shows each draft to visitors at once, if its address is open.",
           willPublish: args.publish === true,
           ...args.seo ? { seo: args.seo } : {},
-          ...taken.length ? { globalSections: taken } : {}
+          ...taken2.length ? { globalSections: taken2 } : {}
         };
         const complete = (data2, stored3, pageRead2 = true) => {
           const keep3 = keepStoredPageFields(data2, stored3, { popupsGiven: args.popups !== void 0, givenTypography: args.typography ?? {} });
@@ -312025,15 +312051,15 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
               const list8 = d.json?.domains ?? d.json?.data ?? [];
               domainName = (Array.isArray(list8) ? list8 : []).find((x) => (x.id ?? x._id) === funnel.domainId)?.url;
             }
-            const taken = [];
+            const taken2 = [];
             if (domainName) {
               for (const p2 of STORE_PATHS) {
                 const ex = await gw.call("POST", "/funnels/lookup/exists", { domain: domainName, path: p2, locationId: args.locationId });
                 if (!ex.ok) return fromHttp(ex.status, ex.json);
-                if (ex.json?.exists !== false) taken.push(p2);
+                if (ex.json?.exists !== false) taken2.push(p2);
               }
             }
-            plan2 = planAddStore({ funnel, domainName, taken });
+            plan2 = planAddStore({ funnel, domainName, taken: taken2 });
             if (!plan2.refuse) plan2.notes = [BILLING_FIELDS_NOTE];
             break;
           }

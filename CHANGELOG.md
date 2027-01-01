@@ -23,6 +23,10 @@ the space left and right away. So a coloured box touched the button above it, an
 - `build_funnel_page`: a column takes `vAlign` (`top`, `middle`, `bottom`), `mobilePadX` and `mobileGap`. Until now the text beside a long form always stood in the middle, and no call could change that
 - `ghl-events` says what to do when HighLevel answers "Events is not available for this sub-account"
 
+### Fixed
+- `raw_request` on a server that is bound to sub-accounts, when the login cannot read the whole list of the agency's accounts (a login of the staff, for example). Since 1.79 a create that named the agency and the own sub-account came back as `LOCATION_FORBIDDEN`, although HighLevel had taken it: the id of the new object was taken for an account of somebody else. Whoever sent it again made the thing twice. Now the ids of the made object itself do not count. Everything else in the answer is looked at as strictly as before, and reads are unchanged
+- When the answer of a write is held back, the refusal now says that HighLevel has taken the write and that it must not be sent again. It gives the id of what was made (`madeId`) when that is sure
+
 ## [1.80.0] — 2027-01-01
 
 **`raw_request` asks for a second yes before it changes the role or the rights of a user.**
