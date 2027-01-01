@@ -35,8 +35,8 @@ test('types with no confirmed seed (or no seed at all) are untouched', () => {
   assert.equal(build({ ref: 't', type: 'dnd_contact', name: 'D', filters: [] }).conditions.length, 0);
 });
 
-test('a start by a visit without an event type says that only single visits start it, and how to get every one', () => {
-  const said = [], c = ctx({ warn: (w) => said.push(w) }), only = () => said.filter((w) => w.startsWith('SINGLE_VISITS_ONLY'));
+test('a start by a visit without an event type says which filter it got, and how to start for every one', () => {
+  const said = [], c = ctx({ warn: (w) => said.push(w) }), only = () => said.filter((w) => w.startsWith('EVENT_TYPE_NORMAL'));
   build({ ref: 't', type: 'appointment', name: 'A visit', filters: [{ field: 'calendar.id', operator: '==', value: 'CAL' }] }, { warn: (w) => said.push(w) });
   assert.equal(only().length, 1); assert.match(only()[0], /'A visit' names no event type.*"normal".*value: 'any'.*'recurring'/);
   for (const value of ['any', 'recurring', 'normal']) { said.length = 0; buildTrigger({ type: 'appointment', name: 'A', filters: [{ field: 'appointment.eventType', operator: '==', value }] }, c, 'WID'); assert.deepEqual(only(), [], value); }
@@ -44,5 +44,5 @@ test('a start by a visit without an event type says that only single visits star
 });
 test('the stored rows of an old start stay as they are: no row is put in front, and nothing is said', () => {
   const said = [], rows = [{ field: 'calendar.id', operator: '==', value: 'CAL' }], old = buildTrigger({ type: 'appointment', name: 'Old', filters: rows }, ctx({ warn: (w) => said.push(w) }), 'WID', new Map(), { storedRows: true });
-  assert.ok(!old.conditions.some((x) => x.field === 'appointment.eventType')); assert.equal(old.conditions.length, 1); assert.ok(!said.some((w) => w.startsWith('SINGLE_VISITS_ONLY')));
+  assert.ok(!old.conditions.some((x) => x.field === 'appointment.eventType')); assert.equal(old.conditions.length, 1); assert.ok(!said.some((w) => w.startsWith('EVENT_TYPE_NORMAL')));
 });

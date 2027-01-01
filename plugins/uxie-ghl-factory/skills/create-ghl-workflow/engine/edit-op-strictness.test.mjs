@@ -75,6 +75,12 @@ test('addTrigger accepts trigger.conditions verbatim too — cloning a stored tr
   assert.equal(r.body.workflowId, WID);
 });
 
+test('a start by a visit that is copied with its stored rows stays as it is, and nobody says that it got a filter', () => {
+  const said = [], rows = [{ field: 'calendar.id', operator: '==', value: 'CAL', title: 'In calendar', type: 'select' }], ops = (trigger) => planTriggerOps([{ op: 'addTrigger', trigger }], { ctx: { ...ctx(), warn: (w) => said.push(w) }, wid: WID, uid: 'UID', existing: existing(), workflowStatus: 'published' })[0];
+  assert.deepEqual(ops({ type: 'appointment', name: 'Copied', conditions: rows }).body.conditions, rows); assert.deepEqual(said.filter((w) => w.startsWith('EVENT_TYPE_NORMAL')), []);
+  assert.equal(ops({ type: 'appointment', name: 'New', filters: [] }).body.conditions.filter((c) => c.field === 'appointment.eventType').length, 1); assert.equal(said.filter((w) => w.startsWith('EVENT_TYPE_NORMAL')).length, 1);
+});
+
 test('modifyTrigger records `requested` for every caller-named field (the verifier compares THESE, not the engine intent)', () => {
   const [r] = plan({ op: 'modifyTrigger', triggerId: 'tr1', trigger: { name: 'Renamed', targetActionId: 'step-9' } });
   assert.deepEqual(r.requested, { name: 'Renamed', targetActionId: 'step-9' });

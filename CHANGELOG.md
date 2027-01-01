@@ -18,7 +18,7 @@ commit bodies carry the detail.
 - The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
 
 ### Fixed
-- An edit that does not touch the filters of an old start "appointment" leaves them as they are. Before, it could add the filter for single visits by itself
+- An edit that does not touch the filters of an old start "appointment" leaves them as they are. Before, it could add the filter Event type = "normal" by itself. A start that is copied with its stored rows gets no such filter and no message about it
 - `raw_request` knows a floor plan that it has just made, with its tables, and does not ask whose it is. The same holds for every create whose answer puts the new object into a wrapper
 - The 23 requests of the SEO tool ask for `locationId` in the address (three reads answered with it on 1 January 2027). The words "SEO admin not found" stand only at the three requests that gave them
 - `create_form` says "You gave no formAction" when it adds the default thank-you message. The description of `update_form_data` names that addition, and its broken sentence is whole again

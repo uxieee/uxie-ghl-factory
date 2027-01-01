@@ -3222,7 +3222,7 @@ export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows
   // on creation AND load). Only corpus-CONFIRMED rows are seeded (appointment.eventType == 'normal'
   // is present and FIRST on 95% of stored appointment triggers), with the exact stored shape.
   // Authored filters on the same field win. Hatch: ctx.skipTriggerSeeds. The stored rows of an old start stay as they are:
-  // an edit of something else must not make it start for fewer visits than before.
+  // an edit of something else must not put a filter in front of them.
   if (ctx?.skipTriggerSeeds !== true && !storedRows) {
     const seedRows = (ctx?.catalog?.trigger?.(t.type)?.seededFilters?.rows ?? []).filter((r) => r.verdict === 'seed-confirmed' && r.seedRow?.field);
     for (const r of seedRows.reverse()) {
@@ -3230,7 +3230,7 @@ export function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows
       const { field, operator, type, title, value } = r.seedRow;
       conditions.unshift({ operator, field, ...(value !== null && value !== undefined ? { value } : {}), ...(title ? { title } : {}), ...(type ? { type } : {}) });
       if (field === 'appointment.eventType') {
-        ctx?.warn?.(`SINGLE_VISITS_ONLY: '${t.name ?? t.type}' names no event type, so it got the filter Event type = "normal", as HighLevel's builder sets it. In the words of that builder this means single visits only, and no visit that repeats. `
+        ctx?.warn?.(`EVENT_TYPE_NORMAL: '${t.name ?? t.type}' names no event type, so it got the filter Event type = "normal", as HighLevel's builder sets it. The builder names the three choices Normal, Recurring and Any. We read Normal as: a visit that repeats does not start it. Nobody has tested that. `
           + "For every visit add the filter { field: 'appointment.eventType', operator: '==', value: 'any' }, for repeating ones only the value 'recurring'.");
       }
     }

@@ -80399,7 +80399,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           kind: "write",
           summary: "Save the attachments of a message to the documents of the contact.",
           note: '\u{1F534} Save only what shall stay. Only DELETE /documents/{documentId}?contactId=&documentType= could take such a file away again, and we have tried that for a folder only. Body: locationId, contactId, sourceId (the id of the message; for an email the id of the email record), attachments (the addresses), channel, attachmentType "inbound" or "outbound". It took one on 3 December 2026 (201). The app then marks the message: attachmentsSyncStatus [{url, isSynced}].',
-          reach: "source-only",
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -99782,7 +99782,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "What is used up of the SEO tool this month.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99856,7 +99856,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The kinds of faults that the SEO tool knows.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100331,7 +100331,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The websites that the SEO tool watches.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -111075,7 +111075,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /documents/syncAttachments": {
           summary: "Save the attachments of a message to the documents of the contact.",
           note: '\u{1F534} Save only what shall stay. Only DELETE /documents/{documentId}?contactId=&documentType= could take such a file away again, and we have tried that for a folder only. Body: locationId, contactId, sourceId (the id of the message; for an email the id of the email record), attachments (the addresses), channel, attachmentType "inbound" or "outbound". It took one on 3 December 2026 (201). The app then marks the message: attachmentsSyncStatus [{url, isSynced}].',
-          kind: "write"
+          kind: "write",
+          reach: "proven"
         },
         "GET /documents/search": {
           summary: "Search the documents (files) of the contacts.",
@@ -113775,11 +113776,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /seo/get-location-usage": {
           summary: "What is used up of the SEO tool this month.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "GET /seo/site-projects": {
           summary: "The websites that the SEO tool watches.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "POST /seo/new-site-project": {
           summary: "Adds a website to the SEO tool.",
@@ -113796,7 +113797,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /seo/issue-categories": {
           summary: "The kinds of faults that the SEO tool knows.",
-          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without the product this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "GET /seo/issue-suggestions": {
           summary: "What the SEO tool proposes for a fault.",
@@ -270665,7 +270666,7 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = fals
       const { field: field2, operator, type, title, value } = r.seedRow;
       conditions.unshift({ operator, field: field2, ...value !== null && value !== void 0 ? { value } : {}, ...title ? { title } : {}, ...type ? { type } : {} });
       if (field2 === "appointment.eventType") {
-        ctx?.warn?.(`SINGLE_VISITS_ONLY: '${t.name ?? t.type}' names no event type, so it got the filter Event type = "normal", as HighLevel's builder sets it. In the words of that builder this means single visits only, and no visit that repeats. For every visit add the filter { field: 'appointment.eventType', operator: '==', value: 'any' }, for repeating ones only the value 'recurring'.`);
+        ctx?.warn?.(`EVENT_TYPE_NORMAL: '${t.name ?? t.type}' names no event type, so it got the filter Event type = "normal", as HighLevel's builder sets it. The builder names the three choices Normal, Recurring and Any. We read Normal as: a visit that repeats does not start it. Nobody has tested that. For every visit add the filter { field: 'appointment.eventType', operator: '==', value: 'any' }, for repeating ones only the value 'recurring'.`);
       }
     }
   }
@@ -288849,7 +288850,7 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
       case "addTrigger": {
         const { conditions: verbatim, ...authored } = op.trigger;
         checkScheduleTimes(verbatim, authored.name ?? authored.type, { warn: ctx?.warn });
-        const built = buildTrigger(authored, ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: ctx?.customObjectType ?? null });
+        const built = buildTrigger(authored, ctx, wid, refMapFrom(ctx?.externalRefs), { objectKey: ctx?.customObjectType ?? null, storedRows: verbatim !== void 0 });
         const body3 = { ...built, ...verbatim !== void 0 ? { conditions: verbatim } : {}, status: op.trigger.active === false ? "draft" : targetStatus };
         return { op: op.op, method: "POST", path: `/workflow/${loc2}/trigger`, body: body3, requested: requestedTriggerFields(op.trigger, body3), ...op.trigger.active === false ? { staysOff: true } : {} };
       }
@@ -288963,7 +288964,7 @@ function planTriggerOps(triggerOps, { ctx, wid, uid, existing = [], workflowStat
           ctx,
           wid,
           refMapFrom(ctx?.externalRefs),
-          { objectKey: t.objectKey ?? ctx?.customObjectType ?? null, storedRows: op.trigger?.filters === void 0 }
+          { objectKey: t.objectKey ?? ctx?.customObjectType ?? null, storedRows: op.trigger?.filters === void 0 && (op.trigger?.type ?? t.type) === t.type }
         );
         delete merged.status;
         if (storedCdr && merged.custom_date_reminder_config) merged.custom_date_reminder_config.last_run = storedCdr.last_run ?? "";
