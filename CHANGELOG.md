@@ -16,11 +16,15 @@ commit bodies carry the detail.
 ### Added
 - `build_workflow` and the workflow edit say it when a start "appointment" names no event type: it gets the filter "normal", as HighLevel's builder sets it, and the message names the way to start for every visit (`any`)
 - The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
-- What the agency paid HighLevel for texts, calls and AI, and for which client: three reads of the agency's wallet in the endpoint list and in `ghl-orientation`, with the warning that the answers name clients (live, 1 January 2027). The ten bookings that we read had the amount 0
+- What the agency paid HighLevel for texts, calls and AI, and for which client: three reads of the agency's wallet in the endpoint list and in `ghl-orientation`, only for a server that is not bound to sub-accounts, because the answers name clients (live, 1 January 2027). The ten bookings that we read had the amount 0
 - The page about partners has the whole body of a campaign, and says that it reads back in another form. The page about dashboards has the form of `permissionAccess` with its roles and values, and how to let others see a dashboard
 - The page about restaurants says that the first floor plan sets the length of a visit to two hours for every party
 
+### Security
+- A server that is bound to sub-accounts refuses the requests that answer for the whole agency and can name its other clients, before anything is sent: the wallet of the agency, the Trust Center for US texts, income and cost, the prices and the workflow settings of each sub-account, the accounts for a snapshot, and the agents of a voice. `ownerUnknown` does not open them. The answer to any other request for the agency is held back when it names another client, at any depth
+
 ### Fixed
+- A server that is not bound can read the bookings of the agency's wallet: this one POST with its one body counts as a read there. Every other POST stays refused
 - An edit that does not touch the filters of an old start "appointment" leaves them as they are. Before, it could add the filter Event type = "normal" by itself. A start that is copied with its stored rows gets no such filter and no message about it
 - `raw_request` knows a floor plan that it has just made, with its tables, and does not ask whose it is. The same holds for every create whose answer puts the new object into a wrapper
 - The 23 requests of the SEO tool ask for `locationId` in the address (three reads answered with it on 1 January 2027). The words "SEO admin not found" stand only at the three requests that gave them

@@ -4567,7 +4567,7 @@
     },
     "POST /agency-dashboard-api/revenue/pl/company-summary": {
       "summary": "Agency dashboard: the income, the cost and the profit of the agency in some days.",
-      "note": "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+      "note": "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked. A server that is bound to sub-accounts refuses this address.",
       "reach": "proven"
     },
     "POST /agent-studio/super-agent/agents/{agentId}/test-trigger": {
@@ -5390,39 +5390,39 @@
     },
     "GET /cpaas/compliance/a2p-console/overview": {
       "summary": "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
-      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
       "reach": "proven"
     },
     "GET /cpaas/compliance/a2p-console/brands": {
       "summary": "The brands that the sub-accounts registered for US texts (A2P).",
-      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
       "reach": "proven"
     },
     "GET /cpaas/compliance/a2p-console/campaigns": {
       "summary": "The campaigns that the sub-accounts registered for US texts (A2P).",
-      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
       "reach": "proven"
     },
     "GET /cpaas/compliance/a2p-console/sub-accounts": {
       "summary": "The sub-accounts that the Trust Center of the agency looks at.",
-      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+      "note": "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; a row has locationId and name.",
       "reach": "proven"
     },
     "POST /blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}": {
       "summary": "The bookings in the wallet of the agency: what each text, call and AI answer cost, and for which client.",
-      "note": "🔴 The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. It only reads, but the tool treats it as a write, because nobody has shown it whose agency this is: compare companyId with the record of your sub-account, then send confirm:true and ownerUnknown:\"checked\". Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: \"UTC\"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.",
+      "note": "🔴 Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. It only reads: with exactly this body (limit at most 100) a server that is not bound lets it through, with confirm:true. Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: \"UTC\"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.",
       "kind": "write",
       "reach": "proven"
     },
     "GET /blade-platform/warehouse/v2/usage-records-agency/Company/{entityId}/{companyId}": {
       "summary": "What the agency used, month by month: texts, calls, AI and more.",
-      "note": "🔴 The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
+      "note": "🔴 Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
       "kind": "read",
       "reach": "proven"
     },
     "GET /blade-platform/warehouse/v3/company-usage-records/{companyId}": {
       "summary": "The usage of the agency as cards: the sum of a month and who spent most.",
-      "note": "🔴 The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
+      "note": "🔴 Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
       "kind": "read",
       "reach": "proven"
     },

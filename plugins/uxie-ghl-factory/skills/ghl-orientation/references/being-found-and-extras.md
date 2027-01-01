@@ -59,17 +59,17 @@ The same rules as in `more-areas.md`: "live" means that we saw it work; everythi
 **Solves:** texts, calls and AI are paid out of the agency's wallet, and nobody knows which client caused the cost.
 **Needs:** the sign-in of an agency user. Three reads with `raw_request`, host `ai`; `{companyId}` is the id of the agency (`companyId` in `locations-v3__get-location`). All three ran live on 1 January 2027.
 
-🔴 **The answers name clients of the agency and their costs. Show them only to the owner of the agency,** never in the folder of one client or in a text for a client.
+🔴 **Only on a server that is not bound to sub-accounts.** The answers name clients of the agency and their costs, so a bound server (the folder of a client) refuses all three, and no word opens them there. Show them only to the owner of the agency, never in a text for a client.
 
 | Question | Request |
 |---|---|
-| each booking, with the client | `POST /blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}` with `companyId`, `filters: {}`, `limit: 10`, `skip: 0`, `timezone: "UTC"`. It only reads, but the tool treats it as a write: compare the id with `companyId` of your own sub-account, then send `confirm: true` and `ownerUnknown: "checked"`. A row has `date`, `description`, `amount`, `locationName` |
+| each booking, with the client | `POST /blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}` with `companyId`, `filters: {}`, `limit: 10`, `skip: 0`, `timezone: "UTC"`. It only reads: send exactly this body (`limit` at most 100) with `confirm: true`. A row has `date`, `description`, `amount`, `locationName` |
 | what was used, month by month | `GET /blade-platform/warehouse/v2/usage-records-agency/Company/{companyId}/{companyId}`: a plain list with `month`, `title`, `data` |
 | the same as cards | `GET /blade-platform/warehouse/v3/company-usage-records/{companyId}` |
 
 - "For which client": read page after page with `skip`, then add up `amount` by `locationName`. Say which days you counted. The ten bookings that we read had the amount 0, so no sum was compared with a bill.
 - One sub-account alone: `wallet-v3__get-billing-summary`. It answered, and showed no cost in our account. `wallet-v3__get-company-usage-summary` is the official one for the agency: with the token of a sub-account it answers 401.
-- A server that is bound to one sub-account shows nothing when an answer names another one by its id. Do not go around it: the owner opens the page in the agency settings.
+- On a bound server: do not go around it. The owner opens the page in the agency settings.
 - Filling the wallet up and automatic payments stay with the owner.
 
 ## Extras of an agency

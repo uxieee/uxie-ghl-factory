@@ -10473,7 +10473,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The brands that the sub-accounts registered for US texts (A2P).",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -10510,7 +10510,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The campaigns that the sub-accounts registered for US texts (A2P).",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -10547,7 +10547,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -10584,7 +10584,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "read",
           summary: "The sub-accounts that the Trust Center of the agency looks at.",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; a row has locationId and name.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -65554,7 +65554,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "ai",
           kind: "write",
           summary: "Agency dashboard: the income, the cost and the profit of the agency in some days.",
-          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked. A server that is bound to sub-accounts refuses this address.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -71524,7 +71524,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "The bookings in the wallet of the agency: what each text, call and AI answer cost, and for which client.",
-          note: '\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. It only reads, but the tool treats it as a write, because nobody has shown it whose agency this is: compare companyId with the record of your sub-account, then send confirm:true and ownerUnknown:"checked". Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
+          note: '\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. It only reads: with exactly this body (limit at most 100) a server that is not bound lets it through, with confirm:true. Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -71588,7 +71588,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "What the agency used, month by month: texts, calls, AI and more.",
-          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
+          note: "\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -71625,7 +71625,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The usage of the agency as cards: the sum of a month and who spent most.",
-          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
+          note: "\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -113193,7 +113193,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /agency-dashboard-api/revenue/pl/company-summary": {
           summary: "Agency dashboard: the income, the cost and the profit of the agency in some days.",
-          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked.",
+          note: "A read, although it is a POST. from and to are days. It needs the login of an admin of the agency. The answer can name other accounts and their money: pass on only what was asked. A server that is bound to sub-accounts refuses this address.",
           reach: "proven"
         },
         "POST /agent-studio/super-agent/agents/{agentId}/test-trigger": {
@@ -114016,39 +114016,39 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /cpaas/compliance/a2p-console/overview": {
           summary: "The Trust Center of the agency: how many registrations for US texts (A2P) stand where, over all sub-accounts.",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. Keys: statusCounts, brandRejectionReasons, campaignRejectionReasons, registrationMethods.",
           reach: "proven"
         },
         "GET /cpaas/compliance/a2p-console/brands": {
           summary: "The brands that the sub-accounts registered for US texts (A2P).",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
           reach: "proven"
         },
         "GET /cpaas/compliance/a2p-console/campaigns": {
           summary: "The campaigns that the sub-accounts registered for US texts (A2P).",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; our list was empty, so the keys of a row were not seen.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; our list was empty, so the keys of a row were not seen.",
           reach: "proven"
         },
         "GET /cpaas/compliance/a2p-console/sub-accounts": {
           summary: "The sub-accounts that the Trust Center of the agency looks at.",
-          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+          note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to sub-accounts refuses this address. {rows, total}; a row has locationId and name.",
           reach: "proven"
         },
         "POST /blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}": {
           summary: "The bookings in the wallet of the agency: what each text, call and AI answer cost, and for which client.",
-          note: '\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. It only reads, but the tool treats it as a write, because nobody has shown it whose agency this is: compare companyId with the record of your sub-account, then send confirm:true and ownerUnknown:"checked". Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
+          note: '\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. It only reads: with exactly this body (limit at most 100) a server that is not bound lets it through, with confirm:true. Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
           kind: "write",
           reach: "proven"
         },
         "GET /blade-platform/warehouse/v2/usage-records-agency/Company/{entityId}/{companyId}": {
           summary: "What the agency used, month by month: texts, calls, AI and more.",
-          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
+          note: "\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
           kind: "read",
           reach: "proven"
         },
         "GET /blade-platform/warehouse/v3/company-usage-records/{companyId}": {
           summary: "The usage of the agency as cards: the sum of a month and who spent most.",
-          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
+          note: "\u{1F534} Only on a server that is not bound to sub-accounts: a bound one refuses this address, for the answer names clients of the agency. Show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
           kind: "read",
           reach: "proven"
         },
@@ -123841,9 +123841,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded5 = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decodeUnreserved && isUnreserved(decoded5)) {
-              output += decoded5;
+            const decoded6 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decodeUnreserved && isUnreserved(decoded6)) {
+              output += decoded6;
             } else {
               output += "%" + normalizedHex;
             }
@@ -123862,9 +123862,9 @@ var require_utils = __commonJS({
           const hex3 = input.slice(i + 1, i + 3);
           if (isHexPair(hex3)) {
             const normalizedHex = hex3.toUpperCase();
-            const decoded5 = String.fromCharCode(parseInt(normalizedHex, 16));
-            if (decoded5 !== "." && isUnreserved(decoded5)) {
-              output += decoded5;
+            const decoded6 = String.fromCharCode(parseInt(normalizedHex, 16));
+            if (decoded6 !== "." && isUnreserved(decoded6)) {
+              output += decoded6;
             } else {
               output += "%" + normalizedHex;
             }
@@ -128661,14 +128661,14 @@ function isValidJWT(jwt2, alg) {
     if (!header)
       return false;
     const base643 = header.replace(/-/g, "+").replace(/_/g, "/").padEnd(header.length + (4 - header.length % 4) % 4, "=");
-    const decoded5 = JSON.parse(atob(base643));
-    if (typeof decoded5 !== "object" || decoded5 === null)
+    const decoded6 = JSON.parse(atob(base643));
+    if (typeof decoded6 !== "object" || decoded6 === null)
       return false;
-    if ("typ" in decoded5 && decoded5?.typ !== "JWT")
+    if ("typ" in decoded6 && decoded6?.typ !== "JWT")
       return false;
-    if (!decoded5.alg)
+    if (!decoded6.alg)
       return false;
-    if (alg && decoded5.alg !== alg)
+    if (alg && decoded6.alg !== alg)
       return false;
     return true;
   } catch {
@@ -154839,7 +154839,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-import { createHash as createHash2 } from "node:crypto";
+import { createHash as createHash3 } from "node:crypto";
 
 // core/funnel-pages.mjs
 init_define_BUILDER_VALIDATORS();
@@ -188577,6 +188577,304 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
+
+// core/agency-answers.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+
+// core/send-class.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+import { createHash as createHash2 } from "node:crypto";
+var isPlainObject3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var onWire = (body3) => {
+  if (body3 === void 0) return void 0;
+  if (typeof body3 === "string") {
+    try {
+      return JSON.parse(body3);
+    } catch {
+      return body3;
+    }
+  }
+  try {
+    return JSON.parse(JSON.stringify(body3));
+  } catch {
+    return body3;
+  }
+};
+var normMethod = (method) => String(method ?? "").trim().toUpperCase();
+var WIRE_ORIGIN = "https://wire.invalid";
+function wirePathname(p2) {
+  try {
+    return new URL(WIRE_ORIGIN + (p2.startsWith("/") ? p2 : `/${p2}`)).pathname;
+  } catch {
+    return null;
+  }
+}
+var decodeOnce = (p2) => {
+  try {
+    return decodeURIComponent(p2);
+  } catch {
+    return p2;
+  }
+};
+var CONTROL = /[\u0000-\u001f\u007f]/;
+function cleanPath(path) {
+  let p2 = String(path ?? "").trim();
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p2)) {
+    try {
+      p2 = new URL(p2).pathname;
+    } catch {
+    }
+  } else {
+    p2 = wirePathname(p2) ?? p2.split(/[?#]/)[0];
+  }
+  p2 = decodeOnce(p2).split(/[?#]/)[0];
+  p2 = wirePathname(p2) ?? p2;
+  p2 = p2.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+  return p2.startsWith("/") ? p2 : `/${p2}`;
+}
+var normalisePath = (path) => cleanPath(path).toLowerCase();
+function nonCanonicalPathReason(path) {
+  const s = String(path ?? "");
+  if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
+  if (s.includes("#")) return "it contains a #: nothing behind it is sent (a # that belongs to a value is written %23)";
+  const pathPart = s.split("?")[0];
+  const decoded6 = decodeOnce(pathPart);
+  if (CONTROL.test(decoded6)) return "it contains a percent-encoded control character";
+  if (pathPart.includes("\\") || decoded6.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
+  const dotSegment = (p2) => p2.split("/").some((seg2) => seg2 === "." || seg2 === "..");
+  if (dotSegment(pathPart) || dotSegment(decoded6)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
+  const wire = wirePathname(pathPart);
+  if (wire === null || decodeOnce(wire) !== decoded6) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
+  return null;
+}
+var REVERSIBLE_LABS = /* @__PURE__ */ new Set([
+  "conversationsai.chatbuilder",
+  "conversationsai.flowbuilderv2",
+  "aiemployeemcpsupport",
+  "conversationsai.provider"
+]);
+function flattenFlags(node, prefix = "", out = []) {
+  for (const [k, v] of Object.entries(node)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (isPlainObject3(v)) flattenFlags(v, key, out);
+    else out.push([key, v]);
+  }
+  return out;
+}
+var NON_MESSAGING_BULK = /* @__PURE__ */ new Set([
+  "bulk-edit",
+  "bulk-ops-delete",
+  "bulk-delete",
+  "bulk-delete-v2",
+  "bulk-contact-delete",
+  "bulk-delete-contact",
+  "bulk-contacts-to-company",
+  "bulk-export",
+  "bulk-import-v2",
+  "bulk-email-verification"
+]);
+var opTypes = (opSpecs) => (Array.isArray(opSpecs) ? opSpecs : [opSpecs]).filter(isPlainObject3).map((s) => s.opType).filter((t) => typeof t === "string");
+var CONSEQUENCE = {
+  "outbound-config": "Creating or enabling an outbound config signs SMS compliance in the caller's name and lets this agent start conversations on its own.",
+  "outbound-trigger": "Creating or enabling an outbound trigger makes this agent text contacts on its own whenever that CRM event happens.",
+  "outbound-write": "This write changes an agent's outbound setup, which decides whether the agent starts conversations with contacts on its own.",
+  "bulk-message-send": "This bulk action sends messages (or starts an AI agent conversation) to every contact it selects, at once.",
+  "builder-build": "Build with AI saves the agent mid-chat and can set its mode and outbound triggers, so one turn can arm it to text contacts.",
+  "ai-drawing-keep": "This stores the drawing of the AI in this voice or chat agent. When the agent is live, callers or visitors can get the new version: nobody has measured that.",
+  "ai-drawing-build": "The AI draws this voice or chat agent anew, and HighLevel can store the drawing at once. When the version is live, callers or visitors can get it: nobody has measured that.",
+  "builder-test": "The test panel runs this agent against a REAL contact (the location's business-email contact), and whether an outbound test sends a message is unmeasured.",
+  "employee-mode-on": "Setting an agent's mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.",
+  // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
+  "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.",
+  "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.",
+  "email-campaign-start": "This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.",
+  "email-campaign-again": "This sends an email campaign again: HighLevel mails the contacts of the first one that did not open it.",
+  "email-goes-on": "This lets emails go on, or starts them on a day: HighLevel mails every contact that the campaign or the sequence selects.",
+  "payment-link-send": "This sends the payment link by email or text to every contact that is named here, at once.",
+  "event-guest-mail": "HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.",
+  "report-mail": "This mails a report to the people on its list, now or on each planned day.",
+  "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
+  "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
+  "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them.",
+  "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
+};
+var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
+var WRITES_TO_PEOPLE = [
+  ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
+  ["POST", /^\/emails\/schedule\/resend$/, "email-campaign-again"],
+  ["PUT", /^\/emails\/schedule\/action\/resume\/[^/]+\/[^/]+$/, "email-goes-on"],
+  ["POST", /^\/emails\/sequences\/(schedule|resume)\/[^/]+\/[^/]+$/, "email-goes-on"],
+  ["POST", /^\/payment-links\/send\/[^/]+$/, "payment-link-send"],
+  ["POST", /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, "event-guest-mail"],
+  ["PUT", /^\/reporting\/reports\/[^/]+\/schedule$/, "report-mail"],
+  ["POST", /^\/reporting\/reports\/[^/]+\/schedule\/test$/, "report-mail"],
+  ["POST", /^\/products\/gift-cards\/bulk$/, "gift-card-issue"],
+  ["POST", /^\/emails\/stats\/export$/, "email-numbers-mail"],
+  ["POST", /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, "partners-from-contacts"],
+  // A reservation at a restaurant. Most of its notices are on from the start (seen live, 30 December 2026). Which step sends which notice was
+  // not measured for a walk-in, for `unseat`, for the end of a visit and for the money of one (deposit, bill, refund): unknown counts as yes. /search reads, /blocks is a closed time and names nobody.
+  ["POST", /^\/restaurants\/reservations(\/walk-ins)?$/, "reservation-notice"],
+  ["PATCH", RESERVATION, "reservation-notice"],
+  ["PUT", RESERVATION, "reservation-notice"],
+  ["DELETE", RESERVATION, "reservation-notice"],
+  ["PUT", /^\/restaurants\/reservations\/[^/]+\/visit\/status$/, "reservation-notice"],
+  ["POST", /^\/restaurants\/reservations\/[^/]+\/(cancel|confirm|unconfirm|confirmation-request|no-show|reopen|seat|unseat|complete|visit\/close|deposit|deposit\/skip|bill\/payments|refund)$/, "reservation-notice"]
+];
+function sendClassFor(method, path, wireBody) {
+  const m = normMethod(method);
+  if (m === "GET") return null;
+  const p2 = normalisePath(path);
+  const wire = onWire(wireBody);
+  const send = (rule2) => ({ rule: rule2, class: "send", consequence: CONSEQUENCE[rule2] });
+  if (p2.startsWith("/agent-deployment/outbound-")) {
+    if ((m === "PATCH" || m === "PUT") && isPlainObject3(wire) && wire.enabled === false) return null;
+    if (p2.startsWith("/agent-deployment/outbound-configs")) return send("outbound-config");
+    if (p2.startsWith("/agent-deployment/outbound-triggers")) return send("outbound-trigger");
+    return send("outbound-write");
+  }
+  if (p2 === "/bulk-actions/request") {
+    if (!isPlainObject3(wire)) return send("bulk-message-send");
+    const types = [wire.bulkActionType, ...opTypes(wire.opSpecs)].filter((t) => typeof t === "string");
+    if (!types.length || types.some((t) => !NON_MESSAGING_BULK.has(t.toLowerCase()))) return send("bulk-message-send");
+    return null;
+  }
+  if (p2 === "/ai-employees/employees/builder/build") return send("builder-build");
+  if (/^\/agent-studio\/(vera|agents\/anton)\//.test(p2) && !/^\/agent-studio\/(vera|agents\/anton)\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard" && queryOf(path) === "")) return send(/^\/agent-studio\/(vera|agents\/anton)\/chat$/.test(p2) ? "ai-drawing-build" : "ai-drawing-keep");
+  if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
+  if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
+  if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
+  const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
+  if (people) return send(people[2]);
+  const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
+  if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
+    return send("employee-mode-on");
+  }
+  if (/^\/labs\/feature-flags\/location\/[^/]+$/.test(p2) && isPlainObject3(wire)) {
+    const { featureFlags, ...rest } = wire;
+    for (const k of ["locationId", "companyId"]) if (typeof rest[k] === "string" || typeof rest[k] === "number") delete rest[k];
+    const leaves2 = isPlainObject3(featureFlags) ? [...flattenFlags(featureFlags), ...flattenFlags(rest)] : flattenFlags(wire);
+    const oneWay2 = leaves2.filter(([key, value]) => value !== false && !REVERSIBLE_LABS.has(key.toLowerCase())).map(([key]) => key);
+    if (oneWay2.length) {
+      return {
+        rule: "labs-irreversible-on",
+        class: "irreversible",
+        consequence: `Turning on ${oneWay2.join(", ")} cannot be undone: a one-way (or unknown) Labs feature stays on for this location once set.`
+      };
+    }
+  }
+  return null;
+}
+var canonical = (v) => {
+  if (Array.isArray(v)) return v.map(canonical);
+  if (isPlainObject3(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
+  return v;
+};
+var queryOf = (path) => {
+  const s = String(path ?? "").trim(), i = s.indexOf("?");
+  return i < 0 ? "" : s.slice(i + 1).split("#")[0];
+};
+function ackTokenFor(method, path, wireBody, rule2) {
+  const wire = onWire(wireBody);
+  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === void 0 ? null : canonical(wire), String(rule2), ...queryOf(path) ? [queryOf(path)] : []]);
+  return createHash2("sha256").update(material).digest("hex").slice(0, 16);
+}
+function sendClassWithToken(sendClass, { method, path, wireBody }) {
+  if (!sendClass) return null;
+  return {
+    rule: sendClass.rule,
+    class: sendClass.class,
+    consequence: sendClass.consequence,
+    ackToken: ackTokenFor(method, path, wireBody, sendClass.rule)
+  };
+}
+function requireSendAck(args, sendClass, { method, path, wireBody }) {
+  if (!sendClass) return null;
+  const withToken = sendClassWithToken(sendClass, { method, path, wireBody });
+  if (args?.acknowledge === withToken.ackToken) return null;
+  const given = typeof args?.acknowledge === "string" && args.acknowledge.length > 0;
+  return {
+    ...fail(
+      CODES.SEND_CLASS_ACK_REQUIRED,
+      `${given ? "The acknowledge value does not match this exact request (method, path, query and body), so" : "This is a"} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
+      "Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview."
+    ),
+    data: { sendClass: withToken }
+  };
+}
+
+// core/agency-answers.mjs
+var AGENCY_ANSWERS = [
+  [/^\/blade-platform\/(?:[^/]+\/)*[^/]*(?:agency|company)/, "the wallet of the agency: bookings with the name of the client, the months and the cards (live 1 January 2027)"],
+  [/^\/agency-dashboard-api(?:\/|$)/, "income and cost of the agency, with the accounts and their money"],
+  [/^\/cpaas\/compliance\/a2p-console(?:\/|$)/, "who registered for US texts, over all sub-accounts (live 1 January 2027)"],
+  [/^\/saas-billing-v2\/billing-config\/locations(?:\/|$)/, "the prices of each sub-account"],
+  [/^\/workflow\/[^/]+\/workflow-company-setting\/(?:bulk-)?location-settings(?:\/|$)/, "the workflow settings of each sub-account"],
+  [/^\/snapshots\/locations\/(?:v2\/[^/]+(?:\/available)?|[^/]+)$/, "the sub-accounts with their names, for a snapshot; the snapshot tools have a limit of their own"],
+  [/^\/voice-ai\/voices\/[^/]+\/agents(?:\/|$)/, "the agents that use a voice; nobody has read whose they are"]
+];
+var decoded2 = (text5) => {
+  let out = text5;
+  for (let i = 0; i < 6 && /%[0-9a-f]{2}/i.test(out); i += 1) out = out.replace(/%([0-7][0-9a-f])/gi, (_, hex3) => String.fromCharCode(parseInt(hex3, 16)));
+  return out;
+};
+var folded = (path) => {
+  const plain9 = decoded2(String(path ?? "").split(/[?#]/)[0]).split(/[?#]/)[0].replace(/\\/g, "/").replace(/;[^/]*/g, "").replace(/\s/g, "").replace(/\/{2,}/g, "/");
+  return (wirePathname(plain9) ?? plain9).toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+};
+var agencyAnswer = (path) => {
+  const at5 = folded(path);
+  return AGENCY_ANSWERS.find(([re]) => re.test(at5))?.[1] ?? null;
+};
+var ONLY = "Only a server that is not bound to sub-accounts shows it, and only the owner of the agency should see it. No word in the call opens it here, and another tool is no way around it: ask the owner to open the page in the agency settings.";
+var refuseAgencyAnswer = (path) => {
+  const what = agencyAnswer(path);
+  return what === null ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, `Nothing was sent. ${ONLY}`);
+};
+var heldBack = (landed) => fail(CODES.LOCATION_FORBIDDEN, "this answer is about the agency and names other clients of the agency", `${landed ? "HighLevel has taken this write: look at the object in HighLevel." : "Nothing is shown, and this request changed nothing."} ${ONLY}`);
+var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var BOOKINGS = /^\/blade-platform\/transactions\/agency-level-transactions\/COMPANY\/([A-Za-z0-9]{20})$/;
+function readsAgencyBookings({ method, host: host3, path, body: body3 } = {}) {
+  const agency = String(method).toUpperCase() === "POST" && host3 === "ai" && typeof path === "string" ? BOOKINGS.exec(path)?.[1] : void 0;
+  if (!agency) return false;
+  let b = body3;
+  if (typeof b === "string") try {
+    b = JSON.parse(b);
+  } catch {
+    return false;
+  }
+  return isMap4(b) && Object.keys(b).sort().join() === "companyId,filters,limit,skip,timezone" && b.companyId === agency && isMap4(b.filters) && !Object.keys(b.filters).length && Number.isInteger(b.limit) && b.limit >= 1 && b.limit <= 100 && Number.isInteger(b.skip) && b.skip >= 0 && typeof b.timezone === "string" && /^[A-Za-z][\w+-]*(?:\/[\w+-]+){0,2}$/.test(b.timezone);
+}
+function agencyAsked(path, companyId, allowed) {
+  const text5 = decoded2(String(path)), words3 = text5.split(/[^\w-]+/);
+  if (words3.some((w) => allowed.has(w))) return false;
+  return typeof companyId === "string" && companyId !== "" && words3.includes(companyId) || /(?:^|[/?&[.])(?:compan(?:y|ies)|agenc(?:y|ies))(?:_?ids?)?(?=[/?=&\].]|$)/i.test(text5);
+}
+var NAME2 = /^(?:location|sub_?account|client)_?names?$/i;
+var HOLDER = /^(?:location|sub_?account|client)s?$/i;
+var ID = /^(?:location|sub_?account)_?ids?$/i;
+function namesClient(json3, allowed, isOther2) {
+  const own = (o) => Object.values(o).some((v) => typeof v === "string" && allowed.has(v)), said5 = (v) => typeof v === "string" && v.trim() !== "" || Array.isArray(v) && v.some(said5);
+  const visit = (v, holder = false) => {
+    if (typeof v === "string") return isOther2(v);
+    if (Array.isArray(v)) return v.some((x) => visit(x, holder));
+    if (!isMap4(v)) return false;
+    if (holder && !own(v) && ["name", "title"].some((k) => said5(v[k]))) return true;
+    return Object.entries(v).some(([key, x]) => isOther2(key) || NAME2.test(key) && !own(v) && said5(x) || ID.test(key) && [x].flat().some((id) => typeof id === "string" && /^[A-Za-z0-9]{20}$/.test(id) && !allowed.has(id)) || visit(x, HOLDER.test(key)));
+  };
+  return visit(json3);
+}
+
+// core/location-binding.mjs
 function parseAllowedLocations(raw2) {
   if (typeof raw2 !== "string") return null;
   const ids3 = raw2.split(",").map((s) => s.trim()).filter(Boolean);
@@ -188631,7 +188929,7 @@ function valuesAt(v, [key, ...rest]) {
 var declaresLocation = (tool) => accountArguments(tool).length > 0;
 function classifyCall(tool, args) {
   if (!declaresLocation(tool)) return "unguarded";
-  if (tool.name === "raw_request") return (args?.method ?? "GET") === "GET" ? "read" : "write";
+  if (tool.name === "raw_request") return (args?.method ?? "GET") === "GET" || readsAgencyBookings(args) ? "read" : "write";
   if (tool.name === "get_account_workflow_overview") return args?.includeTriggerCounts === true ? "write" : "read";
   if (tool.readOnly === true) return "read";
   return tool.capabilities?.some((c) => c.method !== "GET") ? "write" : "read";
@@ -188654,7 +188952,7 @@ function locationPositions(templatePath) {
   });
   return out;
 }
-var decoded2 = (s) => {
+var decoded3 = (s) => {
   try {
     return decodeURIComponent(s);
   } catch {
@@ -188662,7 +188960,7 @@ var decoded2 = (s) => {
   }
 };
 function matchTemplates(pathname, method, endpoints2) {
-  const segs = pathname.split("/").filter(Boolean).map(decoded2);
+  const segs = pathname.split("/").filter(Boolean).map(decoded3);
   const scored = [];
   let globalBest = -1;
   for (const e10 of endpoints2) {
@@ -188911,6 +189209,8 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
       bindCommand(hasDeclared ? declared : "<locationId>")
     );
   }
+  const agencyWide = tool.name === "raw_request" ? refuseAgencyAnswer(args?.path) : null;
+  if (agencyWide) return agencyWide;
   if (hasDeclared && !allowed.has(declared)) {
     return fail(
       CODES.LOCATION_FORBIDDEN,
@@ -188957,7 +189257,7 @@ function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSet = fal
         "Send an absolute internal path beginning with /."
       );
     }
-    const segs = url2.pathname.split("/").filter(Boolean).map(decoded2);
+    const segs = url2.pathname.split("/").filter(Boolean).map(decoded3);
     if (isAgencyWideWrite(method, segs)) {
       return fail(
         CODES.LOCATION_DENYLISTED,
@@ -189363,7 +189663,7 @@ var WEB = /(?<![@\w.-])(?:https?:\/\/)?[a-z\d-]{1,63}(?:\.[a-z\d-]{1,63}){1,8}(?
 var PHONE = /[+(]?\d(?:[\d\s().\-/]|&nbsp;){5,40}\d/g;
 var digits = (text5) => text5.replace(/&nbsp;/g, "").replace(/\D/g, "");
 var bareWeb = (text5) => text5.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/$/, "").toLowerCase();
-var decoded3 = (text5) => {
+var decoded4 = (text5) => {
   try {
     return decodeURIComponent(text5);
   } catch {
@@ -189372,7 +189672,7 @@ var decoded3 = (text5) => {
 };
 function leadsTo(href, address) {
   const [, way, rest] = /^(mailto|tel|sms|callto):([^?]*)/i.exec(href.trim()) ?? [];
-  if (way?.toLowerCase() === "mailto") return decoded3(rest).trim().toLowerCase() === address.toLowerCase();
+  if (way?.toLowerCase() === "mailto") return decoded4(rest).trim().toLowerCase() === address.toLowerCase();
   if (way) {
     const [a, b] = [digits(rest), digits(address)];
     return Math.min(a.length, b.length) >= 7 && (a.endsWith(b) || b.endsWith(a));
@@ -190503,13 +190803,13 @@ function fontsNamedIn(text5) {
     if (sized) take(sized[1]);
   }
   for (const m of css.matchAll(/family=([^&"'<>\s]+)/gi)) {
-    let decoded5 = m[1].replace(/\+/g, " ");
+    let decoded6 = m[1].replace(/\+/g, " ");
     try {
-      decoded5 = decodeURIComponent(decoded5);
+      decoded6 = decodeURIComponent(decoded6);
     } catch {
       continue;
     }
-    for (const part of decoded5.split("|")) {
+    for (const part of decoded6.split("|")) {
       const name = part.split(":")[0].trim();
       if (name && !GENERIC.has(name.toLowerCase()) && !NOT_AT_GOOGLE.test(name) && !/[%()<>!]/.test(name)) out.push(name);
     }
@@ -190647,7 +190947,7 @@ var globalRefusal = (pageData, nodeId, { inside = false } = {}) => {
 };
 var inPopup = (pageData, nodeId) => (pageData.popupsList ?? []).some((p2) => (p2.elements ?? []).some((e10) => e10.id === nodeId));
 var fencedBlock = (kind, text5) => {
-  const marker = `uxie:append:${createHash2("sha1").update(text5).digest("hex").slice(0, 8)}`;
+  const marker = `uxie:append:${createHash3("sha1").update(text5).digest("hex").slice(0, 8)}`;
   const body3 = kind === "css" ? `/* ${marker} */${text5}/* /uxie:append */` : `<!-- ${marker} -->${text5}<!-- /uxie:append -->`;
   return { marker, text: body3 };
 };
@@ -191663,235 +191963,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-
-// core/send-class.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-import { createHash as createHash3 } from "node:crypto";
-var isPlainObject3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var onWire = (body3) => {
-  if (body3 === void 0) return void 0;
-  if (typeof body3 === "string") {
-    try {
-      return JSON.parse(body3);
-    } catch {
-      return body3;
-    }
-  }
-  try {
-    return JSON.parse(JSON.stringify(body3));
-  } catch {
-    return body3;
-  }
-};
-var normMethod = (method) => String(method ?? "").trim().toUpperCase();
-var WIRE_ORIGIN = "https://wire.invalid";
-function wirePathname(p2) {
-  try {
-    return new URL(WIRE_ORIGIN + (p2.startsWith("/") ? p2 : `/${p2}`)).pathname;
-  } catch {
-    return null;
-  }
-}
-var decodeOnce = (p2) => {
-  try {
-    return decodeURIComponent(p2);
-  } catch {
-    return p2;
-  }
-};
-var CONTROL = /[\u0000-\u001f\u007f]/;
-function cleanPath(path) {
-  let p2 = String(path ?? "").trim();
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p2)) {
-    try {
-      p2 = new URL(p2).pathname;
-    } catch {
-    }
-  } else {
-    p2 = wirePathname(p2) ?? p2.split(/[?#]/)[0];
-  }
-  p2 = decodeOnce(p2).split(/[?#]/)[0];
-  p2 = wirePathname(p2) ?? p2;
-  p2 = p2.replace(/\/{2,}/g, "/").replace(/\/+$/, "");
-  return p2.startsWith("/") ? p2 : `/${p2}`;
-}
-var normalisePath = (path) => cleanPath(path).toLowerCase();
-function nonCanonicalPathReason(path) {
-  const s = String(path ?? "");
-  if (CONTROL.test(s)) return "it contains a control character (tab, CR, LF or similar), which fetch silently drops";
-  if (s.includes("#")) return "it contains a #: nothing behind it is sent (a # that belongs to a value is written %23)";
-  const pathPart = s.split("?")[0];
-  const decoded5 = decodeOnce(pathPart);
-  if (CONTROL.test(decoded5)) return "it contains a percent-encoded control character";
-  if (pathPart.includes("\\") || decoded5.includes("\\")) return "it contains a backslash, which fetch reads as `/`";
-  const dotSegment = (p2) => p2.split("/").some((seg2) => seg2 === "." || seg2 === "..");
-  if (dotSegment(pathPart) || dotSegment(decoded5)) return "it contains a `.` or `..` segment (raw or %2e-encoded), which resolves to a different route";
-  const wire = wirePathname(pathPart);
-  if (wire === null || decodeOnce(wire) !== decoded5) return `it resolves to ${JSON.stringify(wire)} on the wire, not to the path given`;
-  return null;
-}
-var REVERSIBLE_LABS = /* @__PURE__ */ new Set([
-  "conversationsai.chatbuilder",
-  "conversationsai.flowbuilderv2",
-  "aiemployeemcpsupport",
-  "conversationsai.provider"
-]);
-function flattenFlags(node, prefix = "", out = []) {
-  for (const [k, v] of Object.entries(node)) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (isPlainObject3(v)) flattenFlags(v, key, out);
-    else out.push([key, v]);
-  }
-  return out;
-}
-var NON_MESSAGING_BULK = /* @__PURE__ */ new Set([
-  "bulk-edit",
-  "bulk-ops-delete",
-  "bulk-delete",
-  "bulk-delete-v2",
-  "bulk-contact-delete",
-  "bulk-delete-contact",
-  "bulk-contacts-to-company",
-  "bulk-export",
-  "bulk-import-v2",
-  "bulk-email-verification"
-]);
-var opTypes = (opSpecs) => (Array.isArray(opSpecs) ? opSpecs : [opSpecs]).filter(isPlainObject3).map((s) => s.opType).filter((t) => typeof t === "string");
-var CONSEQUENCE = {
-  "outbound-config": "Creating or enabling an outbound config signs SMS compliance in the caller's name and lets this agent start conversations on its own.",
-  "outbound-trigger": "Creating or enabling an outbound trigger makes this agent text contacts on its own whenever that CRM event happens.",
-  "outbound-write": "This write changes an agent's outbound setup, which decides whether the agent starts conversations with contacts on its own.",
-  "bulk-message-send": "This bulk action sends messages (or starts an AI agent conversation) to every contact it selects, at once.",
-  "builder-build": "Build with AI saves the agent mid-chat and can set its mode and outbound triggers, so one turn can arm it to text contacts.",
-  "ai-drawing-keep": "This stores the drawing of the AI in this voice or chat agent. When the agent is live, callers or visitors can get the new version: nobody has measured that.",
-  "ai-drawing-build": "The AI draws this voice or chat agent anew, and HighLevel can store the drawing at once. When the version is live, callers or visitors can get it: nobody has measured that.",
-  "builder-test": "The test panel runs this agent against a REAL contact (the location's business-email contact), and whether an outbound test sends a message is unmeasured.",
-  "employee-mode-on": "Setting an agent's mode to anything but off lets it reply on its own, and if it has an enabled outbound config or trigger it starts texting contacts.",
-  // w6c-9 (bl-789): a test run of a workflow runs every step for real against the chosen contact; there is no dry run.
-  "test-run": "This test run runs every step for real against the chosen contact; there is no dry run, so every send and write in the workflow happens.",
-  "webhook-test": "This webhook test SENDS the request for real. There is no dry run. The drawer needs a successful test before it will save a webhook that keeps its answer.",
-  "email-campaign-start": "This sends an email campaign, or plans it: HighLevel mails every contact that the campaign selects.",
-  "email-campaign-again": "This sends an email campaign again: HighLevel mails the contacts of the first one that did not open it.",
-  "email-goes-on": "This lets emails go on, or starts them on a day: HighLevel mails every contact that the campaign or the sequence selects.",
-  "payment-link-send": "This sends the payment link by email or text to every contact that is named here, at once.",
-  "event-guest-mail": "HighLevel writes to the guest of the event: a new guest gets a confirmation, and this request can send it again.",
-  "report-mail": "This mails a report to the people on its list, now or on each planned day.",
-  "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
-  "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
-  "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them.",
-  "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
-};
-var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
-var WRITES_TO_PEOPLE = [
-  ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
-  ["POST", /^\/emails\/schedule\/resend$/, "email-campaign-again"],
-  ["PUT", /^\/emails\/schedule\/action\/resume\/[^/]+\/[^/]+$/, "email-goes-on"],
-  ["POST", /^\/emails\/sequences\/(schedule|resume)\/[^/]+\/[^/]+$/, "email-goes-on"],
-  ["POST", /^\/payment-links\/send\/[^/]+$/, "payment-link-send"],
-  ["POST", /^\/events-management\/attendees(\/[^/]+\/resend-confirmation)?$/, "event-guest-mail"],
-  ["PUT", /^\/reporting\/reports\/[^/]+\/schedule$/, "report-mail"],
-  ["POST", /^\/reporting\/reports\/[^/]+\/schedule\/test$/, "report-mail"],
-  ["POST", /^\/products\/gift-cards\/bulk$/, "gift-card-issue"],
-  ["POST", /^\/emails\/stats\/export$/, "email-numbers-mail"],
-  ["POST", /^\/affiliate-manager\/[^/]+\/affiliate\/crm-import$/, "partners-from-contacts"],
-  // A reservation at a restaurant. Most of its notices are on from the start (seen live, 30 December 2026). Which step sends which notice was
-  // not measured for a walk-in, for `unseat`, for the end of a visit and for the money of one (deposit, bill, refund): unknown counts as yes. /search reads, /blocks is a closed time and names nobody.
-  ["POST", /^\/restaurants\/reservations(\/walk-ins)?$/, "reservation-notice"],
-  ["PATCH", RESERVATION, "reservation-notice"],
-  ["PUT", RESERVATION, "reservation-notice"],
-  ["DELETE", RESERVATION, "reservation-notice"],
-  ["PUT", /^\/restaurants\/reservations\/[^/]+\/visit\/status$/, "reservation-notice"],
-  ["POST", /^\/restaurants\/reservations\/[^/]+\/(cancel|confirm|unconfirm|confirmation-request|no-show|reopen|seat|unseat|complete|visit\/close|deposit|deposit\/skip|bill\/payments|refund)$/, "reservation-notice"]
-];
-function sendClassFor(method, path, wireBody) {
-  const m = normMethod(method);
-  if (m === "GET") return null;
-  const p2 = normalisePath(path);
-  const wire = onWire(wireBody);
-  const send = (rule2) => ({ rule: rule2, class: "send", consequence: CONSEQUENCE[rule2] });
-  if (p2.startsWith("/agent-deployment/outbound-")) {
-    if ((m === "PATCH" || m === "PUT") && isPlainObject3(wire) && wire.enabled === false) return null;
-    if (p2.startsWith("/agent-deployment/outbound-configs")) return send("outbound-config");
-    if (p2.startsWith("/agent-deployment/outbound-triggers")) return send("outbound-trigger");
-    return send("outbound-write");
-  }
-  if (p2 === "/bulk-actions/request") {
-    if (!isPlainObject3(wire)) return send("bulk-message-send");
-    const types = [wire.bulkActionType, ...opTypes(wire.opSpecs)].filter((t) => typeof t === "string");
-    if (!types.length || types.some((t) => !NON_MESSAGING_BULK.has(t.toLowerCase()))) return send("bulk-message-send");
-    return null;
-  }
-  if (p2 === "/ai-employees/employees/builder/build") return send("builder-build");
-  if (/^\/agent-studio\/(vera|agents\/anton)\//.test(p2) && !/^\/agent-studio\/(vera|agents\/anton)\/(history|session|discard)$/.test(p2) && !(p2 === "/agent-studio/vera/review" && isPlainObject3(wire) && wire.action === "discard" && queryOf(path) === "")) return send(/^\/agent-studio\/(vera|agents\/anton)\/chat$/.test(p2) ? "ai-drawing-build" : "ai-drawing-keep");
-  if (/^\/ai-employees\/employees\/[^/]+\/builder\/test$/.test(p2)) return send("builder-test");
-  if (m !== "GET" && /^\/workflow\/[^/]+\/test-workflow(\/|$)/.test(p2)) return send("test-run");
-  if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
-  const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
-  if (people) return send(people[2]);
-  const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
-  if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
-    return send("employee-mode-on");
-  }
-  if (/^\/labs\/feature-flags\/location\/[^/]+$/.test(p2) && isPlainObject3(wire)) {
-    const { featureFlags, ...rest } = wire;
-    for (const k of ["locationId", "companyId"]) if (typeof rest[k] === "string" || typeof rest[k] === "number") delete rest[k];
-    const leaves2 = isPlainObject3(featureFlags) ? [...flattenFlags(featureFlags), ...flattenFlags(rest)] : flattenFlags(wire);
-    const oneWay2 = leaves2.filter(([key, value]) => value !== false && !REVERSIBLE_LABS.has(key.toLowerCase())).map(([key]) => key);
-    if (oneWay2.length) {
-      return {
-        rule: "labs-irreversible-on",
-        class: "irreversible",
-        consequence: `Turning on ${oneWay2.join(", ")} cannot be undone: a one-way (or unknown) Labs feature stays on for this location once set.`
-      };
-    }
-  }
-  return null;
-}
-var canonical = (v) => {
-  if (Array.isArray(v)) return v.map(canonical);
-  if (isPlainObject3(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])]));
-  return v;
-};
-var queryOf = (path) => {
-  const s = String(path ?? "").trim(), i = s.indexOf("?");
-  return i < 0 ? "" : s.slice(i + 1).split("#")[0];
-};
-function ackTokenFor(method, path, wireBody, rule2) {
-  const wire = onWire(wireBody);
-  const material = JSON.stringify([normMethod(method), normalisePath(path), wire === void 0 ? null : canonical(wire), String(rule2), ...queryOf(path) ? [queryOf(path)] : []]);
-  return createHash3("sha256").update(material).digest("hex").slice(0, 16);
-}
-function sendClassWithToken(sendClass, { method, path, wireBody }) {
-  if (!sendClass) return null;
-  return {
-    rule: sendClass.rule,
-    class: sendClass.class,
-    consequence: sendClass.consequence,
-    ackToken: ackTokenFor(method, path, wireBody, sendClass.rule)
-  };
-}
-function requireSendAck(args, sendClass, { method, path, wireBody }) {
-  if (!sendClass) return null;
-  const withToken = sendClassWithToken(sendClass, { method, path, wireBody });
-  if (args?.acknowledge === withToken.ackToken) return null;
-  const given = typeof args?.acknowledge === "string" && args.acknowledge.length > 0;
-  return {
-    ...fail(
-      CODES.SEND_CLASS_ACK_REQUIRED,
-      `${given ? "The acknowledge value does not match this exact request (method, path, query and body), so" : "This is a"} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
-      "Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview."
-    ),
-    data: { sendClass: withToken }
-  };
-}
-
-// core/raw-form.mjs
-var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var FORMS2 = [
   // The window for a booking, when somebody fills in its form (code of the app, 2026-12-30). Without a form the app sends the same booking as JSON.
   { method: "POST", route: "/calendars/bookings/create", parts: { bookingData: "object", formId: "id", formData: "object" }, flat: "bookingData" }
@@ -191903,18 +191975,18 @@ function formFault({ method, path, host: host3 = "workflow", body: body3 }) {
   const form2 = FORMS2.find((f) => f.method === method && cleanPath(path) === f.route);
   if (!form2 || path !== form2.route || host3 !== "workflow") return no7(`asForm goes only with ${LIST2}, on the default host and without a query`, "Send every other request without asForm: its body goes as JSON. A file goes through the tools for files, such as upload_media.");
   const names5 = Object.keys(form2.parts), shape = `body is {${names5.map((n) => `${n}: ${form2.parts[n] === "id" ? '"<id>"' : "{\u2026}"}`).join(", ")}}`;
-  if (!isMap4(body3) || Object.keys(body3).length !== names5.length || !names5.every((n) => Object.hasOwn(body3, n))) return no7(`a form for ${form2.route} has exactly the parts ${names5.join(", ")}`, `${shape}. The server writes the objects as text itself.`);
-  const bad2 = names5.find((n) => form2.parts[n] === "id" ? typeof body3[n] !== "string" || !/^[\w-]{10,40}$/.test(body3[n]) : !isMap4(body3[n]) || !Object.keys(body3[n]).length);
+  if (!isMap5(body3) || Object.keys(body3).length !== names5.length || !names5.every((n) => Object.hasOwn(body3, n))) return no7(`a form for ${form2.route} has exactly the parts ${names5.join(", ")}`, `${shape}. The server writes the objects as text itself.`);
+  const bad2 = names5.find((n) => form2.parts[n] === "id" ? typeof body3[n] !== "string" || !/^[\w-]{10,40}$/.test(body3[n]) : !isMap5(body3[n]) || !Object.keys(body3[n]).length);
   if (bad2) return no7(`the part ${bad2} is ${form2.parts[bad2] === "id" ? "no id" : "no object with values"}`, `${shape}. Give an object and not a text, so that the server can check what it holds.`);
   const twice = Object.keys(body3[form2.flat]).find((k) => names5.some((n) => n.toLowerCase() === k.toLowerCase()));
   if (twice !== void 0) return no7(`${form2.flat} holds a field with the name of a part (${names5.find((n) => n.toLowerCase() === twice.toLowerCase())})`, `${shape}. Each part stands once, beside ${form2.flat} and not in it.`);
-  const main = body3[form2.flat], slot = isMap4(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
-  if ([main, slot, ...[slot.services].flat().filter(isMap4)].some((o) => NO_ACCOUNT2.some((k) => Object.hasOwn(o, k)))) return no7(`${form2.flat} names a sub-account (${NO_ACCOUNT2.join(" or ")})`, "Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.");
+  const main = body3[form2.flat], slot = isMap5(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
+  if ([main, slot, ...[slot.services].flat().filter(isMap5)].some((o) => NO_ACCOUNT2.some((k) => Object.hasOwn(o, k)))) return no7(`${form2.flat} names a sub-account (${NO_ACCOUNT2.join(" or ")})`, "Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.");
   return null;
 }
 function flatOf(body3, account) {
-  if (!isMap4(body3)) return body3;
-  const { flat } = FORMS2.find((f) => isMap4(body3[f.flat])) ?? {};
+  if (!isMap5(body3)) return body3;
+  const { flat } = FORMS2.find((f) => isMap5(body3[f.flat])) ?? {};
   if (!flat) return { ...body3, locationId: account };
   const beside = Object.fromEntries(Object.entries(body3).filter(([k]) => k !== flat)), inside = Object.keys(body3[flat]);
   if (inside.some((k) => k === flat || k === "locationId" || Object.hasOwn(beside, k))) throw new Error("a form names one part twice; nothing was sent");
@@ -193973,14 +194045,14 @@ var WRITE_RULES = {
 var WAITS = { read: 2e3, write: 15e3, again: 5 * 6e4 };
 var PAGE = 200;
 var MOST_PAGES2 = 100;
-var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var later = (ms) => new Promise((done) => {
   const t = setTimeout(done, ms);
   t.unref?.();
 });
 var RUN = /[A-Za-z0-9]{20,}/g;
 var canBeAccount = (s) => /[A-Za-z]/.test(s);
-var decoded4 = (text5) => {
+var decoded5 = (text5) => {
   let out = text5;
   for (let i = 0; i < 3 && /%[0-9a-f]{2}|\\u00[0-9a-f]{2}/i.test(out); i += 1) out = out.replace(/%([0-7][0-9a-f])|\\u00([0-7][0-9a-f])/gi, (_, a, b) => String.fromCharCode(parseInt(a ?? b, 16)));
   return out;
@@ -193988,7 +194060,7 @@ var decoded4 = (text5) => {
 var ADDRESS2 = /((?:\/msgsndr|\.filesafe\.space)\\?\/)[A-Za-z0-9]{20}(?=\\?\/)/gi;
 function* idsIn(text5, test, address = false) {
   if (text5.length < 20) return;
-  for (const [run] of (address ? decoded4(text5) : decoded4(text5).replace(ADDRESS2, "$1")).matchAll(RUN)) for (let i = 0; i + 20 <= run.length; i += 1) {
+  for (const [run] of (address ? decoded5(text5) : decoded5(text5).replace(ADDRESS2, "$1")).matchAll(RUN)) for (let i = 0; i + 20 <= run.length; i += 1) {
     if (test.starts && !test.starts(run, i)) continue;
     const id = run.slice(i, i + 20);
     if (test(id)) yield id;
@@ -194006,24 +194078,24 @@ var namesId = (text5, test) => !idsIn(text5, test, true).next().done;
 function* places(value, test, at5 = []) {
   if (typeof value === "string") for (const id of new Set(idsIn(value, test))) yield { at: at5, id };
   else if (Array.isArray(value)) for (const item of value) yield* places(item, test, at5);
-  else if (isMap5(value) && !ArrayBuffer.isView(value)) for (const [key, item] of Object.entries(value)) {
+  else if (isMap6(value) && !ArrayBuffer.isView(value)) for (const [key, item] of Object.entries(value)) {
     const inKey = [...new Set(idsIn(key, test))];
     for (const id of inKey) yield { at: at5, id };
     yield* places(item, test, inKey.length ? at5 : [...at5, key]);
   }
 }
-var holdsPlace = (value, test) => typeof value === "string" ? holdsId(value, test) : Array.isArray(value) ? value.some((x) => holdsPlace(x, test)) : isMap5(value) && !ArrayBuffer.isView(value) && Object.keys(value).some((key) => holdsId(key, test) || holdsPlace(value[key], test));
+var holdsPlace = (value, test) => typeof value === "string" ? holdsId(value, test) : Array.isArray(value) ? value.some((x) => holdsPlace(x, test)) : isMap6(value) && !ArrayBuffer.isView(value) && Object.keys(value).some((key) => holdsId(key, test) || holdsPlace(value[key], test));
 var queryOf2 = (path) => String(path).includes("?") ? String(path).slice(String(path).indexOf("?") + 1) : "";
 var partsOf3 = (path) => (wirePathname(String(path)) ?? String(path).split(/[?#]/)[0]).replace(/\/+$/, "").split("/");
 var isObjectId = (part) => /^(?:\d+|(?=.*\d)[\w-]{16,})$/.test(part) || /^(?=.*[a-z])(?=.*[A-Z])[A-Za-z]{20}$/.test(part);
 var isPlain2 = (part) => /^[\w-]*$/.test(part);
 var NAMES_OBJECT = /^(?:_?ids?|\w*(?:Ids?|_ids?))$/;
 var NO_OBJECT = /^(?:locations?|alt|sub_?accounts?|company|companies|agency|agencies|users?|assigned_?(?:to|users?)|followers?|\w+ed_?by)(?:_?ids?)?$/i;
-var wordsIn = (v) => ["string", "number"].includes(typeof v) ? decoded4(String(v)).match(/[\w-]+/g) ?? [] : v !== null && typeof v === "object" ? Object.values(v).flatMap(wordsIn) : [];
-var exactIds = (v) => typeof v === "string" ? decoded4(v).split(",").map((s) => s.trim()).filter((s) => /^(?:[a-f0-9]{24}|[a-f0-9]{8}-[a-f0-9-]{27})$/i.test(s) || /^[A-Za-z0-9]{20}$/.test(s) && /[A-Za-z]/.test(s) && isObjectId(s)) : [];
+var wordsIn = (v) => ["string", "number"].includes(typeof v) ? decoded5(String(v)).match(/[\w-]+/g) ?? [] : v !== null && typeof v === "object" ? Object.values(v).flatMap(wordsIn) : [];
+var exactIds = (v) => typeof v === "string" ? decoded5(v).split(",").map((s) => s.trim()).filter((s) => /^(?:[a-f0-9]{24}|[a-f0-9]{8}-[a-f0-9-]{27})$/i.test(s) || /^[A-Za-z0-9]{20}$/.test(s) && /[A-Za-z]/.test(s) && isObjectId(s)) : [];
 function* objectsNamed(value, deep, at5 = []) {
   for (const o of [value].flat(Infinity)) {
-    if (!isMap5(o)) {
+    if (!isMap6(o)) {
       for (const id of exactIds(o)) yield { at: at5, id };
       continue;
     }
@@ -194031,7 +194103,7 @@ function* objectsNamed(value, deep, at5 = []) {
       const here = [...at5, key], items = [v].flat(Infinity);
       for (const id of exactIds(key)) yield { at: at5, id };
       if (!NO_OBJECT.test(key)) for (const id of [...NAMES_OBJECT.test(key) ? wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w)) : [], ...items.flatMap(exactIds)]) yield { at: here, id };
-      if (deep) yield* objectsNamed(items.filter(isMap5), deep, here);
+      if (deep) yield* objectsNamed(items.filter(isMap6), deep, here);
     }
   }
 }
@@ -194047,20 +194119,20 @@ var fieldsOf = (path) => {
   const query = queryOf2(path);
   return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner8, k) => ({ [k]: inner8 }), asJson(v)));
 };
-var standsAt = (object3, at5) => at5.reduce((list8, key) => list8.flat(Infinity).filter(isMap5).map((o) => o[key]), [object3]);
+var standsAt = (object3, at5) => at5.reduce((list8, key) => list8.flat(Infinity).filter(isMap6).map((o) => o[key]), [object3]);
 var nameOf3 = (at5) => at5.filter((k) => /^[A-Za-z_][\w-]{0,39}$/.test(k)).slice(0, 6).join(".");
 var isId2 = (v) => typeof v === "string" && /^[A-Za-z0-9]{20}$/.test(v);
 var hasId = (o) => [o.id, o._id].some((id) => ["string", "number"].includes(typeof id) && id !== "");
-var accountsOf = (o) => [o.locationId, o.location_id, ...[["altId", "altType"], ["alt_id", "alt_type"]].map(([id, type]) => typeof o[type] === "string" && o[type] && !/^location$/i.test(o[type]) ? null : o[id])].flat().flatMap((v) => isMap5(v) ? [v.id, v._id] : [v]).filter((id) => isId2(id) && canBeAccount(id));
+var accountsOf = (o) => [o.locationId, o.location_id, ...[["altId", "altType"], ["alt_id", "alt_type"]].map(([id, type]) => typeof o[type] === "string" && o[type] && !/^location$/i.test(o[type]) ? null : o[id])].flat().flatMap((v) => isMap6(v) ? [v.id, v._id] : [v]).filter((id) => isId2(id) && canBeAccount(id));
 var layersOf = (json3) => {
   const layers = [];
-  for (let v = Array.isArray(json3) ? { rows: json3 } : json3; isMap5(v); v = v.data) layers.push(v);
+  for (let v = Array.isArray(json3) ? { rows: json3 } : json3; isMap6(v); v = v.data) layers.push(v);
   return layers;
 };
-var partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== "data" || !isMap5(part)).map(([, part]) => part);
-var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).filter(isMap5)]);
-var rowsOf2 = (row2) => hasId(row2) || accountsOf(row2).length ? [row2] : [row2, ...Object.values(row2).filter(Array.isArray).flat().filter(isMap5)];
-var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part.filter(isMap5).flatMap(rowsOf2) : isMap5(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap5);
+var partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== "data" || !isMap6(part)).map(([, part]) => part);
+var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).filter(isMap6)]);
+var rowsOf2 = (row2) => hasId(row2) || accountsOf(row2).length ? [row2] : [row2, ...Object.values(row2).filter(Array.isArray).flat().filter(isMap6)];
+var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part.filter(isMap6).flatMap(rowsOf2) : isMap6(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap6);
 var recordsIn = (json3) => [...mapsIn(json3), ...rowsIn2(json3)];
 var speakersIn = (json3) => {
   const quiet = new Set(layersOf(json3).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn));
@@ -194106,13 +194178,13 @@ var MOST_ASKED = 25;
 var camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
 var inWords = (v) => {
   if (Array.isArray(v)) return v.map(inWords);
-  if (!isMap5(v)) return v;
+  if (!isMap6(v)) return v;
   const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
   for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
   return out;
 };
 function* askedIn(value, account, at5 = []) {
-  for (const o of [value].flat(Infinity).filter(isMap5)) for (const [key, v] of Object.entries(o)) {
+  for (const o of [value].flat(Infinity).filter(isMap6)) for (const [key, v] of Object.entries(o)) {
     const [, record2, idsOf2 = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
     if (record2) for (const id of [v].flat(Infinity).flatMap(idsOf2)) yield { at: [...at5, key], id, ...record2(id, account) };
     yield* askedIn(v, account, [...at5, key]);
@@ -194145,7 +194217,7 @@ async function readAccounts(gw) {
   if (!ids3.size && gw.uid) {
     const r = await gw.call("GET", `/users/${encodeURIComponent(gw.uid)}`), user = r?.json?.user ?? r?.json;
     if (!r?.ok) throw new Error(`the list answered HTTP ${refused2 ?? "nothing"}, and the user of this login HTTP ${r?.status ?? "nothing"}`);
-    for (const id of [...user?.roles?.locationIds ?? [], ...Object.keys(isMap5(user?.locations) ? user.locations : {})]) if (isId2(id)) ids3.add(id);
+    for (const id of [...user?.roles?.locationIds ?? [], ...Object.keys(isMap6(user?.locations) ? user.locations : {})]) if (isId2(id)) ids3.add(id);
   }
   if (!ids3.size) throw new Error("no answer names the accounts of this login");
   return { ids: ids3, complete: total === null || ids3.size >= total };
@@ -194220,16 +194292,16 @@ function remember(state2, json3, sent = "", other = none) {
 }
 function keepParts(state2, o, account, sent, other) {
   const parts = partsBy(state2);
-  for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row2 of rows3.filter(isMap5)) for (const id of quietIds(row2, sent, other)) {
+  for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row2 of rows3.filter(isMap6)) for (const id of quietIds(row2, sent, other)) {
     const known = parts.get(id);
     keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf2(list8) });
   }
   trim(parts);
 }
-var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap5(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
+var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap6(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
 var madeIn = (json3, path) => {
   const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names5 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
-  const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap5(part) && names5(key)).map(([, part]) => part);
+  const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap6(part) && names5(key)).map(([, part]) => part);
   return layersOf(json3).flatMap((top) => [top, ...named5(top).flatMap((part) => hasId(part) || !named5(part).some(hasId) ? [part] : [part, ...named5(part).filter(hasId)])]);
 };
 function rememberMade(state2, json3, path, account, sent, other) {
@@ -194239,7 +194311,7 @@ function rememberMade(state2, json3, path, account, sent, other) {
   for (const o of made) {
     const ids3 = idsOf2(o);
     for (const id of ids3) if (!seen.has(id)) keep(seen, id, account);
-    if (ids3.length || !hasId(o) && Object.values(o).some((part) => isMap5(part) && hasId(part) && made.includes(part) && idsOf2(part).length)) keepParts(state2, o, account, sent, other);
+    if (ids3.length || !hasId(o) && Object.values(o).some((part) => isMap6(part) && hasId(part) && made.includes(part) && idsOf2(part).length)) keepParts(state2, o, account, sent, other);
   }
   trim(seen);
 }
@@ -194268,7 +194340,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     throw thrown(failure2);
   };
   const objectsOf = (method, path) => {
-    const wire = partsOf3(path), parts = wire.map(decoded4), known = String(rowOf3(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
+    const wire = partsOf3(path), parts = wire.map(decoded5), known = String(rowOf3(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
     return { wire, parts, row: row2, at: parts.flatMap((part, i) => !allowed.has(part) && (row2 ? row2[i].startsWith("{") && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain2(part)) ? [i] : []) };
   };
   const targetOf = ({ method, path }) => {
@@ -194276,10 +194348,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     return (i === void 0 ? !allowed.has(parts[last]) || method === "POST" : method === "POST" && i < last && !checks(method, path)) ? null : parts[i ?? last];
   };
   const readsOf = (target) => answers.flatMap(({ path, json: json3 }) => {
-    const query = decoded4(queryOf2(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
+    const query = decoded5(queryOf2(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
     const visit = (v) => {
       if (Array.isArray(v)) v.forEach(visit);
-      else if (isMap5(v)) {
+      else if (isMap6(v)) {
         if ([v.id, v._id].some((id) => String(id) === target)) found.push(v);
         Object.values(v).forEach(visit);
       }
@@ -194288,7 +194360,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (asked) for (const top of layersOf(json3)) {
       found.push(top);
       if (hasId(top)) break;
-      found.push(...Object.values(top).filter(isMap5));
+      found.push(...Object.values(top).filter(isMap6));
     }
     return found;
   });
@@ -194301,14 +194373,14 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const addressFault = ({ method, path }) => {
     const route2 = String(path).split("?")[0], query = queryOf2(path);
     if (namesId(route2, theirs())) return refusal2(`the path of this ${method} request holds the id of another account`);
-    for (const pair of query.split("&")) if (namesId(pair, theirs())) return refusal2(`"${nameOf3([decoded4(pair.split("=")[0])]) || "a value"}" in the query of this ${method} request holds the id of another account`);
+    for (const pair of query.split("&")) if (namesId(pair, theirs())) return refusal2(`"${nameOf3([decoded5(pair.split("=")[0])]) || "a value"}" in the query of this ${method} request holds the id of another account`);
     return null;
   };
   const faultOf = ({ method, path, body: body3, copyOf = [] }) => {
     const fault = addressFault({ method, path });
     if (fault || !holdsPlace(body3, theirs())) return fault;
     const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = /* @__PURE__ */ new Set(), check3 = tool.name !== "raw_request" && checks(method, path);
-    const copied = (x) => (storedIn(x, copyOf.filter(isMap5)) || x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap5))) && answers.some(({ json: json3 }) => holdsPlace(json3, (id) => id === x.id));
+    const copied = (x) => (storedIn(x, copyOf.filter(isMap6)) || x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap6))) && answers.some(({ json: json3 }) => holdsPlace(json3, (id) => id === x.id));
     for (const { at: at5, id } of places(body3, theirs())) {
       const place = `${id} ${at5.join(".")}`;
       if (fine.has(place)) continue;
@@ -194346,8 +194418,8 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const lookAt3 = (json3, path, verb, wrote2 = false, words3 = null) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
-    const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap5).map((row2) => row2._id ?? row2.id).filter(isId2);
-    const listed2 = rows3.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
+    const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap6).map((row2) => row2._id ?? row2.id).filter(isId2);
+    const listed2 = rows3.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
     const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
     if (!wrote2) remember(state2, json3, "", theirs());
@@ -194420,26 +194492,26 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   };
   const madeFor = ({ method, path, body: body3 }) => {
     const { parts, at: at5 } = objectsOf(method, path), content = asJson(body3), fields2 = fieldsOf(path), seen = seenBy(state2);
-    const [account, second] = /* @__PURE__ */ new Set([...parts.filter((part) => allowed.has(part)), ...fields2.flatMap(accountsOf), ...isMap5(content) ? accountsOf(content) : []]);
+    const [account, second] = /* @__PURE__ */ new Set([...parts.filter((part) => allowed.has(part)), ...fields2.flatMap(accountsOf), ...isMap6(content) ? accountsOf(content) : []]);
     if (second || !mine().has(account) || wordsIn([parts, fields2, content]).some((x) => allowed.has(x) && x !== account)) return null;
     const isOurs = (id, place = []) => id === account || seen.get(id) === account || partsBy(state2).get(id)?.account === account && plain4(place.at(-1)).includes(partsBy(state2).get(id).kind);
     return at5.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields2, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
   };
   const isKnown = async (json3, { path, body: body3 }) => {
-    const seen = seenBy(state2), own2 = new Set(madeIn(json3, String(path)).flatMap((o) => [o.id, o._id]).map(String)), sent = decoded4(`${path} ${JSON.stringify(body3) ?? ""}`), whole2 = () => listOf3(state2).status === "on" && listOf3(state2).complete;
+    const seen = seenBy(state2), own2 = new Set(madeIn(json3, String(path)).flatMap((o) => [o.id, o._id]).map(String)), sent = decoded5(`${path} ${JSON.stringify(body3) ?? ""}`), whole2 = () => listOf3(state2).status === "on" && listOf3(state2).complete;
     if (whole2() || !holdsPlace(json3, (id) => mayBeOther(id) && !own2.has(id) && !sent.includes(id) && !mine().has(seen.get(id)))) return true;
     await start().ready;
     return whole2();
   };
   const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
-    const parts = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
+    const parts = partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
     if (itself.test(route2)) return [];
     const known = String(method === "GET" && rowOf3(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
     const holds2 = (part, i) => row2 ? word.test(row2[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row2[i]) && behind.test(row2[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
     return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
   };
   const bodyFirst = async ({ path, body: body3 }) => {
-    const route2 = partsOf3(path).map(decoded4).join("/").replace(/\/{2,}/g, "/"), known = (id) => mine().has(seenBy(state2).get(id)), asks = /* @__PURE__ */ new Map(), isRaw = tool.name === "raw_request";
+    const route2 = partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/"), known = (id) => mine().has(seenBy(state2).get(id)), asks = /* @__PURE__ */ new Map(), isRaw = tool.name === "raw_request";
     if (SAYS_ITSELF.test(route2)) return null;
     for (const x of askedIn([...fieldsOf(path), inWords(asJson(body3))], named5[0])) if (!known(x.id) && !asks.has(x.id)) asks.set(x.id, x);
     if (asks.size > MOST_ASKED) return fail(
@@ -194521,13 +194593,19 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
+    if (tool.name === "raw_request" && !MANY_ACCOUNTS.test(String(path)) && agencyAsked(path, target.companyId, allowed)) {
+      const list8 = start();
+      await list8.ready;
+      const sure = list8.status === "on" && list8.complete, isOther2 = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid;
+      if (namesClient(answer.json, allowed, (text6) => holdsId(text6, isOther2))) stop(heldBack(changes));
+    }
     lookAt3(answer.json, path, verb, changes, options?.ifForeign);
     movedHere(request, answer.json);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
     let made = changes && verb === "POST" ? madeFor(request) : null;
     if (made && !await isKnown(answer.json, request)) made = null;
     if (check3 || MANY_ACCOUNTS.test(String(path))) return answer;
-    const text5 = () => decoded4(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
+    const text5 = () => decoded5(`${path} ${JSON.stringify(request.body) ?? ""}`), account = isWrite ? null : askedFor(request);
     if (!isWrite || verb === "POST" && !objectsOf(verb, path).at.length) remember(state2, answer.json, isWrite ? text5() : "", theirs());
     if (account) rememberRows(state2, answer.json, account, text5(), theirs());
     if (made) rememberMade(state2, answer.json, String(path), made, text5(), theirs());
@@ -194551,7 +194629,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const { locationId, ...others } = args;
     brought = [];
     if (holdsPlace(others, theirs())) for (const { at: at5, id } of places(others, theirs())) {
-      if (at5.length === 1 && !isMap5(args[at5[0]]) && !(tool.name === "raw_request" && at5[0] === "body")) return refusal2(`the argument ${nameOf3(at5) || "of this call"} holds the id of another account`);
+      if (at5.length === 1 && !isMap6(args[at5[0]]) && !(tool.name === "raw_request" && at5[0] === "body")) return refusal2(`the argument ${nameOf3(at5) || "of this call"} holds the id of another account`);
       brought.push({ at: at5, id });
     }
     return null;
@@ -196416,14 +196494,14 @@ var isSafePathSegment = (value) => {
     if (UNSAFE_IN_SEGMENT.test(current)) return false;
     if (SCHEME_PREFIX.test(current)) return false;
     if (!current.includes("%")) return true;
-    let decoded5;
+    let decoded6;
     try {
-      decoded5 = decodeURIComponent(current);
+      decoded6 = decodeURIComponent(current);
     } catch {
       return false;
     }
-    if (decoded5 === current) return true;
-    current = decoded5;
+    if (decoded6 === current) return true;
+    current = decoded6;
   }
   return false;
 };
@@ -274274,7 +274352,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var MOST5 = 3;
 var IS_ID = /(?:^_?id|Ids?)$/;
-var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var same3 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var shown = (value) => {
   const text5 = value === void 0 ? "nothing" : JSON.stringify(value);
@@ -274294,7 +274372,7 @@ function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3
       return first;
     }
     const stored2 = read ?? got.get(at5), keys = [...new Set(refusedKeys(first.json))];
-    const isOnlyRead = (key) => isMap6(body3) && isMap6(stored2) && Object.hasOwn(body3, key) && same3(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
+    const isOnlyRead = (key) => isMap7(body3) && isMap7(stored2) && Object.hasOwn(body3, key) && same3(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
     if (!keys.length || keys.length > MOST5 || !keys.every(isOnlyRead)) return first;
     left.push(...keys.map((key) => ({ at: at5, key, before: stored2[key] })));
     got.delete(at5);
@@ -274304,7 +274382,7 @@ function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3
     const names5 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names5.length === 1;
     const start = `HighLevel's read gives ${names5.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
     const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) }));
-    if (!seen.every((l) => isMap6(l.now))) return `${start}.`;
+    if (!seen.every((l) => isMap7(l.now))) return `${start}.`;
     const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same3(l.now, l.before));
     return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.key}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join("; ")}. Tell the user.` : `${start}; the stored value is the same as before.`;
   };
@@ -278227,7 +278305,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var TIMES3 = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
-var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isEmpty7 = (v) => holds(null, v);
 var same6 = (a, b) => sameValue(a, b) || isEmpty7(a) && isEmpty7(b);
 var pick3 = (keys, valueOf3) => Object.fromEntries(keys.map((k) => [k, valueOf3(k)]));
@@ -278240,20 +278318,20 @@ var fill = (path, params, write2 = encodeURIComponent) => path.replace(/\{([^}]+
   if (!params?.[name]) throw new Error(`update-whole: ${name} is missing`);
   return write2(params[name]);
 });
-var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap7(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
+var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap8(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
 var plain7 = (v, inOrder2) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
     const rows3 = v.map((x) => plain7(x, inOrder2));
     return inOrder2 ? rows3 : rows3.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
   }
-  return isMap7(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder2 || !TIMES3.test(k)).map(([k, x]) => [k, plain7(x, inOrder2)])) : v;
+  return isMap8(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder2 || !TIMES3.test(k)).map(([k, x]) => [k, plain7(x, inOrder2)])) : v;
 };
-var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap7(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
+var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap8(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
 var alike = (a, b) => same6(plain7(a), plain7(b));
-var layOver2 = (stored2, given) => isMap7(stored2) && isMap7(given) ? { ...stored2, ...pick3(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
-var emptied = (stored2, given, path) => isMap7(stored2) && isMap7(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
-var noObject = (stored2, given, path) => !isMap7(given) ? null : isMap7(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
+var layOver2 = (stored2, given) => isMap8(stored2) && isMap8(given) ? { ...stored2, ...pick3(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
+var emptied = (stored2, given, path) => isMap8(stored2) && isMap8(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
+var noObject = (stored2, given, path) => !isMap8(given) ? null : isMap8(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row2 = specOf(table, route2), spec = { ...row2, ...row2.byType?.(before) };
   const { save, keys, names: names5 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
@@ -278287,7 +278365,7 @@ async function readObject({ gw, spec, params, id, options }) {
   const { rows: rows3, one } = spec.read;
   const found = rows3 ? response.json[rows3] : [response.json[one]];
   if (!Array.isArray(found)) throw new Error("the list answered without rows");
-  const mine = found.filter((r) => isMap7(r) && String(r.id ?? r._id) === String(id));
+  const mine = found.filter((r) => isMap8(r) && String(r.id ?? r._id) === String(id));
   if (mine.length !== 1) throw new Error(mine.length ? `${mine.length} objects carry this id` : "the answer does not hold the object");
   return mine[0];
 }
@@ -284926,8 +285004,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list3 = (v) => Array.isArray(v) ? v.filter(isMap8) : [];
+var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list3 = (v) => Array.isArray(v) ? v.filter(isMap9) : [];
 var rows2 = (trigger, field2) => list3(trigger.conditions).filter((c) => c.field === field2);
 var values = (c) => [c.value].flat();
 var isNot = (c) => /^(!=|index-of-false|not-|is-not)/.test(String(c.operator ?? ""));
@@ -284943,7 +285021,7 @@ var texts = function* (v) {
   else if (v && typeof v === "object") for (const x of Object.values(v)) yield* texts(x);
 };
 function lintTriggerEffects(triggers, templates, settings) {
-  const T = list3(triggers), S = list3(templates).filter((s) => isMap8(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
+  const T = list3(triggers), S = list3(templates).filter((s) => isMap9(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
   const add = (code, trigger, msg, stepId) => out.push({ code, severity: "warning", triggerId: trigger.id ?? trigger._id, name: trigger.name ?? trigger.type, type: trigger.type, ...stepId ? { stepId } : {}, msg });
   const once = settings?.allowMultiple === false && settings.allowMultipleOpportunity === false;
   const tagged = new Set(S.filter((s) => s.type === "add_contact_tag").flatMap((s) => [s.attributes.tags].flat()));
@@ -285189,8 +285267,8 @@ var NAMED_FIELDS = [
 ];
 var ROW_STEPS = /* @__PURE__ */ new Set(["create_opportunity", "create_opportunity_strict", "internal_create_opportunity", "update_opportunity", "internal_update_opportunity", "find_opportunity"]);
 var ROW_KINDS = new Map([...PIPELINE.map((k) => [k, "pipeline"]), ...STAGE.map((k) => [k, "stage"]), ...OWNER.map((k) => [k, "user"])]);
-var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list4 = (v) => Array.isArray(v) ? v.filter(isMap9) : [];
+var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list4 = (v) => Array.isArray(v) ? v.filter(isMap10) : [];
 function* placesOf(holder, key, kind, where, isRow = false) {
   const v = holder?.[key];
   if (Array.isArray(v)) for (let i = 0; i < v.length; i += 1) yield { kind, where, isRow, get: () => v[i], set: (id) => {
@@ -285203,7 +285281,7 @@ function* placesOf(holder, key, kind, where, isRow = false) {
 var fieldPlaces = function* (type, a) {
   for (const [types, kind, keys] of NAMED_FIELDS) if (types.includes(type)) for (const path of keys) {
     const at5 = path.split("."), key = at5.pop();
-    yield* placesOf(at5.reduce((o, k) => isMap9(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
+    yield* placesOf(at5.reduce((o, k) => isMap10(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
   }
 };
 var rowGroups = (type, node, a) => ROW_STEPS.has(type) ? [node.find?.filters, a.find?.filters, a.filters, a.updates, a.__customInputFields__].map(list4).filter((g) => g.length) : [];
@@ -285215,8 +285293,8 @@ var rowPlaces = function* (type, group) {
 };
 var stageConditions = (node, a) => [...list4(node.branches).flatMap((b) => list4(b.conditions)), ...list4(a.branches).flatMap((b) => list4(b.segments).flatMap((s) => list4(s.conditions)))].filter(isOppStageCondition);
 function namesInNode(node, ask, unresolved) {
-  if (!isMap9(node)) return;
-  const a = isMap9(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
+  if (!isMap10(node)) return;
+  const a = isMap10(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
   const put = (place, pipeline) => {
     const { kind, where } = place, name = place.get();
     if (hasIdForm(name)) return name;
@@ -285242,13 +285320,13 @@ function namesInNode(node, ask, unresolved) {
   for (const c of stageConditions(node, a)) for (const place of placesOf(c, "conditionValue", "stage", "if_else opportunities stage", true)) put(place, isName3("stage", place.get()) && c.pipeline !== void 0 ? put({ kind: "pipeline", where: "if_else opportunities pipeline", get: () => c.pipeline, set: () => {
   } }) : void 0);
 }
-var attributesOf = (step) => isMap9(step?.attributes) ? step.attributes : {};
+var attributesOf = (step) => isMap10(step?.attributes) ? step.attributes : {};
 var rowValues = (step) => {
   const a = attributesOf(step);
   return [...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)]), ...stageConditions(step, a).flatMap((c) => [...placesOf(c, "conditionValue", "stage", "", true)])].map((p2) => p2.get());
 };
 var pipelineOf = (step) => {
-  if (!isMap9(step)) return void 0;
+  if (!isMap10(step)) return void 0;
   const a = attributesOf(step);
   return [...fieldPlaces(step.type, a), ...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)])].filter((p2) => p2.kind === "pipeline").map((p2) => p2.get()).find(hasIdForm);
 };
@@ -288575,11 +288653,11 @@ function checkVocabularyRefs(triggers = [], vocabularies = {}) {
           continue;
         }
         const exact = new Set(names5);
-        const folded = new Map(names5.map((n) => [n.trim().toLowerCase(), n]));
+        const folded2 = new Map(names5.map((n) => [n.trim().toLowerCase(), n]));
         for (const v of valuesOf(c)) {
           checked++;
           if (exact.has(v)) continue;
-          const near2 = folded.get(v.trim().toLowerCase());
+          const near2 = folded2.get(v.trim().toLowerCase());
           findings.push({
             triggerId: t.id ?? null,
             triggerName: t.name ?? null,
@@ -296487,22 +296565,22 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap11 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var list7 = (v) => Array.isArray(v) ? v : [];
 var text4 = (v) => typeof v === "string" ? v : "";
 var ids2 = (v) => list7(v).filter((x) => typeof x === "string" && x);
 function placeholderFaults(action) {
-  const { type, details } = isMap10(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text4(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
+  const { type, details } = isMap11(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text4(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
   if (!kind || !found.length) return [];
   const seen = kind === "handover" && found.some((p2) => /^\{\{\s*custom_values\./.test(p2));
   const says = kind === "handover" ? `The handover message holds ${found.join(" ")}. If the handover runs, HighLevel does not fill a custom value in: the person would read the braces. On 2026-12-24 a stored handover did not run.` : `The stop message holds ${found.join(" ")}. HighLevel does not fill braces in a stored final message; nobody has seen it fill in this one.`;
   return [{ code: "PLACEHOLDER_GOES_OUT", sure: seen ? "certain" : "likely", place: "details.finalMessage", repair: "Write the words themselves into finalMessage (conversation-ai__update-action).", says }];
 }
 function calendarsOf(details) {
-  if (!isMap10(details) || details.calendarActionType === "service") return [];
+  if (!isMap11(details) || details.calendarActionType === "service") return [];
   const many = details.calendarActionType === "multiple" || !details.calendarId && Array.isArray(details.calendarIds);
   return [
-    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap10(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
+    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap11(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
     ...details.fallbackCalendar === true ? [{ place: "fallbackCalendarId", id: details.fallbackCalendarId }] : []
   ].filter(({ id }) => typeof id === "string" && id);
 }
@@ -296524,15 +296602,15 @@ var PRODUCT = { conversation_ai: "chat", voice_ai: "voice", agent_studio: "manag
 var tidy = (given) => ({
   ...given,
   kind: PRODUCT[given?.surface] ?? null,
-  detail: isMap10(given?.detail) ? given.detail : null,
-  rows: list7(given?.rows).filter(isMap10),
+  detail: isMap11(given?.detail) ? given.detail : null,
+  rows: list7(given?.rows).filter(isMap11),
   rowsRead: Array.isArray(given?.rows),
   actionsRead: Array.isArray(given?.actions),
-  outboundRead: isMap10(given?.outbound),
-  configs: list7(given?.outbound?.configs).filter(isMap10),
-  actions: list7(given?.actions).filter((a) => isMap10(a) && isMap10(a.details) && a.details.enabled !== false)
+  outboundRead: isMap11(given?.outbound),
+  configs: list7(given?.outbound?.configs).filter(isMap11),
+  actions: list7(given?.actions).filter((a) => isMap11(a) && isMap11(a.details) && a.details.enabled !== false)
 });
-var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap10(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
+var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap11(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
 function workflowsOf(agent) {
   if (agent.kind === "voice") return [...list7(agent.detail?.workflowActions).map((a) => ({ place: `action "${a?.name ?? ""}"`, id: a?.workflowId })), ...ids2(agent.detail?.callEndWorkflowIds).map((id) => ({ place: "callEndWorkflowIds", id }))].filter(({ id }) => typeof id === "string" && id);
   if (agent.kind !== "chat") return [];
@@ -296615,7 +296693,7 @@ function checkAgent(given, facts) {
   for (const [place, id] of modelsOf(agent)) {
     const m = facts.model(id);
     if (m === "gone") add({ code: "MODEL_NOT_OFFERED", sure: "certain", place, says: `HighLevel does not offer the model ${id} any more. It can put another one in its place on the next save.`, repair: "Choose a model on purpose (get_ai_agent_options, then update_convai_agent llm)." });
-    else if (isMap10(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
+    else if (isMap11(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
   }
   if (agent.kind === "managed") {
     const f = skillsFault(detail.config, agent.id);
@@ -296650,9 +296728,9 @@ function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KI
 var MOST_AGENTS = 25;
 var MOST_LOOKUPS = 60;
 var PAGE8 = 50;
-var isMap11 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap12 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var enc8 = encodeURIComponent;
-var idOf10 = (o) => isMap11(o) ? o._id ?? o.id ?? null : null;
+var idOf10 = (o) => isMap12(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   const loc2 = enc8(locationId), once = /* @__PURE__ */ new Map();
@@ -296711,17 +296789,17 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
     /** The models of a chat bot, as HighLevel lists them now. A list without a default is not that list. */
     async models() {
       const r = await read(ai, `/ai-employees/employees/models?locationId=${loc2}`), rows3 = r.json?.models;
-      return !r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true && typeof m.value === "string") ? { rows: null, why: unread(r, "the list of models came back in another form").why } : { rows: rows3.filter(isMap11) };
+      return !r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true && typeof m.value === "string") ? { rows: null, why: unread(r, "the list of models came back in another form").why } : { rows: rows3.filter(isMap12) };
     },
     async model(id) {
       const { rows: rows3, why } = await this.models();
       if (!rows3) return { state: null, why };
       const row2 = rows3.find((m) => m.value === id);
-      return { state: !row2 ? "gone" : isMap11(row2.deprecation) ? { retires: typeof row2.deprecation.effectiveAt === "string" ? row2.deprecation.effectiveAt : null, instead: typeof row2.deprecation.replacement === "string" ? row2.deprecation.replacement : null } : "offered" };
+      return { state: !row2 ? "gone" : isMap12(row2.deprecation) ? { retires: typeof row2.deprecation.effectiveAt === "string" ? row2.deprecation.effectiveAt : null, instead: typeof row2.deprecation.replacement === "string" ? row2.deprecation.replacement : null } : "offered" };
     }
   };
 }
-var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap11).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap11).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap11(details) ? details : flat })));
+var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap12).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap12).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap12(details) ? details : flat })));
 var LOOKS = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
 var SURFACES = { conversation_ai: "the chat agents", voice_ai: "the voice agents", agent_studio: "the Managed Agents" };
 async function checkBundle({ bundle, agentId = null, states }) {
@@ -296788,9 +296866,9 @@ async function checkBundle({ bundle, agentId = null, states }) {
   return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS7) }, agents: agents2, records };
 }
 var ruleForm = (body3) => {
-  if (!isMap11(body3)) return null;
-  const voice = isMap11(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
-  const held = !isMap11(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
+  if (!isMap12(body3)) return null;
+  const voice = isMap12(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
+  const held = !isMap12(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
   return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
 };
 var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
@@ -296827,7 +296905,7 @@ async function modelLook({ named: named5 = {}, stored: stored2 = {}, needsDefaul
   const missing2 = (ids3) => ids3.filter((id) => !rows3.some((m) => m.value === id)), lost = missing2(asked), fallback = rows3.find((m) => m.default === true).value;
   if (lost.length) return refuse6(`HighLevel does not offer ${lost.join(" and ")} for a chat bot. It would answer ok and store another model, which can cost more.`, `Ask the user which one to take, then send the call again. Offered now: ${offered(rows3)}.`);
   if (needsDefault && fallback === named5.secondary) return refuse6(`HighLevel's default model is ${fallback}, and llm.secondary names the same one. The two must differ.`, "Name llm.primary too.");
-  const retiring = rows3.filter((m) => asked.includes(m.value) && isMap11(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
+  const retiring = rows3.filter((m) => asked.includes(m.value) && isMap12(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
   return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing2(kept) };
 }
 function goneModelNote(gone, before, now, named5) {

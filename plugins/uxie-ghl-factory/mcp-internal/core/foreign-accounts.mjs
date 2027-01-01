@@ -11,6 +11,7 @@
 // Only for a server that is bound to accounts. The ids of the others stay in memory: no file, no log and no answer ever holds one.
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
 // name stay, and auth_status says so.
+import { agencyAsked, heldBack, namesClient } from './agency-answers.mjs';
 import { CODES, fail } from './errors.mjs';
 import { flatOf } from './raw-form.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
@@ -506,6 +507,12 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const answer = (await ownerFirst(request)) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
+    // A request for the agency can answer with the names of its clients, and without an id that lookAt would see (agency-answers.mjs).
+    // Without the whole list of the other accounts nobody can know an id, so each one that may be an account counts as another one.
+    if (tool.name === 'raw_request' && !MANY_ACCOUNTS.test(String(path)) && agencyAsked(path, target.companyId, allowed)) {
+      const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid;
+      if (namesClient(answer.json, allowed, (text) => holdsId(text, isOther))) stop(heldBack(changes));
+    }
     lookAt(answer.json, path, verb, changes, options?.ifForeign); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
     let made = changes && verb === 'POST' ? madeFor(request) : null;

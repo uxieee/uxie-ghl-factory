@@ -6,6 +6,7 @@
 // It is pure and takes the permitted set as an argument so it can be tested without a server, an
 // env var, or a browser.
 import { fail, CODES } from './errors.mjs';
+import { readsAgencyBookings, refuseAgencyAnswer } from './agency-answers.mjs';
 
 // `null` means UNBOUND, which is not the same as "permits nothing" — see checkLocationBinding.
 // Empty and whitespace-only strings are unset, not an empty allowlist: a registration that sets
@@ -116,7 +117,7 @@ const declaresLocation = (tool) => accountArguments(tool).length > 0;
 // (creates) a sandbox when one isn't ready, so it is a write despite reading like a preview.
 export function classifyCall(tool, args) {
   if (!declaresLocation(tool)) return 'unguarded';
-  if (tool.name === 'raw_request') return (args?.method ?? 'GET') === 'GET' ? 'read' : 'write';
+  if (tool.name === 'raw_request') return (args?.method ?? 'GET') === 'GET' || readsAgencyBookings(args) ? 'read' : 'write';   // the bookings of the agency are read with a POST (agency-answers.mjs)
   if (tool.name === 'get_account_workflow_overview') return args?.includeTriggerCounts === true ? 'write' : 'read';
   if (tool.readOnly === true) return 'read';
   return tool.capabilities?.some((c) => c.method !== 'GET') ? 'write' : 'read';
@@ -416,6 +417,10 @@ export function checkLocationBinding({ tool, args, allowed, legacyLocationsEnvSe
       bindCommand(hasDeclared ? declared : '<locationId>'),
     );
   }
+
+  // An answer about the whole agency can name other clients without an id, so its address is refused: first, for each method, and with no word that opens it.
+  const agencyWide = tool.name === 'raw_request' ? refuseAgencyAnswer(args?.path) : null;
+  if (agencyWide) return agencyWide;
 
   if (hasDeclared && !allowed.has(declared)) {
     return fail(
