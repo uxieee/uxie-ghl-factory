@@ -144,8 +144,20 @@ const CONSEQUENCE = {
   'gift-card-issue': 'This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.',
   'email-numbers-mail': 'This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.',
   'partners-from-contacts': 'This makes a partner out of every contact that is named here, and HighLevel can write to them.',
+  'user-rights': 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422), so only the app can put them back. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
   'reservation-notice': 'This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications.',
 };
+
+/** The words of a user that say what this user may do: role, type, roles, permissions, scopes, scopesAssignedToOnly, in any spelling (roles.role, permissions[x], scopes_assigned_to_only). */
+const RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
+const saysRight = (key) => String(key).split(/[.[\]]+/).some((part) => RIGHT.test(part.toLowerCase().replace(/[^a-z]/g, '')));
+/** Does a body or a query say one of them, at any depth? A body that is no object (a form as a text) is looked at as a query. */
+export function saysRightsOfUser(wire, query = '') {
+  const deep = (v) => (Array.isArray(v) ? v.some(deep) : isPlainObject(v) && Object.entries(v).some(([key, x]) => saysRight(key) || deep(x))), asked = (text) => [...new URLSearchParams(text)].some(([key]) => saysRight(key));
+  return deep(wire) || asked(query) || (typeof wire === 'string' && asked(wire));
+}
+/** A user who exists: /users/<id>, and what stands below it. /users makes a new one, and /users/search only reads. */
+const ONE_USER = /^\/users\/(?!search(?:\/|$))[^/]+(?:\/(.*))?$/;
 
 /** One reservation by its id: not one of the fixed words that stand in the same place of the path. */
 const RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
@@ -227,6 +239,10 @@ export function sendClassFor(method, path, wireBody) {
   const people = WRITES_TO_PEOPLE.find(([method, route]) => method === m && route.test(p));
   if (people) return send(people[2]);
 
+  // (c6) The role and the rights of a user who exists. A delete takes the user away and is a matter of its own (confirm).
+  const user = m === 'DELETE' ? null : ONE_USER.exec(p);
+  if (user && (saysRightsOfUser(wire, queryOf(path)) || String(user[1] ?? '').split('/').some(saysRight))) return { ...send('user-rights'), class: 'irreversible' };
+
   // (d) The call that armed an agent live (REV-C1): an employee write that sets mode to anything but
   // literal "off". Pure, so it cannot know whether outbound is armed — unknown counts as armed.
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p);
@@ -295,7 +311,7 @@ export function requireSendAck(args, sendClass, { method, path, wireBody }) {
   return {
     ...fail(
       CODES.SEND_CLASS_ACK_REQUIRED,
-      `${given ? 'The acknowledge value does not match this exact request (method, path, query and body), so' : 'This is a'} `
+      `${given ? 'The acknowledge value does not match this exact request (method, path, query and body), so' : `This is ${sendClass.class === 'irreversible' ? 'an' : 'a'}`} `
         + `${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
       'Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with '
         + 'confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview.',

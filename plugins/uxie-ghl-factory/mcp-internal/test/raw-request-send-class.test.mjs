@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { sendClassFor } from '../core/send-class.mjs';
 import { registerTools } from '../core/tools.mjs';
 import { TOOLS } from './helpers/tools.mjs';
 
@@ -176,4 +177,23 @@ test('CONTROL: the search of reservations asks for no acknowledge, and a staff n
   assert.equal((await raw().handler({ ...args, confirm: true }, f.deps)).ok, true); assert.equal(f.calls.length, 1);
   const put = await raw().handler({ locationId: L, method: 'PUT', path: `${at}/notifications/newReservation/inApp`, body: { locationId: L, recipients: { mode: 'ASSIGNED_USERS', userIds: ['user_1'] } }, ownerUnknown: 'checked' }, f.deps);
   assert.equal(put.code, 'CONFIRM_REQUIRED', JSON.stringify(put)); assert.equal(put.data.preview.sendClass, undefined); assert.match(put.data.preview.trap.note, /NEVER GO BACK TO 'NOBODY PICKED'/);
+});
+
+// ---- 1.80: the role and the rights of an existing user ask for the second yes ----
+// On one account a write with `permissions` and without `scopes` took 72 rights away at once, and HighLevel answered 200. Every id is invented.
+const PERSON = 'PersonOfOurs00000001', AT_USER = `/users/${PERSON}`;
+const RIGHTS = [{ permissions: { campaignsEnabled: false } }, { scopes: [] }, { scopes: ['contacts.readonly'] }, { scopesAssignedToOnly: [] }, { role: 'admin' }, { type: 'agency' }, { type: 'account', role: 'user' }, { roles: { type: 'account', role: 'user' } }, { Permissions: {} }, { scopes_assigned_to_only: [] }, { 'roles.role': 'admin' }, { 'permissions[campaignsEnabled]': false }, { user: { permissions: {} } }, { firstName: 'Ana', permissions: null }, [{ role: 'admin' }], JSON.stringify({ scopes: [] }), 'role=admin'];
+test('rights of a user: each write to an existing user that holds them is of the class that cannot be undone, in any spelling', () => {
+  for (const body of RIGHTS) for (const method of ['PUT', 'put', 'PATCH', 'POST']) for (const path of [AT_USER, `/Users/${PERSON}/`, `//users//${PERSON}`, `/%75sers/${PERSON}?locationId=${L}`]) { const c = sendClassFor(method, path, body); assert.equal(c?.rule, 'user-rights', `${method} ${path} ${JSON.stringify(body)}`); assert.equal(c.class, 'irreversible'); assert.match(c.consequence, /72 rights/); }
+  for (const path of [`${AT_USER}?role=admin`, `${AT_USER}?permissions[x]=false`, `${AT_USER}/permissions`, `${AT_USER}/scopes`, `${AT_USER}/role`]) assert.equal(sendClassFor('PUT', path, { a: 1 })?.rule, 'user-rights', path);
+});
+test('rights of a user: a plain change, a new user, a read and a search stay with one yes', () => {
+  for (const body of [{ firstName: 'Ana' }, { firstName: 'Ana', lastName: 'B', phone: '<a number>', emailSignature: '<p>role, type and permissions</p>' }, { locationWiseMeetingLocation: { [L]: 'x' } }, { locationWiseOpenHours: { [L]: [{ daysOfTheWeek: [1], hours: [] }] } }, {}, undefined]) assert.equal(sendClassFor('PUT', AT_USER, body), null, JSON.stringify(body));
+  for (const [method, path] of [['POST', '/users/'], ['POST', '/users'], ['GET', AT_USER], ['POST', '/users/search'], ['POST', '/users/search/filter-by-email'], ['DELETE', AT_USER], ['PUT', `/contacts/${PERSON}`]]) assert.equal(sendClassFor(method, path, method === 'GET' || method === 'DELETE' ? undefined : { type: 'account', role: 'user', scopes: [], permissions: {} }), null, `${method} ${path}`);
+});
+test('rights of a user through raw_request: one yes sends nothing and says why; the second one goes with the same body only', async () => {
+  const body = { permissions: { campaignsEnabled: false } }, callRaw = (f, more) => raw().handler({ locationId: L, ownerUnknown: 'checked', ...more }, f.deps);
+  const first = fixture(), r = await callRaw(first, { method: 'PUT', path: AT_USER, body, confirm: true }); assert.equal(r.code, 'SEND_CLASS_ACK_REQUIRED', JSON.stringify(r).slice(0, 300)); assert.match(r.detail, /rights|role/); assert.equal(first.calls.filter((c) => c.method !== 'GET').length, 0);
+  const token = r.data.sendClass.ackToken, other = fixture(), no = await callRaw(other, { method: 'PUT', path: AT_USER, body: { permissions: {} }, confirm: true, acknowledge: token }); assert.equal(no.code, 'SEND_CLASS_ACK_REQUIRED'); assert.equal(other.calls.filter((c) => c.method !== 'GET').length, 0);
+  const works = fixture({ works: true }), ok = await callRaw(works, { method: 'PUT', path: AT_USER, body, confirm: true, acknowledge: token }); assert.notEqual(ok.code, 'SEND_CLASS_ACK_REQUIRED'); assert.deepEqual(works.calls.filter((c) => c.method === 'PUT').map((c) => [c.path, c.body]), [[AT_USER, body]]);
 });

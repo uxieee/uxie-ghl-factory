@@ -188803,8 +188803,16 @@ var CONSEQUENCE = {
   "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
   "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
   "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them.",
+  "user-rights": 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422), so only the app can put them back. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
   "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
 };
+var RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
+var saysRight = (key) => String(key).split(/[.[\]]+/).some((part) => RIGHT.test(part.toLowerCase().replace(/[^a-z]/g, "")));
+function saysRightsOfUser(wire, query = "") {
+  const deep = (v) => Array.isArray(v) ? v.some(deep) : isPlainObject3(v) && Object.entries(v).some(([key, x]) => saysRight(key) || deep(x)), asked = (text5) => [...new URLSearchParams(text5)].some(([key]) => saysRight(key));
+  return deep(wire) || asked(query) || typeof wire === "string" && asked(wire);
+}
+var ONE_USER = /^\/users\/(?!search(?:\/|$))[^/]+(?:\/(.*))?$/;
 var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 var WRITES_TO_PEOPLE = [
   ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
@@ -188852,6 +188860,8 @@ function sendClassFor(method, path, wireBody) {
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
   const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
   if (people) return send(people[2]);
+  const user = m === "DELETE" ? null : ONE_USER.exec(p2);
+  if (user && (saysRightsOfUser(wire, queryOf(path)) || String(user[1] ?? "").split("/").some(saysRight))) return { ...send("user-rights"), class: "irreversible" };
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
   if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
     return send("employee-mode-on");
@@ -188902,7 +188912,7 @@ function requireSendAck(args, sendClass, { method, path, wireBody }) {
   return {
     ...fail(
       CODES.SEND_CLASS_ACK_REQUIRED,
-      `${given ? "The acknowledge value does not match this exact request (method, path, query and body), so" : "This is a"} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
+      `${given ? "The acknowledge value does not match this exact request (method, path, query and body), so" : `This is ${sendClass.class === "irreversible" ? "an" : "a"}`} ${sendClass.class}-class write (${sendClass.rule}) and nothing was sent. ${sendClass.consequence}`,
       "Tell the human what data.sendClass.consequence says and get their yes. Then repeat this exact request with confirm:true and acknowledge set to data.sendClass.ackToken. A changed body needs a fresh preview."
     ),
     data: { sendClass: withToken }
@@ -195064,11 +195074,11 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const parts = partsOf3(path).filter(Boolean).map((part) => decoded5(part));
     if (parts[0]?.toLowerCase() !== "users" || parts.length < 2 || /^search$/i.test(parts[1]) || method === "DELETE") return null;
     const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain4(key)), names5 = (v, test) => Array.isArray(v) ? v.some((x) => names5(x, test)) : isMap7(v) && Object.entries(v).some(([key, x]) => test(key) || names5(x, test));
-    if (!names5([fieldsOf(path), asJson(body3)], (key) => isList(key) || /^roles$/i.test(key))) return null;
+    if (!names5([fieldsOf(path), asJson(body3)], (key) => isList(key) || String(key).split(/[.[\]]+/).some((part) => /^(?:roles?|type|userrole|usertype)$/.test(plain4(part))))) return null;
     const say = (why) => fail(
       CODES.LOCATION_FORBIDDEN,
-      `this ${method} request holds the accounts that a user may open, or the role in which they stand, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
-      "Nothing was sent. Send the change without the list: leave out locationIds, and roles as a whole. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
+      `this ${method} request holds the accounts that a user may open, or the role of the user, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
+      "Nothing was sent. Send the change without the list: leave out locationIds, roles as a whole, and type and role. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
     );
     let read;
     try {
@@ -307382,7 +307392,7 @@ var TOOLS2 = [
   },
   {
     name: "raw_request",
-    description: `Escape hatch for internal endpoints the typed tools do not cover. GET remains read-only; non-GET requests require confirm:true and report ambiguous transport outcomes. A POST/PUT/PATCH with an EMPTY body ({}, [] or none) is refused before sending (EMPTY_WRITE_BODY): an empty start-workflow body enrolled a phantom execution, and an empty write elicits nothing safe \u2014 never probe a write route for its schema. Take the body from describe_endpoint, a builder capture or the source. Pass allowEmptyBody:true only for a route that really takes no body (a bodiless enrol or publish). DELETE is not affected. SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, a webhook test, an agent mode other than off, turning on a one-way Lab) also need acknowledge:<ackToken> \u2014 the token is in the preview's sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). host:"ai" targets services.leadconnectorhq.com on the dual-credential AI rail (Bearer + token-id); default "workflow" hits backend.leadconnectorhq.com on the Bearer rail.`,
+    description: `Escape hatch for internal endpoints the typed tools do not cover. GET remains read-only; non-GET requests require confirm:true and report ambiguous transport outcomes. A POST/PUT/PATCH with an EMPTY body ({}, [] or none) is refused before sending (EMPTY_WRITE_BODY): an empty start-workflow body enrolled a phantom execution, and an empty write elicits nothing safe \u2014 never probe a write route for its schema. Take the body from describe_endpoint, a builder capture or the source. Pass allowEmptyBody:true only for a route that really takes no body (a bodiless enrol or publish). DELETE is not affected. SEND-CLASS writes (outbound configs/triggers, a messaging bulk action, Build with AI, the builder test panel, a webhook test, an agent mode other than off, turning on a one-way Lab, the role or the rights of a user) also need acknowledge:<ackToken> \u2014 the token is in the preview's sendClass, beside the consequence; ask the human first (SEND_CLASS_ACK_REQUIRED otherwise). host:"ai" targets services.leadconnectorhq.com on the dual-credential AI rail (Bearer + token-id); default "workflow" hits backend.leadconnectorhq.com on the Bearer rail.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       method: external_exports.string().trim().regex(HTTP_METHOD_TOKEN).transform((method) => method.toUpperCase()),

@@ -427,13 +427,13 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
 
   /** A change of a user that brings the list of the accounts that this user may open. HighLevel can take such a list as the whole new one, and a read through this server can have shown a
    *  shorter one (withoutOtherIds). So the stored user is read first: when somebody can open an account that is not ours, or nobody can read that, such a change takes access away, or can do it.
-   *  The same for the role as a whole (roles), in which the list stands. */
+   *  The same for the role (roles, or type and role): nobody has seen that HighLevel keeps the list when the role is new. */
   const userFault = async (target, { method, path, body }, options) => {
     const parts = partsOf(path).filter(Boolean).map((part) => decoded(part)); if (parts[0]?.toLowerCase() !== 'users' || parts.length < 2 || /^search$/i.test(parts[1]) || method === 'DELETE') return null;
     const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain(key)), names = (v, test) => (Array.isArray(v) ? v.some((x) => names(x, test)) : isMap(v) && Object.entries(v).some(([key, x]) => test(key) || names(x, test)));
-    if (!names([fieldsOf(path), asJson(body)], (key) => isList(key) || /^roles$/i.test(key))) return null;
-    const say = (why) => fail(CODES.LOCATION_FORBIDDEN, `this ${method} request holds the accounts that a user may open, or the role in which they stand, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
-      'Nothing was sent. Send the change without the list: leave out locationIds, and roles as a whole. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff).');
+    if (!names([fieldsOf(path), asJson(body)], (key) => isList(key) || String(key).split(/[.[\]]+/).some((part) => /^(?:roles?|type|userrole|usertype)$/.test(plain(part))))) return null;
+    const say = (why) => fail(CODES.LOCATION_FORBIDDEN, `this ${method} request holds the accounts that a user may open, or the role of the user, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
+      'Nothing was sent. Send the change without the list: leave out locationIds, roles as a whole, and type and role. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff).');
     let read; try { read = await target.call('GET', `/users/${encodeURIComponent(parts[1])}`, undefined, options); } catch { /* a read that fails says nothing */ }
     const user = read?.ok ? read.json?.user ?? read.json : null, lists = []; const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (isMap(v)) for (const [key, x] of Object.entries(v)) { if (isList(key)) lists.push(Array.isArray(x) ? x : isMap(x) ? Object.keys(x) : [x]); visit(x); } }; visit(user);
     if (!isMap(user) || ![user.id, user._id].includes(parts[1]) || !lists.length) return say('nobody can read which ones the stored user has');

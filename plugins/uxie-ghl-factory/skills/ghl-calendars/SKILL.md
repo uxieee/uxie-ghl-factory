@@ -193,7 +193,7 @@ live, 1 January 2027). So say it to the owner, and offer one of these:
 - an email to an address: `calendars-v3__create-event-notification` with a LIST `[{receiverType: "emails", channel: "email",
   notificationType: "confirmation", additionalEmailIds: ["<address>"], isActive: true, subject, body}]`. `confirmation` is for a booking that counts at once, `booked` for one that
   somebody still has to confirm. It takes one notice for each channel, type and receiver. This form is from HighLevel's own description; we ran it only with `receiverType: "contact"`.
-- the owner becomes a user and a team member of the calendar. Then the own diary can block times too.
+- the owner becomes a user and a team member of the calendar. Then the own diary can block times too. A new user gets the standard rights: `ghl-orientation` → `references/users-and-rights.md`.
 A booking that the owner takes by phone stays free online until somebody writes it into the calendar.
 
 ## "Why is this slot not bookable?"
@@ -229,7 +229,7 @@ Each row names a catalogued route, the body shape the proof sent, and what to re
 - **Booking date range:** `PUT /calendars/{calendarId}` with allowBookingFor (60) and allowBookingForUnit (days), set and read back on a separate GET; restored with both keys null, which GHL drops, so the keys read back absent. Effect check: free-slots beyond day 60 go to zero after the set.
 - **Calendar groups:** `POST /calendars/groups` creates a group (201). `PUT /calendars/groups/{groupId}` with name and slug only (a body that carries locationId is refused 422) renames it, read back on a separate GET, then restored. `PUT /calendars/groups/{groupId}/status` with isActive set false, read back, then restored to true.
 - **Activity log (audit feed):** `GET /audit/search/v2` (services host; query page, pageSize, startAt, endAt, locationId). After a calendar PUT, the newest entries show a calendar UPDATED entry naming the changed field. The feed does not record every PUT, so the restore may not appear in it; read the calendar object to confirm the restore.
-- **User default meeting location:** `PUT /users/{userId}` with locationWiseMeetingLocation for the location. Restored to null; the prior absence of the location key is not reproduced.
+- **User default meeting location:** `PUT /users/{userId}` with locationWiseMeetingLocation for the location, and nothing about role, `permissions` or `scopes` (one such write took 72 rights away: `ghl-orientation` → `references/users-and-rights.md`). Restored to null; the prior absence of the location key is not reproduced.
 - **Account language and week start:** `PUT /locations/{locationId}` with appStartDayOfWeek and the language, set and restored.
 - **Booking page, client portal booking:** `PUT /calendars/{calendarId}` with the stored key enableClientPortalBooking (false, then true, then restored), read back on a separate GET. The other keys on the booking-page screen are page copy and are not stored settings.
 - **Calendar view, view mode and week:** UI only. The view is kept in the browser (a local key, set and read back after a reload), and no server route stores it. There is no raw route to name, so the calendar setup and this view are a UI step.

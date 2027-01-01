@@ -48,7 +48,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 
 - Requests, jobs and visits can start workflows that message the customer. Ask before each one.
 - Lists replace: staff of an area, services of a staff member, working hours and checklist answers lose what you leave out. Read, add, send the whole list.
-- `create-field-service-staff` makes a real user with a sign-in. That is the owner's decision.
+- `create-field-service-staff` makes a real user with a sign-in. That is the owner's decision (`users-and-rights.md`).
 
 ## Reselling HighLevel (SaaS mode)
 

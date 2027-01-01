@@ -17,6 +17,7 @@ Read the reference that matches your gap; don't load them all by default:
   it, and what we have not run
 - references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
   widgets and dashboards, which have no skill of their own
+- references/users-and-rights.md — users of the account, their role and rights: read it before any change, one write took 72 rights away at once
 - references/reviews.md — the message that asks for a review, the machine that replies, and what a request needs: the exact query of each read and the whole forms
 - references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
   how to count in the account's time zone, and what the number leaves out
@@ -136,6 +137,7 @@ cannot reach, and for the workflow builder.
 | **loyalty programmes, restaurant menus and floor plans** (field services: `references/more-areas.md`) | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
 | **contracts and other documents to sign** | `ghl-payments-stores` → `references/documents-and-contracts.md` |
 | **reviews: requests, answers, templates** | `references/reviews.md` |
+| **users of the account, their role and their rights** | `references/users-and-rights.md` first: read, tell the owner, prefer the app |
 | **a number on a dashboard: its period, the day that it counts by, its filter** | `references/dashboard-numbers.md` |
 | **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
 | **help desk tickets, projects (task boards), field services, phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |

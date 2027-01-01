@@ -13,6 +13,23 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.80.0] — 2027-01-01
+
+**`raw_request` asks for a second yes before it changes the role or the rights of a user.**
+On one account such a write took 72 rights away from a user at once, and HighLevel refused the way back.
+
+### Added
+- A page about users, their role and their rights in `ghl-orientation`: read first, tell the owner, prefer the app. It says what goes without a risk for the rights (a name, a phone, a meeting place) and what comes with a new user. `ghl-calendars` leads to it
+
+### Security
+- `raw_request` needs `acknowledge` beside `confirm` for a change of an existing user that holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`, in any spelling, in the body or in the address. The preview says what can be lost. A plain change of a user, and a new user, need one yes as before
+- On a server that is bound to sub-accounts a change of a user with only `type` and `role` gets the same look at the stored user as `locationIds` and `roles` in 1.79: it is refused when the user can open an account outside the binding, or when nobody can read that
+
+### Not proven
+- Which write of rights is safe: nobody knows one. We did not run a change of a role, and no write of rights again
+- Whether HighLevel keeps the list of the accounts of a user when only the role is new. We treat it as if it does not
+- The official server (`ghl`) changes a user with one yes, and its command does not warn about the lost rights
+
 ## [1.79.0] — 2027-01-01
 
 **The skills have the whole forms for a contract to sign, for the requests and answers of reviews, and for a number on a dashboard.**
