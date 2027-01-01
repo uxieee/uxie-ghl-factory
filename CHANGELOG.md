@@ -13,6 +13,11 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.78.0] — 2027-01-01
+
+**A server that is bound to one client no longer shows the names and costs of the other clients of the agency.**
+An agency owner can now ask what the agency paid HighLevel, and for which client.
+
 ### Added
 - `build_workflow` and the workflow edit say it when a start "appointment" names no event type: it gets the filter "normal", as HighLevel's builder sets it, and the message names the way to start for every visit (`any`)
 - The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
@@ -29,6 +34,12 @@ commit bodies carry the detail.
 - `raw_request` knows a floor plan that it has just made, with its tables, and does not ask whose it is. The same holds for every create whose answer puts the new object into a wrapper
 - The 23 requests of the SEO tool ask for `locationId` in the address (three reads answered with it on 1 January 2027). The words "SEO admin not found" stand only at the three requests that gave them
 - `create_form` says "You gave no formAction" when it adds the default thank-you message. The description of `update_form_data` names that addition, and its broken sentence is whole again
+
+### Not proven
+- "Normal" as the event type of a start: we read it as "a visit that does not repeat", and no run has tested that
+- A delete of an attachment that was saved to the documents of a contact
+- A bound server was tested with made-up answers that name other clients, not with a real second client. `list_snapshots` still shows the name of every snapshot of the agency, and a snapshot can carry the name of a client
+- Nobody has run the campaign of a partner program from the first link to the payment
 
 ## [1.77.0] — 2027-01-01
 
