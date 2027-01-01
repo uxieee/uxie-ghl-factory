@@ -14,7 +14,7 @@ write half, `proven-live` 2026-09-07, recovered from the `snapshotsApp` remote's
 
 | Job | Tool | Notes |
 |---|---|---|
-| list snapshots | `list_snapshots` | `type`: `own` (default), `imported`, `shared`, `templates`, the screen's tabs; `limit`, `skip` |
+| list snapshots | `list_snapshots` | `type`: `own` (default), `imported`, `shared`, `templates`, the screen's tabs; `limit`, `skip`. On a server that is bound to sub-accounts a snapshot of another one has no name (`otherAccount`): ask the owner for the exact name and send it as `name` |
 | what the source account could capture | `get_snapshot_manifest` | `restricted:true` adds the account's IP-protected assets |
 | what a snapshot holds | `get_snapshot_contents` | `include`: `details`, `versions`, `restricted` (assets protection), `dependencies` |
 | where it went, how a load stands | `get_snapshot_loads` | see below |

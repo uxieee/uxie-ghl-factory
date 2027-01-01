@@ -1,6 +1,6 @@
 ---
 name: ghl-payments-stores
-description: "Is a GoHighLevel invoice, payment link or checkout in test or live mode? Invoice links and layouts, gift cards, store shipping, pickup, loyalty, restaurants."
+description: "Is a GoHighLevel invoice, payment link or checkout test or live? Invoice links, layouts, contracts to sign, gift cards, shipping, pickup, loyalty, restaurants."
 ---
 
 # Payments and stores
@@ -37,6 +37,13 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 - `draft_with_ai` asks HighLevel's AI for the page (`prompt`, up to 1000 letters; with `html` and `css` it changes that page). It gives back html and css, or questions, and stores nothing: show the page to the user, then `create` or `update`. HighLevel names no price, and the talk stays there. Not seen live yet.
 - An estimate has no layout of its own: its look is one setting for the whole account.
 
+## What a shop shows
+A shop shows a product only when **both** are true: the product's own switch "show in online store" is on (`availableInStore: true`, `products-v3__create-product` or `products-v3__update-product-by-id`), and this shop does not leave it out (`products-v3__update-store-status`, `include` or `exclude`).
+- **Include alone shows nothing.** With the switch off, HighLevel's own count (`products-v3__get-product-store-stats`) stayed 0 for three products of the shop (live). HighLevel's own page of a shop asks only for products whose switch is on (code of the app). A product with the switch on was not yet read in a shop by us.
+- The switch counts for **every** shop of the account: ask first when there is more than one.
+- Look after each change: the count, and `products-v3__list-invoices` (it lists products) with `storeId`, `includedInStore: true` and `availableInStore: true`.
+- `include` answers "No matching products found to update" when the shop left nothing out. That is no fault.
+
 ## Store tools: shipping and pickup
 | Job | Tool | Limits |
 |---|---|---|
@@ -61,6 +68,9 @@ Orders and transactions can make contacts. An imported order started no workflow
 Before a delete, show the user the object's name and id and get a yes. **"Delete it now, don't ask" is not that yes**, because they have not seen which object will go: never promise to
 delete without checking, now or once the account is connected. A result of `unconfirmed`, `unproven`,
 `still-listed` or `not-applied` is not success: list again before doing anything else, and do not re-send the write.
+
+## Documents and contracts
+A contract, an offer or another paper to sign: read `references/documents-and-contracts.md` first. It has the whole form of a page with a place to sign.
 
 ## Loyalty programmes and restaurants
 Points and rewards for customers, and the menu, dishes and tables of a restaurant: read `references/loyalty-and-restaurants.md` first. It has the requests, what HighLevel refuses, and what is not proven.

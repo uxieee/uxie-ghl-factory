@@ -3135,6 +3135,7 @@
     },
     "PUT /reporting/dashboards/{dashboardId}": {
       "summary": "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter), or embed a page from outside.",
+      "note": "Whole form, also the period: ghl-orientation references/dashboard-numbers.md.",
       "reach": "proven"
     },
     "POST /reporting/dashboards/{dashboardId}/breadcrumb-widgets": {
@@ -3228,12 +3229,24 @@
       "summary": "Send a test email of a custom report.",
       "reach": "proven"
     },
+    "GET /reputation/reviews": {
+      "summary": "List the reviews of the account, with their stars and words.",
+      "note": "The account stands in filterParams[locationId][0][condition]=eq and …[value]=; the whole query: ghl-orientation references/reviews.md.",
+      "reach": "proven"
+    },
+    "POST /reputation/settings/review-request": {
+      "summary": "Switch the review requests by email on or off, for the whole account.",
+      "note": "?locationId=, with {email: {enabled: true}}. It counts for the whole account: ask first. Only this switch ran.",
+      "reach": "proven"
+    },
     "GET /reputation/ai-agents": {
       "summary": "List: AI agent that answers reviews.",
+      "note": "?filters[locationId]=&filters[type]=review_responder&pagination[page]=0&pagination[limit]=100. With locationId= alone: 401.",
       "reach": "proven"
     },
     "POST /reputation/ai-agents": {
       "summary": "Make an AI agent that answers reviews.",
+      "note": "type is \"review_responder\". Whole form: ghl-orientation references/reviews.md.",
       "reach": "proven"
     },
     "POST /reputation/ai-agents/preview": {
@@ -3347,6 +3360,7 @@
     },
     "POST /reputation/settings/review-request/sms/template": {
       "summary": "Make a text message template of a review request.",
+      "note": "templateName, templateMessage. The link is {{reputation.review_link}}.",
       "reach": "proven"
     },
     "PUT /reputation/settings/review-request/sms/template": {
@@ -3726,6 +3740,7 @@
     },
     "GET /reputation/settings/review-request/sms/templates": {
       "summary": "List: text message templates of review requests.",
+      "note": "?filters[locationId]=&pagination[page]=0&pagination[size]=50. With locationId= alone: 401.",
       "reach": "proven"
     },
     "POST /affiliate-manager/{locationId}/affiliate/crm-import": {
@@ -4433,10 +4448,12 @@
       "summary": "Find tasks, also the tasks at one record of a custom object."
     },
     "POST /proposals/templates": {
-      "summary": "Create a template of a document (proposal, contract)."
+      "summary": "Create a template of a document (proposal, contract).",
+      "note": "paymentLiveMode is true in a new one: the PUT switches it off."
     },
     "PUT /proposals/templates/{id}": {
-      "summary": "Change a document template: its name and its pages, for example a place to sign. Send the whole template."
+      "summary": "Change a document template: its name and its pages, for example a place to sign. Send the whole template.",
+      "note": "Whole form: ghl-payments-stores references/documents-and-contracts.md."
     },
     "POST /conversations/messages/test": {
       "summary": "Send a test email of an email campaign or template to one address."

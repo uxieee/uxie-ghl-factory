@@ -17,8 +17,9 @@ Read the reference that matches your gap; don't load them all by default:
   it, and what we have not run
 - references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
   widgets and dashboards, which have no skill of their own
+- references/reviews.md — the message that asks for a review, the machine that replies, and what a request needs: the exact query of each read and the whole forms
 - references/numbers.md — a question about numbers ("how did we do last month?", leads, calls, show rate, revenue, reviews): which read answers it,
-  how to count in the account's time zone, and what the number leaves out. No tool reads a dashboard
+  how to count in the account's time zone, and what the number leaves out
 - references/ai-visibility.md — do ChatGPT and other AI engines name this business: the project, the look at the website, the numbers, what to do
 - references/object-model.md — what exists in a sub-account and how it relates; start here for a map or diagram of an account
 - references/api-worlds.md — public vs internal API: capabilities, risk, choosing
@@ -133,6 +134,9 @@ cannot reach, and for the workflow builder.
 | memberships & courses | `ghl-memberships` |
 | **store shipping profiles and pickup locations, invoice layouts, payment mode** | `ghl-payments-stores` |
 | **loyalty programmes, restaurant menus and floor plans** (field services: `references/more-areas.md`) | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
+| **contracts and other documents to sign** | `ghl-payments-stores` → `references/documents-and-contracts.md` |
+| **reviews: requests, answers, templates** | `references/reviews.md` |
+| **a number on a dashboard: its period, the day that it counts by, its filter** | `references/dashboard-numbers.md` |
 | **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
 | **help desk tickets, projects (task boards), field services, phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |
 | **business listings, the SEO tool, domains, a website outside HighLevel, paid extras of an agency, what the agency paid HighLevel and for which client** | `references/being-found-and-extras.md` |
@@ -168,7 +172,7 @@ payment, read the object's mode on its own request; only test mode passes, and a
 campaigns, audiences, reports, attribution and previews. Nothing here creates, edits, pauses or publishes an ad, and
 connecting the Meta account is the owner's own sign-in. What it solves and needs: `references/more-areas.md`.
 
-**Reviews and reputation have no typed tool.** Find routes with `search_endpoints`, or `search_actions` on the `ghl` MCP.
+**Reviews and reputation have no typed tool.** `references/reviews.md` has the requests; a 401 "undefined - undefined" there means a wrong query, not a bad login.
 Do not open the reputation screens expecting no change: Settings creates a default Reviews AI agent, the widget editor
 creates a preview configuration, and Overview and Reviews start a create and a paid AI call. A review request or a reply
 reaches a real person: get a yes to the recipient and the text first, and ask before switching on automatic requests or

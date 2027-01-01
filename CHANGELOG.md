@@ -13,6 +13,40 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**The skills have the whole forms for a contract to sign, for the requests and answers of reviews, and for a number on a dashboard.**
+On a server that is bound to one client, the lists of snapshots and notifications leave out what belongs to others.
+
+### Added
+- The description of `ghl-payments-stores` names contracts to sign
+- A page about contracts and other documents to sign: the whole body of a template with a text, a table and the place to sign, what HighLevel refuses, and what nobody has seen (a person who signs). The index of problems leads to it with "a contract to sign"
+- A page about reviews: the exact query of each read (the wrong one answers 401 "undefined - undefined", and the login is fine), the form of the machine that writes answers, the form of the message that asks, and what a request needs before it goes out. The index of problems has a new row 49: nobody replies to our reviews
+- The endpoint list has the list of the reviews and the switch of the review requests by email
+- A page about a number on a dashboard: the whole save, the period, the day that it counts by, and the filter
+- `ghl-payments-stores` says when a shop shows a product: the product's own switch has to be on, and the shop may not leave it out. To include it alone shows nothing
+- The page about calendars says who hears about a booking when the owner is no user: nobody by email. It gives two ways
+
+### Fixed
+- `raw_request` on a bound server refused right writes with `LOCATION_FORBIDDEN` "nobody can say whose object a value in this request names", because the name of a field has the length of an id: `notificationSettings` in the save of a contract, `templateImageEnabled` in the message that asks for a review. The name of a field is not asked for any more. The value under it still is, and the id of another account is still refused
+- After a create or a list, such a server knows an object that says its id with its own name: `{template: {templateId, locationId}}`. So the message that asks for a review can be changed right after it was made
+
+### Security
+- On a server that is bound to sub-accounts `list_snapshots` and the details of `get_snapshot_contents` leave out the name and the account of a snapshot that does not say that it was made from one of them (`otherAccount`, counted in `hiddenOutsideBinding`). With the exact name from the owner (`name`) it shows that one. `raw_request` shows no answer about snapshots that names another account
+- The notifications of a user show only the rows of our accounts on such a server, and the number of the others
+- The second look at an answer about the agency knows more words for a client (`accountName`, `businessName`, `topAccounts`), also looks when our own account stands in the address, and when the agency stands only in the body
+
+### Changed
+- The page about numbers sends you to the pages about dashboards. It said that we have no way to make one
+- The index of problems calls "everybody counts in his own spreadsheet" not proven by us: we have not yet set the period of a number and read it back
+
+### Not proven
+- A product with its switch on, in the count and the list of a shop
+- A person who signs, and a contract with the names filled in
+- The switch that turns the machine for answers off: it comes from the code of HighLevel's own screen, and we have not run it
+- A reply on a real page of reviews, a request for a review that arrives, and a message that is put to use
+- A number on a dashboard with its own period: the words come from HighLevel's own screen, and we have not read a stored period back
+- An email about a booking to an address of an owner who is no user
+- A bound server was tested with made-up answers, not with a real second client. When our own account stands in the address, one client name alone can still be shown if it stands under a word such as `accountName` or `name`. Then the names under a plain `accounts` are not judged at all, because they can be our own ad accounts. The contents of a snapshot still show the names of its parts
+
 ## [1.78.0] — 2027-01-01
 
 **A server that is bound to one client refuses the agency's known lists that name the other clients and their costs.**

@@ -1,7 +1,7 @@
 {
   "generated": "2027-01-01",
   "note": "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path — not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-  "count": 2631,
+  "count": 2633,
   "endpoints": [
     {
       "id": "forms--get-widget-form",
@@ -35054,6 +35054,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Create a template of a document (proposal, contract).",
+      "note": "paymentLiveMode is true in a new one: the PUT switches it off.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -35083,6 +35084,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Change a document template: its name and its pages, for example a place to sign. Send the whole template.",
+      "note": "Whole form: ghl-payments-stores references/documents-and-contracts.md.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -36105,6 +36107,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Change a dashboard: rename it, move, size or delete a widget, change what a widget shows (numbers, filter), or embed a page from outside.",
+      "note": "Whole form, also the period: ghl-orientation references/dashboard-numbers.md.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -37284,6 +37287,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "List: AI agent that answers reviews.",
+      "note": "?filters[locationId]=&filters[type]=review_responder&pagination[page]=0&pagination[limit]=100. With locationId= alone: 401.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -37313,6 +37317,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Make an AI agent that answers reviews.",
+      "note": "type is \"review_responder\". Whole form: ghl-orientation references/reviews.md.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -38062,6 +38067,39 @@
       }
     },
     {
+      "id": "live--get-reputation-reviews",
+      "method": "GET",
+      "url": "https://backend.leadconnectorhq.com/reputation/reviews",
+      "path": "/reputation/reviews",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "read",
+      "summary": "List the reviews of the account, with their stars and words.",
+      "note": "The account stands in filterParams[locationId][0][condition]=eq and …[value]=; the whole query: ghl-orientation references/reviews.md.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "publicEquivalent": [
+        "reputation-v3__list-reviews"
+      ]
+    },
+    {
       "id": "live--put-reputation-reviews",
       "method": "PUT",
       "url": "https://backend.leadconnectorhq.com/reputation/reviews",
@@ -38322,6 +38360,46 @@
       }
     },
     {
+      "id": "live--post-reputation-settings-review-request",
+      "method": "POST",
+      "url": "https://backend.leadconnectorhq.com/reputation/settings/review-request",
+      "path": "/reputation/settings/review-request",
+      "origin": "https://backend.leadconnectorhq.com",
+      "rail": "workflow",
+      "kind": "write",
+      "summary": "Switch the review requests by email on or off, for the whole account.",
+      "note": "?locationId=, with {email: {enabled: true}}. It counts for the whole account: ask first. Only this switch ran.",
+      "reach": "proven",
+      "coveredBy": [],
+      "rawCallable": true,
+      "transport": "json",
+      "responseMode": "json",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "reputation",
+      "tree": "live-runs",
+      "pathParams": [],
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "email",
+            "type": "object",
+            "optional": true
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
+        "returns": "none-observed"
+      }
+    },
+    {
       "id": "live--delete-reputation-settings-review-request-email-template",
       "method": "DELETE",
       "url": "https://backend.leadconnectorhq.com/reputation/settings/review-request/email/template",
@@ -38540,6 +38618,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Make a text message template of a review request.",
+      "note": "templateName, templateMessage. The link is {{reputation.review_link}}.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,
@@ -38627,6 +38706,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "List: text message templates of review requests.",
+      "note": "?filters[locationId]=&pagination[page]=0&pagination[size]=50. With locationId= alone: 401.",
       "reach": "proven",
       "coveredBy": [],
       "rawCallable": true,

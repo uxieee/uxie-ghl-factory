@@ -62,7 +62,7 @@ test('what the agency paid: three reads that stand in the list as proven, with t
 test('the third page of problems goes on with row 36: each row complete, with a builder that exists and a line about what was not seen', () => {
   const third = readFileSync(join(ORIENTATION, 'references/problem-index-areas.md'), 'utf8'), lines = third.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
   const limits = new Map([...third.slice(third.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
-  assert.match(third, /\*\*Read that page first:\*\*/); assert.deepEqual(lines.map((c) => Number(c[0])), Array.from({ length: 13 }, (_, i) => 36 + i)); assert.deepEqual([...limits.keys()], lines.map((c) => Number(c[0]))); assert.ok(third.length < 9000);
+  assert.match(third, /\*\*Read that page first:\*\*/); assert.deepEqual(lines.map((c) => Number(c[0])), Array.from({ length: 14 }, (_, i) => 36 + i)); assert.deepEqual([...limits.keys()], lines.map((c) => Number(c[0]))); assert.ok(third.length < 9000);
   for (const c of lines) { assert.equal(c.length, 6, c[1]); assert.ok(['proven', 'not proven by us'].includes(c[5]) && c.every(Boolean), c[1]); const names = [...c[4].matchAll(/`([^`]+)`/g)].map((m) => m[1]); assert.ok(names.length, c[1]); for (const n of names) assert.ok(existsSync(join(ORIENTATION, '..', n, 'SKILL.md')), `${c[1]}: no skill ${n}`); }
   assert.ok(skill.includes('references/problem-index-areas.md'));
 });
@@ -75,4 +75,24 @@ test('the neighbour skills point to these pages: outside websites, domains, phon
 test('the pages about partners and dashboards give whole forms: the lists of a campaign, how it reads back, and who may see a dashboard', () => {
   const read = (n) => readFileSync(join(ORIENTATION, 'references', n), 'utf8'), areas = read('partners-codes-objects-dashboards.md'), forms = read('campaign-and-dashboard-forms.md'); assert.equal(areas.split('campaign-and-dashboard-forms.md').length, 3); assert.ok(forms.length < 4000);
   for (const word of ['commissionV2', 'leadCommissionV2', 'products: []', 'omitProducts: []', 'affiliates: []', 'removedAffiliates: []', 'referralRealLink', 'selectedAllProduct']) assert.ok(forms.includes(word), word); for (const word of ['{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}']) assert.ok(areas.includes(word) && forms.includes(word), word); assert.ok(forms.includes('`no-access`, `read`, `write` and `full`'));
+});
+
+test('the page about reviews: the query of each read, the whole forms, and what was not seen; the orientation and the index lead to it', () => {
+  const reviews = readFileSync(join(ORIENTATION, 'references/reviews.md'), 'utf8'), index = readFileSync(join(ORIENTATION, 'references/problem-index.md'), 'utf8'), third = readFileSync(join(ORIENTATION, 'references/problem-index-areas.md'), 'utf8'); assert.ok(reviews.length < 6500, `${reviews.length}`);
+  for (const f of ['filters[locationId]={loc}&filters[type]=review_responder', 'filters[locationId]={loc}&pagination[page]=0&pagination[size]=50', 'filterParams[locationId][0][condition]=eq', 'do not sign in again', 'type: "review_responder"', 'source: [-1]', 'templateMessage', '{{reputation.review_link}}', 'This reply would post automatically', 'E-REVIEW-REQUEST-COMMON-002', 'not only the happy ones']) assert.ok(reviews.includes(f), f);
+  assert.match(reviews, /nobody has seen an answer that stands on a real page/); for (const t of [index, third, skill]) assert.match(t, /reviews\.md/);
+});
+
+test('the page about contracts: the body parses, it holds a place to sign and no live payment, and nobody has signed; the skills lead to it', () => {
+  const pay = join(ORIENTATION, '../ghl-payments-stores'), page = readFileSync(join(pay, 'references/documents-and-contracts.md'), 'utf8'), blocks = [...page.matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1].replace(/\[(PAGE|TEXT, TABLE, SIGNATURE)\]/g, '[]'))); assert.equal(blocks.length, 4); const [body, sheet, text, sign] = blocks; assert.ok(page.length < 7500, `${page.length}`);
+  assert.deepEqual([body.paymentLiveMode, body.enableAutoSendInvoice, body.enableDirectPayment, Array.isArray(body.grandTotal), typeof body.grandTotal], [false, false, false, false, 'object']); for (const k of ['groups', 'variables', 'recipients', 'fillableFields']) assert.deepEqual(body[k], [], k); assert.deepEqual([sheet.type, text.type, sign.type], ['Page', 'Text', 'Signature']);
+  assert.deepEqual([sign.component.options.fieldId, sign.component.options.recipient, sign.component.options.entityName], ['signature1', 'assignedContact', 'contacts']); assert.deepEqual(Object.keys(sign.responsiveStyles.large).filter((k) => ['dimensions', 'scale', 'position'].includes(k)), ['dimensions', 'scale', 'position']);
+  assert.match(page, /sendDocument: false[^|]*\|[^|]*A draft for this person, no link/); assert.match(page, /send-documents-contracts` with `\{locationId, documentId, documentName, sentBy, medium: "link"\}/);
+  assert.match(page, /\*\*Nobody has signed one of our papers:\*\*/); assert.ok(readFileSync(join(pay, 'SKILL.md'), 'utf8').includes('references/documents-and-contracts.md')); assert.ok(skill.includes('references/documents-and-contracts.md')); assert.match(readFileSync(join(ORIENTATION, 'references/problem-index.md'), 'utf8'), /a contract to sign/);
+});
+
+test('the page about a number on a dashboard: the word of the save, the period, the day that it counts by, the filter; the other pages lead to it', () => {
+  const page = readFileSync(join(ORIENTATION, 'references/dashboard-numbers.md'), 'utf8'); assert.ok(page.length < 4500, `${page.length}`);
+  for (const f of ['activityBuffer: {update: [{"<widget id>": {…}}]}', 'dateRangeOverride: {operator}', '`last_week`', '`till_date`', 'last_status_change_date', '{field: "status", operator: "eq", value: "won"}', 'themeConfig: {dashboardTheme', 'cellHeight: "54px"']) assert.ok(page.includes(f), f);
+  assert.ok(readFileSync(join(ORIENTATION, 'references/partners-codes-objects-dashboards.md'), 'utf8').includes('dashboard-numbers.md')); assert.ok(skill.includes('references/dashboard-numbers.md'));
 });

@@ -11,7 +11,7 @@
 // Only for a server that is bound to accounts. The ids of the others stay in memory: no file, no log and no answer ever holds one.
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
 // name stay, and auth_status says so.
-import { agencyAsked, heldBack, namesClient } from './agency-answers.mjs';
+import { agencyAsked, heldBack, namesClient, namesOthers, onlyOurs, showsAccount } from './agency-answers.mjs';
 import { CODES, fail } from './errors.mjs';
 import { flatOf } from './raw-form.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
@@ -64,12 +64,15 @@ const NAMES_OBJECT = /^(?:_?ids?|\w*(?:Ids?|_ids?))$/, NO_OBJECT = /^(?:location
 const wordsIn = (v) => (['string', 'number'].includes(typeof v) ? decoded(String(v)).match(/[\w-]+/g) ?? [] : v !== null && typeof v === 'object' ? Object.values(v).flatMap(wordsIn) : []);
 /** The ids that a text is, alone or with commas between: 20 letters and digits, 24 hexadecimal ones, or a UUID. They count under any name. */
 const exactIds = (v) => (typeof v === 'string' ? decoded(v).split(',').map((s) => s.trim()).filter((s) => /^(?:[a-f0-9]{24}|[a-f0-9]{8}-[a-f0-9-]{27})$/i.test(s) || (/^[A-Za-z0-9]{20}$/.test(s) && /[A-Za-z]/.test(s) && isObjectId(s))) : []);
-/** {at, id} for each object that a value names: at its top, or with `deep` everywhere. */
+/** A key that is the name of a field and only has the length of an id: notificationSettings, templateImageEnabled. Words of a lower and then upper first letters,
+ *  each of three letters or more (the first of two), perhaps with Id behind them. An id as a key has digits, or does not read like this; one that cannot be told is asked for. */
+const IS_WORD = /^[a-z]{2,}(?:[A-Z][a-z]{2,})+(?:Ids?)?$/;
+/** {at, id} for each object that a value names: at its top, or with `deep` everywhere. word: it is the name of a field. Such a one is never asked for, and still compared with the other accounts. */
 function* objectsNamed(value, deep, at = []) {
   for (const o of [value].flat(Infinity)) {
     if (!isMap(o)) { for (const id of exactIds(o)) yield { at, id }; continue; }
     for (const [key, v] of Object.entries(o)) {
-      const here = [...at, key], items = [v].flat(Infinity); for (const id of exactIds(key)) yield { at, id };
+      const here = [...at, key], items = [v].flat(Infinity); for (const id of exactIds(key)) yield { at, id, word: IS_WORD.test(id) };
       if (!NO_OBJECT.test(key)) for (const id of [...(NAMES_OBJECT.test(key) ? wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w)) : []), ...items.flatMap(exactIds)]) yield { at: here, id };
       if (deep) yield* objectsNamed(items.filter(isMap), deep, here);
     }
@@ -110,8 +113,9 @@ export const provenBy = (json) => { const layers = layersOf(json), i = layers.fi
 /** The accounts that the record of ONE object names itself, each once. [] when the answer holds no such record: what stands inside it is no word about the object. */
 export const accountsOfRecord = (json) => { const layers = layersOf(json), i = layers.findIndex(hasId); return i < 0 ? [] : [...new Set(layers.slice(0, i + 1).flatMap(accountsOf))]; };
 /** Two answers hold rows of several accounts on purpose (of 394 routes in our captures): the snapshots of an agency, where the account is the
- *  one that the snapshot was made from, and the notifications of a user. The snapshot tools have a limit of their own. */
-const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i;
+ *  one that the snapshot was made from, and the notifications of a user. The snapshot tools have a limit of their own, raw_request shows no snapshot of another
+ *  account, and of the notifications only those of our accounts are shown (agency-answers.mjs). */
+const MANY_ACCOUNTS = /^\/(?:snapshots(?:-appengine)?|notifications\/users)(?:\/|\?|$)/i, NOTIFICATIONS = /^\/notifications\//i;
 /** An answer about a page or a funnel often names no account. Its record does, and is read once before. Which word of a request holds the id: {word} is its name in
  *  the route of the catalogue, or the route says {id} behind a word like `behind`; in the query it is one of `query`, on the routes `on`. A route that the catalogue
  *  does not know: each id behind such a word. within: where such a word is ours; the page of /ad-publishing is one of Facebook.
@@ -162,16 +166,16 @@ const LIST_OF_ACCOUNTS = /^\/locations\/search(?:\/|$)/i;
 
 /** The ids of all sub-accounts that this login reaches. One request for each 200. A login that may not ask for the list (401, 403) reads its own user. */
 export async function readAccounts(gw) {
-  const ids = new Set(); let total = null, refused = null;
+  const ids = new Set(), names = new Map(); let total = null, refused = null;
   for (let page = 0; gw.companyId && page < MOST_PAGES; page += 1) {
     let r; try { r = await gw.call('GET', `/locations/search?${new URLSearchParams({ companyId: gw.companyId, limit: String(PAGE), skip: String(ids.size) })}`); } catch (error) { if (!ids.size) throw error; }
     if (!r?.ok) { refused = r?.status ?? 'no answer'; break; }
     const rows = r.json?.locations; if (!Array.isArray(rows)) break;
-    const before = ids.size; for (const row of rows) if (isId(row?._id ?? row?.id)) ids.add(row._id ?? row.id);
+    const before = ids.size; for (const row of rows) { const id = row?._id ?? row?.id; if (isId(id)) { ids.add(id); if (typeof row.name === 'string' && row.name.trim()) names.set(id, row.name.trim().toLowerCase()); } }
     total = Number.isFinite(r.json?.hit?.[0]?.count) ? r.json.hit[0].count : total;
     if (ids.size === before || (total === null ? rows.length < PAGE : ids.size >= total)) break;
   }
-  if (refused !== null && ids.size) return { ids, complete: false };      // what the first pages said stays true
+  if (refused !== null && ids.size) return { ids, names, complete: false };      // what the first pages said stays true
   if (refused !== null && ![401, 403].includes(refused)) throw new Error(`the list answered HTTP ${refused}`);
   if (!ids.size && gw.uid) {
     const r = await gw.call('GET', `/users/${encodeURIComponent(gw.uid)}`), user = r?.json?.user ?? r?.json;
@@ -179,7 +183,7 @@ export async function readAccounts(gw) {
     for (const id of [...(user?.roles?.locationIds ?? []), ...Object.keys(isMap(user?.locations) ? user.locations : {})]) if (isId(id)) ids.add(id);
   }
   if (!ids.size) throw new Error('no answer names the accounts of this login');
-  return { ids, complete: total === null || ids.size >= total };
+  return { ids, names, complete: total === null || ids.size >= total };
 }
 
 const LISTS = new WeakMap();   // the state of a server → its list
@@ -191,9 +195,9 @@ function startList({ state, makeGw, loc, clock, waits }) {
   if (list.status === 'reading' || (list.status === 'off' && wait)) return list;
   try { gw = makeGw({ loc, rail: 'jwt', state }); } catch { return list; }   // no login: the tool itself says it
   const login = loginOf(gw); if (list.status === 'on' && list.login === login && (list.complete || wait)) return list;
-  Object.assign(list, { status: 'reading', login, triedAt: clock(), others: null, why: null });
+  Object.assign(list, { status: 'reading', login, triedAt: clock(), others: null, ourNames: null, why: null });
   list.ready = Promise.race([readAccounts(gw), later(waits.write).then(() => { throw new Error('no answer in time'); })])
-    .then(({ ids, complete }) => { list.others = new Set([...ids].filter((id) => !state.allowedLocations.has(id))); list.isOther = oneOf(list.others); list.status = 'on'; list.complete = complete; })
+    .then(({ ids, names, complete }) => { list.ourNames = [...state.allowedLocations].every((id) => names.has(id)) ? new Set([...state.allowedLocations].map((id) => names.get(id))) : null; list.others = new Set([...ids].filter((id) => !state.allowedLocations.has(id))); list.isOther = oneOf(list.others); list.status = 'on'; list.complete = complete; })
     .catch((error) => { list.status = 'off'; list.why = String(error?.message ?? error).replace(RUN, '…').slice(0, 160); });
   return list;
 }
@@ -215,14 +219,19 @@ const keep = (seen, id, account) => { seen.delete(id); seen.set(id, account); },
 const quietIds = (o, sent, other) => (accountsOf(o).length || Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === 'string' && v && !/^location$/i.test(v)) || holdsPlace(o, other) ? []
   : [o.id, o._id].filter((x) => ['string', 'number'].includes(typeof x)).map(String).filter((id) => isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id)));
 const plain = (word) => String(word ?? '').toLowerCase().replace(/[^a-z]/g, ''), kindOf = (list) => plain(list).replace(/s$/, '');
+/** The name under which each record of an answer stands: {template: {…}}, {templates: [{…}]}. */
+const namesIn = (json) => new Map(layersOf(json).flatMap(Object.entries).flatMap(([key, part]) => (Array.isArray(part) ? part.filter(isMap).map((o) => [o, key]) : isMap(part) ? [[part, key], ...Object.entries(part).filter(([, v]) => Array.isArray(v)).flatMap(([k, rows]) => rows.filter(isMap).map((o) => [o, k]))] : [])));
+/** The ids of a record. Some have no id and no _id, and say it with their own name: {template: {templateId, locationId, …}} of the messages that ask for a review. Only the
+ *  name under which the record stands counts: a folderId beside it names something else. */
+const idsOfRecord = (o, name) => (hasId(o) ? [o.id, o._id] : Object.entries(o).filter(([key, v]) => kindOf(name).length > 2 && plain(key) === `${kindOf(name)}id` && isObjectId(String(v)) && !/^\d{1,3}$/.test(String(v))).map(([, v]) => v));
 /** Keeps the ids of the records and rows that name their account themselves. `sent`: the text of the request, for a POST: an answer that only repeats
  *  an id proves nothing. The rows of a list inside such a record are parts of it: a row of "stages" is known as a stage (pipelineStageId), and as
  *  nothing else, because an object can hold ids that somebody wrote into it. */
 function remember(state, json, sent = '', other = none) {
-  const seen = seenBy(state);
+  const seen = seenBy(state), names = namesIn(json);
   for (const o of speakersIn(json)) {
     const [account, second] = new Set(accountsOf(o)); if (!account || second) continue;
-    for (const id of [o.id, o._id]) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
+    for (const id of idsOfRecord(o, names.get(o))) if (['string', 'number'].includes(typeof id) && !sent.includes(String(id))) keep(seen, String(id), account);
     keepParts(state, o, account, sent, other);
   }
   trim(seen);
@@ -393,7 +402,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const named = (deep) => [...objectsNamed(fields, true), ...objectsNamed(content, deep)];
     const stored = ({ at: place, id }) => object && readsOf(object).some((o) => (place.length ? [place, ...(place.length > 2 ? [place.slice(1)] : [])].some((p) => wordsIn(standsAt(o, p)).includes(id)) : Object.hasOwn(o, id)));
     const isPart = ({ at: place, id }) => { const part = partsBy(state).get(id); return part?.kind && mine().has(part.account) && plain(place.at(-1)).includes(part.kind); };
-    const unknown = () => named(false).filter((x) => !known(x.id) && !isPart(x) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
+    const unknown = () => named(false).filter((x) => !x.word && !known(x.id) && !isPart(x) && !stored(x)), alien = () => named(true).find((x) => isTheirs(x.id) && !stored(x));
     const exact = wire.join('/'), gets = [...new Set([exact, ...at.map((i) => wire.slice(0, i + 1).join('/')).reverse()])].filter((p) => (object || at.length) && rowOf('GET', p));
     let shown = false;      // the object that the write changes, with its owner
     for (const get of gets) {
@@ -425,7 +434,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const [account] = [...parts.filter((_, i) => row?.[i] === '{locationId}' || parts[i - 1] === 'locations'), ...pairs.filter(([key]) => /^location(?:Id|_id)$/.test(key) || (ofLocation && /^alt(?:Id|_id)$/.test(key)))
       .map(([, v]) => v), ...above, ...pairs.filter(([key]) => NAMES_OBJECT.test(key) && !NO_OBJECT.test(key) && asksBy(method, path).includes(key)).map(([, v]) => seenBy(state).get(v))].filter((x) => allowed.has(x));
     const second = [...parts, ...wordsIn(fields)].some((x) => allowed.has(x) && x !== account);
-    return at.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields, asJson(body)], true)].some(({ id }) => !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
+    return at.at(-1) === parts.length - 1 || !account || second || above.some((owner) => owner !== account) || [...objectsNamed([...fields, asJson(body)], true)].some(({ id, word }) => !word && !allowed.has(id) && seenBy(state).get(id) !== account) ? null : account;
   };
 
   /** The account that a create names, in its path, its query or at the top of its body. Null when it names a second one, or an object, at any depth, that is not
@@ -435,7 +444,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     const [account, second] = new Set([...parts.filter((part) => allowed.has(part)), ...fields.flatMap(accountsOf), ...(isMap(content) ? accountsOf(content) : [])]);
     if (second || !mine().has(account) || wordsIn([parts, fields, content]).some((x) => allowed.has(x) && x !== account)) return null;
     const isOurs = (id, place = []) => id === account || seen.get(id) === account || (partsBy(state).get(id)?.account === account && plain(place.at(-1)).includes(partsBy(state).get(id).kind));
-    return at.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields, content], true)].every((x) => isOurs(x.id, x.at)) ? account : null;
+    return at.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields, content], true)].every((x) => x.word || isOurs(x.id, x.at)) ? account : null;
   };
 
   /** Can the answer of a create be judged? It can hold the id of another account at a place that does not say so ({source: …}); only the list of the other
@@ -504,12 +513,16 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call('GET', from, undefined, options), target, 'GET', from, undefined, options).catch((error) => { if (violation) throw error; });
     const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request) ?? (verb === 'GET' ? null : await bodyFirst(request))); if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
-    const answer = (await ownerFirst(request)) ?? await run();
+    let answer = (await ownerFirst(request)) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
     // A request for the agency can answer with the names of its clients, and without an id that lookAt would see (agency-answers.mjs).
     // Without the whole list of the other accounts nobody can know an id, so each one that may be an account counts as another one.
-    if (tool.name === 'raw_request' && !MANY_ACCOUNTS.test(String(path)) && agencyAsked(path, target.companyId, allowed)) {
+    const raw = tool.name === 'raw_request', many = MANY_ACCOUNTS.test(String(path)), asked = raw && !many ? agencyAsked(path, request.body, target.companyId, allowed) : null;
+    if (many && NOTIFICATIONS.test(String(path))) { const list = start(); await list.ready; answer = { ...answer, json: onlyOurs(answer.json, allowed, (text) => holdsId(text, theirs())) }; }
+    else if (raw && many && showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, 'this answer names snapshots, or places of them, of other clients of the agency', `${changes ? 'HighLevel has taken this write: look at it with list_snapshots.' : 'Nothing is shown, and this request changed nothing.'} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+    if (asked === 'ours') { const list = start(); await list.ready; if (namesOthers(answer.json, allowed, list.ourNames ?? null)) stop(heldBack(changes)); }
+    if (asked === 'agency') {
       const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid;
       if (namesClient(answer.json, allowed, (text) => holdsId(text, isOther))) stop(heldBack(changes));
     }

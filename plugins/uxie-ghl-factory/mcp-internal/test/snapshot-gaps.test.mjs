@@ -67,6 +67,22 @@ test('list_snapshots type:templates reads the template gallery', async () => {
   assert.equal(r.data.totalCount, 20);
 });
 
+test('list_snapshots on a bound server: a snapshot of another account keeps its id and its state, and loses the name and the account', async () => {
+  const own = [{ _id: 's1', name: 'Ours', locationId: 'LOC', status: 'completed' }, { _id: 's2', name: 'Client A', locationId: 'ELSEWHERE', status: 'completed' }, { _id: 's3', name: 'Client B' }], lists = { own: [/^\/snapshots\/v2\//, { snapshots: own, totalCount: 3 }], imported: [/^\/snapshots\/v2\//, { snapshots: own, totalCount: 3 }], shared: [/share-accounts/, { shareAccounts: own.map((s) => ({ _id: `h${s._id}`, snapshotId: s._id, name: s.name, sourceLocationId: s.locationId, status: s.status })), totalCount: 3 }] };
+  for (const [type, [at, json]] of Object.entries(lists)) {
+    const { r } = await run('list_snapshots', { type }, [['GET', at, OK(json)]], { allowed: ['LOC'] }); assert.equal(r.ok, true, type); assert.deepEqual([r.data.count, r.data.totalCount, r.data.hiddenOutsideBinding], [3, 3, 2], type); assert.doesNotMatch(JSON.stringify(r), /Client|ELSEWHERE/, type);
+    assert.deepEqual(r.data.snapshots.map((s) => [s.id, s.name, s.locationId, s.otherAccount ?? false]), [['s1', 'Ours', 'LOC', false], ['s2', null, null, true], ['s3', null, null, 'nobody knows']], type);
+    const asked = async (name) => (await run('list_snapshots', { type, name }, [['GET', at, OK(json)]], { allowed: ['LOC'] })).r.data.snapshots.map((s) => [s.name, s.locationId]); assert.deepEqual(await asked('Client A'), [['Ours', 'LOC'], ['Client A', null], [null, null]], type); for (const name of ['client a', 'Client', ' ', '']) assert.deepEqual(await asked(name), [['Ours', 'LOC'], [null, null], [null, null]], `${type} ${name}`);
+    const open = (await run('list_snapshots', { type }, [['GET', at, OK(json)]], { allowed: null })).r; assert.deepEqual(open.data.snapshots.map((s) => s.name), ['Ours', 'Client A', 'Client B'], type); assert.equal(open.data.hiddenOutsideBinding, undefined, type);
+  }
+  const gallery = (await run('list_snapshots', { type: 'templates' }, [['GET', /list-v2/, OK({ data: [{ _id: 't1', snapshotId: 's7', name: 'Dental' }], totalCount: 1 })]], { allowed: ['LOC'] })).r; assert.equal(gallery.data.snapshots[0].name, 'Dental');
+});
+
+test('get_snapshot_contents on a bound server: the details of a snapshot of another account do not name it', async () => {
+  const at = (locationId) => [['GET', /^\/snapshots\/s1\/assets\?/, OK({ tags: [{ id: 't1', name: 'vip' }] })], ['GET', /snapshotDetails\/s1/, OK({ _id: 's1', name: 'Client A', locationId })]], read = async (locationId, allowed) => (await run('get_snapshot_contents', { snapshotId: 's1', include: ['details'] }, at(locationId), { allowed })).r;
+  const other = await read('ELSEWHERE', ['LOC']); assert.equal(other.ok, true); assert.deepEqual([other.data.details.name, other.data.details.otherAccount], [null, true]); assert.doesNotMatch(JSON.stringify(other), /Client A|ELSEWHERE/); assert.equal((await read('LOC', ['LOC'])).data.details.name, 'Client A'); assert.equal((await read('ELSEWHERE', null)).data.details.name, 'Client A');
+});
+
 test('list_snapshots reports a body without the expected list as a failure, never as an empty list', async () => {
   for (const type of ['own', 'shared', 'templates']) {
     const { r } = await run('list_snapshots', { type }, [['GET', /^\/snapshots\//, OK({ oops: 1 })]]);

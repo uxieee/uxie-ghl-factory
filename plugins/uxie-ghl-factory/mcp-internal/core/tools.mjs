@@ -180,7 +180,7 @@ import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
-import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
+import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, hideOtherAccounts, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
 import {
   digestSpans as digestAgentSpans,
   branchNameMap as agentLogBranchNames,
@@ -12530,10 +12530,12 @@ export const TOOLS = [
       + 'carried in the credential. type is the screen\'s tab: own (default), imported, shared (share accounts) '
       + 'or templates (the template gallery). Reports each own snapshot\'s processing state, since a snapshot reads '
       + '`processing` for a while after it is made and reading its contents too early answers '
-      + '400 "Can\'t find account data".',
+      + '400 "Can\'t find account data". A bound registration sees no name and no account of a snapshot that was made from '
+      + 'another sub-account (otherAccount), unless name is its exact name.',
     inputSchema: schema({
       locationId: z.string(),
       type: z.enum(['own', 'imported', 'shared', 'templates']).default('own'),
+      name: z.string().optional().describe('The exact name, from the owner. Only for a bound registration: the row with this name shows it.'),
       limit: z.number().int().min(1).max(100).default(20),
       skip: z.number().int().min(0).default(0),
     }),
@@ -12560,12 +12562,14 @@ export const TOOLS = [
         return fail(CODES.INVALID_RESPONSE_BODY, `the ${type} snapshot list answered ${r.status} without a list in it`,
           'Not an empty tab: the body did not have the expected shape. Read the same route with raw_request and compare.');
       }
+      const shown = type === 'templates' ? { rows: rows.map(tab.row) } : hideOtherAccounts(rows.map(tab.row), deps.state?.allowedLocations ?? null, args.name);
       return ok({
         companyId,
         type,
         count: rows.length,
         totalCount: r.json?.totalCount ?? null,
-        snapshots: rows.map(tab.row),
+        snapshots: shown.rows,
+        ...(shown.hidden ? { hiddenOutsideBinding: shown.hidden, hiddenNote: 'This server is bound to sub-accounts. The rows with otherAccount do not say that they were made from one of them, so the name and the account are left out. Ask the owner for the exact name and send it as name: the row with that name then shows it.' } : {}),
         note: 'A snapshot in `processing` is not readable yet — its contents answer 400 "Can\'t find account data" until dehydration finishes.',
       });
     }, args),
@@ -12659,6 +12663,7 @@ export const TOOLS = [
         const read = SNAPSHOT_INCLUDES[item];
         const x = await gw.call('GET', read.path(args.snapshotId, companyId));
         extra[item] = x.ok ? read.shape(x.json) : { readFailed: true, status: x.status };
+        if (x.ok && item === 'details') [extra.details] = hideOtherAccounts([extra.details], deps.state?.allowedLocations ?? null).rows;
       }
       return ok({
         snapshotId: args.snapshotId, companyId,

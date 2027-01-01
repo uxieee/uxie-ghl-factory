@@ -187,6 +187,15 @@ Turning a calendar's e-mail channel on **auto-saves with every receiver active**
 e-mails) until each is unticked; send the receiver set in one write if scripting it. The defaults are stored as literal
 text in the business's language at the moment of enabling and are not re-translated later.
 
+**The owner is no user of the account, or the calendar has no staff: who hears about a booking?** Nobody by email. Three such
+calendars had two notices, both inside the app and only for the admins of the account (`inApp`, `selectedUsers: ["sub_account_admin"]`; read
+live, 1 January 2027). So say it to the owner, and offer one of these:
+- an email to an address: `calendars-v3__create-event-notification` with a LIST `[{receiverType: "emails", channel: "email",
+  notificationType: "confirmation", additionalEmailIds: ["<address>"], isActive: true, subject, body}]`. `confirmation` is for a booking that counts at once, `booked` for one that
+  somebody still has to confirm. It takes one notice for each channel, type and receiver. This form is from HighLevel's own description; we ran it only with `receiverType: "contact"`.
+- the owner becomes a user and a team member of the calendar. Then the own diary can block times too.
+A booking that the owner takes by phone stays free online until somebody writes it into the calendar.
+
 ## "Why is this slot not bookable?"
 
 The calendar setup assistant's Troubleshoot mode reads the troubleshoot-free-slots grid: per slot `status` and

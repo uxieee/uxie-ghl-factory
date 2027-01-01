@@ -26,7 +26,7 @@
   "note": "SOURCE-DERIVED ONLY, merged from every mined front-end. `tree` on each row says which app calls it. The plugin owns kind/note/summary/reach/coveredBy and merges them at read time. A row proves a GHL front-end calls that path — not that your token reaches it, and not that calling it is safe.",
   "discoveredCallSites": 2206,
   "skippedCallSites": 1225,
-  "count": 2523,
+  "count": 2525,
   "endpoints": [
     {
       "id": "facebook-service--get-ad-account-by-id",
@@ -80195,6 +80195,64 @@
         "path": "proven-live",
         "query": "none-observed",
         "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--get-reputation-reviews",
+      "method": "GET",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/reviews",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": "read",
+      "service": "reputation",
+      "query": [],
+      "body": null,
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "none-observed",
+        "returns": "none-observed"
+      },
+      "serviceClass": null,
+      "serviceBasis": "inferred-from-path"
+    },
+    {
+      "id": "live--post-reputation-settings-review-request",
+      "method": "POST",
+      "origin": "https://backend.leadconnectorhq.com",
+      "path": "/reputation/settings/review-request",
+      "authRail": "bearer",
+      "transport": "json",
+      "responseMode": "json",
+      "tree": "live-runs",
+      "extraHeaders": [],
+      "operation": null,
+      "service": "reputation",
+      "query": [],
+      "body": {
+        "typeName": null,
+        "properties": [
+          {
+            "name": "email",
+            "type": "object",
+            "optional": true
+          }
+        ],
+        "confidence": "proven-live"
+      },
+      "returns": null,
+      "confidence": {
+        "path": "proven-live",
+        "query": "none-observed",
+        "body": "proven-live",
         "returns": "none-observed"
       },
       "serviceClass": null,

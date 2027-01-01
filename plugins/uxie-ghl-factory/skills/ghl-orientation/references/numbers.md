@@ -1,7 +1,7 @@
 # Numbers: "how did we do last month?"
 
-From a question about numbers to the reads that answer it. Nothing here writes. No command reads a dashboard of HighLevel: you count the
-records behind it. Names with `-v3__` are official commands (server `ghl`); the others are our own tools. **(seen)** = we ran this read,
+From a question about numbers to the reads that answer it. Nothing here writes. For an answer you count the records, and not
+a dashboard: that one is for people who look at it. Names with `-v3__` are official commands (server `ghl`); the others are our own tools. **(seen)** = we ran this read,
 or the same read on the app's own host; without it we follow HighLevel's documentation of December 2026 only. When an answer differs from this page, believe the answer.
 
 ## 1. Before you count
@@ -53,4 +53,4 @@ Six lines, each with the month before, and nothing that you could not check:
 
 - 401 or 403: the token lacks a scope, or the user may not see it. Name the number that is missing; do not guess it. `ghl-public-mcp-setup` helps.
 - Zero where you expect something: run the same read for a period that must have records. Some searches ignore a filter that they do not know, others answer an empty list.
-- **Every week by itself:** a workflow on a schedule can send what it can read (`ghl-workflow-specialist`). Reports and dashboards of HighLevel are made and scheduled in the app: Reporting, and Dashboards. We have no tool for them.
+- **Every week by itself:** a workflow on a schedule can send what it can read (`ghl-workflow-specialist`). A dashboard that shows the numbers, and a report of it by email each week: `partners-codes-objects-dashboards.md`; the whole save of one number: `dashboard-numbers.md`.

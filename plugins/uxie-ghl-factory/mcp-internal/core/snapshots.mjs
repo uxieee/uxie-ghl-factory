@@ -246,6 +246,16 @@ export const SNAPSHOT_LISTS = Object.freeze({
   },
 });
 
+/** For a server that is bound to sub-accounts: a row that does not name one of them as its source keeps its id and its state, and loses the name and the account.
+ *  otherAccount: true, or 'nobody knows' when the row names no account at all. `name`: the exact name that the owner gave: who knows it already may see which row it is.
+ *  The gallery of templates belongs to no client and does not come here. */
+export function hideOtherAccounts(rows, allowed, name) {
+  if (!allowed) return { rows, hidden: 0 };
+  const isAsked = (row) => typeof name === 'string' && name.trim() !== '' && row.name === name;
+  const shown = rows.map((row) => (allowed.has(row.locationId) ? row : { ...row, name: isAsked(row) ? row.name : null, locationId: null, otherAccount: row.locationId ? true : 'nobody knows' }));
+  return { rows: shown, hidden: shown.filter((row) => row.otherAccount).length };
+}
+
 /** The details drawer, one GET per item asked for. */
 export const SNAPSHOT_INCLUDES = Object.freeze({
   details: {

@@ -71,7 +71,7 @@ Look before you create: `contacts-v3__get-duplicate-contact`. Existing doubles: 
 | Job | How |
 |---|---|
 | list, make | `GET /reporting/dashboards?locationId=`, `POST /reporting/dashboards` `{title, locationId, isPrivate: true, permissionAccess: [{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}]}`; for others: `campaign-and-dashboard-forms.md` |
-| add ready widgets | `GET …/dashboards/widgets/breadcrumbs?module=crm-opportunities`, then `POST …/dashboards/{id}/breadcrumb-widgets` `{widgets: [{identifier, title}]}` |
+| add a number, set its period ("this month"), its day and its filter | `dashboard-numbers.md` has the whole save |
 | a report of a dashboard | `POST /reporting/reports` `{type: "dashboard", sourceId}` |
 | each week by email | `PUT /reporting/reports/{id}/schedule`: `frequency: "weekly"`, `frequencyConfig: {day: "monday", time: "10:00:00"}` (only full hours count), `dateRange: {operator: "last_7_days", value: null}`, `fromEmail`, `subject`, `recipients`. It mails people: ask first |
 
