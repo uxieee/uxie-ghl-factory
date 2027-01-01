@@ -17,7 +17,7 @@ import { CODES, fail } from './errors.mjs';
 import { flatOf } from './raw-form.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
 import { alsoToHold, readBefore } from './raw-saves.mjs';
-import { fieldNames, usersOfWrite, wirePathname } from './send-class.mjs';
+import { isAccountList, wirePathname, writeToUser } from './send-class.mjs';
 import { onlyChecks } from './write-rules.mjs';
 
 const WAITS = { read: 2_000, write: 15_000, again: 5 * 60_000 }, PAGE = 200, MOST_PAGES = 100;
@@ -427,14 +427,14 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
 
   /** A change of a user that brings the list of the accounts that this user may open. HighLevel can take such a list as the whole new one, and a read through this server can have shown a
    *  shorter one (withoutOtherIds). So the stored user is read first: when somebody can open an account that is not ours, or nobody can read that, such a change takes access away, or can do it.
-   *  The same for the role (roles, or type and role): nobody has seen that HighLevel keeps the list when the role is new. */
+   *  The same for the role and the rights (writeToUser, send-class.mjs: the same words that ask for the second yes): nobody has seen that HighLevel keeps the list when the role is new, and a
+   *  write of permissions took other rights away. */
   const userFault = async (target, { method, path, body }, options) => {
-    const users = usersOfWrite(method, decoded(path), body); if (!users?.length) return null;
-    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain(key)), isRole = (key) => /^(?:roles?|type|userrole|usertype)$/.test(key);
-    if (![...fieldNames(asJson(body), queryOf(path))].some((parts) => parts.some((part) => isList(part) || isRole(part)))) return null;
-    const say = (why) => fail(CODES.LOCATION_FORBIDDEN, `this ${method} request holds the accounts that a user may open, or the role of the user, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
-      'Nothing was sent. Send the change without the list: leave out locationIds, roles as a whole, and type and role. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff).');
-    for (const id of users) {
+    const write = writeToUser(method, decoded(path), body); if (!write || !(write.rights.length || write.accounts)) return null;
+    const isList = (key) => isAccountList(plain(key)), held = [...write.rights, ...(write.accounts ? ['locationIds'] : [])].join(', ');
+    const say = (why) => fail(CODES.LOCATION_FORBIDDEN, `this ${method} request holds fields that say what a user may do and open (${held}), and ${why}. HighLevel can take a list as the whole new one, and can drop rights that the request did not name: then the user could lose what belongs to others`,
+      'Nothing was sent. Send the change without them: leave out locationIds, roles as a whole, type and role, and permissions, scopes, scopesAssignedToOnly. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff).');
+    for (const id of write.users) {
       let read; try { read = id === undefined ? null : await target.call('GET', `/users/${encodeURIComponent(id)}`, undefined, options); } catch { /* a read that fails says nothing */ }
       const user = read?.ok ? read.json?.user ?? read.json : null, lists = []; const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (isMap(v)) for (const [key, x] of Object.entries(v)) { if (isList(key)) lists.push(Array.isArray(x) ? x : isMap(x) ? Object.keys(x) : [x]); visit(x); } }; visit(user);
       if (!isMap(user) || ![user.id, user._id].includes(id) || !lists.length) return say('nobody can read which ones the stored user has');

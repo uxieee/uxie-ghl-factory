@@ -148,25 +148,34 @@ const CONSEQUENCE = {
   'reservation-notice': 'This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications.',
 };
 
-/** The words of a user that say what this user may do: role, type, roles, permissions, scopes, scopesAssignedToOnly, in any spelling (roles.role, permissions[x], scopes_assigned_to_only). */
-const RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
-const partsOfKey = (key) => String(key).split(/[/.[\]]+/).map((part) => part.toLowerCase().replace(/[^a-z]/g, '')), saysRight = (key) => partsOfKey(key).some((part) => RIGHT.test(part));
+/** The words of a user that say what this user may do, and which accounts the user may open, each as the name that HighLevel uses. Any spelling counts (roles.role, permissions[x], scopes_assigned_to_only). */
+const RIGHTS = [[/^roles$/, 'roles'], [/^(?:user)?role$/, 'role'], [/^(?:user)?type$/, 'type'], [/^permissions?$/, 'permissions'], [/^scopes?$/, 'scopes'], [/^scopesassignedtoonly$/, 'scopesAssignedToOnly']];
+/** A key for a list of accounts, in small letters without signs. */
+export const isAccountList = (part) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(part);
+const partsOfKey = (key) => String(key).split(/[/.[\]]+/).map((part) => part.toLowerCase().replace(/[^a-z]/g, ''));
 /** Every name that a body or a query uses for a field, at any depth, each as its parts in small letters: {roles: {role}}, "roles.role", and a list of changes [{op, path: "/roles/role"}].
  *  A body that is no object (a form as a text) is read as a query. */
 const POINTS = /^(?:path|from|key|field|fieldname|property|attribute|pointer)$/i;
-export function* fieldNames(wire, query = '') {
+function* fieldNames(wire, query = '') {
   const deep = function* (v) { if (Array.isArray(v)) for (const x of v) yield* deep(x); else if (isPlainObject(v)) for (const [key, x] of Object.entries(v)) { yield partsOfKey(key); if (POINTS.test(key) && typeof x === 'string') yield partsOfKey(x); yield* deep(x); } };
   yield* deep(wire); for (const text of [query, ...(typeof wire === 'string' ? [wire] : [])]) for (const [key] of new URLSearchParams(text)) yield partsOfKey(key);
 }
-const saysRightsOfUser = (wire, query) => [...fieldNames(wire, query)].some((parts) => parts.some((part) => RIGHT.test(part)));
 /** The users who exist already and whom this write is about: the one in the path, or those that the body or the query of /users names. [] for a new user; null when it is no write to a user.
  *  A PUT or a PATCH of /users that names nobody changes somebody all the same: [undefined]. */
-export function usersOfWrite(method, path, wireBody) {
+function usersOfWrite(method, path, wireBody) {
   const m = normMethod(method), p = cleanPath(path), low = p.toLowerCase(); if (['GET', 'HEAD', 'DELETE'].includes(m) || !/^\/users(?:\/|$)/.test(low) || /^\/users\/search(?:\/|$)/.test(low)) return null;
   const inPath = p.split('/')[2]; if (inPath) return [inPath];
   const wire = onWire(wireBody), ids = [], take = (key, v) => { if (/^(?:id|ids|userids?)$/.test(String(key).toLowerCase().replace(/[^a-z]/g, ''))) for (const x of [v].flat(3)) if (['string', 'number'].includes(typeof x) && String(x).trim()) ids.push(String(x)); };
   for (const o of [wire, isPlainObject(wire) ? wire.user : undefined, isPlainObject(wire) ? wire.data : undefined].flat().filter(isPlainObject)) for (const [key, v] of Object.entries(o)) take(key, v); for (const [key, v] of new URLSearchParams(queryOf(path))) take(key, v);
   return ids.length ? [...new Set(ids)] : m === 'POST' ? [] : [undefined];
+}
+
+/** What a write to an existing user holds: the one helper of both gates, the second yes (sendClassFor) and the look at the stored user of a bound server (userFault, foreign-accounts.mjs).
+ *  {users, rights: the names of RIGHTS in the body, the query or behind the id, accounts: it holds a list of accounts}. Null: no write to a user who exists. */
+export function writeToUser(method, path, wireBody) {
+  const users = usersOfWrite(method, path, wireBody); if (!users?.length) return null;
+  const words = [...fieldNames(onWire(wireBody), queryOf(path)), ...cleanPath(path).split('/').slice(3).map(partsOfKey)].flat();
+  return { users, rights: RIGHTS.filter(([is]) => words.some((word) => is.test(word))).map(([, name]) => name), accounts: words.some(isAccountList) };
 }
 
 /** One reservation by its id: not one of the fixed words that stand in the same place of the path. */
@@ -250,7 +259,7 @@ export function sendClassFor(method, path, wireBody) {
   if (people) return send(people[2]);
 
   // (c6) The role and the rights of a user who exists. A delete takes the user away and is a matter of its own (confirm).
-  if (usersOfWrite(method, path, wireBody)?.length && (saysRightsOfUser(wire, queryOf(path)) || p.split('/').slice(3).some(saysRight))) return { ...send('user-rights'), class: 'irreversible' };
+  if (writeToUser(method, path, wireBody)?.rights.length) return { ...send('user-rights'), class: 'irreversible' };
 
   // (d) The call that armed an agent live (REV-C1): an employee write that sets mode to anything but
   // literal "off". Pure, so it cannot know whether outbound is armed — unknown counts as armed.

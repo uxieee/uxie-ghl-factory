@@ -23,7 +23,7 @@ On one account such a write took 72 rights away from a user at once, and HighLev
 
 ### Security
 - `raw_request` needs `acknowledge` beside `confirm` for a change of an existing user that holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`, in any spelling, in the body or in the address, also as a list of changes (`[{op, path: "/permissions"}]`), and also when `/users` names the user in the body or the query. The preview says what can be lost. A plain change of a user, and a new user, need one yes as before
-- On a server that is bound to sub-accounts a change of a user with only `type` and `role` gets the same look at the stored user as `locationIds` and `roles` in 1.79: it is refused when the user can open an account outside the binding, or when nobody can read that
+- On a server that is bound to sub-accounts each of these fields starts the look at the stored user that `locationIds` and `roles` start since 1.79, also behind the id (`/users/{id}/permissions`). Both gates use one list of words. The change is refused when the user can open an account outside the binding, or when nobody can read that
 
 ### Not proven
 - Which write of rights is safe: we know none. We did not run a change of a role, and no write of rights again

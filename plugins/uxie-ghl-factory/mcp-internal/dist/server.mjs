@@ -188806,9 +188806,9 @@ var CONSEQUENCE = {
   "user-rights": 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422). We know no way to put them back from here, and nobody has tried it in the app. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
   "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
 };
-var RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
+var RIGHTS = [[/^roles$/, "roles"], [/^(?:user)?role$/, "role"], [/^(?:user)?type$/, "type"], [/^permissions?$/, "permissions"], [/^scopes?$/, "scopes"], [/^scopesassignedtoonly$/, "scopesAssignedToOnly"]];
+var isAccountList = (part) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(part);
 var partsOfKey = (key) => String(key).split(/[/.[\]]+/).map((part) => part.toLowerCase().replace(/[^a-z]/g, ""));
-var saysRight = (key) => partsOfKey(key).some((part) => RIGHT.test(part));
 var POINTS = /^(?:path|from|key|field|fieldname|property|attribute|pointer)$/i;
 function* fieldNames(wire, query = "") {
   const deep = function* (v) {
@@ -188822,7 +188822,6 @@ function* fieldNames(wire, query = "") {
   yield* deep(wire);
   for (const text5 of [query, ...typeof wire === "string" ? [wire] : []]) for (const [key] of new URLSearchParams(text5)) yield partsOfKey(key);
 }
-var saysRightsOfUser = (wire, query) => [...fieldNames(wire, query)].some((parts) => parts.some((part) => RIGHT.test(part)));
 function usersOfWrite(method, path, wireBody) {
   const m = normMethod(method), p2 = cleanPath(path), low2 = p2.toLowerCase();
   if (["GET", "HEAD", "DELETE"].includes(m) || !/^\/users(?:\/|$)/.test(low2) || /^\/users\/search(?:\/|$)/.test(low2)) return null;
@@ -188836,6 +188835,12 @@ function usersOfWrite(method, path, wireBody) {
   for (const o of [wire, isPlainObject3(wire) ? wire.user : void 0, isPlainObject3(wire) ? wire.data : void 0].flat().filter(isPlainObject3)) for (const [key, v] of Object.entries(o)) take(key, v);
   for (const [key, v] of new URLSearchParams(queryOf(path))) take(key, v);
   return ids3.length ? [...new Set(ids3)] : m === "POST" ? [] : [void 0];
+}
+function writeToUser(method, path, wireBody) {
+  const users = usersOfWrite(method, path, wireBody);
+  if (!users?.length) return null;
+  const words3 = [...fieldNames(onWire(wireBody), queryOf(path)), ...cleanPath(path).split("/").slice(3).map(partsOfKey)].flat();
+  return { users, rights: RIGHTS.filter(([is]) => words3.some((word) => is.test(word))).map(([, name]) => name), accounts: words3.some(isAccountList) };
 }
 var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 var WRITES_TO_PEOPLE = [
@@ -188884,7 +188889,7 @@ function sendClassFor(method, path, wireBody) {
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
   const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
   if (people) return send(people[2]);
-  if (usersOfWrite(method, path, wireBody)?.length && (saysRightsOfUser(wire, queryOf(path)) || p2.split("/").slice(3).some(saysRight))) return { ...send("user-rights"), class: "irreversible" };
+  if (writeToUser(method, path, wireBody)?.rights.length) return { ...send("user-rights"), class: "irreversible" };
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
   if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
     return send("employee-mode-on");
@@ -195094,16 +195099,15 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     );
   };
   const userFault = async (target, { method, path, body: body3 }, options) => {
-    const users = usersOfWrite(method, decoded5(path), body3);
-    if (!users?.length) return null;
-    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain4(key)), isRole = (key) => /^(?:roles?|type|userrole|usertype)$/.test(key);
-    if (![...fieldNames(asJson(body3), queryOf2(path))].some((parts) => parts.some((part) => isList(part) || isRole(part)))) return null;
+    const write2 = writeToUser(method, decoded5(path), body3);
+    if (!write2 || !(write2.rights.length || write2.accounts)) return null;
+    const isList = (key) => isAccountList(plain4(key)), held = [...write2.rights, ...write2.accounts ? ["locationIds"] : []].join(", ");
     const say = (why) => fail(
       CODES.LOCATION_FORBIDDEN,
-      `this ${method} request holds the accounts that a user may open, or the role of the user, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
-      "Nothing was sent. Send the change without the list: leave out locationIds, roles as a whole, and type and role. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
+      `this ${method} request holds fields that say what a user may do and open (${held}), and ${why}. HighLevel can take a list as the whole new one, and can drop rights that the request did not name: then the user could lose what belongs to others`,
+      "Nothing was sent. Send the change without them: leave out locationIds, roles as a whole, type and role, and permissions, scopes, scopesAssignedToOnly. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
     );
-    for (const id of users) {
+    for (const id of write2.users) {
       let read;
       try {
         read = id === void 0 ? null : await target.call("GET", `/users/${encodeURIComponent(id)}`, void 0, options);
@@ -284883,7 +284887,7 @@ var withAbout = (row2, x, product) => Object.defineProperty(row2, "about", { enu
   ...product ? { product } : {}
 } });
 var routeOf = (path) => path.split("?")[0];
-function isAccountList(loc2) {
+function isAccountList2(loc2) {
   const routes = /* @__PURE__ */ new Set([...ENTITY_REGISTRY.map((e10) => routeOf(e10.path(loc2))), ...AGENTS, "/marketplace/core/search/module", `/workflows-marketplace/location/${loc2}/assets`]);
   return (path) => routes.has(routeOf(path));
 }
@@ -284926,7 +284930,7 @@ var noting = (note) => new Proxy([], {
 });
 var unreadNote = (unreadable) => unreadable.length ? ` NOTE: these account lists could not be READ, so a name above may exist and simply be unseen: ${unreadable.map((b) => `${b.key} (${b.why ?? (b.status ? `HTTP ${b.status}` : "no response")})`).join(", ")}.` : "";
 function accountLists({ call: call3, loc: loc2, readers = {} }) {
-  const ask = askOnce(call3, isAccountList(loc2));
+  const ask = askOnce(call3, isAccountList2(loc2));
   const read = /* @__PURE__ */ new Map();
   const unreadable = [];
   const load = async (name) => {
@@ -288002,7 +288006,7 @@ async function orchestrate(ir, gw, opts = {}) {
 async function runOrchestrate(ir, gw, opts, checkErrors) {
   const dry = opts.dryRun === true;
   const { loc: loc2, uid } = gw;
-  const call3 = askOnce(gw.call, isAccountList(loc2));
+  const call3 = askOnce(gw.call, isAccountList2(loc2));
   const catalog = loadCatalog();
   const report = {
     wid: null,
@@ -304024,7 +304028,7 @@ var TOOLS2 = [
         }
         const writeTracker = trackWrites(deps.makeGw({ loc: args.locationId, state: deps.state }));
         tracked.sent = writeTracker.sent;
-        const gw = Object.create(writeTracker.gw, { call: { value: askOnce((...request) => writeTracker.gw.call(...request), isAccountList(args.locationId)) } });
+        const gw = Object.create(writeTracker.gw, { call: { value: askOnce((...request) => writeTracker.gw.call(...request), isAccountList2(args.locationId)) } });
         const locationPath = encodeURIComponent(args.locationId);
         const warnings = [];
         const customFieldQuery = new URLSearchParams({

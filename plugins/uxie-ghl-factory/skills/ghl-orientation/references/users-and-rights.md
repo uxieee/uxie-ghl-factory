@@ -11,7 +11,7 @@ For "give Ana access", "she should not see the money", "make him an admin", "he 
 3. **Prefer the app:** the settings of the account, My Staff, the person. The owner sees every switch there. Say which ones to change, and read the user again afterwards.
 4. Does the owner want it from here all the same? Say first that rights can be lost, and that we know no way to put them back from here; nobody has tried it in the app. No form of such a write has worked for us. Read the user again at once, and compare every right.
 
-`raw_request` asks for a second yes (`acknowledge`) when a change of an existing user holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`. On a server that is bound to sub-accounts it also reads the user before a change of the role or of `locationIds`, and refuses it when this person can open an account outside the binding. The official command `users-v3__update-user` does not warn about the lost rights.
+`raw_request` asks for a second yes (`acknowledge`) when a change of an existing user holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`. On a server that is bound to sub-accounts it also reads the user before a change that holds one of these fields or `locationIds`, and refuses it when this person can open an account outside the binding. The official command `users-v3__update-user` does not warn about the lost rights.
 
 ## What needs only one yes
 
