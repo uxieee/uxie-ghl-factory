@@ -40,6 +40,7 @@ An agency owner can now ask what the agency paid HighLevel, and for which client
 - A delete of an attachment that was saved to the documents of a contact
 - A bound server was tested with made-up answers that name other clients, not with a real second client. `list_snapshots` still shows the name of every snapshot of the agency, and a snapshot can carry the name of a client
 - Nobody has run the campaign of a partner program from the first link to the payment
+- Dashboards: in a test job an agent made the right three numbers and could not set them to "last week", because our page does not show how a number carries its dates
 
 ## [1.77.0] — 2027-01-01
 
