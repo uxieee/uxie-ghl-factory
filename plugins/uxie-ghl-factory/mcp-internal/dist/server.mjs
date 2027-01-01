@@ -189001,10 +189001,9 @@ var refuseAgencyAnswer = (path) => {
   const [, what, way] = rowOf(path) ?? [];
   return what === void 0 ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, way ? `Nothing was sent. ${way} Only a server that is not bound to sub-accounts shows all of them. No word in the call opens it here.` : `Nothing was sent. ${ONLY}`);
 };
-var taken = (id) => `HighLevel has taken this write. Do not send it again: that can make the same thing twice. ${id ? `The id of what was made is ${id}. ` : ""}Look at it in HighLevel.`;
-var markOf = (landed, id) => landed ? { wrote: true, ...id ? { madeId: id } : {} } : {};
-var afterSend = (landed, id, detail, nothing, more = "") => ({ ...fail(CODES.LOCATION_FORBIDDEN, detail, `${landed ? taken(id) : nothing}${more ? ` ${more}` : ""}`), ...markOf(landed, id) });
-var heldBack = (landed, id) => afterSend(landed, id, "this answer is about the agency and names other clients of the agency", "Nothing is shown, and this request changed nothing.", ONLY);
+var taken = ({ id, makes } = {}) => `HighLevel has taken this write. Do not send it again${makes ? ": that can make the same thing twice" : ""}. ${id ? `The id of what was made is ${id}. Look at it in HighLevel.` : "Look for it in HighLevel."}`;
+var afterSend = (write2, detail, nothing, more = "") => ({ ...fail(CODES.LOCATION_FORBIDDEN, detail, `${write2 ? taken(write2) : nothing}${more ? ` ${more}` : ""}`), ...write2 ? { wrote: write2, ...write2.id ? { madeId: write2.id } : {} } : {} });
+var heldBack = (write2) => afterSend(write2, "this answer is about the agency and names other clients of the agency", "Nothing is shown, and this request changed nothing.", ONLY);
 var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var BOOKINGS = /^\/blade-platform\/transactions\/agency-level-transactions\/COMPANY\/([A-Za-z0-9]{20})$/;
 function readsAgencyBookings({ method, host: host3, path, body: body3 } = {}) {
@@ -194946,18 +194945,17 @@ var madeIn = (json3, path) => {
   const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap7(part) && names5(key)).map(([, part]) => part);
   return layersOf(json3).flatMap((top) => [top, ...named5(top).flatMap((part) => hasId(part) || !named5(part).some(hasId) ? [part] : [part, ...named5(part).filter(hasId)])]);
 };
-var isOwnWord = (key, o) => {
-  if (/^alt_?id$/i.test(key)) {
-    const said5 = [o.altType, o.alt_type].filter((x) => typeof x === "string" && x.trim());
-    return said5.length > 0 && said5.every((x) => x.trim().toLowerCase() !== "location");
-  }
-  return /^_?id$/.test(key) || /(?:[a-z0-9]Id|_id)$/.test(key) && !/location|account|client|compan|agenc|tenant|organi[sz]ation|business|^alt/i.test(key);
-};
-var withoutMade = (json3, path, allowed, known) => {
-  const made = new Set(madeIn(json3, path).filter((o) => accountsOf(o).every((id) => allowed.has(id))));
-  const copy2 = (v) => Array.isArray(v) ? v.map(copy2) : !isMap7(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && isOwnWord(key, v) && typeof x === "string" && !holdsId(x, known))).map(([key, x]) => [key, copy2(x)]));
+var CREATES = [[/^\/content\/posts$/, ["postId"]], [/^\/content\/images$/, ["imageId"]], [/^\/agent-logs\/metrics-layouts$/, ["layoutId"]]];
+var SEARCHES = /^\/(?:contacts\/search\/(?:2|ids(?:\/es)?)|conversations\/search\/v2)$/;
+var createAt = (verb, path) => verb === "POST" ? CREATES.find(([re]) => re.test(partsOf3(path).map(decoded5).join("/"))) : void 0;
+var recordsMade = (json3, path, allowed) => madeIn(json3, String(path)).filter((o) => accountsOf(o).every((id) => allowed.has(id)));
+var withoutMade = (json3, path, words3, allowed, known) => {
+  const made = new Set(recordsMade(json3, path, allowed)), free = /* @__PURE__ */ new Set(["id", "_id", ...words3]);
+  const copy2 = (v) => Array.isArray(v) ? v.map(copy2) : !isMap7(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && free.has(key) && typeof x === "string" && !holdsId(x, known))).map(([key, x]) => [key, copy2(x)]));
   return copy2(json3);
 };
+var FOR_ACCOUNT = /location|account|client|compan|agenc|tenant|organi[sz]ation|business|workspace|^alt_?id/i;
+var saysAccount = (v, isOurs2, key = "") => Array.isArray(v) ? v.some((x) => saysAccount(x, isOurs2, key)) : isMap7(v) ? Object.entries(v).some(([k, x]) => saysAccount(x, isOurs2, k)) : typeof v === "string" && /ids?$/i.test(key) && FOR_ACCOUNT.test(key) && v !== "" && !isOurs2(v);
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
   const seen = seenBy(state2);
@@ -195069,24 +195067,26 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (said5.every((accounts) => accounts.length && accounts.every((x) => mine().has(x)))) seenBy(state2).delete(id);
     else stop(refusal2("this object belongs to another account, as an earlier answer said, and its own GET does not say whose it is now", `Nothing is shown, and this request changed nothing.${ofServer(id)} If the object has moved to this account, ask for a list of this account whose rows name the account: when the object is in it, the same call goes through.`));
   };
-  const madeBy = (verb, path, json3, body3) => {
-    if (verb !== "POST") return void 0;
-    const sent = decoded5(`${path} ${JSON.stringify(body3) ?? ""}`);
-    const ids3 = [...new Set(madeIn(json3, String(path)).filter((o) => hasId(o) && accountsOf(o).every((id) => mine().has(id))).map((o) => String(o.id ?? o._id)))].filter((id) => isObjectId(id) && !sent.includes(id) && !allowed.has(id) && !holdsId(id, theirs()));
-    return ids3.length === 1 ? ids3[0] : void 0;
+  const madeBy = (verb, { path, body: body3 }, json3, companyId) => {
+    if (!createAt(verb, path)) return void 0;
+    const list8 = listOf3(state2), whole2 = list8.status === "on" && list8.complete, sent = decoded5(`${path} ${JSON.stringify(body3) ?? ""}`), names5 = list8.otherNames ?? /* @__PURE__ */ new Set(), known = (text5) => holdsId(text5, theirs()), isOurs2 = (id2) => allowed.has(id2) || id2 === companyId;
+    const made = recordsMade(json3, path, allowed).filter(hasId), [o] = made, id = String(o?.id ?? o?._id);
+    if (made.length !== 1 || !isObjectId(id) || sent.includes(id) || isOurs2(id) || known(id)) return void 0;
+    const { id: _, _id: __, ...all } = o, rest = Object.fromEntries(Object.entries(all).filter(([, x]) => !Array.isArray(x)));
+    if (saysAccount(rest, isOurs2) || namesClient(rest, allowed, known) || namesKnown(rest, known, names5)) return void 0;
+    return whole2 || !/^[A-Za-z0-9]{20}$/.test(id) || [...allowed].some((ours) => sent.includes(ours)) || accountsOf(o).length ? id : void 0;
   };
-  const lookAt3 = (json3, path, verb, wrote2 = false, words3 = null, body3 = void 0) => {
+  const lookAt3 = (json3, path, verb, wrote2 = null, words3 = null) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
     const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap7).map((row2) => row2._id ?? row2.id).filter(isId2);
     const listed2 = rows3.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
-    const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id)), made = wrote2 ? madeBy(verb, path, json3, body3) : void 0;
+    const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
     if (!wrote2) remember(state2, json3, "", theirs());
     if (words3 && !wrote2) stop(fail(CODES.LOCATION_FORBIDDEN, words3.detail, words3.remediation));
     stop(afterSend(
       wrote2,
-      made,
       listed2 || foreign.length < owners.length ? `the answer to this ${verb} request holds rows of another account` : `this object belongs to another account${ofServer2 ? " than the one that the call names" : ""}`,
       `Nothing is shown, and this request changed nothing.${ofServer2 ? " Call again with the locationId of the account that holds it." : ""}`,
       HOW
@@ -195269,7 +195269,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const send = async (run, target, method, path, body3, options) => {
     if (violation) throw thrown(violation);
     const verb = String(method).toUpperCase(), request = { method: verb, path, body: options?.signedUpload === true ? void 0 : typeof options?.asForm === "string" && body3 !== void 0 ? flatOf(body3, options.asForm) : body3, copyOf: [options?.copyOf ?? []].flat(Infinity) };
-    const isWrite = verb !== "GET" && !isRead(verb, String(path)), check3 = checks(verb, path), changes = isWrite && !check3;
+    const isWrite = verb !== "GET" && !isRead(verb, String(path)), check3 = checks(verb, path), changes = isWrite && !check3 && !(verb === "POST" && SEARCHES.test(partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/")));
     const now = listOf3(state2);
     if ((now.status !== "on" || !now.complete) && (namesId(String(path), mayBeOther) || holdsPlace(request.body, mayBeOther))) {
       const list8 = start();
@@ -195285,13 +195285,16 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     let answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
+    const write2 = changes ? { get id() {
+      return madeBy(verb, request, answer.json, target.companyId);
+    }, makes: verb === "POST" && !objectsOf(verb, path).at.length } : null;
     const raw2 = tool.name === "raw_request", shelf = raw2 ? snapshotAddress(path) : null, many = MANY_ACCOUNTS.test(String(path)), asked = raw2 && !many && !shelf ? agencyAsked(path, request.body, target.companyId, allowed) : null;
     if (many && NOTIFICATIONS.test(String(path))) {
       const list8 = start();
       await list8.ready;
       answer = { ...answer, json: onlyOurs(answer.json, allowed, (text6) => holdsId(text6, theirs())) };
     } else if (shelf) {
-      if (shelf === "gallery" ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(afterSend(changes, madeBy(verb, path, answer.json, request.body), "this answer names snapshots, or places of them, of other clients of the agency", "Nothing is shown, and this request changed nothing.", `list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+      if (shelf === "gallery" ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(afterSend(write2, "this answer names snapshots, or places of them, of other clients of the agency", "Nothing is shown, and this request changed nothing.", `list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
       if (shelf !== "gallery") answer = { ...answer, json: safeSnapshots(answer.json, allowed, shelf === "parts") };
     }
     if (asked) {
@@ -195300,10 +195303,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       const sure = list8.status === "on" && list8.complete, isOther2 = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds2 = (text6) => holdsId(text6, isOther2), names5 = list8.otherNames ?? /* @__PURE__ */ new Set();
       if (asked === "ours" && sure && list8.named) {
         answer = { ...answer, json: withoutOtherIds(answer.json, holds2) };
-        if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body)));
-      } else if (namesClient(asked === "ours" && changes && verb === "POST" ? withoutMade(answer.json, String(path), allowed, theirs()) : answer.json, allowed, holds2) || sure && namesKnown(answer.json, holds2, names5)) stop(heldBack(changes, madeBy(verb, path, answer.json, request.body)));
+        if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(write2));
+      } else if (namesClient(asked === "ours" && changes && createAt(verb, path) ? withoutMade(answer.json, path, createAt(verb, path)[1], allowed, theirs()) : answer.json, allowed, holds2) || namesKnown(answer.json, (text6) => holdsId(text6, theirs()), names5)) stop(heldBack(write2));
     }
-    lookAt3(answer.json, path, verb, changes, options?.ifForeign, request.body);
+    lookAt3(answer.json, path, verb, write2, options?.ifForeign);
     movedHere(request, answer.json);
     if (verb === "GET") answers.push({ path: String(path), json: answer.json });
     let made = changes && verb === "POST" ? madeFor(request) : null;
@@ -195355,7 +195358,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       if (!violation) return result;
       if (!landed) return violation;
       const { wrote: wrote2, madeId } = violation;
-      return { ...result, ok: false, otherAccount: violation.detail, ...wrote2 ? { remediation: [tool.name === "raw_request" ? violation.remediation : taken(madeId), tool.name === "raw_request" ? null : result?.remediation].filter(Boolean).join(" "), ...madeId ? { madeId } : {} } : {} };
+      return { ...result, ok: false, otherAccount: violation.detail, ...wrote2 ? { remediation: [tool.name === "raw_request" ? violation.remediation : taken(wrote2), tool.name === "raw_request" ? null : result?.remediation].filter(Boolean).join(" "), ...madeId ? { madeId } : {} } : {} };
     }
   };
 }
@@ -195562,7 +195565,7 @@ async function named2(gw, id) {
   const name = r?.ok ? r.json?.location?.name ?? r.json?.name ?? null : null;
   return { id, name, ...name ? {} : { nameNotRead: r ? `HTTP ${r.status}` : "no answer" } };
 }
-function saysAccount(tool, guard2) {
+function saysAccount2(tool, guard2) {
   const recordsOf = RECORDS[tool.name];
   if (!recordsOf) return tool;
   const handler = (args, deps) => !deps?.state || deps.state.allowedLocations !== null ? tool.handler(args, deps) : guard2(async () => {
@@ -313052,7 +313055,7 @@ ${pageData.trackingCode?.footerCode ?? ""}`);
 ].map((tool) => {
   const rule2 = WRITE_RULES[tool.name];
   if ((!rule2 || rule2.leaveAlone) && !("confirm" in tool.inputSchema.shape)) markReader(tool.inputSchema);
-  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
+  return publicGuard(honestWriteTool(neverStoreTheMark(saysAccount2(tool, guard)), WRITE_RULES, { isRead: isCataloguedRead }), rule2);
 });
 function registerTools(server2, deps, tools = TOOLS2) {
   for (const t of tools) {
