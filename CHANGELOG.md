@@ -13,6 +13,8 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+## [1.81.0] — 2027-01-01
+
 **Update from 1.79 or 1.80: they can make an agent do the same thing twice.** It happens on a server that is bound to sub-accounts, with a login that
 is not one of the agency: `raw_request` refused the answer of some creates after HighLevel had made the thing. 1.78 does not have this fault.
 
