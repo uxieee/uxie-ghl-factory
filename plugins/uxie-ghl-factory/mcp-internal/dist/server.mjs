@@ -194950,12 +194950,21 @@ var SEARCHES = /^\/(?:contacts\/search\/(?:2|ids(?:\/es)?)|conversations\/search
 var createAt = (verb, path) => verb === "POST" ? CREATES.find(([re]) => re.test(partsOf3(path).map(decoded5).join("/"))) : void 0;
 var recordsMade = (json3, path, allowed) => madeIn(json3, String(path)).filter((o) => accountsOf(o).every((id) => allowed.has(id)));
 var withoutMade = (json3, path, words3, allowed, known) => {
-  const made = new Set(recordsMade(json3, path, allowed)), free = /* @__PURE__ */ new Set(["id", "_id", ...words3]);
-  const copy2 = (v) => Array.isArray(v) ? v.map(copy2) : !isMap7(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && free.has(key) && typeof x === "string" && !holdsId(x, known))).map(([key, x]) => [key, copy2(x)]));
+  const made = new Set(recordsMade(json3, path, allowed));
+  return withoutIds(json3, known, (v) => made.has(v) ? ["id", "_id", ...words3] : []);
+};
+var withoutIds = (json3, known, free) => {
+  const copy2 = (v) => {
+    if (Array.isArray(v)) return v.map(copy2);
+    if (!isMap7(v)) return v;
+    const words3 = free(v);
+    return Object.fromEntries(Object.entries(v).filter(([key, x]) => !(words3.includes(key) && typeof x === "string" && !holdsId(x, known))).map(([key, x]) => [key, copy2(x)]));
+  };
   return copy2(json3);
 };
 var FOR_ACCOUNT = /location|account|client|compan|agenc|tenant|organi[sz]ation|business|workspace|^alt_?id/i;
 var saysAccount = (v, isOurs2, key = "") => Array.isArray(v) ? v.some((x) => saysAccount(x, isOurs2, key)) : isMap7(v) ? Object.entries(v).some(([k, x]) => saysAccount(x, isOurs2, k)) : typeof v === "string" && /ids?$/i.test(key) && FOR_ACCOUNT.test(key) && v !== "" && !isOurs2(v);
+var withoutOurs = (json3, allowed, companyId, known) => withoutIds(json3, known, (v) => accountsOf(v).length && accountsOf(v).every((id) => allowed.has(id)) && !Object.entries(v).some(([key, x]) => !isMap7(x) && !(Array.isArray(x) && x.some(isMap7)) && saysAccount(x, (id) => allowed.has(id) || id === companyId, key)) ? ["id", "_id"] : []);
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
   const seen = seenBy(state2);
@@ -195304,7 +195313,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       if (asked === "ours" && sure && list8.named) {
         answer = { ...answer, json: withoutOtherIds(answer.json, holds2) };
         if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(write2));
-      } else if (namesClient(asked === "ours" && changes && createAt(verb, path) ? withoutMade(answer.json, path, createAt(verb, path)[1], allowed, theirs()) : answer.json, allowed, holds2) || namesKnown(answer.json, (text6) => holdsId(text6, theirs()), names5)) stop(heldBack(write2));
+      } else if (namesClient(withoutOurs(asked === "ours" && changes && createAt(verb, path) ? withoutMade(answer.json, path, createAt(verb, path)[1], allowed, theirs()) : answer.json, allowed, target.companyId, theirs()), allowed, holds2) || namesKnown(answer.json, (text6) => holdsId(text6, theirs()), names5)) stop(heldBack(write2));
     }
     lookAt3(answer.json, path, verb, write2, options?.ifForeign);
     movedHere(request, answer.json);

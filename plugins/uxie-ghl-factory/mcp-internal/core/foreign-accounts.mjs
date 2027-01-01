@@ -263,15 +263,18 @@ const createAt = (verb, path) => (verb === 'POST' ? CREATES.find(([re]) => re.te
 const recordsMade = (json, path, allowed) => madeIn(json, String(path)).filter((o) => accountsOf(o).every((id) => allowed.has(id)));
 /** The answer of such a create without the ids of what it made. Every row of a list, every other part and everything deeper down stays. So the strict look at an answer about the agency does not take the new object for an account of somebody else,
  *  when the login cannot read the list of the accounts. What is known as another account stays too. */
-const withoutMade = (json, path, words, allowed, known) => {
-  const made = new Set(recordsMade(json, path, allowed)), free = new Set(['id', '_id', ...words]);
-  const copy = (v) => (Array.isArray(v) ? v.map(copy) : !isMap(v) ? v : Object.fromEntries(Object.entries(v).filter(([key, x]) => !(made.has(v) && free.has(key) && typeof x === 'string' && !holdsId(x, known))).map(([key, x]) => [key, copy(x)])));
+const withoutMade = (json, path, words, allowed, known) => { const made = new Set(recordsMade(json, path, allowed)); return withoutIds(json, known, (v) => (made.has(v) ? ['id', '_id', ...words] : [])); };
+/** An answer without the fields that free(record) names. An id that is known as another account stays. */
+const withoutIds = (json, known, free) => {
+  const copy = (v) => { if (Array.isArray(v)) return v.map(copy); if (!isMap(v)) return v; const words = free(v); return Object.fromEntries(Object.entries(v).filter(([key, x]) => !(words.includes(key) && typeof x === 'string' && !holdsId(x, known))).map(([key, x]) => [key, copy(x)])); };
   return copy(json);
 };
 /** A field for an account, a client or an agency, in any spelling. */
 const FOR_ACCOUNT = /location|account|client|compan|agenc|tenant|organi[sz]ation|business|workspace|^alt_?id/i;
 /** Does a record say anything of somebody else: a field for an account with an id that is not ours, at any depth? */
 const saysAccount = (v, isOurs, key = '') => (Array.isArray(v) ? v.some((x) => saysAccount(x, isOurs, key)) : isMap(v) ? Object.entries(v).some(([k, x]) => saysAccount(x, isOurs, k)) : typeof v === 'string' && /ids?$/i.test(key) && FOR_ACCOUNT.test(key) && v !== '' && !isOurs(v));
+/** A record that names our account in its own field for one (accountsOf), and no other account or agency beside it, is ours: so its own id is none of somebody else. Only `id` and `_id`. A list around it, a part inside it and every other word say nothing about it. */
+const withoutOurs = (json, allowed, companyId, known) => withoutIds(json, known, (v) => (accountsOf(v).length && accountsOf(v).every((id) => allowed.has(id)) && !Object.entries(v).some(([key, x]) => !isMap(x) && !(Array.isArray(x) && x.some(isMap)) && saysAccount(x, (id) => allowed.has(id) || id === companyId, key)) ? ['id', '_id'] : []));
 function rememberMade(state, json, path, account, sent, other) {
   if (namesOther(json, (id) => id === account)) return;
   const seen = seenBy(state);
@@ -577,10 +580,10 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     }
     if (asked) {
       // Our account in the request decides only about a bare name that is no known account. What is known is held back either way, and without the whole list the look is the strict one.
-      // One thing is left out of the strict look: the ids of the object that a create with our account has made (CREATES, withoutMade). HighLevel has made it already, and a login of the staff can not read the list of the accounts.
       const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds = (text) => holdsId(text, isOther), names = list.otherNames ?? new Set();
       if (asked === 'ours' && sure && list.named) { answer = { ...answer, json: withoutOtherIds(answer.json, holds) }; if (namesOthers(answer.json, allowed, list.ourNames ?? null, holds, names)) stop(heldBack(write)); }
-      else if (namesClient(asked === 'ours' && changes && createAt(verb, path) ? withoutMade(answer.json, path, createAt(verb, path)[1], allowed, theirs()) : answer.json, allowed, holds) || namesKnown(answer.json, (text) => holdsId(text, theirs()), names)) stop(heldBack(write));
+      // Two things are left out of it: the id of a record that names our account itself (withoutOurs), and the ids of what a create of CREATES has made.
+      else if (namesClient(withoutOurs(asked === 'ours' && changes && createAt(verb, path) ? withoutMade(answer.json, path, createAt(verb, path)[1], allowed, theirs()) : answer.json, allowed, target.companyId, theirs()), allowed, holds) || namesKnown(answer.json, (text) => holdsId(text, theirs()), names)) stop(heldBack(write));
     }
     lookAt(answer.json, path, verb, write, options?.ifForeign); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });
