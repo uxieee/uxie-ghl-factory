@@ -110,3 +110,12 @@ test('a wrong vAlign, mobilePadX or mobileGap is refused and nothing is written'
     assert.equal(r.ok, false); assert.match(r.detail, re); assert.equal(captured.filter((c) => c.method !== 'GET').length, 0);
   }
 });
+
+test('on a phone: two boxes that touch on a computer touch, and what a visitor does not see as a box gets nothing', async () => {
+  const look = async (section) => colsOf((await compose([section])).page).map((c) => [c.mobileStyles.paddingLeft?.value ?? null, c.mobileWrapper.marginTop?.value ?? null]), E = [H('a')];
+  assert.deepEqual(await look({ columns: [{ background: '#111111', elements: E }, { background: '#eeeeee', elements: E }] }), [[20, null], [20, null]], 'two halves');
+  for (const background of ['rgba(0,0,0,0)', 'rgba(0, 0, 0, 0.0)', 'rgb(0 0 0 / 0)', 'rgb(0 0 0 / 0%)', '#00000000', '#0000', 'var(--transparent)', 'inherit', 'initial', ' Transparent ']) assert.deepEqual(await look({ columns: [{ elements: E }, { background, elements: E }] }), [[null, null], [null, null]], background);
+  for (const background of ['rgb(0,0,0)', 'rgb(255, 0, 0)', 'hsl(0,0%,0%)', 'rgba(0,0,0,0.5)', '#000', '#100000', '#000000', 'black', 'var(--color-1)']) assert.deepEqual(await look({ columns: [{ elements: E }, { background, elements: E }] }), [[null, null], [20, 24]], background);
+  assert.deepEqual(await look({ background: '#FFFFFF', columns: [{ elements: E }, { background: '#ffffff', elements: E }] }), [[null, null], [null, null]], 'the colour of its section');
+  assert.deepEqual(await look({ background: '#FFFFFF', bgImage: { url: 'https://example.com/x.jpg' }, columns: [{ elements: E }, { background: '#ffffff', elements: E }] }), [[null, null], [20, 24]], 'on a picture it is a box');
+});

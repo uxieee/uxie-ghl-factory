@@ -188002,16 +188002,24 @@ var makeLeaf = ({ meta: meta3, extra = {}, styles = {}, cls = {}, tag = "", salt
 var MOBILE_PAD_X = 20;
 var MOBILE_GAP = 24;
 var V_ALIGN = Object.freeze({ top: "flex-start", middle: "center", bottom: "flex-end" });
-var isColoured = (c) => !!c?.bgImage || typeof c?.background === "string" && !["", "transparent", "none"].includes(c.background.trim().toLowerCase());
+var plainColour = (x) => typeof x === "string" ? x.replace(/\s+/g, "").toLowerCase() : "";
+var SEE_THROUGH = /^(?:|transparent|none|inherit|initial|unset|revert|currentcolor|var\(--transparent\)|(?:rgba|hsla|rgb|hsl)\([^)]*[,/]0?(?:\.0+)?%?\)|#[0-9a-f]{3}0|#[0-9a-f]{6}00)$/;
+var ALPHA_OF_THREE = /^(?:rgb|hsl)\([^,/)]*,[^,/)]*,[^,/)]*\)$/;
+var seeThrough = (x) => SEE_THROUGH.test(x) && !ALPHA_OF_THREE.test(x);
+var isColoured = (c, section) => {
+  if (c?.bgImage) return true;
+  const own = plainColour(c?.background);
+  return !seeThrough(own) && (!!section?.bgImage || own !== plainColour(section?.background));
+};
 var phoneNumber = (key, v) => {
   if (!Number.isFinite(v) || v < 0 || v > 200) throw Object.assign(new Error(`column: ${key} must be a number of pixels from 0 to 200`), { remediation: "Nothing was written." });
   return v;
 };
-function columnLook(row2, i) {
-  const c = row2[i] ?? {}, coloured = isColoured(c);
+function columnLook(row2, i, section) {
+  const c = row2[i] ?? {}, coloured = isColoured(c, section);
   if (c.vAlign !== void 0 && !Object.hasOwn(V_ALIGN, c.vAlign)) throw Object.assign(new Error(`column: vAlign must be one of ${Object.keys(V_ALIGN).join(", ")}`), { remediation: "top = the content starts at the top of the row, beside a longer column; middle = HighLevel's own default. Nothing was written." });
   const mobilePadX = c.mobilePadX !== void 0 ? phoneNumber("mobilePadX", c.mobilePadX) : coloured ? Math.min(Number(c.padX ?? 20) || 0, MOBILE_PAD_X) : void 0;
-  const mobileGap = c.mobileGap !== void 0 ? phoneNumber("mobileGap", c.mobileGap) : i > 0 && (coloured || isColoured(row2[i - 1])) ? MOBILE_GAP : void 0;
+  const mobileGap = c.mobileGap !== void 0 ? phoneNumber("mobileGap", c.mobileGap) : i > 0 && coloured !== isColoured(row2[i - 1], section) ? MOBILE_GAP : void 0;
   return { vAlign: c.vAlign, mobilePadX, mobileGap };
 }
 var makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage, vAlign = "middle", mobilePadX, mobileGap }) => {
@@ -310728,7 +310736,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
                 return leaf;
               });
               const widthPct = c.widthPct ?? Math.round(1e4 / (cspecs.length || 1)) / 100;
-              return { col: makeColumn({ children: leaves2, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci) }), leaves: leaves2, widthPct };
+              return { col: makeColumn({ children: leaves2, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci, spec) }), leaves: leaves2, widthPct };
             });
           });
           const columns = rowsBuilt[0] ?? [];

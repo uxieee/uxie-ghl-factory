@@ -17,7 +17,7 @@ commit bodies carry the detail.
 the space left and right away. So a coloured box touched the button above it, and its text stood at the edge.
 
 ### Changed
-- `build_funnel_page`: a column with a background or a background picture gets 20 px at both sides (never more than its own `padX`) and 24 px above on a phone. The column after it gets the 24 px too. This is for new pages and new sections; a page that stands already changes only when somebody edits it
+- `build_funnel_page`: a column that stands out as a box (a picture, or another colour than its section) gets 20 px at both sides on a phone, never more than its own `padX`, and 24 px between it and a plain column. Two boxes that touch on a computer touch on a phone too. This is for new pages and new sections. A page that stands already stays as it is: to repair it, set `mobileStyles` and `mobileWrapper` of the column in edit mode
 
 ### Added
 - `build_funnel_page`: a column takes `vAlign` (`top`, `middle`, `bottom`), `mobilePadX` and `mobileGap`. Until now the text beside a long form always stood in the middle, and no call could change that

@@ -656,14 +656,20 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
 export const MOBILE_PAD_X = 20;
 export const MOBILE_GAP = 24;
 export const V_ALIGN = Object.freeze({ top: 'flex-start', middle: 'center', bottom: 'flex-end' });
-const isColoured = (c) => !!c?.bgImage || (typeof c?.background === 'string' && !['', 'transparent', 'none'].includes(c.background.trim().toLowerCase()));
+const plainColour = (x) => (typeof x === 'string' ? x.replace(/\s+/g, '').toLowerCase() : '');
+const SEE_THROUGH = /^(?:|transparent|none|inherit|initial|unset|revert|currentcolor|var\(--transparent\)|(?:rgba|hsla|rgb|hsl)\([^)]*[,/]0?(?:\.0+)?%?\)|#[0-9a-f]{3}0|#[0-9a-f]{6}00)$/;
+const ALPHA_OF_THREE = /^(?:rgb|hsl)\([^,/)]*,[^,/)]*,[^,/)]*\)$/;
+const seeThrough = (x) => SEE_THROUGH.test(x) && !ALPHA_OF_THREE.test(x);
+/** A column that a visitor sees as a box: it has a picture, or a colour that is not the one of its section. */
+const isColoured = (c, section) => { if (c?.bgImage) return true; const own = plainColour(c?.background); return !seeThrough(own) && (!!section?.bgImage || own !== plainColour(section?.background)); };
 const phoneNumber = (key, v) => { if (!Number.isFinite(v) || v < 0 || v > 200) throw Object.assign(new Error(`column: ${key} must be a number of pixels from 0 to 200`), { remediation: 'Nothing was written.' }); return v; };
-/** What one column of a row gets on a phone, and where its content stands beside a longer column. `row` = the column specs of the row. */
-export function columnLook(row, i) {
-  const c = row[i] ?? {}, coloured = isColoured(c);
+/** What one column of a row gets on a phone, and where its content stands beside a longer column. `row` = the column specs of the row, `section` = the spec of its section.
+ *  The space above comes only between a box and a plain column: two boxes that touch on a computer touch on a phone too. */
+export function columnLook(row, i, section) {
+  const c = row[i] ?? {}, coloured = isColoured(c, section);
   if (c.vAlign !== undefined && !Object.hasOwn(V_ALIGN, c.vAlign)) throw Object.assign(new Error(`column: vAlign must be one of ${Object.keys(V_ALIGN).join(', ')}`), { remediation: 'top = the content starts at the top of the row, beside a longer column; middle = HighLevel\'s own default. Nothing was written.' });
   const mobilePadX = c.mobilePadX !== undefined ? phoneNumber('mobilePadX', c.mobilePadX) : (coloured ? Math.min(Number(c.padX ?? 20) || 0, MOBILE_PAD_X) : undefined);
-  const mobileGap = c.mobileGap !== undefined ? phoneNumber('mobileGap', c.mobileGap) : (i > 0 && (coloured || isColoured(row[i - 1])) ? MOBILE_GAP : undefined);
+  const mobileGap = c.mobileGap !== undefined ? phoneNumber('mobileGap', c.mobileGap) : (i > 0 && coloured !== isColoured(row[i - 1], section) ? MOBILE_GAP : undefined);
   return { vAlign: c.vAlign, mobilePadX, mobileGap };
 }
 

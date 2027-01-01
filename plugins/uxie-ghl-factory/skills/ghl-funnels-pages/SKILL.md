@@ -160,8 +160,10 @@ duration/delay knobs; buttons only), and any entrance takes `disableOnMobile: tr
 switch — the animation is switched off at 1024px and below and in the mobile preview). A section takes `columns` (one
 row) OR `rows: [{columns}]` (several rows; at most 6 columns a row, each column `{elements, widthPct, padX, background,
 bgImage, vAlign, mobilePadX, mobileGap}`). A short text beside a long column (a form): `vAlign: 'top'`, else it stands in the
-middle. On a phone HighLevel stacks the columns without a space and takes their `padX` away. A coloured column gets 20 px at
-both sides and 24 px above by itself; `mobilePadX` and `mobileGap` set other values, 0 for none.
+middle. On a phone HighLevel stacks the columns without a space and takes their `padX` away. A new column that stands out as
+a coloured box gets 20 px at both sides, and 24 px between it and a plain column; `mobilePadX` and `mobileGap` set other values,
+0 for none. A page that stands already stays as it is: in edit mode `set` the column's `mobileStyles: {paddingLeft, paddingRight}`
+and `mobileWrapper: {marginTop}`.
 
 **Buttons that sell** (`extra` on a `button`, both modes; every shape is what the builder UI saves, proven by
 reading it back and clicking it in public). `action` `add-to-cart` / `buy-now` take `storeProductId` (the product)

@@ -14465,7 +14465,7 @@ export const TOOLS = [
               return leaf;
             });
             const widthPct = c.widthPct ?? Math.round(10000 / (cspecs.length || 1)) / 100;
-            return { col: makeColumn({ children: leaves, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci) }), leaves, widthPct };
+            return { col: makeColumn({ children: leaves, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci, spec) }), leaves, widthPct };
           });
         });
         const columns = rowsBuilt[0] ?? [];

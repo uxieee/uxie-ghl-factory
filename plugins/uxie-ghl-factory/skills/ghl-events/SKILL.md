@@ -18,8 +18,8 @@ Follow `${CLAUDE_PLUGIN_ROOT}/docs/specialist-contract.md` (recon → brief → 
 anything.
 
 **`403 Events is not available for this sub-account`** on that first list: stop, no other call opens it. HighLevel has switched
-Events off for this account. The likely cause is the plan: in December 2026 HighLevel showed Events as a feature with 497 dollars a
-month as its smallest plan. HighLevel does not name the cause, so say "probably the plan", and let the owner ask HighLevel before
+Events off for this account. The likely cause is the plan: in December 2026 Events was a Lab whose card named the plan of
+497 dollars a month as the smallest, and it was open then on an account without that plan; later it closed. HighLevel does not name the cause, so say "probably the plan", and let the owner ask HighLevel before
 they pay. Until then a form, a calendar for a class, or a product in the store can take the registrations.
 
 ## The five traps, all proven live
