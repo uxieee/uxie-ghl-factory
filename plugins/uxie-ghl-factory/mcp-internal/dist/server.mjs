@@ -99427,7 +99427,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Watches one more word in the search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99438,12 +99438,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99457,7 +99464,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Watches the place of a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99468,7 +99475,14 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: {
             typeName: null,
             properties: [
@@ -99493,7 +99507,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "documented",
             returns: "unresolved"
           }
@@ -99507,7 +99521,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "destructive",
           summary: "Stops watching a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99518,12 +99532,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99537,7 +99558,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "destructive",
           summary: "Deletes a website in the SEO tool and takes all its corrections back.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99548,12 +99569,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99567,7 +99595,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Corrects a fault on a website outside HighLevel.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99578,12 +99606,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99597,7 +99632,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The corrections on a website outside HighLevel.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99608,12 +99643,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99627,7 +99669,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Puts a correction of the SEO tool on the live website.",
-          note: '\u{1F534} It changes the live website. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} It changes the live website. \u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99638,12 +99680,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99657,7 +99706,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Lets the AI of the SEO tool write another proposal.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99668,12 +99717,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99687,7 +99743,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Lets the SEO tool look at a website once more.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99698,12 +99754,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99717,7 +99780,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "What is used up of the SEO tool this month.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99728,12 +99791,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99747,7 +99817,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Looks if the code of the SEO tool stands on the website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99758,12 +99828,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99777,7 +99854,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The kinds of faults that the SEO tool knows.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99788,12 +99865,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99807,7 +99891,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "What the SEO tool proposes for a fault.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99818,12 +99902,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99837,7 +99928,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The place of a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99848,12 +99939,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99904,7 +100002,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Adds a website to the SEO tool.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99915,7 +100013,14 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: {
             typeName: null,
             properties: [
@@ -99935,7 +100040,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "documented",
             returns: "unresolved"
           }
@@ -99949,7 +100054,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The words with which people find a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99960,12 +100065,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -99979,7 +100091,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The code of the SEO tool for a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -99994,12 +100106,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
               name: "projectUuid"
             }
           ],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -100050,7 +100169,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Takes a correction of the SEO tool back.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100061,12 +100180,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -100080,7 +100206,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "Finds a business on the map for the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100092,6 +100218,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           tree: "documented",
           pathParams: [],
           query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            },
             {
               name: "query",
               type: "string",
@@ -100123,7 +100255,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The corrections that the SEO tool made.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100134,12 +100266,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -100153,7 +100292,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The faults that the SEO tool found on a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100164,12 +100303,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -100183,7 +100329,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "read",
           summary: "The websites that the SEO tool watches.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100195,6 +100341,12 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           tree: "documented",
           pathParams: [],
           query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            },
             {
               name: "page",
               type: "string",
@@ -100226,7 +100378,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           rail: "workflow",
           kind: "write",
           summary: "Changes the words that the SEO tool proposes.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -100237,12 +100389,19 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           service: "seo",
           tree: "documented",
           pathParams: [],
-          query: [],
+          query: [
+            {
+              name: "locationId",
+              type: "string",
+              required: false,
+              source: "app-code"
+            }
+          ],
           body: null,
           returns: null,
           confidence: {
             path: "documented",
-            query: "none-observed",
+            query: "documented",
             body: "none-observed",
             returns: "unresolved"
           }
@@ -113609,98 +113768,98 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "GET /seo/get-location-usage": {
           summary: "What is used up of the SEO tool this month.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "GET /seo/site-projects": {
           summary: "The websites that the SEO tool watches.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "POST /seo/new-site-project": {
           summary: "Adds a website to the SEO tool.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/site-audit": {
           summary: "The faults that the SEO tool found on a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/get-additional-site-audit": {
           summary: "Lets the SEO tool look at a website once more.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           kind: "write"
         },
         "GET /seo/issue-categories": {
           summary: "The kinds of faults that the SEO tool knows.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: '\u{1F534} Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 "SEO admin not found" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.'
         },
         "GET /seo/issue-suggestions": {
           summary: "What the SEO tool proposes for a fault.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/seo-fixes": {
           summary: "The corrections that the SEO tool made.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/fix": {
           summary: "Puts a correction of the SEO tool on the live website.",
-          note: '\u{1F534} It changes the live website. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} It changes the live website. \u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/revert": {
           summary: "Takes a correction of the SEO tool back.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/external-site-fixed-issues": {
           summary: "The corrections on a website outside HighLevel.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/external-site-fix": {
           summary: "Corrects a fault on a website outside HighLevel.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "PATCH /seo/update-seo-suggestion-recommended-value": {
           summary: "Changes the words that the SEO tool proposes.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/generate-ai-recommendation": {
           summary: "Lets the AI of the SEO tool write another proposal.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           kind: "write"
         },
         "GET /seo/organic-keywords-listing": {
           summary: "The words with which people find a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/add-keyword": {
           summary: "Watches one more word in the search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/search-local-seo": {
           summary: "Finds a business on the map for the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/local-seo-listing": {
           summary: "The place of a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/add-local-seo": {
           summary: "Watches the place of a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "DELETE /seo/delete-local-seo-project": {
           summary: "Stops watching a business in the local search.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "GET /seo/pixel-html/{projectUuid}": {
           summary: "The code of the SEO tool for a website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".'
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month)."
         },
         "POST /seo/installation-diagnostics": {
           summary: "Looks if the code of the SEO tool stands on the website.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           kind: "write"
         },
         "POST /seo/delete-site-project-and-revert-fixes": {
           summary: "Deletes a website in the SEO tool and takes all its corrections back.",
-          note: 'Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 "SEO admin not found".',
+          note: "\u{1F534} Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
           kind: "destructive"
         },
         "GET /cpaas/compliance/a2p-console/overview": {
@@ -296788,7 +296947,9 @@ function carries(sent, stored2) {
   return sent === stored2;
 }
 var AFTER_SENDING = Object.freeze({ actionType: "2", thankyouText: "<p>Thank you for taking the time to complete this form.</p>" });
-var AFTER_SENDING_ADDED = "The form had no formAction, so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.";
+var WHY_AFTER_SENDING = "so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.";
+var AFTER_SENDING_ADDED = `The form had no formAction, ${WHY_AFTER_SENDING}`;
+var AFTER_SENDING_NOT_GIVEN = `You gave no formAction, ${WHY_AFTER_SENDING}`;
 
 // core/form-builder-shapes.mjs
 init_define_BUILDER_VALIDATORS();
@@ -307945,7 +308106,7 @@ var TOOLS2 = [
         ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         warning: "The form is PUBLIC the moment it is created \u2014 there is no draft state, and formData is readable with no credentials.",
-        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED },
+        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_NOT_GIVEN },
         ...blank ? { blankSubmit: blank } : {}
       };
       if (args.confirm !== true) {
@@ -308003,7 +308164,7 @@ var TOOLS2 = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit ?? want,
         widgetUrl: `https://api.leadconnectorhq.com/widget/form/${formId}`,
-        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED },
+        ...args.formAction ? {} : { formActionAdded: AFTER_SENDING_NOT_GIVEN },
         ...filled2.length ? { completed: filled2 } : {},
         ...builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {},
         ...blank ? { blankSubmit: blank } : {},
@@ -308013,7 +308174,7 @@ var TOOLS2 = [
   },
   {
     name: "update_form_data",
-    description: `${describe3("update_form_data", "Edit a form's stored document safely \u2014 risk: write")}. Preview by default; confirm:true writes. THE SAVE IS A WHOLE-DOCUMENT REPLACE and there is no A form an earlier create_form made (before 1.36.0) opens EMPTY in the form builder; passing its fields back (\`fields\`) repairs it \u2014 the builder's per-element keys are filled in and reported as builderShape; an update naming no \`fields\` leaves the fields as they are. \`conditionalLogic\` (the rule list: {id, operation, field, value, action, redirect_url}) is written whole, like \`fields\`. PATCH \u2014 PUT and PATCH both 404 \u2014 so this reads the current document first, merges your change into it and writes the whole thing back. The preview shows exactly which top-level keys of \`formData.form\` would change. Two keys are renamed by the server on write (formAction.redirect_url \u2192 redirectUrl, style.ac_branding \u2192 acBranding), so the read-back compares on the names GHL stores, not the ones you sent. \`fields\` get the same renderer check as create_form: a built-in tag without \`type\` is completed the builder's way, any other is refused.`,
+    description: `${describe3("update_form_data", "Edit a form's stored document safely \u2014 risk: write")}. Preview by default; confirm:true writes. THE SAVE IS A WHOLE-DOCUMENT REPLACE and there is no PATCH (PUT and PATCH both 404), so this reads the current document first, merges your change into it and writes the whole thing back. The preview shows exactly which top-level keys of \`formData.form\` would change. A form that has no \`formAction\` gets the default thank-you message with any change (said as formActionAdded): without one, a form embedded in another page does not work fully. A form an earlier create_form made (before 1.36.0) opens EMPTY in the form builder; passing its fields back (\`fields\`) repairs it \u2014 the builder's per-element keys are filled in and reported as builderShape; an update naming no \`fields\` leaves the fields as they are. \`conditionalLogic\` (the rule list: {id, operation, field, value, action, redirect_url}) is written whole, like \`fields\`. Two keys are renamed by the server on write (formAction.redirect_url \u2192 redirectUrl, style.ac_branding \u2192 acBranding), so the read-back compares on the names GHL stores, not the ones you sent. \`fields\` get the same renderer check as create_form: a built-in tag without \`type\` is completed the builder's way, any other is refused.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       formId: external_exports.string(),

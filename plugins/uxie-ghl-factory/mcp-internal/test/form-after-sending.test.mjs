@@ -23,8 +23,8 @@ const create = async (args, confirm = true) => { const { gw, saves } = gateway({
 const update = async (form, args, confirm = true, more = {}) => { const { gw, saves } = gateway({ ...more, form }), r = await tool('update_form_data').handler({ locationId: 'LOC', formId: 'F1', ...args, confirm }, deps(gw)); return { r, saved: saves.at(-1)?.formData.form, saves }; };
 
 test('create_form without formAction saves the default one, and says so before and after', async () => {
-  const shown = await create({}, false); assert.equal(shown.saves.length, 0); assert.deepEqual(shown.r.data.preview.document.form.formAction, AFTER_SENDING); assert.match(shown.r.data.preview.formActionAdded, /thank-you/);
-  const { r, saved } = await create({}); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300)); assert.deepEqual(saved.formAction, AFTER_SENDING); assert.equal(r.data.verified, true); assert.match(r.data.formActionAdded, /thank-you/);
+  const shown = await create({}, false); assert.equal(shown.saves.length, 0); assert.deepEqual(shown.r.data.preview.document.form.formAction, AFTER_SENDING); assert.match(shown.r.data.preview.formActionAdded, /^You gave no formAction, .*thank-you/);
+  const { r, saved } = await create({}); assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300)); assert.deepEqual(saved.formAction, AFTER_SENDING); assert.equal(r.data.verified, true); assert.match(r.data.formActionAdded, /^You gave no formAction/);
   assert.equal(AFTER_SENDING.actionType, '2'); assert.ok(AFTER_SENDING.thankyouText.length > 10);
 });
 test('create_form keeps a formAction of the caller as it is, an empty one too', async () => {
@@ -36,7 +36,7 @@ test('update_form_data keeps the formAction that is there, whatever else changes
 });
 test('update_form_data adds one where the form has none, shows it in the preview, and reads it back', async () => {
   for (const missing of [{}, { formAction: null }]) for (const args of [{ style: { background: 'FFFFFF' } }, { name: 'New' }]) {
-    const form = { fields: [{ tag: 'email', type: 'email' }], ...missing }, shown = await update(form, args, false); assert.equal(shown.saves.length, 0); assert.ok(shown.r.data.preview.changes.some((c) => c.key === 'formAction'), JSON.stringify(shown.r.data.preview)); assert.match(shown.r.data.preview.formActionAdded, /thank-you/);
+    const form = { fields: [{ tag: 'email', type: 'email' }], ...missing }, shown = await update(form, args, false); assert.equal(shown.saves.length, 0); assert.ok(shown.r.data.preview.changes.some((c) => c.key === 'formAction'), JSON.stringify(shown.r.data.preview)); assert.match(shown.r.data.preview.formActionAdded, /^The form had no formAction, .*thank-you/);
     const { r, saved } = await update(form, args); assert.deepEqual(saved.formAction, AFTER_SENDING); assert.equal(r.data.verified, true); assert.match(r.data.formActionAdded, /thank-you/); assert.ok(!r.data.preservedKeys.includes('formAction'));
   }
 });

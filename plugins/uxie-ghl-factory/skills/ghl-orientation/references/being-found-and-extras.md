@@ -25,7 +25,7 @@ The same rules as in `more-areas.md`: "live" means that we saw it work; everythi
 **Solves:** the website is not found, and nobody knows why.
 **Needs:** a paid add-on, 79 dollars a month (the price list of HighLevel on 1 January 2027: `GET /seo/product-config`). It looks for faults on a website, corrects some of them through a code on the page, and follows words and the local search.
 
-- Its requests stand in the list (`search_endpoints`: "seo"), read in the code of the app only: `GET /seo/site-projects`, `/seo/site-audit`, `/seo/seo-fixes`, `/seo/organic-keywords-listing`, `/seo/search-local-seo`, `/seo/get-location-usage`. The app sends the sub-account as the header `locationId`. Without the product HighLevel answers 400 "SEO admin not found": that means "not bought", and not "wrong request".
+- Its requests stand in the list (`search_endpoints`: "seo"), read in the code of the app only: `GET /seo/site-projects`, `/seo/site-audit`, `/seo/seo-fixes`, `/seo/organic-keywords-listing`, `/seo/search-local-seo`, `/seo/get-location-usage`. Put `locationId` in the address of each one. Without the product `/seo/site-projects`, `/seo/get-location-usage` and `/seo/issue-categories` answer 400 "SEO admin not found" (1 January 2027): that means "not bought", and not "wrong request".
 - `POST /seo/fix` changes the live website, and `POST /seo/revert` takes it back. Show each correction to the owner before you send it. Never send all at once.
 - Do not touch the requests for the subscription, the resale and the login of the tool.
 

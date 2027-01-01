@@ -178,4 +178,5 @@ export function carries(sent, stored) {
  * address and its cookie answer, and without `formAction` it breaks there (public code of the page; seen live on 1 January 2027).
  */
 export const AFTER_SENDING = Object.freeze({ actionType: '2', thankyouText: '<p>Thank you for taking the time to complete this form.</p>' });
-export const AFTER_SENDING_ADDED = 'The form had no formAction, so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.';
+const WHY_AFTER_SENDING = 'so the default thank-you message was added. Without one, a form embedded in another page does not get the address or the cookie answer of that page.';
+export const AFTER_SENDING_ADDED = `The form had no formAction, ${WHY_AFTER_SENDING}`, AFTER_SENDING_NOT_GIVEN = `You gave no formAction, ${WHY_AFTER_SENDING}`;

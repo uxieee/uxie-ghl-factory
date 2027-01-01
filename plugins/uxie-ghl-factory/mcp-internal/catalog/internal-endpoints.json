@@ -99238,7 +99238,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Watches one more word in the search.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99249,12 +99249,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99268,7 +99275,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Watches the place of a business in the local search.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99279,7 +99286,14 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": {
         "typeName": null,
         "properties": [
@@ -99304,7 +99318,7 @@
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "documented",
         "returns": "unresolved"
       }
@@ -99318,7 +99332,7 @@
       "rail": "workflow",
       "kind": "destructive",
       "summary": "Stops watching a business in the local search.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99329,12 +99343,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99348,7 +99369,7 @@
       "rail": "workflow",
       "kind": "destructive",
       "summary": "Deletes a website in the SEO tool and takes all its corrections back.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99359,12 +99380,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99378,7 +99406,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Corrects a fault on a website outside HighLevel.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99389,12 +99417,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99408,7 +99443,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The corrections on a website outside HighLevel.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99419,12 +99454,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99438,7 +99480,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Puts a correction of the SEO tool on the live website.",
-      "note": "🔴 It changes the live website. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 It changes the live website. 🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99449,12 +99491,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99468,7 +99517,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Lets the AI of the SEO tool write another proposal.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99479,12 +99528,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99498,7 +99554,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Lets the SEO tool look at a website once more.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99509,12 +99565,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99528,7 +99591,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "What is used up of the SEO tool this month.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 \"SEO admin not found\" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99539,12 +99602,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99558,7 +99628,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Looks if the code of the SEO tool stands on the website.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99569,12 +99639,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99588,7 +99665,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The kinds of faults that the SEO tool knows.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 \"SEO admin not found\" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99599,12 +99676,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99618,7 +99702,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "What the SEO tool proposes for a fault.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99629,12 +99713,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99648,7 +99739,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The place of a business in the local search.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99659,12 +99750,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99715,7 +99813,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Adds a website to the SEO tool.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99726,7 +99824,14 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": {
         "typeName": null,
         "properties": [
@@ -99746,7 +99851,7 @@
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "documented",
         "returns": "unresolved"
       }
@@ -99760,7 +99865,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The words with which people find a website.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99771,12 +99876,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99790,7 +99902,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The code of the SEO tool for a website.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99805,12 +99917,19 @@
           "name": "projectUuid"
         }
       ],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99861,7 +99980,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Takes a correction of the SEO tool back.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99872,12 +99991,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99891,7 +100017,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "Finds a business on the map for the local search.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99903,6 +100029,12 @@
       "tree": "documented",
       "pathParams": [],
       "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
         {
           "name": "query",
           "type": "string",
@@ -99934,7 +100066,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The corrections that the SEO tool made.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99945,12 +100077,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99964,7 +100103,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The faults that the SEO tool found on a website.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -99975,12 +100114,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }
@@ -99994,7 +100140,7 @@
       "rail": "workflow",
       "kind": "read",
       "summary": "The websites that the SEO tool watches.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address. The SEO tool is a paid product (79 dollars a month). Without it this read answers 400 \"SEO admin not found\" (1 January 2027): not bought, and not a wrong request. Its answer with the product was never seen.",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -100006,6 +100152,12 @@
       "tree": "documented",
       "pathParams": [],
       "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        },
         {
           "name": "page",
           "type": "string",
@@ -100037,7 +100189,7 @@
       "rail": "workflow",
       "kind": "write",
       "summary": "Changes the words that the SEO tool proposes.",
-      "note": "Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month). The app sends the header locationId. Without the product HighLevel answers 400 \"SEO admin not found\".",
+      "note": "🔴 Put locationId in the address: the app sends it as a header, and raw_request has no such header. Read in the code of the app only, not run: the SEO tool is a paid product (79 dollars a month).",
       "reach": "source-only",
       "coveredBy": [],
       "rawCallable": true,
@@ -100048,12 +100200,19 @@
       "service": "seo",
       "tree": "documented",
       "pathParams": [],
-      "query": [],
+      "query": [
+        {
+          "name": "locationId",
+          "type": "string",
+          "required": false,
+          "source": "app-code"
+        }
+      ],
       "body": null,
       "returns": null,
       "confidence": {
         "path": "documented",
-        "query": "none-observed",
+        "query": "documented",
         "body": "none-observed",
         "returns": "unresolved"
       }

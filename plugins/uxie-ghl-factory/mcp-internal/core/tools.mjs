@@ -228,7 +228,7 @@ import { WRITE_RULES } from './write-rules.mjs';
 import { builtVersion, missingSections, pageReadBack, publishPageVersion, versionsBefore } from './page-writes.mjs';
 import { funnelReadBack, nextFunnelRead, recordReads } from './funnel-writes.mjs';
 import { submitActionWarning } from './submit-action.mjs';
-import { AFTER_SENDING, AFTER_SENDING_ADDED, renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
+import { AFTER_SENDING, AFTER_SENDING_ADDED, AFTER_SENDING_NOT_GIVEN, renderableFields, blankSubmitWarning, addressGroup, carries } from './form-fields.mjs';
 import { shapeForBuilder } from './form-builder-shapes.mjs';
 import { stepCardExtras } from './step-card-extras.mjs';
 import { StudioApi, queryProjectHistory, filterRoutes, classifySite, nameWarning,
@@ -12203,7 +12203,7 @@ export const TOOLS = [
         ...(filled.length ? { completed: filled } : {}),
         ...(builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {}),
         warning: 'The form is PUBLIC the moment it is created — there is no draft state, and formData is readable with no credentials.',
-        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED }),
+        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_NOT_GIVEN }),
         ...(blank ? { blankSubmit: blank } : {}),
       };
       if (args.confirm !== true) {
@@ -12258,7 +12258,7 @@ export const TOOLS = [
         readBackAttempts: back.attempts,
         fieldTags: back.hit ?? want,
         widgetUrl: `https://api.leadconnectorhq.com/widget/form/${formId}`,
-        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_ADDED }),
+        ...(args.formAction ? {} : { formActionAdded: AFTER_SENDING_NOT_GIVEN }),
         ...(filled.length ? { completed: filled } : {}),
         ...(builderShaped.added.length ? { builderShape: builderShaped.added.map((a) => ({ tag: a.tag, keysAdded: a.keys.length })) } : {}),
         ...(blank ? { blankSubmit: blank } : {}),
@@ -12270,13 +12270,14 @@ export const TOOLS = [
     name: 'update_form_data',
     description: `${describe('update_form_data', 'Edit a form\'s stored document safely — risk: write')}. `
       + 'Preview by default; confirm:true writes. THE SAVE IS A WHOLE-DOCUMENT REPLACE and there is no '
+      + 'PATCH (PUT and PATCH both 404), so this reads the current document first, merges your change '
+      + 'into it and writes the whole thing back. The preview shows exactly which top-level keys of '
+      + '`formData.form` would change. A form that has no `formAction` gets the default thank-you message with any change (said as formActionAdded): without one, a form embedded in another page does not work fully. '
       + 'A form an earlier create_form made (before 1.36.0) opens EMPTY in the form builder; passing its fields back '
       + '(`fields`) repairs it — the builder\'s per-element keys are filled in and reported as builderShape; an update '
       + 'naming no `fields` leaves the fields as they are. '
       + '`conditionalLogic` (the rule list: {id, operation, field, value, action, redirect_url}) is written whole, like `fields`. '
-      + 'PATCH — PUT and PATCH both 404 — so this reads the current document first, merges your change '
-      + 'into it and writes the whole thing back. The preview shows exactly which top-level keys of '
-      + '`formData.form` would change. Two keys are renamed by the server on write '
+      + 'Two keys are renamed by the server on write '
       + '(formAction.redirect_url → redirectUrl, style.ac_branding → acBranding), so the read-back '
       + 'compares on the names GHL stores, not the ones you sent. `fields` get the same renderer check as '
       + 'create_form: a built-in tag without `type` is completed the builder\'s way, any other is refused.',
