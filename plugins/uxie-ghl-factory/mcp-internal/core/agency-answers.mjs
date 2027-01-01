@@ -85,7 +85,7 @@ export function namesOthers(json, allowed, ourNames, isOther, otherNames) {
     return Object.entries(v).some(([key, x]) => (/^(?:location|sub_?account)_?id$/i.test(key) && isAccount(x) && !allowed.has(x)) || (!ours && Boolean(ourNames) && /^(?:location|sub_?account)_?names?$/i.test(key) && [x].flat().some((w) => isWord(w) && !allowed.has(w) && !ourNames.has(sameName(w)))) || visit(x)); };
   return visit(json);
 }
-/** A user can open several accounts, and the answer lists their ids (roles.locationIds). Such a list keeps what is not of a known other account; the rest is counted. */
+/** A user can open several accounts, and the answer lists their ids (roles.locationIds). Such a list keeps what is not of a known other account; the rest is counted. It must not go back as the new list of the user: userFault (foreign-accounts.mjs) stops that. */
 export function withoutOtherIds(json, isOther) {
   let hidden = 0; const visit = (v) => (Array.isArray(v) ? v.map(visit) : !isMap(v) ? v : Object.fromEntries(Object.entries(v).map(([key, x]) => [key, /^(?:location|sub_?account)_?ids$/i.test(key) && Array.isArray(x) && x.every((id) => typeof id === 'string') ? x.filter((id) => !isOther(id) || (hidden += 1, false)) : visit(x)])));
   const shown = visit(json); return hidden && isMap(shown) ? { ...shown, hiddenOutsideBinding: hidden } : hidden ? shown : json;

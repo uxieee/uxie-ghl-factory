@@ -272,8 +272,8 @@ export function safeSnapshot(row, allowed) {
 /** The same for a raw answer, at any depth: a record with a name that does not say that it was made from one of our accounts. `parts`: the answer lists what one snapshot holds, so
  *  a name is that of a part, and only the name of the snapshot itself counts. */
 export function safeSnapshots(json, allowed, parts = false) {
-  let hidden = 0; const NAME = parts ? /^snapshot_?(?:name|title)$/i : /(?:name|title)$/i, says = (v) => (typeof v === 'string' ? v.trim() !== '' : isMap(v) || Array.isArray(v));
-  const visit = (v) => { if (Array.isArray(v)) return v.map(visit); if (!isMap(v)) return v; if (isOurs(v, allowed)) return v;
+  let hidden = 0; const NAME = parts ? /^snapshot_?(?:name|title|label|description)$/i : /(?:name|title|titledata|label|description)$/i, LIST = /snapshots?$|share_?accounts?$|^(?:rows|data|items|list|results)$/i, says = (v) => (typeof v === 'string' ? v.trim() !== '' : isMap(v) || Array.isArray(v));
+  const visit = (v) => { if (Array.isArray(v)) return v.map(visit); if (!isMap(v)) return v; if (isOurs(v, allowed)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) && LIST.test(k) ? visit(x) : x]));      // a list of snapshots can stand beside our own account
     if (!Object.entries(v).some(([k, x]) => NAME.test(k) && says(x))) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visit(x)])); hidden += 1;
     return parts ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, NAME.test(k) ? null : visit(x)])) : safeSnapshot(v, allowed); };
   const shown = visit(json); return hidden ? (isMap(shown) ? { ...shown, hiddenOutsideBinding: hidden } : { rows: shown, hiddenOutsideBinding: hidden }) : json;

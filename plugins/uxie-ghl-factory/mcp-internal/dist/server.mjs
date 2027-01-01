@@ -192323,11 +192323,11 @@ function safeSnapshot(row2, allowed) {
 }
 function safeSnapshots(json3, allowed, parts = false) {
   let hidden = 0;
-  const NAME3 = parts ? /^snapshot_?(?:name|title)$/i : /(?:name|title)$/i, says = (v) => typeof v === "string" ? v.trim() !== "" : isMap5(v) || Array.isArray(v);
+  const NAME3 = parts ? /^snapshot_?(?:name|title|label|description)$/i : /(?:name|title|titledata|label|description)$/i, LIST3 = /snapshots?$|share_?accounts?$|^(?:rows|data|items|list|results)$/i, says = (v) => typeof v === "string" ? v.trim() !== "" : isMap5(v) || Array.isArray(v);
   const visit = (v) => {
     if (Array.isArray(v)) return v.map(visit);
     if (!isMap5(v)) return v;
-    if (isOurs(v, allowed)) return v;
+    if (isOurs(v, allowed)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) && LIST3.test(k) ? visit(x) : x]));
     if (!Object.entries(v).some(([k, x]) => NAME3.test(k) && says(x))) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visit(x)]));
     hidden += 1;
     return parts ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, NAME3.test(k) ? null : visit(x)])) : safeSnapshot(v, allowed);
@@ -195060,6 +195060,33 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       `Nothing was sent. ${!open2.size ? "" : !read ? "No read of the catalogue shows it. " : `GET ${read.get} ${{ failed: "was asked and gave no answer", foreign: "was asked and names another account too", silent: "was asked and names no account" }[read.how]}. `}${lists}${lists && !list8 ? "" : `Find ${[open2.size && !lists && "the object", list8].filter(Boolean).join(" and ")} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`
     );
   };
+  const userFault = async (target, { method, path, body: body3 }, options) => {
+    const parts = partsOf3(path).filter(Boolean).map((part) => decoded5(part));
+    if (parts[0]?.toLowerCase() !== "users" || parts.length < 2 || /^search$/i.test(parts[1]) || method === "DELETE") return null;
+    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain4(key)), names5 = (v, test) => Array.isArray(v) ? v.some((x) => names5(x, test)) : isMap7(v) && Object.entries(v).some(([key, x]) => test(key) || names5(x, test));
+    if (!names5([fieldsOf(path), asJson(body3)], (key) => isList(key) || /^roles$/i.test(key))) return null;
+    const say = (why) => fail(
+      CODES.LOCATION_FORBIDDEN,
+      `this ${method} request holds the accounts that a user may open, or the role in which they stand, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
+      "Nothing was sent. Send the change without the list: leave out locationIds, and roles as a whole. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
+    );
+    let read;
+    try {
+      read = await target.call("GET", `/users/${encodeURIComponent(parts[1])}`, void 0, options);
+    } catch {
+    }
+    const user = read?.ok ? read.json?.user ?? read.json : null, lists = [];
+    const visit = (v) => {
+      if (Array.isArray(v)) v.forEach(visit);
+      else if (isMap7(v)) for (const [key, x] of Object.entries(v)) {
+        if (isList(key)) lists.push(Array.isArray(x) ? x : isMap7(x) ? Object.keys(x) : [x]);
+        visit(x);
+      }
+    };
+    visit(user);
+    if (!isMap7(user) || ![user.id, user._id].includes(parts[1]) || !lists.length) return say("nobody can read which ones the stored user has");
+    return lists.flat().every((id) => typeof id === "string" && allowed.has(id)) ? null : say("the stored user can open accounts that this server is not bound to");
+  };
   const askedFor = ({ method, path, body: body3 }) => {
     const { parts, at: at5, row: row2 } = objectsOf(method, path), above = at5.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row2?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs3 = [...new URLSearchParams(queryOf2(path))], ofLocation = pairs3.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");
     const [account] = [...parts.filter((_, i) => row2?.[i] === "{locationId}" || parts[i - 1] === "locations"), ...pairs3.filter(([key]) => /^location(?:Id|_id)$/.test(key) || ofLocation && /^alt(?:Id|_id)$/.test(key)).map(([, v]) => v), ...above, ...pairs3.filter(([key]) => NAMES_OBJECT.test(key) && !NO_OBJECT.test(key) && asksBy(method, path).includes(key)).map(([, v]) => seenBy(state2).get(v))].filter((x) => allowed.has(x));
@@ -195163,7 +195190,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call("GET", from, void 0, options), target, "GET", from, void 0, options).catch((error51) => {
       if (violation) throw error51;
     });
-    const unknown2 = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request) ?? (verb === "GET" ? null : await bodyFirst(request)));
+    const user = isWrite && !addressFault(request) ? await userFault(target, request, options) : null, unknown2 = isWrite && !user && !addressFault(request) ? await readFirst(target, request, options) : null, fault = user ?? faultOf(request) ?? unknown2 ?? (isWrite ? null : readsTheirs(request) ?? (verb === "GET" ? null : await bodyFirst(request)));
     if (fault) stop(fault);
     if (listOf3(state2).status !== "on") requests.push(request);
     let answer = await ownerFirst(request) ?? await run();

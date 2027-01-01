@@ -39,7 +39,7 @@ rest find the route with `search_endpoints`, then `describe_endpoint`. If the `g
 
 ## What a shop shows
 A shop shows a product only when **both** are true: the product's own switch "show in online store" is on (`availableInStore: true`, `products-v3__create-product` or `products-v3__update-product-by-id`), and this shop does not leave it out (`products-v3__update-store-status`, `include` or `exclude`).
-- **Include alone shows nothing.** With the switch off, HighLevel's own count (`products-v3__get-product-store-stats`) stayed 0 for three products of the shop (live). HighLevel's own page of a shop asks only for products whose switch is on (code of the app). A product with the switch on was not yet read in a shop by us.
+- **Include alone shows nothing.** With the switch off, HighLevel's own count (`products-v3__get-product-store-stats`) stayed 0 for three products of the shop (live). HighLevel's own page of a shop asks only for products whose switch is on (code of the app). When the three were switched on, the count said 3 and the list named them; after one was switched off, the list named two (live, 1 January 2027). Not seen: the page of the shop on a screen, and `exclude` for a product whose switch is on.
 - The switch counts for **every** shop of the account: ask first when there is more than one.
 - Look after each change: the count, and `products-v3__list-invoices` (it lists products) with `storeId`, `includedInStore: true` and `availableInStore: true`.
 - `include` answers "No matching products found to update" when the shop left nothing out. That is no fault.

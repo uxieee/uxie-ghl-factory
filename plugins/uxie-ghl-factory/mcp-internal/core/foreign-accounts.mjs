@@ -425,6 +425,21 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
       `Nothing was sent. ${!open.size ? '' : !read ? 'No read of the catalogue shows it. ' : `GET ${read.get} ${{ failed: 'was asked and gave no answer', foreign: 'was asked and names another account too', silent: 'was asked and names no account' }[read.how]}. `}${lists}${lists && !list ? '' : `Find ${[open.size && !lists && 'the object', list].filter(Boolean).join(' and ')} in a list of this account: list_account_entities reads pipelines, calendars, bots, workflows, forms and more in one call. Any other list counts too when its request names this account (locationId in the query, or in the path of a known route) or an object that is known as ours: the server remembers the rows, and the same call goes through. `}If you know it from elsewhere, send the same call with ownerUnknown:"checked", which counts for this one call.${alsoToHold({ method, path, body: content })}`);
   };
 
+  /** A change of a user that brings the list of the accounts that this user may open. HighLevel can take such a list as the whole new one, and a read through this server can have shown a
+   *  shorter one (withoutOtherIds). So the stored user is read first: when somebody can open an account that is not ours, or nobody can read that, such a change takes access away, or can do it.
+   *  The same for the role as a whole (roles), in which the list stands. */
+  const userFault = async (target, { method, path, body }, options) => {
+    const parts = partsOf(path).filter(Boolean).map((part) => decoded(part)); if (parts[0]?.toLowerCase() !== 'users' || parts.length < 2 || /^search$/i.test(parts[1]) || method === 'DELETE') return null;
+    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain(key)), names = (v, test) => (Array.isArray(v) ? v.some((x) => names(x, test)) : isMap(v) && Object.entries(v).some(([key, x]) => test(key) || names(x, test)));
+    if (!names([fieldsOf(path), asJson(body)], (key) => isList(key) || /^roles$/i.test(key))) return null;
+    const say = (why) => fail(CODES.LOCATION_FORBIDDEN, `this ${method} request holds the accounts that a user may open, or the role in which they stand, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
+      'Nothing was sent. Send the change without the list: leave out locationIds, and roles as a whole. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff).');
+    let read; try { read = await target.call('GET', `/users/${encodeURIComponent(parts[1])}`, undefined, options); } catch { /* a read that fails says nothing */ }
+    const user = read?.ok ? read.json?.user ?? read.json : null, lists = []; const visit = (v) => { if (Array.isArray(v)) v.forEach(visit); else if (isMap(v)) for (const [key, x] of Object.entries(v)) { if (isList(key)) lists.push(Array.isArray(x) ? x : isMap(x) ? Object.keys(x) : [x]); visit(x); } }; visit(user);
+    if (!isMap(user) || ![user.id, user._id].includes(parts[1]) || !lists.length) return say('nobody can read which ones the stored user has');
+    return lists.flat().every((id) => typeof id === 'string' && allowed.has(id)) ? null : say('the stored user can open accounts that this server is not bound to');
+  };
+
   /** The account that a list was asked for, at a place where HighLevel reads it: locationId, altId with altType=location, the {locationId} of a known
    *  route, or /locations/<id>. Or the account of the object that the list stands below (/contacts/<id>/notes), or is asked for in a word of the query that the catalogue
    *  knows for this route (/ai-employees/actions/search?employeeId=<id>, which refuses a locationId). Null when the request names more: an
@@ -512,7 +527,7 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     // The body holds the id of another account: perhaps the stored object holds it already, and the save sends it along. The table of saves knows the read.
     const from = isWrite && tool.name === 'raw_request' && !addressFault(request) && holdsPlace(request.body, theirs()) ? readBefore(request) : null;
     if (from && !answers.some((x) => x.path === from)) await send(() => target.call('GET', from, undefined, options), target, 'GET', from, undefined, options).catch((error) => { if (violation) throw error; });
-    const unknown = isWrite && !addressFault(request) ? await readFirst(target, request, options) : null, fault = faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request) ?? (verb === 'GET' ? null : await bodyFirst(request))); if (fault) stop(fault);
+    const user = isWrite && !addressFault(request) ? await userFault(target, request, options) : null, unknown = isWrite && !user && !addressFault(request) ? await readFirst(target, request, options) : null, fault = user ?? faultOf(request) ?? unknown ?? (isWrite ? null : readsTheirs(request) ?? (verb === 'GET' ? null : await bodyFirst(request))); if (fault) stop(fault);
     if (listOf(state).status !== 'on') requests.push(request);
     let answer = (await ownerFirst(request)) ?? await run();
     if (!answer?.ok) return answer;
