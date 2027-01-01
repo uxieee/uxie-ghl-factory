@@ -37,7 +37,7 @@ import { FRAMED, leafLook, styleNotesOf } from './leaf-look.mjs';
 import { KIND_CSS_KINDS, kindLayerFor } from './kind-css.mjs';
 import { keepStoredPageFields, keptNoteOf, storedFingerprint } from './compose-keep.mjs';
 import {
-  ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
+  ELEMENT_KINDS, buildPageData, autosaveEnvelope, auditPageData, makeLeaf, columnLook, makeColumn, COLUMN_SPEC_KEYS, MAX_COLUMNS_PER_ROW,
   makeSection, nodeExtraFromCss, elementSizeCss, applyPalette, resetIds, val,
   NEEDS_STEP_TYPE, videoSourceProblems, refusedKindProblems, isPdpKind, pdpNodeProblems, pdpStylingWarning, builderStylingWarning, kindCssUnverifiedWarning, ownCodeWarning, kindLayerCss, kindCssRefusal, mergePalette, BUILDER_PALETTE,
   BUILDER_INNER_MAX_WIDTH, SECTION_SPEC_KEYS,
@@ -14222,8 +14222,8 @@ export const TOOLS = [
       + 'empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is '
       + 'flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an '
       + 'element\'s font \'headline\'|\'content\'; families are written as var(--name) so a builder save keeps loading '
-      + 'them. Not offered: schema markup, button theme presets, brand-palette colours, column '
-      + 'layout, saved sections. Keys per kind, animations, popups, fonts, traps: '
+      + 'them. Text beside a form: vAlign \'top\'. Not offered: schema markup, button theme presets, brand-palette colours, '
+      + 'saved sections. Keys per kind, animations, popups, fonts, traps: '
       + 'ghl-funnels-pages → references/build-funnel-page.md.',
     inputSchema: schema({
       locationId: z.string(),
@@ -14465,7 +14465,7 @@ export const TOOLS = [
               return leaf;
             });
             const widthPct = c.widthPct ?? Math.round(10000 / (cspecs.length || 1)) / 100;
-            return { col: makeColumn({ children: leaves, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage }), leaves, widthPct };
+            return { col: makeColumn({ children: leaves, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci) }), leaves, widthPct };
           });
         });
         const columns = rowsBuilt[0] ?? [];

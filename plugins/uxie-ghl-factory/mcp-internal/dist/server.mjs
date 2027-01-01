@@ -187999,7 +187999,22 @@ var makeLeaf = ({ meta: meta3, extra = {}, styles = {}, cls = {}, tag = "", salt
   node.tag = tag || (TAG_IS_TAGNAME.has(meta3) ? ELEMENTS[meta3].tagName : "");
   return node;
 };
-var makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage }) => {
+var MOBILE_PAD_X = 20;
+var MOBILE_GAP = 24;
+var V_ALIGN = Object.freeze({ top: "flex-start", middle: "center", bottom: "flex-end" });
+var isColoured = (c) => !!c?.bgImage || typeof c?.background === "string" && !["", "transparent", "none"].includes(c.background.trim().toLowerCase());
+var phoneNumber = (key, v) => {
+  if (!Number.isFinite(v) || v < 0 || v > 200) throw Object.assign(new Error(`column: ${key} must be a number of pixels from 0 to 200`), { remediation: "Nothing was written." });
+  return v;
+};
+function columnLook(row2, i) {
+  const c = row2[i] ?? {}, coloured = isColoured(c);
+  if (c.vAlign !== void 0 && !Object.hasOwn(V_ALIGN, c.vAlign)) throw Object.assign(new Error(`column: vAlign must be one of ${Object.keys(V_ALIGN).join(", ")}`), { remediation: "top = the content starts at the top of the row, beside a longer column; middle = HighLevel's own default. Nothing was written." });
+  const mobilePadX = c.mobilePadX !== void 0 ? phoneNumber("mobilePadX", c.mobilePadX) : coloured ? Math.min(Number(c.padX ?? 20) || 0, MOBILE_PAD_X) : void 0;
+  const mobileGap = c.mobileGap !== void 0 ? phoneNumber("mobileGap", c.mobileGap) : i > 0 && (coloured || isColoured(row2[i - 1])) ? MOBILE_GAP : void 0;
+  return { vAlign: c.vAlign, mobilePadX, mobileGap };
+}
+var makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage, vAlign = "middle", mobilePadX, mobileGap }) => {
   const id = mkId("col", salt);
   const col = envelope(
     id,
@@ -188009,7 +188024,7 @@ var makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage }) 
     {
       bgImage: bgImage ? sectionBgImage(bgImage) : BG_IMAGE,
       columnLayout: val3("column"),
-      justifyContentColumnLayout: val3("center"),
+      justifyContentColumnLayout: val3(V_ALIGN[vAlign]),
       alignContentColumnLayout: val3("inherit"),
       forceColumnLayoutForMobile: val3(true),
       elementVersion: val3(2)
@@ -188023,6 +188038,8 @@ var makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage }) 
       width: { value: String(widthPct), unit: "%" }
     }
   );
+  if (mobilePadX !== void 0) col.mobileStyles = { paddingLeft: px2(mobilePadX), paddingRight: px2(mobilePadX) };
+  if (mobileGap !== void 0) col.mobileWrapper = { marginTop: px2(mobileGap) };
   col.child = children.map((c) => c.id);
   return col;
 };
@@ -188045,7 +188062,7 @@ function sectionKnobs({ sticky: sticky2, width, fullWidthRows, pdp } = {}) {
   if (fullWidthRows !== void 0) extra.allowRowMaxWidth = val3(fullWidthRows === true);
   return { extra, cls };
 }
-var COLUMN_SPEC_KEYS = Object.freeze(["elements", "widthPct", "padX", "background", "bgImage"]);
+var COLUMN_SPEC_KEYS = Object.freeze(["elements", "widthPct", "padX", "background", "bgImage", "vAlign", "mobilePadX", "mobileGap"]);
 var MAX_COLUMNS_PER_ROW = 6;
 var SECTION_SPEC_KEYS = Object.freeze([
   "columns",
@@ -188173,7 +188190,7 @@ var makeSection = ({
     nodeLayerCss({ ...meta3, id: sid }),
     sectionInnerRule(sid, { fullWidthRows: fullWidthRows === true, maxWidth }),
     sectionCss,
-    ...rowNodes.flatMap(({ row: row2, cols }) => [nodeLayerCss(row2), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:center;align-items:inherit;flex-wrap:nowrap}`)])
+    ...rowNodes.flatMap(({ row: row2, cols }) => [nodeLayerCss(row2), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:${col.extra.justifyContentColumnLayout.value};align-items:inherit;flex-wrap:nowrap}`)])
   ].join("");
   return {
     id: sid,
@@ -310447,7 +310464,7 @@ var TOOLS2 = [
   },
   {
     name: "build_funnel_page",
-    description: `${describe3("build_funnel_page", "Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page's existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them")}. Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, popups?, typography?, seo?): writes nodes AND the compiled stylesheet. Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does not take (text \u2192 html), an empty popup, an openPopup naming no popup, a video with no source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page record AND the version. Every op verified on a separate read. Large page: contentPath, a file. \u{1F534} Visitors see only the PUBLISHED version: pass publish:true for content and SEO. \u{1F534} After someone edits the page in the builder, re-read its buttons: the first builder save adds an empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an element's font 'headline'|'content'; families are written as var(--name) so a builder save keeps loading them. Not offered: schema markup, button theme presets, brand-palette colours, column layout, saved sections. Keys per kind, animations, popups, fonts, traps: ghl-funnels-pages \u2192 references/build-funnel-page.md.`,
+    description: `${describe3("build_funnel_page", "Compose, validate and write a funnel page from elements; optionally publish it. A full build keeps the page's existing header/footer code, custom CSS, fonts and background, refuses if stored popups are not sent, and edit mode changes them")}. Preview by default; confirm:true autosaves the DRAFT; publish:true publishes. COMPOSE (sections, popups?, typography?, seo?): writes nodes AND the compiled stylesheet. Node styles compile as the builder does; kinds only the builder can style are listed under builderStyling. Refuses what autosave accepts with 201 and then breaks: a meta outside the 72 kinds, a missing declared extra prop (500s the page), an element-spec key the kind does not take (text \u2192 html), an empty popup, an openPopup naming no popup, a video with no source, a store-pdp-v2-* block off a product-detail step or outside a pdp:true section. EDIT (edits + stepName): ops set (merge extra/styles into a node by id), replace-text (one exact text, without the rest), append-section, insert, move, clone, remove-node, page (trackingCode, customCss, background, typography), append-popup, set-popup, remove-popup, order-popups; seo writes the page record AND the version. Every op verified on a separate read. Large page: contentPath, a file. \u{1F534} Visitors see only the PUBLISHED version: pass publish:true for content and SEO. \u{1F534} After someone edits the page in the builder, re-read its buttons: the first builder save adds an empty popup and can rewrite an empty action to openPopup. A form, survey or calendar with no on-submit action is flagged under submitAction: the visitor sees no success state. Fonts: typography {headlineFont, contentFont} + an element's font 'headline'|'content'; families are written as var(--name) so a builder save keeps loading them. Text beside a form: vAlign 'top'. Not offered: schema markup, button theme presets, brand-palette colours, saved sections. Keys per kind, animations, popups, fonts, traps: ghl-funnels-pages \u2192 references/build-funnel-page.md.`,
     inputSchema: schema({
       locationId: external_exports.string(),
       funnelId: external_exports.string(),
@@ -310711,7 +310728,7 @@ ${args.trackingCode?.footerCode ?? ""}`)) {
                 return leaf;
               });
               const widthPct = c.widthPct ?? Math.round(1e4 / (cspecs.length || 1)) / 100;
-              return { col: makeColumn({ children: leaves2, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage }), leaves: leaves2, widthPct };
+              return { col: makeColumn({ children: leaves2, widthPct, padX: c.padX ?? 20, salt: csalt, background: c.background, bgImage: c.bgImage, ...columnLook(cspecs, ci) }), leaves: leaves2, widthPct };
             });
           });
           const columns = rowsBuilt[0] ?? [];

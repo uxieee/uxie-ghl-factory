@@ -13,6 +13,16 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**A coloured box on a page keeps its space on a phone.** HighLevel stacks the columns of a row on a phone without a space and takes
+the space left and right away. So a coloured box touched the button above it, and its text stood at the edge.
+
+### Changed
+- `build_funnel_page`: a column with a background or a background picture gets 20 px at both sides (never more than its own `padX`) and 24 px above on a phone. The column after it gets the 24 px too. This is for new pages and new sections; a page that stands already changes only when somebody edits it
+
+### Added
+- `build_funnel_page`: a column takes `vAlign` (`top`, `middle`, `bottom`), `mobilePadX` and `mobileGap`. Until now the text beside a long form always stood in the middle, and no call could change that
+- `ghl-events` says what to do when HighLevel answers "Events is not available for this sub-account"
+
 ## [1.80.0] — 2027-01-01
 
 **`raw_request` asks for a second yes before it changes the role or the rights of a user.**

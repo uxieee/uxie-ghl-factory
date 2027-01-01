@@ -51,7 +51,7 @@ test('an unknown column key is refused with the keys it takes; nothing is writte
   captured.length = 0;
   const r = await tool.handler({ ...base, sections: [{ columns: [{ elements: [H('a')], bg: '#fff', align: 'center' }] }], confirm: true }, deps());
   assert.equal(r.ok, false);
-  assert.match(r.detail, /column: unknown key\(s\) `bg`, `align` — a column takes elements, widthPct, padX, background, bgImage/);
+  assert.match(r.detail, /column: unknown key\(s\) `bg`, `align` — a column takes elements, widthPct, padX, background, bgImage, vAlign, mobilePadX, mobileGap/);
   assert.equal(captured.filter((c) => c.method !== 'GET').length, 0);
 });
 
@@ -75,4 +75,38 @@ test('the width guard runs per row', async () => {
   const r = await tool.handler({ ...base, sections: [{ rows: [{ columns: [{ widthPct: 50, elements: [H('a')] }, { widthPct: 30, elements: [H('b')] }] }] }], confirm: true }, deps());
   assert.equal(r.ok, false);
   assert.match(r.detail, /sum to 80%/);
+});
+
+// On a phone HighLevel sets the padding of every column left and right to 0 !important and stacks the columns without a space. A coloured
+// box then touches what stands above it, and its text sticks to the edge (seen on a live page, 2027-01-01).
+const colsOf = (page) => page.sections[0].elements.filter((e) => e.type === 'col');
+const phoneCss = (page, col) => [...page.sections[0].general.sectionStyles.matchAll(/@media screen and \(min-width:0px\) and \(max-width:767px\)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].map((m) => m[1]).filter((x) => x.includes(`.${col.id}{`)).join('');
+
+test('a coloured column keeps its space on a phone: left and right inside, and above it', async () => {
+  const { r, page } = await compose([{ columns: [{ widthPct: 58, elements: [H('a')] }, { widthPct: 42, padX: 32, background: '#2B1B12', elements: [H('b')] }] }]);
+  assert.equal(r.ok, true, JSON.stringify(r).slice(0, 300)); const [plain, box] = colsOf(page);
+  assert.deepEqual([box.mobileStyles, box.mobileWrapper], [{ paddingLeft: { value: 20, unit: 'px' }, paddingRight: { value: 20, unit: 'px' } }, { marginTop: { value: 24, unit: 'px' } }]);
+  assert.match(phoneCss(page, box), /padding-left:20px!important;padding-right:20px!important/); assert.match(phoneCss(page, box), /margin-top:24px/);
+  assert.deepEqual([plain.mobileStyles, plain.mobileWrapper, phoneCss(page, plain)], [{}, {}, ''], 'a column without a colour stays as it was');
+  assert.deepEqual(box.styles.paddingLeft, { value: 32, unit: 'px' }, 'the computer keeps its own value');
+});
+
+test('on a phone: what the call names wins, a small space stays small, and the column after a coloured one gets the space too', async () => {
+  const { page } = await compose([{ columns: [{ padX: 8, background: '#000000', elements: [H('a')] }, { elements: [H('b')] }, { background: '#ffffff', mobilePadX: 0, mobileGap: 0, elements: [H('c')] }, { mobilePadX: 12, mobileGap: 40, elements: [H('d')] }] }]);
+  const say = colsOf(page).map((c) => [c.mobileStyles.paddingLeft?.value ?? null, c.mobileWrapper.marginTop?.value ?? null]);
+  assert.deepEqual(say, [[8, null], [null, 24], [0, 0], [12, 40]]);
+  const two = await compose([{ columns: [{ elements: [H('a')] }, { background: 'transparent', elements: [H('b')] }] }]); assert.deepEqual(colsOf(two.page).map((c) => [c.mobileStyles, c.mobileWrapper]), [[{}, {}], [{}, {}]], 'no colour, no change');
+});
+
+test('vAlign: the content of a short column starts at the top beside a long one; without it the default of HighLevel stays', async () => {
+  const { page } = await compose([{ columns: [{ vAlign: 'top', elements: [H('a')] }, { vAlign: 'bottom', elements: [H('b')] }, { elements: [H('c')] }] }]), css = page.sections[0].general.sectionStyles;
+  const cols = colsOf(page), words = ['flex-start', 'flex-end', 'center']; assert.deepEqual(cols.map((c) => c.extra.justifyContentColumnLayout.value), words);
+  cols.forEach((c, i) => assert.ok(css.includes(`#${c.id}>.inner{flex-direction:column;justify-content:${words[i]};`), words[i]));
+});
+
+test('a wrong vAlign, mobilePadX or mobileGap is refused and nothing is written', async () => {
+  for (const [bad, re] of [[{ vAlign: 'up' }, /vAlign must be one of top, middle, bottom/], [{ vAlign: 'constructor' }, /vAlign must be one of/], [{ mobilePadX: '20px' }, /mobilePadX must be a number/], [{ mobileGap: -4 }, /mobileGap must be a number/]]) {
+    captured.length = 0; const r = await tool.handler({ ...base, sections: [{ columns: [{ elements: [H('a')], ...bad }] }], confirm: true }, deps());
+    assert.equal(r.ok, false); assert.match(r.detail, re); assert.equal(captured.filter((c) => c.method !== 'GET').length, 0);
+  }
 });

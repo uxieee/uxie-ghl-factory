@@ -159,7 +159,9 @@ A button also takes the three LOOPING entrances `buttonPulseGlow` / `buttonRocki
 duration/delay knobs; buttons only), and any entrance takes `disableOnMobile: true` (the builder's "disable on mobile"
 switch — the animation is switched off at 1024px and below and in the mobile preview). A section takes `columns` (one
 row) OR `rows: [{columns}]` (several rows; at most 6 columns a row, each column `{elements, widthPct, padX, background,
-bgImage}`).
+bgImage, vAlign, mobilePadX, mobileGap}`). A short text beside a long column (a form): `vAlign: 'top'`, else it stands in the
+middle. On a phone HighLevel stacks the columns without a space and takes their `padX` away. A coloured column gets 20 px at
+both sides and 24 px above by itself; `mobilePadX` and `mobileGap` set other values, 0 for none.
 
 **Buttons that sell** (`extra` on a `button`, both modes; every shape is what the builder UI saves, proven by
 reading it back and clicking it in public). `action` `add-to-cart` / `buy-now` take `storeProductId` (the product)

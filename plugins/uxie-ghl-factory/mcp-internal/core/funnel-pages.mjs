@@ -649,13 +649,33 @@ export const makeLeaf = ({ meta, extra = {}, styles = {}, cls = {}, tag = '', sa
   return node;
 };
 
-export const makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage }) => {
+// A COLUMN ON A PHONE. Under 768 px HighLevel puts the columns of a row under each other, sets their padding left and right to 0
+// with !important, and leaves no space between them. On a coloured column that shows: the text sticks to the edge, and the box
+// touches what stands above it (seen on a live page on 2027-01-01). So a coloured column gets its own phone values, in the maps
+// that the page builder has for them (mobileStyles, mobileWrapper): core/style-layer.mjs writes them as a save of the builder does.
+export const MOBILE_PAD_X = 20;
+export const MOBILE_GAP = 24;
+export const V_ALIGN = Object.freeze({ top: 'flex-start', middle: 'center', bottom: 'flex-end' });
+const isColoured = (c) => !!c?.bgImage || (typeof c?.background === 'string' && !['', 'transparent', 'none'].includes(c.background.trim().toLowerCase()));
+const phoneNumber = (key, v) => { if (!Number.isFinite(v) || v < 0 || v > 200) throw Object.assign(new Error(`column: ${key} must be a number of pixels from 0 to 200`), { remediation: 'Nothing was written.' }); return v; };
+/** What one column of a row gets on a phone, and where its content stands beside a longer column. `row` = the column specs of the row. */
+export function columnLook(row, i) {
+  const c = row[i] ?? {}, coloured = isColoured(c);
+  if (c.vAlign !== undefined && !Object.hasOwn(V_ALIGN, c.vAlign)) throw Object.assign(new Error(`column: vAlign must be one of ${Object.keys(V_ALIGN).join(', ')}`), { remediation: 'top = the content starts at the top of the row, beside a longer column; middle = HighLevel\'s own default. Nothing was written.' });
+  const mobilePadX = c.mobilePadX !== undefined ? phoneNumber('mobilePadX', c.mobilePadX) : (coloured ? Math.min(Number(c.padX ?? 20) || 0, MOBILE_PAD_X) : undefined);
+  const mobileGap = c.mobileGap !== undefined ? phoneNumber('mobileGap', c.mobileGap) : (i > 0 && (coloured || isColoured(row[i - 1])) ? MOBILE_GAP : undefined);
+  return { vAlign: c.vAlign, mobilePadX, mobileGap };
+}
+
+export const makeColumn = ({ children, widthPct, padX = 20, salt, background, bgImage, vAlign = 'middle', mobilePadX, mobileGap }) => {
   const id = mkId('col', salt);
   const col = envelope(id, 'col', 'col', 'c-column',
-    { bgImage: bgImage ? sectionBgImage(bgImage) : BG_IMAGE, columnLayout: val('column'), justifyContentColumnLayout: val('center'),
+    { bgImage: bgImage ? sectionBgImage(bgImage) : BG_IMAGE, columnLayout: val('column'), justifyContentColumnLayout: val(V_ALIGN[vAlign]),
       alignContentColumnLayout: val('inherit'), forceColumnLayoutForMobile: val(true), elementVersion: val(2) },
     { paddingTop: px(0), paddingBottom: px(0), paddingLeft: px(padX), paddingRight: px(padX),
       backgroundColor: val(background ?? 'transparent'), width: { value: String(widthPct), unit: '%' } });
+  if (mobilePadX !== undefined) col.mobileStyles = { paddingLeft: px(mobilePadX), paddingRight: px(mobilePadX) };
+  if (mobileGap !== undefined) col.mobileWrapper = { marginTop: px(mobileGap) };
   col.child = children.map((c) => c.id);
   return col;
 };
@@ -687,7 +707,7 @@ export function sectionKnobs({ sticky, width, fullWidthRows, pdp } = {}) {
 
 /** The keys a section spec in build_funnel_page may carry; any other is refused by name (it used to be dropped silently). */
 /** What a column takes (a row holds 1–6 of them). Any other key is refused, not dropped. */
-export const COLUMN_SPEC_KEYS = Object.freeze(['elements', 'widthPct', 'padX', 'background', 'bgImage']);
+export const COLUMN_SPEC_KEYS = Object.freeze(['elements', 'widthPct', 'padX', 'background', 'bgImage', 'vAlign', 'mobilePadX', 'mobileGap']);
 export const MAX_COLUMNS_PER_ROW = 6;
 export const SECTION_SPEC_KEYS = Object.freeze(['columns', 'rows', 'background', 'padY', 'maxWidth', 'sticky', 'width', 'fullWidthRows', 'pdp',
   'styles', 'wrapper', 'tabletStyles', 'mobileStyles', 'tabletWrapper', 'mobileWrapper', 'visibility', 'customClass', 'bgImage', 'entranceAnimation']);
@@ -779,7 +799,7 @@ export const makeSection = ({ columns, rows, background = 'transparent', padY = 
     nodeLayerCss({ ...meta, id: sid }),
     sectionInnerRule(sid, { fullWidthRows: fullWidthRows === true, maxWidth }),
     sectionCss,
-    ...rowNodes.flatMap(({ row, cols }) => [nodeLayerCss(row), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:center;align-items:inherit;flex-wrap:nowrap}`)]),
+    ...rowNodes.flatMap(({ row, cols }) => [nodeLayerCss(row), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:${col.extra.justifyContentColumnLayout.value};align-items:inherit;flex-wrap:nowrap}`)]),
   ].join('');
 
   return {
