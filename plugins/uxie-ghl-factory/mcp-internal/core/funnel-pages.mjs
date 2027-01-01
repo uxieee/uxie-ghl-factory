@@ -799,7 +799,7 @@ export const makeSection = ({ columns, rows, background = 'transparent', padY = 
     nodeLayerCss({ ...meta, id: sid }),
     sectionInnerRule(sid, { fullWidthRows: fullWidthRows === true, maxWidth }),
     sectionCss,
-    ...rowNodes.flatMap(({ row, cols }) => [nodeLayerCss(row), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:${col.extra.justifyContentColumnLayout.value};align-items:inherit;flex-wrap:nowrap}`)]),
+    ...rowNodes.flatMap(({ row, cols }) => [nodeLayerCss(row), ...cols.map(({ col }) => nodeLayerCss(col) + `#${col.id}>.inner{flex-direction:column;justify-content:${col.extra?.justifyContentColumnLayout?.value ?? V_ALIGN.middle};align-items:inherit;flex-wrap:nowrap}`)]),
   ].join('');
 
   return {
