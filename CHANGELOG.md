@@ -13,6 +13,16 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+### Added
+- `build_workflow` and the workflow edit say it when a start "appointment" names no event type: it gets the filter "normal", as HighLevel's builder sets it, and the message names the way to start for every visit (`any`)
+- The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
+
+### Fixed
+- An edit that does not touch the filters of an old start "appointment" leaves them as they are. Before, it could add the filter for single visits by itself
+- `raw_request` knows a floor plan that it has just made, with its tables, and does not ask whose it is. The same holds for every create whose answer puts the new object into a wrapper
+- The 23 requests of the SEO tool ask for `locationId` in the address (three reads answered with it on 1 January 2027). The words "SEO admin not found" stand only at the three requests that gave them
+- `create_form` says "You gave no formAction" when it adds the default thank-you message. The description of `update_form_data` names that addition, and its broken sentence is whole again
+
 ## [1.77.0] — 2027-01-01
 
 **The skills know the areas that they passed over before: tickets, projects, field services, phone, WhatsApp, reselling, adverts, domains, listings and SEO.**

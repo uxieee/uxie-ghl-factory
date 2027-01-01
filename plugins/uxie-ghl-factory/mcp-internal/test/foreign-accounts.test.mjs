@@ -647,6 +647,15 @@ test('a new pipeline, and then a deal in its first stage', async () => {
   await w.post('/things', { locationId: MINE, pipelineStageId: STEP }); assert.equal(await usesIt(w, T2), true, 'and what is made in that stage is ours too');
 });
 
+test('a record that stands in a wrapper of the same create, with its rows beside it: both are ours, and nothing else in there', async () => {
+  const at = '/restaurants/floor/plans/quick-setup', make = async (setup, body = { locationId: MINE, planName: 'x' }) => { const w = maker({ [at]: { success: true, data: { setup } } }); await loaded(w); assert.equal((await w.post(at, body)).ok, true); return w; };
+  const w = await make({ floorPlan: { _id: THING, name: 'x' }, tables: [{ _id: STEP, label: 'T1' }], maker: { id: T3 } });
+  assert.equal(await usesIt(w), true); const n = w.calls.length; assert.equal((await rawWrite(w, `/restaurants/floor/${THING}`, { body: { name: 'y' } })).ok, true); assert.equal(w.calls.length, n + 1, 'no read before it');
+  assert.equal((await w.post(`/restaurants/floor/${THING}/joins`, { locationId: MINE, tableIds: [STEP] })).ok, true, 'its table, under the name of a table'); assert.equal(await usesIt(w, STEP), false, 'a table is known as a table only'); assert.equal(await usesIt(w, T3), false, 'a part that the route does not name');
+  const named = await make({ floorPlan: { _id: THING, locationId: MINE } }); assert.equal(await usesIt(named), true, 'it names our account itself');
+  for (const [what, setup, body] of [['another account beside it', { floorPlan: { _id: THING }, from: { locationId: OTHER } }], ['another account in it', { floorPlan: { _id: THING, source: OTHER } }], ['one level deeper', { plan: { floorPlan: { floorPlan: { _id: THING } } } }], ['no account in the request', { floorPlan: { _id: THING } }, { planName: 'x' }], ['an id that we sent', { floorPlan: { _id: THING } }, { locationId: MINE, planName: `copy of ${THING}` }]]) assert.equal(await usesIt(await make(setup, body)), false, what);
+});
+
 test('it teaches nothing when somebody else could be meant', async () => {
   const at = '/things', mine = { locationId: MINE };
   for (const [what, body, json, extra] of [

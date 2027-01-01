@@ -80397,6 +80397,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           origin: "https://services.leadconnectorhq.com",
           rail: "ai",
           kind: "write",
+          summary: "Save the attachments of a message to the documents of the contact.",
+          note: '\u{1F534} Save only what shall stay. Only DELETE /documents/{documentId}?contactId=&documentType= could take such a file away again, and we have tried that for a folder only. Body: locationId, contactId, sourceId (the id of the message; for an email the id of the email record), attachments (the addresses), channel, attachmentType "inbound" or "outbound". It took one on 3 December 2026 (201). The app then marks the message: attachmentsSyncStatus [{url, isSynced}].',
           reach: "source-only",
           coveredBy: [],
           rawCallable: true,
@@ -111069,6 +111071,11 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "POST /documents": {
           summary: "Make a document of a contact (file list).",
           reach: "proven"
+        },
+        "POST /documents/syncAttachments": {
+          summary: "Save the attachments of a message to the documents of the contact.",
+          note: '\u{1F534} Save only what shall stay. Only DELETE /documents/{documentId}?contactId=&documentType= could take such a file away again, and we have tried that for a folder only. Body: locationId, contactId, sourceId (the id of the message; for an email the id of the email record), attachments (the addresses), channel, attachmentType "inbound" or "outbound". It took one on 3 December 2026 (201). The app then marks the message: attachmentsSyncStatus [{url, isSynced}].',
+          kind: "write"
         },
         "GET /documents/search": {
           summary: "Search the documents (files) of the contacts.",
@@ -194059,15 +194066,17 @@ function keepParts(state2, o, account, sent, other) {
 var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap5(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
 var madeIn = (json3, path) => {
   const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names5 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
-  return layersOf(json3).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap5(part) && names5(key)).map(([, part]) => part)]);
+  const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap5(part) && names5(key)).map(([, part]) => part);
+  return layersOf(json3).flatMap((top) => [top, ...named5(top).flatMap((part) => hasId(part) || !named5(part).some(hasId) ? [part] : [part, ...named5(part).filter(hasId)])]);
 };
 function rememberMade(state2, json3, path, account, sent, other) {
   if (namesOther(json3, (id) => id === account)) return;
   const seen = seenBy(state2);
-  for (const o of madeIn(json3, path)) {
-    const ids3 = quietIds(o, sent, other);
+  const made = madeIn(json3, path), idsOf2 = (o) => !accountsOf(o).length ? quietIds(o, sent, other) : holdsPlace(o, other) ? [] : quietIds({ id: o.id, _id: o._id }, sent, other);
+  for (const o of made) {
+    const ids3 = idsOf2(o);
     for (const id of ids3) if (!seen.has(id)) keep(seen, id, account);
-    if (ids3.length) keepParts(state2, o, account, sent, other);
+    if (ids3.length || !hasId(o) && Object.values(o).some((part) => isMap5(part) && hasId(part) && made.includes(part) && idsOf2(part).length)) keepParts(state2, o, account, sent, other);
   }
   trim(seen);
 }
@@ -270649,12 +270658,15 @@ function buildTrigger(t, ctx, wid, refMap, { objectKey = null, storedRows = fals
         `trigger '${t.name ?? t.type}' (${t.type}) has '${dep.field}' but '${dep.requires}' is '${parent.value}', not '${dep.requiresValue}' \u2014 the drawer offers that row only while ${dep.requires} is '${dep.requiresValue}'.`
       );
   }
-  if (ctx?.skipTriggerSeeds !== true) {
+  if (ctx?.skipTriggerSeeds !== true && !storedRows) {
     const seedRows = (ctx?.catalog?.trigger?.(t.type)?.seededFilters?.rows ?? []).filter((r) => r.verdict === "seed-confirmed" && r.seedRow?.field);
     for (const r of seedRows.reverse()) {
       if (conditions.some((c) => c?.field === r.seedRow.field)) continue;
       const { field: field2, operator, type, title, value } = r.seedRow;
       conditions.unshift({ operator, field: field2, ...value !== null && value !== void 0 ? { value } : {}, ...title ? { title } : {}, ...type ? { type } : {} });
+      if (field2 === "appointment.eventType") {
+        ctx?.warn?.(`SINGLE_VISITS_ONLY: '${t.name ?? t.type}' names no event type, so it got the filter Event type = "normal", as HighLevel's builder sets it. In the words of that builder this means single visits only, and no visit that repeats. For every visit add the filter { field: 'appointment.eventType', operator: '==', value: 'any' }, for repeating ones only the value 'recurring'.`);
+      }
     }
   }
   let marketplaceFields = {};

@@ -235,17 +235,20 @@ function keepParts(state, o, account, sent, other) {
 const namesOther = (v, isOurs) => (Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs))));
 /** What a create of our own made for this account is of this account, also when the answer does not say it (bl-1611: a new course answers {id, title}, and its
  *  first chapter was refused). That is the record at the top, or the part that the route itself names: {group: {…}} of /calendars/groups. Not another part
- *  beside it, such as the user or a template, and not when the answer names another account anywhere. */
+ *  beside it, such as the user or a template, and not when the answer names another account anywhere. When that part has no id of its own it can be a wrapper
+ *  around the record: {setup: {floorPlan: {…}, tables: […]}} of /restaurants/floor/plans/quick-setup. Then the same rule holds once more inside it, and its lists are parts. */
 const madeIn = (json, path) => {
   const route = plain(partsOf(path).filter((part) => !isObjectId(part)).join('')), names = (key) => key !== 'data' && kindOf(key).length > 2 && route.includes(kindOf(key));
-  return layersOf(json).flatMap((top) => [top, ...Object.entries(top).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part)]);
+  const named = (o) => Object.entries(o).filter(([key, part]) => isMap(part) && names(key)).map(([, part]) => part);
+  return layersOf(json).flatMap((top) => [top, ...named(top).flatMap((part) => (hasId(part) || !named(part).some(hasId) ? [part] : [part, ...named(part).filter(hasId)]))]);
 };
 function rememberMade(state, json, path, account, sent, other) {
   if (namesOther(json, (id) => id === account)) return;
   const seen = seenBy(state);
-  for (const o of madeIn(json, path)) {
-    const ids = quietIds(o, sent, other); for (const id of ids) if (!seen.has(id)) keep(seen, id, account);
-    if (ids.length) keepParts(state, o, account, sent, other);
+  const made = madeIn(json, path), idsOf = (o) => (!accountsOf(o).length ? quietIds(o, sent, other) : holdsPlace(o, other) ? [] : quietIds({ id: o.id, _id: o._id }, sent, other));      // it may name our account itself: every name in the answer is that one
+  for (const o of made) {
+    const ids = idsOf(o); for (const id of ids) if (!seen.has(id)) keep(seen, id, account);
+    if (ids.length || (!hasId(o) && Object.values(o).some((part) => isMap(part) && hasId(part) && made.includes(part) && idsOf(part).length))) keepParts(state, o, account, sent, other);
   }
   trim(seen);
 }

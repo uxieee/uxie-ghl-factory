@@ -2585,6 +2585,11 @@
       "summary": "Make a document of a contact (file list).",
       "reach": "proven"
     },
+    "POST /documents/syncAttachments": {
+      "summary": "Save the attachments of a message to the documents of the contact.",
+      "note": "🔴 Save only what shall stay. Only DELETE /documents/{documentId}?contactId=&documentType= could take such a file away again, and we have tried that for a folder only. Body: locationId, contactId, sourceId (the id of the message; for an email the id of the email record), attachments (the addresses), channel, attachmentType \"inbound\" or \"outbound\". It took one on 3 December 2026 (201). The app then marks the message: attachmentsSyncStatus [{url, isSynced}].",
+      "kind": "write"
+    },
     "GET /documents/search": {
       "summary": "Search the documents (files) of the contacts.",
       "reach": "proven"
