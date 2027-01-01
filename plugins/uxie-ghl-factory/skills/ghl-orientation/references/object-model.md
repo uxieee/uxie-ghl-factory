@@ -176,3 +176,12 @@ runs against a Facebook comment reply; email open/click triggers relying on
 tracking pixels/link rewrites that privacy tools (Apple Mail Privacy
 Protection, corporate proxies) silently block, making "opened" signals
 directionally useful at best.
+
+## Companies that HighLevel makes by itself
+
+A new person with an email address of their firm can get a company without anybody asking for it. In an account of December 2026
+this was on from the start. `raw_request` GET `/objects/location-settings/{locationId}` shows it in `companyAutomation`:
+`autoCompanyCreationEnabled`, `companyEnrichmentEnabled`, `allowDuplicateCompany`, and `companyDomainExclusions`, the domains that
+make none (the owner's own domain belongs there). To add a domain: read the list, then PATCH the same address with
+`{"companyAutomation": {"companyDomainExclusions": [<the old ones>, "<the new one>"]}}`, because the new list takes the place of the
+old one. Ran live on 2027-01-01 and went back. Not tried: a new person with an address of such a domain, and the other three switches.

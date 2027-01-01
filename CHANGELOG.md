@@ -13,6 +13,9 @@ commit bodies carry the detail.
 
 ## [Unreleased]
 
+**Update from 1.79 or 1.80: they can make an agent do the same thing twice.** It happens on a server that is bound to sub-accounts, with a login that
+is not one of the agency: `raw_request` refused the answer of some creates after HighLevel had made the thing. 1.78 does not have this fault.
+
 **A coloured box on a page keeps its space on a phone.** HighLevel stacks the columns of a row on a phone without a space and takes
 the space left and right away. So a coloured box touched the button above it, and its text stood at the edge.
 
@@ -22,10 +25,15 @@ the space left and right away. So a coloured box touched the button above it, an
 ### Added
 - `build_funnel_page`: a column takes `vAlign` (`top`, `middle`, `bottom`), `mobilePadX` and `mobileGap`. Until now the text beside a long form always stood in the middle, and no call could change that
 - `ghl-events` says what to do when HighLevel answers "Events is not available for this sub-account"
+- `ghl-orientation`: the companies that HighLevel makes by itself out of a work address, and how to leave a domain out; and that the first save of a young account writes HighLevel's standard values into its record
 
 ### Fixed
 - `raw_request` on a server that is bound to sub-accounts, when the login cannot read the whole list of the agency's accounts (a login of the staff, for example). Since 1.79 a create that named the agency and the own sub-account came back as `LOCATION_FORBIDDEN`, although HighLevel had taken it: the id of the new object was taken for an account of somebody else. Whoever sent it again made the thing twice. Now the ids of the made object itself do not count. Everything else in the answer is looked at as strictly as before, and reads are unchanged
 - When the answer of a write is held back, the refusal now says that HighLevel has taken the write and that it must not be sent again. It gives the id of what was made (`madeId`) when that is sure
+
+### Not proven
+- The repair with a real login of the staff: our test login is one of the agency, so the case ran only against a made-up HighLevel
+- How a page looks after a save in HighLevel's page builder, and in Safari. The distances were measured in Chrome at 390 and 1280 px, on a draft
 
 ## [1.80.0] — 2027-01-01
 
