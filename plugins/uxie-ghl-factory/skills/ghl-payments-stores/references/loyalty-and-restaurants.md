@@ -59,6 +59,7 @@ What stands here was run in a test account in December 2026 and read back, unles
 | call off, delete | `POST …/{id}/cancel` with `reason`; `DELETE …/{id}` |
 | guests without a reservation | `POST …/walk-ins` with `locationId`, `partySize`, `notes`, `tableIds`, `idempotencyKey`: they sit at once; `POST …/{id}/complete` ends the visit |
 
+- 🔴 **The first floor plan changes how long a visit lasts.** Without a floor plan HighLevel counts 90 minutes for 1 to 2 guests, 120 for 3 to 4, 150 for 5 to 6 and 180 for 7 to 8. With the quick setup it is 120 minutes for everybody (seen live, 1 January 2027; the old times came back when the plan was deleted). Read `turnTimeRules` in `GET …/settings` before and after, and tell the owner: a big party may need longer.
 - **Outside the hours** the first try answers 409 with `warnings`. Show them to the user. Only after a yes send the same body again with `force: true`.
 - 🔴 **A reservation that is called off can not be opened again.** Ask before you call one off. `reopen` is for a visit that is over.
 - A change can answer `SLOT_TAKEN`: the time is not free for that many guests.

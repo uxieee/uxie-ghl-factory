@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - `build_workflow` and the workflow edit say it when a start "appointment" names no event type: it gets the filter "normal", as HighLevel's builder sets it, and the message names the way to start for every visit (`any`)
 - The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
 
+- The page about restaurants says that the first floor plan sets the length of a visit to two hours for every party
 ### Fixed
 - An edit that does not touch the filters of an old start "appointment" leaves them as they are. Before, it could add the filter Event type = "normal" by itself. A start that is copied with its stored rows gets no such filter and no message about it
 - `raw_request` knows a floor plan that it has just made, with its tables, and does not ask whose it is. The same holds for every create whose answer puts the new object into a wrapper
