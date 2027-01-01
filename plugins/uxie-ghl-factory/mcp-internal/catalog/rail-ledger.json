@@ -2823,6 +2823,10 @@
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
     },
     {
+      "opKey": "GET /reputation/reviews",
+      "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9"
+    },
+    {
       "opKey": "GET /social-media-posting/{}/accounts",
       "reason": "shared path outside the ledger's 18 products; its rail choice belongs to W9 (social planner)"
     },
