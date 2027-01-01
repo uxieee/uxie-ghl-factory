@@ -57,6 +57,7 @@ The way of a job, with `field-services-v4__…` (server 1.4.0 and later; 83 comm
 
 - Read first: `saas-api__get-agency-plans`, `saas-api__get-saas-locations`, `saas-api__get-location-subscription`.
 - **Each write here is money or the lock on somebody's door.** `enable-saas-location` starts a subscription, `pause-location` locks a customer out, `update-rebilling` changes what a customer pays. One sub-account at a time, each with its own yes. Leave `bulk-enable-saas` and `bulk-disable-saas` to the owner.
+- **What HighLevel cost the agency, and for which client:** three reads in `being-found-and-extras.md` (live). Only for the owner of the agency.
 - The plans themselves, the sign-up page, the trial time and the app under the agency's own name are made in the agency settings by the owner.
 
 ## Phone

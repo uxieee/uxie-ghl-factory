@@ -178,7 +178,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
     define_ENDPOINT_CATALOG_default = {
       generated: "2026-12-31",
       note: "Compiled from internal-endpoints.source.json (mined by [private corpus]) plus this repo's endpoint-overlay.json. `path` is the FULL wire path raw_request takes; `origin` is scheme and host only. A row proves the GHL builder calls that path \u2014 not that your token reaches it, and not that calling it is safe. rawCallable:false means raw_request cannot make this call at all (multipart, SSE, blob, or an endpoint-specific header).",
-      count: 2628,
+      count: 2631,
       endpoints: [
         {
           id: "forms--get-widget-form",
@@ -71512,6 +71512,141 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           }
         },
         {
+          id: "live--agency-wallet-bookings",
+          method: "POST",
+          url: "https://services.leadconnectorhq.com/blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}",
+          path: "/blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "write",
+          summary: "The bookings in the wallet of the agency: what each text, call and AI answer cost, and for which client.",
+          note: '\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. It only reads, but the tool treats it as a write, because nobody has shown it whose agency this is: compare companyId with the record of your sub-account, then send confirm:true and ownerUnknown:"checked". Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "blade-platform",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "companyId"
+            }
+          ],
+          query: [],
+          body: {
+            typeName: null,
+            properties: [
+              {
+                name: "companyId",
+                type: "string",
+                optional: false
+              },
+              {
+                name: "filters",
+                type: "object",
+                optional: false
+              },
+              {
+                name: "limit",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "skip",
+                type: "number",
+                optional: false
+              },
+              {
+                name: "timezone",
+                type: "string",
+                optional: false
+              }
+            ],
+            confidence: "proven-live"
+          },
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "proven-live",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--agency-usage-by-month",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/blade-platform/warehouse/v2/usage-records-agency/Company/{entityId}/{companyId}",
+          path: "/blade-platform/warehouse/v2/usage-records-agency/Company/{entityId}/{companyId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "What the agency used, month by month: texts, calls, AI and more.",
+          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "blade-platform",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "entityId"
+            },
+            {
+              name: "companyId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
+          id: "live--agency-usage-cards",
+          method: "GET",
+          url: "https://services.leadconnectorhq.com/blade-platform/warehouse/v3/company-usage-records/{companyId}",
+          path: "/blade-platform/warehouse/v3/company-usage-records/{companyId}",
+          origin: "https://services.leadconnectorhq.com",
+          rail: "workflow",
+          kind: "read",
+          summary: "The usage of the agency as cards: the sum of a month and who spent most.",
+          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
+          reach: "proven",
+          coveredBy: [],
+          rawCallable: true,
+          transport: "json",
+          responseMode: "json",
+          extraHeaders: [],
+          operation: "read",
+          service: "blade-platform",
+          tree: "live-runs",
+          pathParams: [
+            {
+              name: "companyId"
+            }
+          ],
+          query: [],
+          body: null,
+          returns: null,
+          confidence: {
+            path: "proven-live",
+            query: "none-observed",
+            body: "none-observed",
+            returns: "none-observed"
+          }
+        },
+        {
           id: "live--post-blogs-backend-blog-ai-chat",
           method: "POST",
           url: "https://services.leadconnectorhq.com/blogs-backend/blog-ai/chat",
@@ -113888,6 +114023,24 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "GET /cpaas/compliance/a2p-console/sub-accounts": {
           summary: "The sub-accounts that the Trust Center of the agency looks at.",
           note: "Live 1 January 2027, with the login of an agency user; companyId in the address is the agency. The answer names other sub-accounts: use counts only. A server that is bound to one sub-account may refuse it. {rows, total}; a row has locationId and name.",
+          reach: "proven"
+        },
+        "POST /blade-platform/transactions/agency-level-transactions/COMPANY/{companyId}": {
+          summary: "The bookings in the wallet of the agency: what each text, call and AI answer cost, and for which client.",
+          note: '\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. It only reads, but the tool treats it as a write, because nobody has shown it whose agency this is: compare companyId with the record of your sub-account, then send confirm:true and ownerUnknown:"checked". Body: {companyId, filters: {}, limit: 10, skip: 0, timezone: "UTC"}. {data: [rows]}; a row has id, amount, balance, credits, totalBalance, description, date, messageDate, settlementTime, locationName. Filters were only read in the code of the app.',
+          kind: "write",
+          reach: "proven"
+        },
+        "GET /blade-platform/warehouse/v2/usage-records-agency/Company/{entityId}/{companyId}": {
+          summary: "What the agency used, month by month: texts, calls, AI and more.",
+          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. Both ids are the one of the agency. The answer is a plain list; a row has month, title, data.",
+          kind: "read",
+          reach: "proven"
+        },
+        "GET /blade-platform/warehouse/v3/company-usage-records/{companyId}": {
+          summary: "The usage of the agency as cards: the sum of a month and who spent most.",
+          note: "\u{1F534} The answer names clients of the agency: show it only to the owner of the agency. Live 1 January 2027, with the login of an agency user. A server that is bound to one sub-account shows nothing when the answer names another one by its id. companyId is the agency. The app adds ?month=YYYY-MM (read in its code; our read had none).",
+          kind: "read",
           reach: "proven"
         },
         "GET /social-listening/platforms/capabilities": {

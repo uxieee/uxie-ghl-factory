@@ -17,6 +17,7 @@ What each area needs: `more-areas.md` and `being-found-and-extras.md`.
 | 45 | Our old address still stands everywhere on the internet | one profile that goes out to the directories. Simpler: correct the four that matter by hand | the paid product Listings, or two hours | `ghl-orientation` (being found: listings) | not proven by us |
 | 46 | Our website is not in HighLevel, and we do not see who becomes a customer | one code on that website: visits are counted, and its forms fill the contacts | access to the website; the code can never be deleted | `ghl-orientation` (being found: outside websites) | proven |
 | 47 | Our page has a long, ugly address | an own domain: look if the name is free and what it costs, then connect it | the owner buys the domain, or has one | `ghl-orientation` (being found: domains); `ghl-funnels-pages` | not proven by us |
+| 48 | What did we pay HighLevel for texts, calls and AI, and for which client? | the bookings of the agency's wallet, added up for each client and month | an agency, and the sign-in of an agency user; only its owner may see the answer | `ghl-orientation` (being found and extras: what the agency paid) | proven |
 
 ## When to choose something else, and what we have not seen
 
@@ -32,3 +33,4 @@ What each area needs: `more-areas.md` and `being-found-and-extras.md`.
 45. Correct Google first: most people look there. Not seen: the paid product.
 46. Seen: a page view and a sent form on a page of our own, and the fields that they fill. Not seen: a real website of WordPress or Wix. Ask about cookies before you switch it on.
 47. A domain that the owner has already is better than a new one. Seen: the look for a free name and its price. Not seen: a purchase.
+48. Only an agency has this page. Seen: the bookings, the months and the cards. Not seen: a booking with a cost (the ten that we read had the amount 0), and a sum compared with a bill.

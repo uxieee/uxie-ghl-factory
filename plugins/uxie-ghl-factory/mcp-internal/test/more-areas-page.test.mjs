@@ -52,10 +52,17 @@ test('the second page: being found, domains, outside websites and extras, with t
   assert.ok(found.length < 9000, `${found.length}`); assert.ok(skill.includes('references/being-found-and-extras.md'));
 });
 
+test('what the agency paid: three reads that stand in the list as proven, with the warning about the clients, and the official command', () => {
+  const part = found.slice(found.indexOf('## What did the agency pay HighLevel'), found.indexOf('## Extras of an agency')), at = [...part.matchAll(/`(GET|POST) (\/blade-platform\/[^`\s]+)`/g)].map((m) => [m[1], m[2]]); assert.equal(at.length, 3);
+  for (const [method, path] of at) { const r = list.find((x) => x.method === method && x.path.replace(/\{\w+\}/g, '{}') === path.replace(/\{\w+\}/g, '{}')); assert.equal(r?.reach, 'proven', path); assert.equal(r.kind, method === 'GET' ? 'read' : 'write', `${path}: the POST only reads, but it stays behind the question whose agency it is`); assert.match(r.note, /names clients of the agency: show it only to the owner/, path); }
+  for (const f of [/Show them only to the owner of the agency/, /The ten bookings that we read had the amount 0/, /Do not go around it/, /answers 401/, /stay with the owner/]) assert.match(part, f); for (const id of ['wallet-v3__get-billing-summary', 'wallet-v3__get-company-usage-summary', 'locations-v3__get-location']) { assert.ok(ops.has(id), id); assert.ok(part.includes(id), id); }
+  assert.match(page, /being-found-and-extras\.md` \(live\)\. Only for the owner of the agency/);
+});
+
 test('the third page of problems goes on with row 36: each row complete, with a builder that exists and a line about what was not seen', () => {
   const third = readFileSync(join(ORIENTATION, 'references/problem-index-areas.md'), 'utf8'), lines = third.split('\n').filter((l) => /^\| \d+ \|/.test(l)).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
   const limits = new Map([...third.slice(third.indexOf('## When to choose')).matchAll(/^(\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]]));
-  assert.match(third, /\*\*Read that page first:\*\*/); assert.deepEqual(lines.map((c) => Number(c[0])), Array.from({ length: 12 }, (_, i) => 36 + i)); assert.deepEqual([...limits.keys()], lines.map((c) => Number(c[0]))); assert.ok(third.length < 9000);
+  assert.match(third, /\*\*Read that page first:\*\*/); assert.deepEqual(lines.map((c) => Number(c[0])), Array.from({ length: 13 }, (_, i) => 36 + i)); assert.deepEqual([...limits.keys()], lines.map((c) => Number(c[0]))); assert.ok(third.length < 9000);
   for (const c of lines) { assert.equal(c.length, 6, c[1]); assert.ok(['proven', 'not proven by us'].includes(c[5]) && c.every(Boolean), c[1]); const names = [...c[4].matchAll(/`([^`]+)`/g)].map((m) => m[1]); assert.ok(names.length, c[1]); for (const n of names) assert.ok(existsSync(join(ORIENTATION, '..', n, 'SKILL.md')), `${c[1]}: no skill ${n}`); }
   assert.ok(skill.includes('references/problem-index-areas.md'));
 });

@@ -12,7 +12,7 @@ Read the reference that matches your gap; don't load them all by default:
 - references/problem-index-more.md — the second part of that page (friends who bring customers, flyers, regulars, vouchers, spam folder,
   spreadsheets of cars or pets, who clicked, doubles, dashboards, reviews on the website, blog, AI engines that name others): read it too when no row fits
 - references/problem-index-areas.md — the third part (requests that get lost, "how far is my project?", crews that drive to customers, WhatsApp,
-  unsubscribes, own software, phone numbers, Google, old addresses, a website outside HighLevel, domains): read it too when no row fits
+  unsubscribes, own software, phone numbers, Google, old addresses, a website outside HighLevel, domains, the cost of each client): read it too when no row fits
 - references/more-areas.md and references/being-found-and-extras.md — areas without a skill of their own: what each one needs and costs, the way to do
   it, and what we have not run
 - references/partners-codes-objects-dashboards.md — how to do affiliates, QR codes, own objects, trigger links, doubles, review
@@ -135,7 +135,7 @@ cannot reach, and for the workflow builder.
 | **loyalty programmes, restaurant menus and floor plans** (field services: `references/more-areas.md`) | `ghl-payments-stores` → `references/loyalty-and-restaurants.md` |
 | **QR codes, dashboards and custom reports, affiliate campaigns, merging of doubles, review widgets** | `references/partners-codes-objects-dashboards.md` |
 | **help desk tickets, projects (task boards), field services, phone numbers, WhatsApp, reselling (SaaS mode), kinds of messages** | `references/more-areas.md`: mostly official commands; what each one needs, and what we have not run |
-| **business listings, the SEO tool, domains, a website outside HighLevel, paid extras of an agency** | `references/being-found-and-extras.md` |
+| **business listings, the SEO tool, domains, a website outside HighLevel, paid extras of an agency, what the agency paid HighLevel and for which client** | `references/being-found-and-extras.md` |
 | **events** | `ghl-events` — ticketed/RSVP events, tickets, sessions, speakers, attendees, public registration |
 | funnels & pages | `ghl-funnels-pages` |
 | **blog comments** (per-blog-site comment settings, the admin comment reads, the `c-blog-comments` page element — 2026-10) | `ghl-funnels-pages` |
