@@ -845,7 +845,8 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page.",
-          reach: "source-only",
+          note: '{name, description, trackType: "external_source", referralPermalink: {value, copyText}, commissionV2: [], leadCommissionV2: [{tier: 1, defaultCommission: {commissionType: "flat", commission: 20}, productBasedCommission: []}], products: [], omitProducts: [], affiliates: [], selectedAllAffiliate: false, selectedAllProduct: false, cookieLife, liveMode: false} went live. Send every list, also an empty one (400 without). currency is refused. It reads back referralPermalink as a text, and referralRealLink.',
+          reach: "proven",
           coveredBy: [],
           rawCallable: true,
           transport: "json",
@@ -878,7 +879,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template.",
-          note: "It takes the whole campaign.",
+          note: "It takes the whole campaign, in the form of the create, with removedAffiliates: [].",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -36193,6 +36194,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Make a dashboard.",
+          note: 'Private: isPrivate: true, permissionAccess: [{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}].',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -36386,6 +36388,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Copy a dashboard.",
+          note: "Body: {title, locationId, targetLocationId, isPrivate, permissionAccess}.",
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -36502,6 +36505,7 @@ var init_define_ENDPOINT_CATALOG = __esm({
           rail: "workflow",
           kind: "write",
           summary: "Say who may see or change a dashboard.",
+          note: 'permissionAccess: [{role: "account_admin", permission: "read"}, {role: "account_user", permission: "no-access"}] with isPrivate: false went live. Values: no-access, read, write, full.',
           reach: "proven",
           coveredBy: [],
           rawCallable: true,
@@ -111039,7 +111043,7 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
           summary: "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template.",
           reach: "proven",
-          note: "It takes the whole campaign."
+          note: "It takes the whole campaign, in the form of the create, with removedAffiliates: []."
         },
         "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
           summary: "Settings of the affiliate portal.",
@@ -111726,7 +111730,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /reporting/dashboards": {
           summary: "Make a dashboard.",
-          reach: "proven"
+          reach: "proven",
+          note: 'Private: isPrivate: true, permissionAccess: [{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}].'
         },
         "POST /reporting/dashboards/automations/appointments": {
           summary: "Data of a dashboard widget about appointments.",
@@ -111764,7 +111769,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /reporting/dashboards/{dashboardId}/duplicate": {
           summary: "Copy a dashboard.",
-          reach: "proven"
+          reach: "proven",
+          note: "Body: {title, locationId, targetLocationId, isPrivate, permissionAccess}."
         },
         "PUT /reporting/dashboards/{dashboardId}/favorites": {
           summary: "Mark a dashboard as a favourite.",
@@ -111776,7 +111782,8 @@ Flagged to the operator as a security observation about the vendor, not a capabi
         },
         "POST /reporting/dashboards/{dashboardId}/permissions": {
           summary: "Say who may see or change a dashboard.",
-          reach: "proven"
+          reach: "proven",
+          note: 'permissionAccess: [{role: "account_admin", permission: "read"}, {role: "account_user", permission: "no-access"}] with isPrivate: false went live. Values: no-access, read, write, full.'
         },
         "PUT /reporting/dashboards/{dashboardId}/quick-filters": {
           summary: "Save the quick filters of a dashboard.",
@@ -113119,7 +113126,9 @@ Flagged to the operator as a security observation about the vendor, not a capabi
           summary: "Add a note to a contact. Reading, editing and deleting notes go by the id of the note."
         },
         "POST /affiliate-manager/{locationId}/campaigns": {
-          summary: "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page."
+          summary: "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page.",
+          reach: "proven",
+          note: '{name, description, trackType: "external_source", referralPermalink: {value, copyText}, commissionV2: [], leadCommissionV2: [{tier: 1, defaultCommission: {commissionType: "flat", commission: 20}, productBasedCommission: []}], products: [], omitProducts: [], affiliates: [], selectedAllAffiliate: false, selectedAllProduct: false, cookieLife, liveMode: false} went live. Send every list, also an empty one (400 without). currency is refused. It reads back referralPermalink as a text, and referralRealLink.'
         },
         "POST /chat-widget/": {
           summary: "Create a chat widget. chatType says the kind, for example emailChat, voiceAiChat (a web call with a voice AI agent) or allInOneChat (several channels in one)."

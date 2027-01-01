@@ -71,3 +71,8 @@ test('the neighbour skills point to these pages: outside websites, domains, phon
   const of = (n) => readFileSync(join(ORIENTATION, '..', n, 'SKILL.md'), 'utf8').slice(0, 3000);
   assert.match(of('ghl-forms'), /being-found-and-extras\.md/); assert.match(of('ghl-funnels-pages'), /being-found-and-extras\.md/); assert.match(of('ghl-voice-ai'), /more-areas\.md/);
 });
+
+test('the pages about partners and dashboards give whole forms: the lists of a campaign, how it reads back, and who may see a dashboard', () => {
+  const read = (n) => readFileSync(join(ORIENTATION, 'references', n), 'utf8'), areas = read('partners-codes-objects-dashboards.md'), forms = read('campaign-and-dashboard-forms.md'); assert.equal(areas.split('campaign-and-dashboard-forms.md').length, 3); assert.ok(forms.length < 4000);
+  for (const word of ['commissionV2', 'leadCommissionV2', 'products: []', 'omitProducts: []', 'affiliates: []', 'removedAffiliates: []', 'referralRealLink', 'selectedAllProduct']) assert.ok(forms.includes(word), word); for (const word of ['{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}']) assert.ok(areas.includes(word) && forms.includes(word), word); assert.ok(forms.includes('`no-access`, `read`, `write` and `full`'));
+});

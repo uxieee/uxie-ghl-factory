@@ -17,6 +17,7 @@ commit bodies carry the detail.
 - `build_workflow` and the workflow edit say it when a start "appointment" names no event type: it gets the filter "normal", as HighLevel's builder sets it, and the message names the way to start for every visit (`any`)
 - The endpoint list says what "save the attachments of a message to the documents of the contact" needs, and that we have not yet tried to delete such a file
 - What the agency paid HighLevel for texts, calls and AI, and for which client: three reads of the agency's wallet in the endpoint list and in `ghl-orientation`, with the warning that the answers name clients (live, 1 January 2027). The ten bookings that we read had the amount 0
+- The page about partners has the whole body of a campaign, and says that it reads back in another form. The page about dashboards has the form of `permissionAccess` with its roles and values, and how to let others see a dashboard
 - The page about restaurants says that the first floor plan sets the length of a visit to two hours for every party
 
 ### Fixed

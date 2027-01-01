@@ -8,7 +8,7 @@ How to do the newer areas that have no skill of their own. All of it ran in a te
 
 | Job | How |
 |---|---|
-| a campaign: make, change, delete | login: `POST /affiliate-manager/{loc}/campaigns` (`name`, `trackType: "external_source"`, `referralPermalink: {value, copyText}` with `?am_id={affiliate_id}` at the end, `commissionV2`, `liveMode: false`), `DELETE …/campaigns/{id}`. `PUT …/campaigns/{id}` wants the whole body: read it first and send all of it back. Switch it on (`liveMode: true` in the whole body) only after a yes |
+| a campaign: make, change, delete | login: `POST /affiliate-manager/{loc}/campaigns` (forms: `campaign-and-dashboard-forms.md`), `DELETE …/campaigns/{id}`. `PUT …/campaigns/{id}` wants the whole body, in that form. Switch it on (`liveMode: true`) only after a yes |
 | log of a campaign | login: `GET /audit/search/v2` `documentType=AFFILIATE_MANAGER_CAMPAIGN`; `after` holds old and new |
 | copy a campaign | login: `POST …/campaigns/{id}/duplicate` `{campaignName, duplicateAffiliate: false}` |
 | a partner: make, change, on and off, move | commands `affiliate-manager-v3__create-affiliate`, `update-affiliate`, `update-affiliate-status`, `move-affiliate-campaign` |
@@ -70,7 +70,7 @@ Look before you create: `contacts-v3__get-duplicate-contact`. Existing doubles: 
 
 | Job | How |
 |---|---|
-| list, make | `GET /reporting/dashboards?locationId=`, `POST /reporting/dashboards` `{title, locationId, isPrivate: true, permissionAccess}` |
+| list, make | `GET /reporting/dashboards?locationId=`, `POST /reporting/dashboards` `{title, locationId, isPrivate: true, permissionAccess: [{role: "account_admin", permission: "no-access"}, {role: "account_user", permission: "no-access"}]}`; for others: `campaign-and-dashboard-forms.md` |
 | add ready widgets | `GET …/dashboards/widgets/breadcrumbs?module=crm-opportunities`, then `POST …/dashboards/{id}/breadcrumb-widgets` `{widgets: [{identifier, title}]}` |
 | a report of a dashboard | `POST /reporting/reports` `{type: "dashboard", sourceId}` |
 | each week by email | `PUT /reporting/reports/{id}/schedule`: `frequency: "weekly"`, `frequencyConfig: {day: "monday", time: "10:00:00"}` (only full hours count), `dateRange: {operator: "last_7_days", value: null}`, `fromEmail`, `subject`, `recipients`. It mails people: ask first |

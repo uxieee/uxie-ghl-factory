@@ -2417,7 +2417,7 @@
     "PUT /affiliate-manager/{locationId}/campaigns/{campaignId}": {
       "summary": "Change an affiliate campaign: name, cookie days, share, products with their own share, welcome email and its template.",
       "reach": "proven",
-      "note": "It takes the whole campaign."
+      "note": "It takes the whole campaign, in the form of the create, with removedAffiliates: []."
     },
     "GET /affiliate-manager/{locationId}/location-customization/affiliate-portal-settings": {
       "summary": "Settings of the affiliate portal.",
@@ -3104,7 +3104,8 @@
     },
     "POST /reporting/dashboards": {
       "summary": "Make a dashboard.",
-      "reach": "proven"
+      "reach": "proven",
+      "note": "Private: isPrivate: true, permissionAccess: [{role: \"account_admin\", permission: \"no-access\"}, {role: \"account_user\", permission: \"no-access\"}]."
     },
     "POST /reporting/dashboards/automations/appointments": {
       "summary": "Data of a dashboard widget about appointments.",
@@ -3142,7 +3143,8 @@
     },
     "POST /reporting/dashboards/{dashboardId}/duplicate": {
       "summary": "Copy a dashboard.",
-      "reach": "proven"
+      "reach": "proven",
+      "note": "Body: {title, locationId, targetLocationId, isPrivate, permissionAccess}."
     },
     "PUT /reporting/dashboards/{dashboardId}/favorites": {
       "summary": "Mark a dashboard as a favourite.",
@@ -3154,7 +3156,8 @@
     },
     "POST /reporting/dashboards/{dashboardId}/permissions": {
       "summary": "Say who may see or change a dashboard.",
-      "reach": "proven"
+      "reach": "proven",
+      "note": "permissionAccess: [{role: \"account_admin\", permission: \"read\"}, {role: \"account_user\", permission: \"no-access\"}] with isPrivate: false went live. Values: no-access, read, write, full."
     },
     "PUT /reporting/dashboards/{dashboardId}/quick-filters": {
       "summary": "Save the quick filters of a dashboard.",
@@ -4497,7 +4500,9 @@
       "summary": "Add a note to a contact. Reading, editing and deleting notes go by the id of the note."
     },
     "POST /affiliate-manager/{locationId}/campaigns": {
-      "summary": "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page."
+      "summary": "Create an affiliate campaign: a share in percent or as a fixed sum, also over several levels (tiers), the cookie days and the landing page.",
+      "reach": "proven",
+      "note": "{name, description, trackType: \"external_source\", referralPermalink: {value, copyText}, commissionV2: [], leadCommissionV2: [{tier: 1, defaultCommission: {commissionType: \"flat\", commission: 20}, productBasedCommission: []}], products: [], omitProducts: [], affiliates: [], selectedAllAffiliate: false, selectedAllProduct: false, cookieLife, liveMode: false} went live. Send every list, also an empty one (400 without). currency is refused. It reads back referralPermalink as a text, and referralRealLink."
     },
     "POST /chat-widget/": {
       "summary": "Create a chat widget. chatType says the kind, for example emailChat, voiceAiChat (a web call with a voice AI agent) or allInOneChat (several channels in one)."
