@@ -180,7 +180,7 @@ import { deadButtons, deadButtonsNote } from './dead-buttons.mjs';
 import { publicGuard } from './public-guard.mjs';
 import { planPipelineEdit, readBackWithBackoff, readBaseWithBackoff, RECENT_WRITE_MS, COLOR_RENDER_MODES, strayArrivals, cardsInRemovedStages } from './pipelines.mjs';
 import { CLOSE_DATE_BUCKETS, DRILLDOWN_BY, FORECAST_VIEWS, GROUP_BY, PATHS as FORECAST_PATHS, forecastBody, nameMaps, shapeForecast } from './forecast.mjs';
-import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, hideOtherAccounts, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
+import { CONFLICT_KEYS, PUSH_CATEGORIES, buildPushBody, checkSelection, diffStored, manifestIndex, nonEmptyCategories, resolveCompanyId, listAgencyLocations, resolveTargets, hideOtherAccounts, safeSnapshot, SNAPSHOT_LISTS, SNAPSHOT_INCLUDES, SNAPSHOT_LOADS, withoutEmptyCategories, compareContents, findOwnSnapshot, manageArgsProblem, assetStatusDrift } from './snapshots.mjs';
 import {
   digestSpans as digestAgentSpans,
   branchNameMap as agentLogBranchNames,
@@ -12663,7 +12663,7 @@ export const TOOLS = [
         const read = SNAPSHOT_INCLUDES[item];
         const x = await gw.call('GET', read.path(args.snapshotId, companyId));
         extra[item] = x.ok ? read.shape(x.json) : { readFailed: true, status: x.status };
-        if (x.ok && item === 'details') [extra.details] = hideOtherAccounts([extra.details], deps.state?.allowedLocations ?? null).rows;
+        if (x.ok && item === 'details') extra.details = safeSnapshot(extra.details, deps.state?.allowedLocations ?? null);
       }
       return ok({
         snapshotId: args.snapshotId, companyId,

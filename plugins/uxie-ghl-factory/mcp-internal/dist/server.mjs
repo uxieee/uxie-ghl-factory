@@ -188957,13 +188957,14 @@ var AGENCY_ID = /^(?:company|agency)_?ids?$/i;
 var someIn = (v, test, key = "") => test(key, v) || v !== null && typeof v === "object" && Object.entries(v).some(([k, x]) => someIn(x, test, Array.isArray(v) ? key : k));
 function agencyAsked(path, body3, companyId, allowed) {
   const text5 = decoded2(String(path)), words3 = text5.split(/[^\w-]+/), ours = words3.some((w) => allowed.has(w)), isAgency = (v) => isText(companyId) && v === companyId;
-  if (!ours && (words3.some(isAgency) || /(?:^|[/?&[.])(?:compan(?:y|ies)|agenc(?:y|ies))(?:_?ids?)?(?=[/?=&\].]|$)/i.test(text5))) return "agency";
   let sent = body3;
   if (typeof body3 === "string") try {
     sent = JSON.parse(body3);
   } catch {
   }
-  if (!words3.some(isAgency) && !/[?&](?:company|agency)_?id=[^&]/i.test(text5) && !someIn(sent, (key, v) => isAgency(v) || AGENCY_ID.test(key) && isText(v))) return null;
+  const isAbout = /(?:^|[/?&[.])(?:compan(?:y|ies)|agenc(?:y|ies))(?:_?ids?)?(?=[/?=&\].]|$)/i.test(text5);
+  if (!ours && (words3.some(isAgency) || isAbout)) return "agency";
+  if (!words3.some(isAgency) && !isAbout && !someIn(sent, (key, v) => isAgency(v) || AGENCY_ID.test(key) && isText(v))) return null;
   return ours || someIn(sent, (_, v) => typeof v === "string" && allowed.has(v)) ? "ours" : "agency";
 }
 var NAME2 = /^(?:location|sub_?account|client|account|business)_?names?$/i;
@@ -188982,35 +188983,30 @@ function namesClient(json3, allowed, isOther2) {
   return visit(json3);
 }
 var isAccount = (v) => typeof v === "string" && /^(?=.*[A-Za-z])[A-Za-z0-9]{20}$/.test(v);
-function namesOthers(json3, allowed, ourNames) {
-  const sure = /* @__PURE__ */ new Set(), all = /* @__PURE__ */ new Set(), own = (o) => Object.values(o).some((v) => typeof v === "string" && allowed.has(v));
-  const add = (v, set2) => {
-    for (const x of [v].flat()) {
-      const name = isWord(x) ? x.trim().toLowerCase() : "";
-      if (name && !allowed.has(x) && !ourNames?.has(name)) {
-        all.add(name);
-        set2?.add(name);
-      }
-    }
-  };
-  const visit = (v, holder = false, plain9 = false) => {
-    if (Array.isArray(v)) return v.some((x) => visit(x, holder, plain9));
+var sameName = (v) => String(v).normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
+var IS_FIELD = /^[a-z_$][A-Za-z0-9_$]*$/;
+var namesKnown = (json3, isOther2, otherNames) => someIn(json3, (key, v) => isOther2(key) || !IS_FIELD.test(key) && otherNames.has(sameName(key)) || typeof v === "string" && (isOther2(v) || otherNames.has(sameName(v))));
+function namesOthers(json3, allowed, ourNames, isOther2, otherNames) {
+  if (namesKnown(json3, isOther2, otherNames)) return true;
+  const own = (o) => Object.values(o).some((v) => typeof v === "string" && allowed.has(v));
+  const visit = (v) => {
+    if (Array.isArray(v)) return v.some(visit);
     if (!isMap4(v)) return false;
     const ours = own(v);
-    if (holder && !ours && !plain9) {
-      add(v.name);
-      add(v.title);
-    }
-    return Object.entries(v).some(([key, x]) => {
-      if (/^(?:location|sub_?account)_?id$/i.test(key) && isAccount(x) && !allowed.has(x)) return true;
-      const isSure = /^(?:location|sub)/i.test(key), inPlain = /^accounts?$/i.test(key) || plain9 && !HOLDER.test(key);
-      if (NAME2.test(key) && !ours && (isSure || !plain9)) add(x, isSure ? sure : null);
-      if (HOLDER.test(key) && !inPlain && Array.isArray(x)) add(x);
-      return visit(x, HOLDER.test(key), inPlain);
-    });
+    return Object.entries(v).some(([key, x]) => /^(?:location|sub_?account)_?id$/i.test(key) && isAccount(x) && !allowed.has(x) || !ours && Boolean(ourNames) && /^(?:location|sub_?account)_?names?$/i.test(key) && [x].flat().some((w) => isWord(w) && !allowed.has(w) && !ourNames.has(sameName(w))) || visit(x));
   };
-  return visit(json3) || all.size > 1 || Boolean(ourNames) && sure.size > 0;
+  return visit(json3);
 }
+function withoutOtherIds(json3, isOther2) {
+  let hidden = 0;
+  const visit = (v) => Array.isArray(v) ? v.map(visit) : !isMap4(v) ? v : Object.fromEntries(Object.entries(v).map(([key, x]) => [key, /^(?:location|sub_?account)_?ids$/i.test(key) && Array.isArray(x) && x.every((id) => typeof id === "string") ? x.filter((id) => !isOther2(id) || (hidden += 1, false)) : visit(x)]));
+  const shown2 = visit(json3);
+  return hidden && isMap4(shown2) ? { ...shown2, hiddenOutsideBinding: hidden } : hidden ? shown2 : json3;
+}
+var snapshotAddress = (path) => {
+  const at5 = folded(path);
+  return !/^\/snapshots(?:-appengine)?(?:\/|$)/.test(at5) ? null : /^\/snapshots\/snapshot-templates(?:\/|$)/.test(at5) ? "gallery" : /^\/snapshots\/(?:assets|v2\/prefetchassets|prefetchassets|snapshot-ipp-assets|snapshot-asset-dependencies|snapshot-asset-mapper)\/|^\/snapshots\/[^/]+\/(?:assets|assets-status|restricted-assets|conflicts)$|^\/snapshots\/location-assets\/[^/]+\/assets-list$|^\/snapshots-appengine\/snapshot\/[^/]+\/(?:get_assets|conflicts)$/.test(at5) ? "parts" : "rows";
+};
 var ACCOUNT = /^(?:source_?)?(?:location|sub_?account|alt)_?ids?$/i;
 var showsAccount = (json3, allowed) => someIn(json3, (key, v) => ACCOUNT.test(key) && isAccount(v) && !allowed.has(v));
 function onlyOurs(json3, allowed, isOther2) {
@@ -189019,7 +189015,7 @@ function onlyOurs(json3, allowed, isOther2) {
     hidden += 1;
     return false;
   };
-  const isOurs = (row2) => {
+  const isOurs2 = (row2) => {
     let said5 = 0;
     return !someIn(row2, (key, v) => {
       if (typeof v !== "string") return false;
@@ -189029,9 +189025,9 @@ function onlyOurs(json3, allowed, isOther2) {
     }) && said5 > 0;
   };
   const visit = (v) => {
-    if (Array.isArray(v)) return v.filter((x) => (isMap4(x) ? isOurs(x) : !someIn(x, (_, t) => typeof t === "string" && isOther2(t))) || hide()).map((x) => Array.isArray(x) ? visit(x) : x);
+    if (Array.isArray(v)) return v.filter((x) => (isMap4(x) ? isOurs2(x) : !someIn(x, (_, t) => typeof t === "string" && isOther2(t))) || hide()).map((x) => Array.isArray(x) ? visit(x) : x);
     if (!isMap4(v)) return typeof v === "string" && isOther2(v) ? (hide(), null) : v;
-    if (Object.keys(v).some((key) => ACCOUNT.test(key))) return isOurs(v) ? v : (hide(), null);
+    if (Object.keys(v).some((key) => ACCOUNT.test(key))) return isOurs2(v) ? v : (hide(), null);
     return Object.fromEntries(Object.entries(v).map(([key, x]) => [key, visit(x)]));
   };
   const shown2 = visit(json3);
@@ -190663,8 +190659,8 @@ var isEdge = (prop) => /^border(-|$)/.test(prop) && !/radius$/.test(prop);
 var isKin = (a, b) => a === b || coversOf(a).includes(b) || coversOf(b).includes(a) || isEdge(a) && isEdge(b);
 var CAN_SPLIT = /* @__PURE__ */ new Set(["padding", "margin"]);
 function putRule(level, selector, wanted) {
-  const isOurs = (block) => block.body !== null && !block.prelude.startsWith("@") && splitSelectors(block.prelude).some((s) => plain3(s) === selector);
-  const ours = level.filter(isOurs);
+  const isOurs2 = (block) => block.body !== null && !block.prelude.startsWith("@") && splitSelectors(block.prelude).some((s) => plain3(s) === selector);
+  const ours = level.filter(isOurs2);
   const listOf4 = new Map(ours.map((block) => [block, declarationsOf(block.body)]));
   const now = /* @__PURE__ */ new Map();
   for (const d of [...listOf4.values()].flat()) {
@@ -190690,7 +190686,7 @@ function putRule(level, selector, wanted) {
   }
   const isOver = (block, prop) => over.some(([name, home]) => ours.indexOf(block) > home && coversOf(prop).includes(name));
   const out = level.flatMap((block) => {
-    if (!isOurs(block)) return [block];
+    if (!isOurs2(block)) return [block];
     const before = listOf4.get(block);
     const split2 = [...gone, ...over.filter(([, home]) => ours.indexOf(block) > home).map(([name]) => name)];
     const rest = withSides(before, split2).filter((d) => !names5.has(d.prop) && !isOver(block, d.prop));
@@ -192120,6 +192116,408 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 
+// core/snapshots.mjs
+init_define_BUILDER_VALIDATORS();
+init_define_CONTACT_FILTER_FIELDS();
+init_define_ENDPOINT_CATALOG();
+init_define_ENDPOINT_OVERLAY();
+init_define_FUNNEL_ELEMENTS();
+init_define_TOOL_CATALOG();
+async function resolveCompanyId(gw, locationId) {
+  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
+  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
+  if (!r.ok) return null;
+  const id = (r.json?.location ?? r.json ?? {}).companyId;
+  return typeof id === "string" && id ? id : null;
+}
+async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
+  const locations = [];
+  let skip = 0;
+  for (let page = 0; page < maxPages; page++) {
+    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
+    if (!r.ok) return { failure: { status: r.status, json: r.json } };
+    const rows3 = Array.isArray(r.json?.data) ? r.json.data : null;
+    if (!rows3) return { failure: { status: r.status, json: r.json } };
+    for (const row2 of rows3) {
+      const id = row2?.id ?? row2?._id;
+      if (id && row2.deleted !== true) locations.push({ id: String(id), name: row2.locationName ?? row2.name ?? null });
+    }
+    if (!r.json?.meta?.hasNext || rows3.length === 0) return { locations };
+    skip += rows3.length;
+  }
+  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
+}
+function resolveTargets(ids3, locations) {
+  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
+  const resolved = [];
+  const unknown2 = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const id of ids3 ?? []) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const hit = byId.get(id);
+    if (hit) resolved.push({ id: hit.id, name: hit.name });
+    else unknown2.push(id);
+  }
+  return { resolved, unknown: unknown2 };
+}
+function manifestIndex(prefetch) {
+  const out = {};
+  const idOf11 = (row2) => typeof row2 === "string" ? row2 : row2?.id ?? row2?._id ?? row2?.value ?? null;
+  const walk5 = (node, category) => {
+    if (Array.isArray(node)) {
+      for (const row2 of node) {
+        const id = idOf11(row2);
+        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
+        if (row2 && typeof row2 === "object") {
+          for (const [k, v] of Object.entries(row2)) if (Array.isArray(v)) walk5(v, category);
+        }
+      }
+      return;
+    }
+    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk5(v, category ?? k);
+  };
+  const root = prefetch?.data ?? prefetch ?? {};
+  for (const [category, node] of Object.entries(root)) walk5(node, category);
+  return out;
+}
+function checkSelection(selectedAssets, index, knownCategories) {
+  const unknownCategories = [];
+  const unknownIds = [];
+  let requested = 0;
+  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
+    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
+    const have = index[category];
+    for (const id of Array.isArray(ids3) ? ids3 : []) {
+      requested += 1;
+      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
+    }
+  }
+  return { requested, unknownCategories, unknownIds };
+}
+function diffStored(requested, storedIndex) {
+  const missing2 = [];
+  for (const [category, ids3] of Object.entries(requested ?? {})) {
+    const have = storedIndex[category];
+    for (const id of Array.isArray(ids3) ? ids3 : []) {
+      if (!have || !have.has(String(id))) missing2.push(`${category}/${id}`);
+    }
+  }
+  return missing2;
+}
+var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
+var PUSH_CATEGORIES = Object.freeze([
+  "agent_studio",
+  "teams",
+  "calendars",
+  "campaigns",
+  "chat_widget",
+  "custom_fields",
+  "custom_values",
+  "folders",
+  "knowledge_bases",
+  "membership_offers",
+  "membership_products",
+  "pipelines",
+  "sectionTemplates",
+  "social_planner",
+  "surveys",
+  "tags",
+  "text_templates",
+  "links",
+  "triggers",
+  "workflow"
+]);
+function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
+  const targets = [...targetLocationIds];
+  const assets = {};
+  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
+  for (const [c, ids3] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids3];
+  const tab = (ids3) => ({
+    selectedLocationIds: ids3,
+    excludedLocationIds: [],
+    isGlobalSelectChecked: false,
+    selectedLocationsCount: ids3.length
+  });
+  return {
+    selectedSnapshotAssets: assets,
+    snapshotType: "own",
+    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
+    selectedLocationIds: targets,
+    globalLocationConflictSelect: false,
+    shouldOverwriteAllConflicts: overwriteConflicts,
+    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
+  };
+}
+var q = (o) => new URLSearchParams(o).toString();
+var seg = (s) => encodeURIComponent(s);
+var sourcesOf = (s) => [...new Set(["location_id", "locationId", "sourceLocationId", "source_location_id"].map((k) => s?.[k]).filter((v) => typeof v === "string" && v !== ""))];
+var ownRow = (s) => ({
+  id: s.id ?? s._id ?? null,
+  name: s.name ?? null,
+  status: s.status ?? null,
+  locationId: sourcesOf(s).join(",") || null,
+  updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+});
+var SNAPSHOT_LISTS = Object.freeze({
+  own: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "own" })}`,
+    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
+    row: ownRow
+  },
+  imported: {
+    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q({ companyId, skip, limit, type: "imported" })}`,
+    rows: (j) => j?.snapshots ?? null,
+    row: ownRow
+  },
+  shared: {
+    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.shareAccounts ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      shareId: s._id ?? null,
+      name: s.name ?? null,
+      status: s.status ?? null,
+      locationId: sourcesOf(s).join(",") || null,
+      type: s.type ?? null,
+      version: s.snapshotVersion ?? s.version ?? null,
+      updatedAt: s.updatedAt ?? s.dateUpdated ?? null
+    })
+  },
+  templates: {
+    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
+    rows: (j) => j?.data ?? null,
+    row: (s) => ({
+      id: s.snapshotId ?? null,
+      templateId: s._id ?? null,
+      name: s.name ?? null,
+      category: s.category ?? null,
+      overview: s.overview ?? null,
+      version: s.version ?? null,
+      updatedAt: s.updatedAt ?? null
+    })
+  }
+});
+function hideOtherAccounts(rows3, allowed, name) {
+  if (!allowed) return { rows: rows3, hidden: 0 };
+  const isAsked = (row2) => typeof name === "string" && name.trim() !== "" && row2.name === name;
+  const shown2 = rows3.map((row2) => allowed.has(row2.locationId) ? row2 : { ...row2, name: isAsked(row2) ? row2.name : null, locationId: null, otherAccount: row2.locationId ? true : "nobody knows" });
+  return { rows: shown2, hidden: shown2.filter((row2) => row2.otherAccount).length };
+}
+var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isOurs = (row2, allowed) => {
+  const from = sourcesOf(row2);
+  return from.length > 0 && from.every((id) => allowed.has(id));
+};
+var IDS = (v) => typeof v === "string" && /^(?=.*\d)[\w-]{1,64}$/.test(v);
+var WORD = (v) => typeof v === "string" && /^[a-z][a-z_-]{0,39}$/i.test(v) && !/\s/.test(v);
+var DAY = (v) => typeof v === "number" && Number.isFinite(v) || typeof v === "string" && /^\d{4}-\d{2}-\d{2}(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(v);
+var STATES = /* @__PURE__ */ new Set(["completed", "complete", "done", "success", "processing", "in_progress", "in-progress", "inprogress", "pending", "queued", "started", "created", "ready", "live", "active", "inactive", "draft", "published", "archived", "deleted", "failed", "error", "cancelled"]);
+var STATE = (v) => WORD(v) && STATES.has(v.toLowerCase());
+var NUMBER = (v) => typeof v === "number" || typeof v === "string" && /^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(v);
+var SAFE = { id: IDS, _id: IDS, snapshotId: IDS, status: STATE, state: STATE, version: NUMBER, snapshotVersion: NUMBER, createdAt: DAY, updatedAt: DAY, dateAdded: DAY, dateUpdated: DAY };
+function safeSnapshot(row2, allowed) {
+  if (!allowed || !isMap5(row2) || isOurs(row2, allowed)) return row2;
+  const state2 = row2.dehydrationStatus?.state;
+  return { ...Object.fromEntries(Object.entries(SAFE).filter(([k, is]) => Object.hasOwn(row2, k) && is(row2[k])).map(([k]) => [k, row2[k]])), ...STATE(state2) ? { dehydrationStatus: { state: state2 } } : {}, name: null, locationId: null, otherAccount: sourcesOf(row2).length ? true : "nobody knows" };
+}
+function safeSnapshots(json3, allowed, parts = false) {
+  let hidden = 0;
+  const NAME3 = parts ? /^snapshot_?(?:name|title)$/i : /(?:name|title)$/i, says = (v) => typeof v === "string" ? v.trim() !== "" : isMap5(v) || Array.isArray(v);
+  const visit = (v) => {
+    if (Array.isArray(v)) return v.map(visit);
+    if (!isMap5(v)) return v;
+    if (isOurs(v, allowed)) return v;
+    if (!Object.entries(v).some(([k, x]) => NAME3.test(k) && says(x))) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visit(x)]));
+    hidden += 1;
+    return parts ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, NAME3.test(k) ? null : visit(x)])) : safeSnapshot(v, allowed);
+  };
+  const shown2 = visit(json3);
+  return hidden ? isMap5(shown2) ? { ...shown2, hiddenOutsideBinding: hidden } : { rows: shown2, hiddenOutsideBinding: hidden } : json3;
+}
+var SNAPSHOT_INCLUDES = Object.freeze({
+  details: {
+    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q({ companyId })}`,
+    // assetDataPaths are internal storage paths: nothing a caller can use.
+    shape: (j) => {
+      const { assetDataPaths, ...rest } = j ?? {};
+      return rest;
+    }
+  },
+  versions: {
+    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q({ companyId, page: "1", limit: "20" })}`,
+    shape: (j) => ({
+      total: j?.total ?? null,
+      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
+    })
+  },
+  restricted: {
+    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q({ companyId })}`,
+    shape: (j) => j
+  },
+  dependencies: {
+    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q({ companyId })}`,
+    shape: (j) => j
+  }
+});
+var pick2 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
+var list = (v) => Array.isArray(v) ? v : null;
+var BATCH_FIELDS = [
+  "_id",
+  "snapshotId",
+  "status",
+  "snapshotVersion",
+  "compiledTitleData",
+  "totalLocations",
+  "completedLocations",
+  "failedLocations",
+  "totalProcessed",
+  "createdAt",
+  "updatedAt"
+];
+var SNAPSHOT_LOADS = Object.freeze({
+  targets: {
+    needs: ["snapshotId"],
+    rowLocation: "id",
+    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && {
+      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
+      total: j.meta?.itemCount ?? null,
+      hasNext: j.meta?.hasNext ?? null
+    },
+    note: "This list includes the snapshot's own source sub-account, so it is not the list of valid targets."
+  },
+  in_progress: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q({ companyId: a.companyId })}`,
+    shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
+    note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
+  },
+  linked: {
+    needs: ["snapshotId"],
+    rowLocation: "locationId",
+    maxLimit: 50,
+    // read live 2026-12-03: more answers 400 "take must not be greater than 50"
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
+    shape: (j) => list(j?.data) && {
+      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
+      meta: j.meta ?? null
+    },
+    note: `Pass a row's snapshotStatusId to what:"linked_versions".`
+  },
+  linked_versions: {
+    needs: ["snapshotId", "snapshotStatusId"],
+    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
+    shape: (j) => j?.snapshotAssets ? pick2(j, ["snapshotAssets", "selectedAssets"]) : null
+  },
+  batches: {
+    needs: ["snapshotId"],
+    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
+    shape: (j) => list(j?.batches) && {
+      rows: j.batches.map((b) => ({
+        batchId: b._id ?? null,
+        status: b.status ?? null,
+        version: b.snapshotVersion ?? null,
+        ...pick2(b, ["totalLocations", "completedLocations", "failedLocations", "totalProcessed", "createdAt"])
+      })),
+      total: j.totalCount ?? null
+    },
+    note: `Pass a row's batchId to what:"batch".`
+  },
+  batch: {
+    needs: ["batchId"],
+    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q({ companyId: a.companyId })}`,
+    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
+    shape: (j) => j?._id ? { batch: pick2(j, BATCH_FIELDS) } : null
+  },
+  by_location: {
+    needs: ["targetLocationId"],
+    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
+    shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  },
+  status_history: {
+    needs: ["snapshotId", "targetLocationId"],
+    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q({ companyId: a.companyId, limit: a.limit })}`,
+    shape: (j) => list(j?.data) && { rows: j.data, meta: j.meta ?? null }
+  }
+});
+function withoutEmptyCategories(selectedAssets) {
+  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0));
+}
+function compareContents(selectedAssets, contents) {
+  const extra = [];
+  const notSeen = [];
+  const notChecked = [];
+  const held = {};
+  for (const [category, rows3] of Object.entries(contents ?? {})) {
+    if (!Array.isArray(rows3)) continue;
+    held[category] = new Set(rows3.map((r) => String(r?.id ?? r?._id ?? r)));
+    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
+    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
+  }
+  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
+    if (!held[category]) {
+      notChecked.push(category);
+      continue;
+    }
+    for (const id of ids3) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
+  }
+  return { extra: extra.sort(), notSeen, notChecked };
+}
+function nonEmptyCategories(selectedAssets) {
+  return Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0).map(([c]) => c);
+}
+async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
+  let seen = 0;
+  for (let page = 0; page < maxPages; page += 1) {
+    const r = await gw.call("GET", SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
+    if (!r.ok) return { failed: r };
+    const rows3 = SNAPSHOT_LISTS.own.rows(r.json);
+    if (!Array.isArray(rows3)) return { badBody: r.status };
+    const found = rows3.map(SNAPSHOT_LISTS.own.row).find((row2) => row2.id === snapshotId);
+    if (found) return { found };
+    seen += rows3.length;
+    const total = r.json?.totalCount;
+    if (typeof total === "number" ? seen >= total : rows3.length < pageSize) return { absent: true };
+    if (rows3.length === 0) break;
+  }
+  return { incomplete: true };
+}
+function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
+  if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
+  const flags = Object.values(assetStatus ?? {}).some((ids3) => Object.keys(ids3 ?? {}).length > 0);
+  if (action === "rename") {
+    if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
+    if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
+    if (newName === expectedName) return "newName is the current name";
+    return null;
+  }
+  if (action === "set_asset_status") {
+    if (newName !== void 0) return "set_asset_status takes assetStatus only, not newName";
+    return flags ? null : "set_asset_status needs assetStatus: {category: {assetId: true|false}}";
+  }
+  if (action === "delete") {
+    return newName === void 0 && assetStatus === void 0 ? null : "delete takes no newName or assetStatus";
+  }
+  return `unknown action: ${action}`;
+}
+function assetStatusDrift({ before, requested, after }) {
+  const mismatched = [];
+  const otherChanged = [];
+  for (const [category, ids3] of Object.entries(requested)) {
+    for (const [id, value] of Object.entries(ids3)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
+  }
+  const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
+  for (const category of categories) {
+    const ids3 = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
+    for (const id of ids3) {
+      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
+      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
+    }
+  }
+  return { mismatched, otherChanged };
+}
+
 // core/raw-form.mjs
 init_define_BUILDER_VALIDATORS();
 init_define_CONTACT_FILTER_FIELDS();
@@ -192127,7 +192525,7 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap5 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var FORMS2 = [
   // The window for a booking, when somebody fills in its form (code of the app, 2026-12-30). Without a form the app sends the same booking as JSON.
   { method: "POST", route: "/calendars/bookings/create", parts: { bookingData: "object", formId: "id", formData: "object" }, flat: "bookingData" }
@@ -192139,18 +192537,18 @@ function formFault({ method, path, host: host3 = "workflow", body: body3 }) {
   const form2 = FORMS2.find((f) => f.method === method && cleanPath(path) === f.route);
   if (!form2 || path !== form2.route || host3 !== "workflow") return no7(`asForm goes only with ${LIST2}, on the default host and without a query`, "Send every other request without asForm: its body goes as JSON. A file goes through the tools for files, such as upload_media.");
   const names5 = Object.keys(form2.parts), shape = `body is {${names5.map((n) => `${n}: ${form2.parts[n] === "id" ? '"<id>"' : "{\u2026}"}`).join(", ")}}`;
-  if (!isMap5(body3) || Object.keys(body3).length !== names5.length || !names5.every((n) => Object.hasOwn(body3, n))) return no7(`a form for ${form2.route} has exactly the parts ${names5.join(", ")}`, `${shape}. The server writes the objects as text itself.`);
-  const bad2 = names5.find((n) => form2.parts[n] === "id" ? typeof body3[n] !== "string" || !/^[\w-]{10,40}$/.test(body3[n]) : !isMap5(body3[n]) || !Object.keys(body3[n]).length);
+  if (!isMap6(body3) || Object.keys(body3).length !== names5.length || !names5.every((n) => Object.hasOwn(body3, n))) return no7(`a form for ${form2.route} has exactly the parts ${names5.join(", ")}`, `${shape}. The server writes the objects as text itself.`);
+  const bad2 = names5.find((n) => form2.parts[n] === "id" ? typeof body3[n] !== "string" || !/^[\w-]{10,40}$/.test(body3[n]) : !isMap6(body3[n]) || !Object.keys(body3[n]).length);
   if (bad2) return no7(`the part ${bad2} is ${form2.parts[bad2] === "id" ? "no id" : "no object with values"}`, `${shape}. Give an object and not a text, so that the server can check what it holds.`);
   const twice = Object.keys(body3[form2.flat]).find((k) => names5.some((n) => n.toLowerCase() === k.toLowerCase()));
   if (twice !== void 0) return no7(`${form2.flat} holds a field with the name of a part (${names5.find((n) => n.toLowerCase() === twice.toLowerCase())})`, `${shape}. Each part stands once, beside ${form2.flat} and not in it.`);
-  const main = body3[form2.flat], slot = isMap5(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
-  if ([main, slot, ...[slot.services].flat().filter(isMap5)].some((o) => NO_ACCOUNT2.some((k) => Object.hasOwn(o, k)))) return no7(`${form2.flat} names a sub-account (${NO_ACCOUNT2.join(" or ")})`, "Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.");
+  const main = body3[form2.flat], slot = isMap6(main.selectedSlotInfo) ? main.selectedSlotInfo : {};
+  if ([main, slot, ...[slot.services].flat().filter(isMap6)].some((o) => NO_ACCOUNT2.some((k) => Object.hasOwn(o, k)))) return no7(`${form2.flat} names a sub-account (${NO_ACCOUNT2.join(" or ")})`, "Leave these fields out of the form, as the app does: the server names the sub-account in the header, from the argument locationId.");
   return null;
 }
 function flatOf(body3, account) {
-  if (!isMap5(body3)) return body3;
-  const { flat } = FORMS2.find((f) => isMap5(body3[f.flat])) ?? {};
+  if (!isMap6(body3)) return body3;
+  const { flat } = FORMS2.find((f) => isMap6(body3[f.flat])) ?? {};
   if (!flat) return { ...body3, locationId: account };
   const beside = Object.fromEntries(Object.entries(body3).filter(([k]) => k !== flat)), inside = Object.keys(body3[flat]);
   if (inside.some((k) => k === flat || k === "locationId" || Object.hasOwn(beside, k))) throw new Error("a form names one part twice; nothing was sent");
@@ -192985,7 +193383,7 @@ var BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var KINDS = Object.freeze(["funnel", "website", "store", "webinar", "blog"]);
 var FOLDER_KINDS = Object.freeze(["funnel", "website"]);
 var BLANK_TEMPLATES = Object.freeze({ store: "6841a9953740196dc6e4031a", webinar: "684001d9bd9f6a3e0b118e89", webinarOnDemand: "683fff83bd9f6ac22b118e81" });
-var DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+var DAY2 = /^(\d{4})-(\d{2})-(\d{2})$/;
 var INSTANT = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/;
 function wallParts(ms, timeZone) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms)).filter((p2) => p2.type !== "literal").map((p2) => [p2.type, p2.value]));
@@ -193013,7 +193411,7 @@ function webinarStartUtc({ timezone, date: date5, startTime }) {
     return { refuse: `webinar.timezone ${JSON.stringify(timezone)} is not an IANA timezone (e.g. America/New_York)` };
   }
   let day2;
-  if (DAY.test(date5)) day2 = date5;
+  if (DAY2.test(date5)) day2 = date5;
   else if (INSTANT.test(date5)) {
     const ms2 = Date.parse(date5);
     if (Number.isNaN(ms2)) return { refuse: `webinar.date ${JSON.stringify(date5)} is not a valid date-time` };
@@ -193073,7 +193471,7 @@ function planRecurrence(rec, { timezone, day: day2, startTime }) {
   if (rec.occurrences !== void 0 && rec.endDate !== void 0) return { refuse: "name the end of the series ONE way: webinar.recurring.occurrences (After) or webinar.recurring.endDate (By), not both" };
   const out = { frequency: f, repeat };
   if (rec.endDate !== void 0) {
-    if (!DAY.test(rec.endDate)) return { refuse: 'webinar.recurring.endDate is the last day of the series, "YYYY-MM-DD"' };
+    if (!DAY2.test(rec.endDate)) return { refuse: 'webinar.recurring.endDate is the last day of the series, "YYYY-MM-DD"' };
     if (rec.endDate < day2) return { refuse: `webinar.recurring.endDate ${rec.endDate} is before the first session (${day2})` };
     const ms = zonedToUtc(rec.endDate, startTime, timezone);
     if (ms === null) return { refuse: `${rec.endDate} ${startTime} does not exist in ${timezone} (a daylight-saving gap); pick another end day` };
@@ -194209,7 +194607,7 @@ var WRITE_RULES = {
 var WAITS = { read: 2e3, write: 15e3, again: 5 * 6e4 };
 var PAGE = 200;
 var MOST_PAGES2 = 100;
-var isMap6 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var later = (ms) => new Promise((done) => {
   const t = setTimeout(done, ms);
   t.unref?.();
@@ -194242,13 +194640,13 @@ var namesId = (text5, test) => !idsIn(text5, test, true).next().done;
 function* places(value, test, at5 = []) {
   if (typeof value === "string") for (const id of new Set(idsIn(value, test))) yield { at: at5, id };
   else if (Array.isArray(value)) for (const item of value) yield* places(item, test, at5);
-  else if (isMap6(value) && !ArrayBuffer.isView(value)) for (const [key, item] of Object.entries(value)) {
+  else if (isMap7(value) && !ArrayBuffer.isView(value)) for (const [key, item] of Object.entries(value)) {
     const inKey = [...new Set(idsIn(key, test))];
     for (const id of inKey) yield { at: at5, id };
     yield* places(item, test, inKey.length ? at5 : [...at5, key]);
   }
 }
-var holdsPlace = (value, test) => typeof value === "string" ? holdsId(value, test) : Array.isArray(value) ? value.some((x) => holdsPlace(x, test)) : isMap6(value) && !ArrayBuffer.isView(value) && Object.keys(value).some((key) => holdsId(key, test) || holdsPlace(value[key], test));
+var holdsPlace = (value, test) => typeof value === "string" ? holdsId(value, test) : Array.isArray(value) ? value.some((x) => holdsPlace(x, test)) : isMap7(value) && !ArrayBuffer.isView(value) && Object.keys(value).some((key) => holdsId(key, test) || holdsPlace(value[key], test));
 var queryOf2 = (path) => String(path).includes("?") ? String(path).slice(String(path).indexOf("?") + 1) : "";
 var partsOf3 = (path) => (wirePathname(String(path)) ?? String(path).split(/[?#]/)[0]).replace(/\/+$/, "").split("/");
 var isObjectId = (part) => /^(?:\d+|(?=.*\d)[\w-]{16,})$/.test(part) || /^(?=.*[a-z])(?=.*[A-Z])[A-Za-z]{20}$/.test(part);
@@ -194260,7 +194658,7 @@ var exactIds = (v) => typeof v === "string" ? decoded5(v).split(",").map((s) => 
 var IS_WORD = /^[a-z]{2,}(?:[A-Z][a-z]{2,})+(?:Ids?)?$/;
 function* objectsNamed(value, deep, at5 = []) {
   for (const o of [value].flat(Infinity)) {
-    if (!isMap6(o)) {
+    if (!isMap7(o)) {
       for (const id of exactIds(o)) yield { at: at5, id };
       continue;
     }
@@ -194268,7 +194666,7 @@ function* objectsNamed(value, deep, at5 = []) {
       const here = [...at5, key], items = [v].flat(Infinity);
       for (const id of exactIds(key)) yield { at: at5, id, word: IS_WORD.test(id) };
       if (!NO_OBJECT.test(key)) for (const id of [...NAMES_OBJECT.test(key) ? wordsIn(v).filter((w) => isObjectId(w) && !/^\d{1,3}$/.test(w)) : [], ...items.flatMap(exactIds)]) yield { at: here, id };
-      if (deep) yield* objectsNamed(items.filter(isMap6), deep, here);
+      if (deep) yield* objectsNamed(items.filter(isMap7), deep, here);
     }
   }
 }
@@ -194284,20 +194682,20 @@ var fieldsOf = (path) => {
   const query = queryOf2(path);
   return [query, ...query.split(/[&;?]/)].flatMap((part) => [...new URLSearchParams(part)]).map(([key, v]) => key.split(/[[\].]+/).filter((k) => k && !/^\d+$/.test(k)).reduceRight((inner8, k) => ({ [k]: inner8 }), asJson(v)));
 };
-var standsAt = (object3, at5) => at5.reduce((list8, key) => list8.flat(Infinity).filter(isMap6).map((o) => o[key]), [object3]);
+var standsAt = (object3, at5) => at5.reduce((list8, key) => list8.flat(Infinity).filter(isMap7).map((o) => o[key]), [object3]);
 var nameOf3 = (at5) => at5.filter((k) => /^[A-Za-z_][\w-]{0,39}$/.test(k)).slice(0, 6).join(".");
 var isId2 = (v) => typeof v === "string" && /^[A-Za-z0-9]{20}$/.test(v);
 var hasId = (o) => [o.id, o._id].some((id) => ["string", "number"].includes(typeof id) && id !== "");
-var accountsOf = (o) => [o.locationId, o.location_id, ...[["altId", "altType"], ["alt_id", "alt_type"]].map(([id, type]) => typeof o[type] === "string" && o[type] && !/^location$/i.test(o[type]) ? null : o[id])].flat().flatMap((v) => isMap6(v) ? [v.id, v._id] : [v]).filter((id) => isId2(id) && canBeAccount(id));
+var accountsOf = (o) => [o.locationId, o.location_id, ...[["altId", "altType"], ["alt_id", "alt_type"]].map(([id, type]) => typeof o[type] === "string" && o[type] && !/^location$/i.test(o[type]) ? null : o[id])].flat().flatMap((v) => isMap7(v) ? [v.id, v._id] : [v]).filter((id) => isId2(id) && canBeAccount(id));
 var layersOf = (json3) => {
   const layers = [];
-  for (let v = Array.isArray(json3) ? { rows: json3 } : json3; isMap6(v); v = v.data) layers.push(v);
+  for (let v = Array.isArray(json3) ? { rows: json3 } : json3; isMap7(v); v = v.data) layers.push(v);
   return layers;
 };
-var partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== "data" || !isMap6(part)).map(([, part]) => part);
-var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).filter(isMap6)]);
-var rowsOf2 = (row2) => hasId(row2) || accountsOf(row2).length ? [row2] : [row2, ...Object.values(row2).filter(Array.isArray).flat().filter(isMap6)];
-var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part.filter(isMap6).flatMap(rowsOf2) : isMap6(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap6);
+var partsIn = (top) => Object.entries(top).filter(([key, part]) => key !== "data" || !isMap7(part)).map(([, part]) => part);
+var mapsIn = (json3) => layersOf(json3).flatMap((top) => [top, ...partsIn(top).filter(isMap7)]);
+var rowsOf2 = (row2) => hasId(row2) || accountsOf(row2).length ? [row2] : [row2, ...Object.values(row2).filter(Array.isArray).flat().filter(isMap7)];
+var rowsIn2 = (json3) => layersOf(json3).flatMap(partsIn).flatMap((part) => Array.isArray(part) ? part.filter(isMap7).flatMap(rowsOf2) : isMap7(part) ? Object.values(part).filter(Array.isArray).flat() : []).filter(isMap7);
 var recordsIn = (json3) => [...mapsIn(json3), ...rowsIn2(json3)];
 var speakersIn = (json3) => {
   const quiet = new Set(layersOf(json3).filter((top) => hasId(top) && accountsOf(top).length).flatMap(partsIn));
@@ -194344,13 +194742,13 @@ var MOST_ASKED = 25;
 var camel = (word) => word.replace(/[_\s-]+(\w)/g, (_, c) => c.toUpperCase());
 var inWords = (v) => {
   if (Array.isArray(v)) return v.map(inWords);
-  if (!isMap6(v)) return v;
+  if (!isMap7(v)) return v;
   const word = ["field", "key"].map((k) => v[k]).find((x) => typeof x === "string"), out = {};
   for (const [key, x] of Object.entries(v)) out[word && /^values?$/.test(key) ? camel(word) : key] = inWords(x);
   return out;
 };
 function* askedIn(value, account, at5 = []) {
-  for (const o of [value].flat(Infinity).filter(isMap6)) for (const [key, v] of Object.entries(o)) {
+  for (const o of [value].flat(Infinity).filter(isMap7)) for (const [key, v] of Object.entries(o)) {
     const [, record2, idsOf2 = exactIds] = ASKED.find(([word]) => word.test(camel(key))) ?? [];
     if (record2) for (const id of [v].flat(Infinity).flatMap(idsOf2)) yield { at: [...at5, key], id, ...record2(id, account) };
     yield* askedIn(v, account, [...at5, key]);
@@ -194378,7 +194776,7 @@ async function readAccounts(gw) {
       const id = row2?._id ?? row2?.id;
       if (isId2(id)) {
         ids3.add(id);
-        if (typeof row2.name === "string" && row2.name.trim()) names5.set(id, row2.name.trim().toLowerCase());
+        if (typeof row2.name === "string" && row2.name.trim()) names5.set(id, sameName(row2.name));
       }
     }
     total = Number.isFinite(r.json?.hit?.[0]?.count) ? r.json.hit[0].count : total;
@@ -194389,7 +194787,7 @@ async function readAccounts(gw) {
   if (!ids3.size && gw.uid) {
     const r = await gw.call("GET", `/users/${encodeURIComponent(gw.uid)}`), user = r?.json?.user ?? r?.json;
     if (!r?.ok) throw new Error(`the list answered HTTP ${refused2 ?? "nothing"}, and the user of this login HTTP ${r?.status ?? "nothing"}`);
-    for (const id of [...user?.roles?.locationIds ?? [], ...Object.keys(isMap6(user?.locations) ? user.locations : {})]) if (isId2(id)) ids3.add(id);
+    for (const id of [...user?.roles?.locationIds ?? [], ...Object.keys(isMap7(user?.locations) ? user.locations : {})]) if (isId2(id)) ids3.add(id);
   }
   if (!ids3.size) throw new Error("no answer names the accounts of this login");
   return { ids: ids3, names: names5, complete: total === null || ids3.size >= total };
@@ -194411,13 +194809,16 @@ function startList({ state: state2, makeGw: makeGw2, loc: loc2, clock, waits }) 
   }
   const login = loginOf(gw);
   if (list8.status === "on" && list8.login === login && (list8.complete || wait)) return list8;
-  Object.assign(list8, { status: "reading", login, triedAt: clock(), others: null, ourNames: null, why: null });
+  Object.assign(list8, { status: "reading", login, triedAt: clock(), others: null, ourNames: null, otherNames: null, why: null });
   list8.ready = Promise.race([readAccounts(gw), later(waits.write).then(() => {
     throw new Error("no answer in time");
   })]).then(({ ids: ids3, names: names5, complete }) => {
     list8.ourNames = [...state2.allowedLocations].every((id) => names5.has(id)) ? new Set([...state2.allowedLocations].map((id) => names5.get(id))) : null;
     list8.others = new Set([...ids3].filter((id) => !state2.allowedLocations.has(id)));
     list8.isOther = oneOf(list8.others);
+    const our = new Set([...state2.allowedLocations].map((id) => names5.get(id)));
+    list8.otherNames = new Set([...names5].filter(([id, name]) => !state2.allowedLocations.has(id) && !our.has(name)).map(([, name]) => name));
+    list8.named = names5.size > 0;
     list8.status = "on";
     list8.complete = complete;
   }).catch((error51) => {
@@ -194453,7 +194854,7 @@ var trim = (seen) => {
 var quietIds = (o, sent, other) => accountsOf(o).length || Object.entries(o).some(([key, v]) => /^alt_?type$/i.test(key) && typeof v === "string" && v && !/^location$/i.test(v)) || holdsPlace(o, other) ? [] : [o.id, o._id].filter((x) => ["string", "number"].includes(typeof x)).map(String).filter((id) => isObjectId(id) && !/^\d{1,3}$/.test(id) && !sent.includes(id));
 var plain4 = (word) => String(word ?? "").toLowerCase().replace(/[^a-z]/g, "");
 var kindOf2 = (list8) => plain4(list8).replace(/s$/, "");
-var namesIn = (json3) => new Map(layersOf(json3).flatMap(Object.entries).flatMap(([key, part]) => Array.isArray(part) ? part.filter(isMap6).map((o) => [o, key]) : isMap6(part) ? [[part, key], ...Object.entries(part).filter(([, v]) => Array.isArray(v)).flatMap(([k, rows3]) => rows3.filter(isMap6).map((o) => [o, k]))] : []));
+var namesIn = (json3) => new Map(layersOf(json3).flatMap(Object.entries).flatMap(([key, part]) => Array.isArray(part) ? part.filter(isMap7).map((o) => [o, key]) : isMap7(part) ? [[part, key], ...Object.entries(part).filter(([, v]) => Array.isArray(v)).flatMap(([k, rows3]) => rows3.filter(isMap7).map((o) => [o, k]))] : []));
 var idsOfRecord = (o, name) => hasId(o) ? [o.id, o._id] : Object.entries(o).filter(([key, v]) => kindOf2(name).length > 2 && plain4(key) === `${kindOf2(name)}id` && isObjectId(String(v)) && !/^\d{1,3}$/.test(String(v))).map(([, v]) => v);
 function remember(state2, json3, sent = "", other = none) {
   const seen = seenBy(state2), names5 = namesIn(json3);
@@ -194467,16 +194868,16 @@ function remember(state2, json3, sent = "", other = none) {
 }
 function keepParts(state2, o, account, sent, other) {
   const parts = partsBy(state2);
-  for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row2 of rows3.filter(isMap6)) for (const id of quietIds(row2, sent, other)) {
+  for (const [list8, rows3] of Object.entries(o)) if (Array.isArray(rows3) && kindOf2(list8).length > 2) for (const row2 of rows3.filter(isMap7)) for (const id of quietIds(row2, sent, other)) {
     const known = parts.get(id);
     keep(parts, id, known && known.account !== account ? {} : { account, kind: kindOf2(list8) });
   }
   trim(parts);
 }
-var namesOther = (v, isOurs) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs)) : isMap6(v) && (!accountsOf(v).every(isOurs) || Object.values(v).some((x) => namesOther(x, isOurs)));
+var namesOther = (v, isOurs2) => Array.isArray(v) ? v.some((x) => namesOther(x, isOurs2)) : isMap7(v) && (!accountsOf(v).every(isOurs2) || Object.values(v).some((x) => namesOther(x, isOurs2)));
 var madeIn = (json3, path) => {
   const route2 = plain4(partsOf3(path).filter((part) => !isObjectId(part)).join("")), names5 = (key) => key !== "data" && kindOf2(key).length > 2 && route2.includes(kindOf2(key));
-  const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap6(part) && names5(key)).map(([, part]) => part);
+  const named5 = (o) => Object.entries(o).filter(([key, part]) => isMap7(part) && names5(key)).map(([, part]) => part);
   return layersOf(json3).flatMap((top) => [top, ...named5(top).flatMap((part) => hasId(part) || !named5(part).some(hasId) ? [part] : [part, ...named5(part).filter(hasId)])]);
 };
 function rememberMade(state2, json3, path, account, sent, other) {
@@ -194486,7 +194887,7 @@ function rememberMade(state2, json3, path, account, sent, other) {
   for (const o of made) {
     const ids3 = idsOf2(o);
     for (const id of ids3) if (!seen.has(id)) keep(seen, id, account);
-    if (ids3.length || !hasId(o) && Object.values(o).some((part) => isMap6(part) && hasId(part) && made.includes(part) && idsOf2(part).length)) keepParts(state2, o, account, sent, other);
+    if (ids3.length || !hasId(o) && Object.values(o).some((part) => isMap7(part) && hasId(part) && made.includes(part) && idsOf2(part).length)) keepParts(state2, o, account, sent, other);
   }
   trim(seen);
 }
@@ -194526,7 +194927,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const query = decoded5(queryOf2(path)), asked = targetOf({ method: "GET", path }) === target || query.split("&").some((pair) => pair.split("=")[1] === target), found = [];
     const visit = (v) => {
       if (Array.isArray(v)) v.forEach(visit);
-      else if (isMap6(v)) {
+      else if (isMap7(v)) {
         if ([v.id, v._id].some((id) => String(id) === target)) found.push(v);
         Object.values(v).forEach(visit);
       }
@@ -194535,7 +194936,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     if (asked) for (const top of layersOf(json3)) {
       found.push(top);
       if (hasId(top)) break;
-      found.push(...Object.values(top).filter(isMap6));
+      found.push(...Object.values(top).filter(isMap7));
     }
     return found;
   });
@@ -194555,7 +194956,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const fault = addressFault({ method, path });
     if (fault || !holdsPlace(body3, theirs())) return fault;
     const target = targetOf({ method, path }), reads = target ? readsOf(target) : [], fine = /* @__PURE__ */ new Set(), check3 = tool.name !== "raw_request" && checks(method, path);
-    const copied = (x) => (storedIn(x, copyOf.filter(isMap6)) || x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap6))) && answers.some(({ json: json3 }) => holdsPlace(json3, (id) => id === x.id));
+    const copied = (x) => (storedIn(x, copyOf.filter(isMap7)) || x.at.length > 1 && storedIn({ ...x, at: x.at.slice(1) }, copyOf.filter(isMap7))) && answers.some(({ json: json3 }) => holdsPlace(json3, (id) => id === x.id));
     for (const { at: at5, id } of places(body3, theirs())) {
       const place = `${id} ${at5.join(".")}`;
       if (fine.has(place)) continue;
@@ -194593,7 +194994,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const lookAt3 = (json3, path, verb, wrote2 = false, words3 = null) => {
     if (MANY_ACCOUNTS.test(String(path))) return;
     const owners = ownersIn(json3), foreign = owners.filter((id) => !mine().has(id));
-    const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap6).map((row2) => row2._id ?? row2.id).filter(isId2);
+    const rows3 = layersOf(json3).flatMap((top) => [top, ...Object.values(top)]).flat().filter(isMap7).map((row2) => row2._id ?? row2.id).filter(isId2);
     const listed2 = rows3.some((id) => theirs()(id) || LIST_OF_ACCOUNTS.test(partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/")) && !allowed.has(id));
     if (!foreign.length && !listed2) return;
     const ofServer2 = !listed2 && foreign.every((id) => allowed.has(id));
@@ -194667,10 +195068,10 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   };
   const madeFor = ({ method, path, body: body3 }) => {
     const { parts, at: at5 } = objectsOf(method, path), content = asJson(body3), fields2 = fieldsOf(path), seen = seenBy(state2);
-    const [account, second] = /* @__PURE__ */ new Set([...parts.filter((part) => allowed.has(part)), ...fields2.flatMap(accountsOf), ...isMap6(content) ? accountsOf(content) : []]);
+    const [account, second] = /* @__PURE__ */ new Set([...parts.filter((part) => allowed.has(part)), ...fields2.flatMap(accountsOf), ...isMap7(content) ? accountsOf(content) : []]);
     if (second || !mine().has(account) || wordsIn([parts, fields2, content]).some((x) => allowed.has(x) && x !== account)) return null;
-    const isOurs = (id, place = []) => id === account || seen.get(id) === account || partsBy(state2).get(id)?.account === account && plain4(place.at(-1)).includes(partsBy(state2).get(id).kind);
-    return at5.every((i) => isOurs(parts[i])) && [...objectsNamed([...fields2, content], true)].every((x) => x.word || isOurs(x.id, x.at)) ? account : null;
+    const isOurs2 = (id, place = []) => id === account || seen.get(id) === account || partsBy(state2).get(id)?.account === account && plain4(place.at(-1)).includes(partsBy(state2).get(id).kind);
+    return at5.every((i) => isOurs2(parts[i])) && [...objectsNamed([...fields2, content], true)].every((x) => x.word || isOurs2(x.id, x.at)) ? account : null;
   };
   const isKnown = async (json3, { path, body: body3 }) => {
     const seen = seenBy(state2), own2 = new Set(madeIn(json3, String(path)).flatMap((o) => [o.id, o._id]).map(String)), sent = decoded5(`${path} ${JSON.stringify(body3) ?? ""}`), whole2 = () => listOf3(state2).status === "on" && listOf3(state2).complete;
@@ -194768,22 +195169,23 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     let answer = await ownerFirst(request) ?? await run();
     if (!answer?.ok) return answer;
     if (changes) landed += 1;
-    const raw2 = tool.name === "raw_request", many = MANY_ACCOUNTS.test(String(path)), asked = raw2 && !many ? agencyAsked(path, request.body, target.companyId, allowed) : null;
+    const raw2 = tool.name === "raw_request", shelf = raw2 ? snapshotAddress(path) : null, many = MANY_ACCOUNTS.test(String(path)), asked = raw2 && !many && !shelf ? agencyAsked(path, request.body, target.companyId, allowed) : null;
     if (many && NOTIFICATIONS.test(String(path))) {
       const list8 = start();
       await list8.ready;
       answer = { ...answer, json: onlyOurs(answer.json, allowed, (text6) => holdsId(text6, theirs())) };
-    } else if (raw2 && many && showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, "this answer names snapshots, or places of them, of other clients of the agency", `${changes ? "HighLevel has taken this write: look at it with list_snapshots." : "Nothing is shown, and this request changed nothing."} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
-    if (asked === "ours") {
-      const list8 = start();
-      await list8.ready;
-      if (namesOthers(answer.json, allowed, list8.ourNames ?? null)) stop(heldBack(changes));
+    } else if (shelf) {
+      if (shelf === "gallery" ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, "this answer names snapshots, or places of them, of other clients of the agency", `${changes ? "HighLevel has taken this write: look at it with list_snapshots." : "Nothing is shown, and this request changed nothing."} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+      if (shelf !== "gallery") answer = { ...answer, json: safeSnapshots(answer.json, allowed, shelf === "parts") };
     }
-    if (asked === "agency") {
+    if (asked) {
       const list8 = start();
       await list8.ready;
-      const sure = list8.status === "on" && list8.complete, isOther2 = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid;
-      if (namesClient(answer.json, allowed, (text6) => holdsId(text6, isOther2))) stop(heldBack(changes));
+      const sure = list8.status === "on" && list8.complete, isOther2 = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds2 = (text6) => holdsId(text6, isOther2), names5 = list8.otherNames ?? /* @__PURE__ */ new Set();
+      if (asked === "ours" && sure && list8.named) {
+        answer = { ...answer, json: withoutOtherIds(answer.json, holds2) };
+        if (namesOthers(answer.json, allowed, list8.ourNames ?? null, holds2, names5)) stop(heldBack(changes));
+      } else if (namesClient(answer.json, allowed, holds2) || sure && namesKnown(answer.json, holds2, names5)) stop(heldBack(changes));
     }
     lookAt3(answer.json, path, verb, changes, options?.ifForeign);
     movedHere(request, answer.json);
@@ -194815,7 +195217,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const { locationId, ...others } = args;
     brought = [];
     if (holdsPlace(others, theirs())) for (const { at: at5, id } of places(others, theirs())) {
-      if (at5.length === 1 && !isMap6(args[at5[0]]) && !(tool.name === "raw_request" && at5[0] === "body")) return refusal2(`the argument ${nameOf3(at5) || "of this call"} holds the id of another account`);
+      if (at5.length === 1 && !isMap7(args[at5[0]]) && !(tool.name === "raw_request" && at5[0] === "body")) return refusal2(`the argument ${nameOf3(at5) || "of this call"} holds the id of another account`);
       brought.push({ at: at5, id });
     }
     return null;
@@ -266839,7 +267241,7 @@ function correctValues(steps) {
 
 // ../skills/create-ghl-workflow/engine/condition-check.mjs
 var isConditionStep = (t) => (t?.type === "if_else" || t?.type === "router") && t.nodeType === "condition-node";
-var list = (v) => Array.isArray(v) ? v : [];
+var list2 = (v) => Array.isArray(v) ? v : [];
 function makeReach(templates) {
   const links2 = /* @__PURE__ */ new Map();
   const link = (a, b) => {
@@ -266885,7 +267287,7 @@ function customValueFix(said5, customValues) {
   const inside = text5.replace(/^\{\{\s*|\s*\}\}$/g, "");
   if (/^(?:loopItem\b|loopCounter$)/.test(inside)) return { fix: `write conditionSubType: "{{${inside}}}"`, set: { conditionSubType: `{{${inside}}}` } };
   const bare4 = inside.replace(/^custom_values\./, "");
-  const known = list(customValues).find((v) => [v?.id, v?._id, v?.name, keyOfCustomValue(v)].includes(bare4));
+  const known = list2(customValues).find((v) => [v?.id, v?._id, v?.name, keyOfCustomValue(v)].includes(bare4));
   const looksLikeKey = /^[a-z0-9_]+$/.test(bare4);
   const key = keyOfCustomValue(known) ?? (looksLikeKey ? bare4 : "<key>");
   const conditionSubType = `{{custom_values.${key}}}`;
@@ -266901,14 +267303,14 @@ function loopFieldFault(name, loop) {
 var nameOf4 = (p2) => `'${p2.step.name ?? p2.step.id}'`;
 var label2 = (p2) => numberOf(p2.step) === null ? `${nameOf4(p2)} (it has no number yet)` : `${numberOf(p2.step)} (${nameOf4(p2)})`;
 function checkConditions(templates, { catalog, customFields, customValues, onlyIds, skipOutputs = false, skipVocab = false } = {}) {
-  const T = list(templates).filter((t) => t && typeof t === "object");
+  const T = list2(templates).filter((t) => t && typeof t === "object");
   const steps = T.filter((t) => isConditionStep(t) && (!onlyIds || onlyIds.has(t.id)));
   const F2 = [];
   const vocab = skipVocab ? null : catalog?.ifElseConditions;
   const judge4 = (t, branches) => evaluateIfElseVocab([{ ...t, type: "if_else", attributes: { branches } }], vocab, { customFields });
   if (vocab) for (const t of steps) {
     if (!judge4(t, t.attributes?.branches).length) continue;
-    list(t.attributes?.branches).forEach((b, bi) => list(b?.segments).forEach((s, si) => list(s?.conditions).forEach((c, ci) => {
+    list2(t.attributes?.branches).forEach((b, bi) => list2(b?.segments).forEach((s, si) => list2(s?.conditions).forEach((c, ci) => {
       for (const f of judge4(t, [{ ...b, segments: [{ conditions: [c] }] }])) {
         const hole = { conditionType: { conditionType: "<condition type>", conditionSubType: "<field>" }, conditionSubType: { conditionSubType: "<field>" }, conditionOperator: { conditionOperator: "<operator>" } }[f.key];
         F2.push({
@@ -266930,7 +267332,7 @@ function checkConditions(templates, { catalog, customFields, customValues, onlyI
   let reach = null;
   let loopOf = null;
   const byId = new Map(T.map((t) => [t.id, t]));
-  for (const t of steps) list(t.attributes?.branches).forEach((b, bi) => list(b?.segments).forEach((s, si) => list(s?.conditions).forEach((c, ci) => {
+  for (const t of steps) list2(t.attributes?.branches).forEach((b, bi) => list2(b?.segments).forEach((s, si) => list2(s?.conditions).forEach((c, ci) => {
     if (!c || typeof c !== "object") return;
     const add = (code, found2, why, fix2, set3 = null, severity = "refuse") => F2.push({ code, severity, stepId: t.id, stepName: t.name ?? null, branch: b.name ?? null, found: found2, why, fix: fix2, set: set3, at: [bi, si, ci] });
     const sub = String(c.conditionSubType ?? "");
@@ -267022,7 +267424,7 @@ var line = (f) => `[${f.code}] '${f.stepName ?? f.stepId}'${f.branch ? ` / branc
 var describeConditions = (F2) => `${F2[0].code}: ${F2.length} condition(s) that would save clean and then take the wrong branch, or stop the run. GHL has no validator for conditions:
 ${F2.map((f) => `  - ${line(f)}`).join("\n")}
 Conditions inside a Wait step are not checked: read those yourself.`;
-var branchesOf = (step) => list(step?.attributes?.branches);
+var branchesOf = (step) => list2(step?.attributes?.branches);
 var COMPILER_KEYS = /* @__PURE__ */ new Set(["ifElseNodeId", "isWait", "nestedDropdownTypes", "allowIsOperatorTypes"]);
 var asAuthored = (c) => Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => !k.startsWith("__") && !COMPILER_KEYS.has(k)));
 function conditionRepairOps(templates, findings, { before } = {}) {
@@ -267030,8 +267432,8 @@ function conditionRepairOps(templates, findings, { before } = {}) {
   for (const f of findings) if (f.set) (byStep.get(f.stepId) ?? byStep.set(f.stepId, []).get(f.stepId)).push(f);
   const ops = [];
   for (const [stepId, F2] of byStep) {
-    const step = list(templates).find((t) => t?.id === stepId);
-    const old = before && list(before).find((t) => t?.id === stepId);
+    const step = list2(templates).find((t) => t?.id === stepId);
+    const old = before && list2(before).find((t) => t?.id === stepId);
     const isNew = (b) => Boolean(old) && !branchesOf(old).some((x) => x?.id === b?.id);
     const at5 = /* @__PURE__ */ new Map();
     for (const f of F2) if (!isNew(branchesOf(step)[f.at[0]])) at5.set(f.at.join(), f.set);
@@ -267046,8 +267448,8 @@ function conditionRepairOps(templates, findings, { before } = {}) {
       });
     };
     const branches = rowsOf8(branchesOf(step), "id", [], (b, bi) => ({
-      segments: rowsOf8(list(b.segments), "__segmentId", [bi], (s, si) => ({
-        conditions: rowsOf8(list(s.conditions), "__conditionId", [bi, si], (c, ci, here) => at5.get(here))
+      segments: rowsOf8(list2(b.segments), "__segmentId", [bi], (s, si) => ({
+        conditions: rowsOf8(list2(s.conditions), "__conditionId", [bi, si], (c, ci, here) => at5.get(here))
       }))
     }));
     ops.push({ op: "modifyStep", stepId, attrPatch: { branches } });
@@ -267060,8 +267462,8 @@ function refuse(F2, tail = "") {
 var optionsOf = (ctx) => ({ catalog: ctx?.catalog, customFields: ctx?.customFields, customValues: ctx?.customValues, skipOutputs: ctx?.skipStepOutputCheck === true, skipVocab: ctx?.skipIfElseVocab === true });
 function enforceConditions(templates, ctx, keptAsStored = []) {
   checkIfElseVocab(templates, ctx?.catalog, ctx);
-  if (ctx?.skipConditionCheck !== true) for (const text5 of correctValues(list(templates).filter(isConditionStep))) ctx?.warn?.(text5);
-  const F2 = checkConditions([...list(templates), ...keptAsStored], optionsOf(ctx)).filter((f) => f.code !== "IFELSE_VOCAB" || f.severity === "warn");
+  if (ctx?.skipConditionCheck !== true) for (const text5 of correctValues(list2(templates).filter(isConditionStep))) ctx?.warn?.(text5);
+  const F2 = checkConditions([...list2(templates), ...keptAsStored], optionsOf(ctx)).filter((f) => f.code !== "IFELSE_VOCAB" || f.severity === "warn");
   const refused2 = ctx?.skipConditionCheck === true ? [] : F2.filter((f) => f.severity === "refuse");
   if (refused2.length) refuse(refused2);
   for (const f of F2) ctx?.warn?.(line(f));
@@ -267069,18 +267471,18 @@ function enforceConditions(templates, ctx, keptAsStored = []) {
 }
 var identity = (f) => [f.stepId, f.branch, f.code.replace(/^COND_OUTPUT_.*/, "COND_OUTPUT"), f.found].join("|");
 function howToRepair(after, before, F2) {
-  const storedStep = new Map(list(before).map((t) => [t?.id, t]));
-  const step = new Map(list(after).map((t) => [t?.id, t]));
+  const storedStep = new Map(list2(before).map((t) => [t?.id, t]));
+  const step = new Map(list2(after).map((t) => [t?.id, t]));
   const rowAt = (f) => branchesOf(step.get(f.stepId))[f.at[0]];
   const inNewBranch = (f) => storedStep.has(f.stepId) && !branchesOf(storedStep.get(f.stepId)).some((b) => b?.id === rowAt(f)?.id);
-  const corrected = (f) => ({ ...asAuthored(list(list(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
+  const corrected = (f) => ({ ...asAuthored(list2(list2(rowAt(f)?.segments)[f.at[1]]?.conditions)[f.at[2]]), ...f.set });
   const said5 = [];
   const ops = conditionRepairOps(after, F2.filter((f) => storedStep.has(f.stepId)), { before });
   if (ops.length) said5.push(`Send the same edit again with ${ops.length === 1 ? "this op" : "these ops"} as the last (each changes only the conditions of its own step):`, ...ops.map((op) => `  ${JSON.stringify(op)}`));
   const added = new Map(F2.filter(inNewBranch).map((f) => [rowAt(f).id, f]));
   for (const [id, f] of added) {
     const row2 = rowAt(f);
-    const conditions = list(row2.segments).flatMap((s, si) => list(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F2.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
+    const conditions = list2(row2.segments).flatMap((s, si) => list2(s?.conditions).map((c, ci) => Object.assign(asAuthored(c), ...F2.filter((x) => rowAt(x)?.id === id && x.at[1] === si && x.at[2] === ci).map((x) => x.set))));
     said5.push(`Branch '${row2.name}' of '${f.stepName ?? f.stepId}' is new in this edit. Write the op that adds it like this:`, `  ${JSON.stringify({ op: "addBranch", containerId: f.stepId, name: row2.name, conditions })}`);
   }
   for (const f of F2.filter((x) => !storedStep.has(x.stepId))) {
@@ -267092,9 +267494,9 @@ function howToRepair(after, before, F2) {
 }
 function enforceEditConditions(after, before, ctx) {
   if (ctx?.skipConditionCheck === true) return [];
-  const conditionsOf2 = (T) => new Map(list(T).filter(isConditionStep).map((t) => [t.id, JSON.stringify(t.attributes?.branches)]));
+  const conditionsOf2 = (T) => new Map(list2(T).filter(isConditionStep).map((t) => [t.id, JSON.stringify(t.attributes?.branches)]));
   const was = conditionsOf2(before);
-  for (const text5 of correctValues(list(after).filter((t) => isConditionStep(t) && was.get(t.id) !== JSON.stringify(t.attributes?.branches)))) ctx?.warn?.(text5);
+  for (const text5 of correctValues(list2(after).filter((t) => isConditionStep(t) && was.get(t.id) !== JSON.stringify(t.attributes?.branches)))) ctx?.warn?.(text5);
   const F2 = checkConditions(after, optionsOf(ctx)).filter((f) => !(f.code === "IFELSE_VOCAB" && f.found.startsWith("conditionType 'undefined'")));
   if (!F2.length) return F2;
   const is = conditionsOf2(after);
@@ -274538,7 +274940,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var MOST5 = 3;
 var IS_ID = /(?:^_?id|Ids?)$/;
-var isMap7 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var same3 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 var shown = (value) => {
   const text5 = value === void 0 ? "nothing" : JSON.stringify(value);
@@ -274558,7 +274960,7 @@ function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3
       return first;
     }
     const stored2 = read ?? got.get(at5), keys = [...new Set(refusedKeys(first.json))];
-    const isOnlyRead = (key) => isMap7(body3) && isMap7(stored2) && Object.hasOwn(body3, key) && same3(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
+    const isOnlyRead = (key) => isMap8(body3) && isMap8(stored2) && Object.hasOwn(body3, key) && same3(body3[key], stored2[key]) && !named5.includes(key) && !IS_ID.test(key);
     if (!keys.length || keys.length > MOST5 || !keys.every(isOnlyRead)) return first;
     left.push(...keys.map((key) => ({ at: at5, key, before: stored2[key] })));
     got.delete(at5);
@@ -274568,7 +274970,7 @@ function leavingOut(gw, { read, named: named5 = [], on, shape = (json3) => json3
     const names5 = [...new Set(left.map((l) => `\`${l.key}\``))], one = names5.length === 1;
     const start = `HighLevel's read gives ${names5.join(", ")}, but its save refuses ${one ? "that key" : "those keys"}. So the save went out without ${one ? "it" : "them"}`;
     const seen = left.map((l) => ({ ...l, now: after ?? got.get(l.at) }));
-    if (!seen.every((l) => isMap7(l.now))) return `${start}.`;
+    if (!seen.every((l) => isMap8(l.now))) return `${start}.`;
     const moved = seen.map((l) => ({ ...l, now: l.now[l.key] })).filter((l) => !same3(l.now, l.before));
     return moved.length ? `${start}, and the stored value changed: ${moved.map((l) => `\`${l.key}\` read ${shown(l.before)} before and reads ${shown(l.now)} now`).join("; ")}. Tell the user.` : `${start}; the stored value is the same as before.`;
   };
@@ -275711,7 +276113,7 @@ var BACKEND6 = "https://backend.leadconnectorhq.com";
 var SAFE_ID5 = /^[A-Za-z0-9_-]{1,64}$/;
 var PAGE4 = 10;
 var MAX_PAGES2 = 20;
-var q = (loc2) => `altId=${loc2}&altType=location`;
+var q2 = (loc2) => `altId=${loc2}&altType=location`;
 var rowsOf5 = (json3) => Array.isArray(json3) ? json3 : Array.isArray(json3?.data) ? json3.data : null;
 var profileRow = (r) => ({ id: r._id, name: r.name, priceCount: Array.isArray(r.priceIds) ? r.priceIds.length : 0, storeCount: Array.isArray(r.stores) ? r.stores.length : 0 });
 var pickupRow = (r) => ({ id: r._id, name: r.name, isActive: r.isActive === true, address: r.address ?? null, pickupInstructions: r.pickupInstructions ?? null, expectedPickupTime: r.expectedPickupTime ?? null, charge: r.charge ?? null });
@@ -275725,7 +276127,7 @@ async function listAll(gw, route2, loc2) {
   let total = null;
   let complete = false;
   for (let page = 0; page < MAX_PAGES2; page++) {
-    const r = await gw.call("GET", `${route2}?${q(loc2)}&limit=${PAGE4}&offset=${rows3.length}`);
+    const r = await gw.call("GET", `${route2}?${q2(loc2)}&limit=${PAGE4}&offset=${rows3.length}`);
     if (!r.ok) return { error: fromHttp(r.status, r.json) };
     const got = rowsOf5(r.json);
     if (!got) return { error: fail(CODES.ENGINE_ABORT, "the list answered with no recognisable rows array.", "Nothing was concluded; retry.") };
@@ -275757,7 +276159,7 @@ function makeStoreTools(deps) {
     },
     async create(args, h, body3) {
       const gw = gwFor(args, h);
-      const c = await gw.call("POST", `${route2}?${q(args.locationId)}`, body3);
+      const c = await gw.call("POST", `${route2}?${q2(args.locationId)}`, body3);
       if (!c.ok) return fromHttp(c.status, c.json);
       const post = await listAll(gw, route2, args.locationId);
       if (post.error) return post.error;
@@ -275778,7 +276180,7 @@ function makeStoreTools(deps) {
       const why = proveTarget3(pre.rows, args[idKey], args.expectedName);
       if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
       if (!args.confirm) return ok({ preview: true, target: rowOf4(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
-      const d = await gw.call("DELETE", `${route2}/${args[idKey]}?${q(args.locationId)}`);
+      const d = await gw.call("DELETE", `${route2}/${args[idKey]}?${q2(args.locationId)}`);
       if (!d.ok) return fromHttp(d.status, d.json);
       const post = await listAll(gw, route2, args.locationId);
       if (post.error) return post.error;
@@ -275837,7 +276239,7 @@ function makeStoreTools(deps) {
         }
         const body3 = { name: args.name, altId: args.locationId, altType: "location" };
         if (!args.confirm) return ok({ preview: true, before: profileRow(before), body: body3, note: "Preview only: reads, no write." });
-        const put = await gw.call("PUT", `/store/shipping-profile/${args.profileId}?${q(args.locationId)}`, body3);
+        const put = await gw.call("PUT", `/store/shipping-profile/${args.profileId}?${q2(args.locationId)}`, body3);
         if (!put.ok) return fromHttp(put.status, put.json);
         const post = await profiles.read(gw, args.locationId);
         if (post.error) return post.error;
@@ -275935,7 +276337,7 @@ function makeStoreTools(deps) {
         const before = pre.rows.find((r) => r._id === args.pickupId), here = { altId: args.locationId, altType: "location", _id: args.pickupId }, form2 = FORM.some((k) => k in changes);
         if (changes.charge) changes.charge = { amount: args.charge.amount, taxes: args.charge.taxes ?? before.charge?.taxes ?? [] };
         if (!args.confirm) return ok({ preview: true, before: pickupRow(before), changes, note: "Preview only: reads, no write." });
-        const w = form2 ? await gw.call("POST", `/store/pickup-store?${q(args.locationId)}`, { ...Object.fromEntries([...FORM, "isActive"].filter((k) => before[k] !== void 0).map((k) => [k, before[k]])), ...changes, ...here }) : await gw.call("PATCH", `/store/pickup-store/update-active?${q(args.locationId)}`, { ...here, isActive: changes.isActive });
+        const w = form2 ? await gw.call("POST", `/store/pickup-store?${q2(args.locationId)}`, { ...Object.fromEntries([...FORM, "isActive"].filter((k) => before[k] !== void 0).map((k) => [k, before[k]])), ...changes, ...here }) : await gw.call("PATCH", `/store/pickup-store/update-active?${q2(args.locationId)}`, { ...here, isActive: changes.isActive });
         if (!w.ok) return fromHttp(w.status, w.json);
         const post = await pickups.read(gw, args.locationId);
         if (post.error) return post.error;
@@ -276111,7 +276513,7 @@ function studioError(status, body3) {
   }
   return null;
 }
-var q2 = (loc2) => `alt_id=${encodeURIComponent(loc2)}&alt_type=location`;
+var q3 = (loc2) => `alt_id=${encodeURIComponent(loc2)}&alt_type=location`;
 function sessionFor(state2, projectId) {
   state2.studioSessions ??= /* @__PURE__ */ new Map();
   if (!state2.studioSessions.has(projectId)) state2.studioSessions.set(projectId, crypto.randomUUID());
@@ -276232,31 +276634,31 @@ var StudioApi = class {
     return res;
   }
   listProjects() {
-    return this.#vibe("GET", `/projects?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects?${q3(this.loc)}`);
   }
   getProject(id) {
-    return this.#vibe("GET", `/projects/${id}?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}?${q3(this.loc)}`);
   }
   getFiles(id) {
-    return this.#vibe("GET", `/projects/${id}/files?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/files?${q3(this.loc)}`);
   }
   getRoutes(id) {
-    return this.#vibe("GET", `/projects/${id}/routes?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/routes?${q3(this.loc)}`);
   }
   getSettings(id) {
-    return this.#vibe("GET", `/projects/${id}/settings?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/settings?${q3(this.loc)}`);
   }
   getSecrets(id) {
-    return this.#vibe("GET", `/projects/${id}/secrets?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/secrets?${q3(this.loc)}`);
   }
   getSandbox(id) {
-    return this.#vibe("GET", `/projects/${id}/sandbox?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/sandbox?${q3(this.loc)}`);
   }
   getFolders() {
-    return this.#vibe("GET", `/folders?${q2(this.loc)}`);
+    return this.#vibe("GET", `/folders?${q3(this.loc)}`);
   }
   usagePolicy(id) {
-    return this.#vibe("GET", `/projects/${id}/usage/policy?${q2(this.loc)}`);
+    return this.#vibe("GET", `/projects/${id}/usage/policy?${q3(this.loc)}`);
   }
   ensureSandbox(id) {
     return this.#vibe("POST", `/projects/${id}/sandbox`, { alt_id: this.loc, alt_type: "location" });
@@ -276306,7 +276708,7 @@ var no2 = (why, next) => fail(CODES.VALIDATION_FAILED, why, next);
 var TIMES = 6;
 var PAUSE = 5e3;
 var MAIL2 = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
-var STATES = ["open", "won", "lost", "abandoned"];
+var STATES2 = ["open", "won", "lost", "abandoned"];
 var PERSON = ["First Name", "Last Name", "Full Name", "Phone", "Email"];
 var at4 = ([head], name) => head.findIndex((x) => small(x) === small(name));
 var column = (rows3, name) => {
@@ -276345,8 +276747,8 @@ function faultInDeals(rows3) {
     const i = row2(cells(c), (v) => !v);
     if (i > 1) return `row ${i} has nothing under ${c}`;
   }
-  const state2 = row2(cells("Status"), (v) => v !== "" && !STATES.includes(small(v)));
-  if (state2 > 1) return `row ${state2} has a status that HighLevel does not know (${STATES.join(", ")})`;
+  const state2 = row2(cells("Status"), (v) => v !== "" && !STATES2.includes(small(v)));
+  if (state2 > 1) return `row ${state2} has a status that HighLevel does not know (${STATES2.join(", ")})`;
   const worth = row2(cells("Lead Value"), (v) => v !== "" && !/^\d+(\.\d+)?$/.test(v));
   if (worth > 1) return `row ${worth} has no plain number under Lead Value (write 1500 or 1500.50, without a sign for the money and without a comma)`;
   const mail = row2(cells("Email"), (v) => v !== "" && !MAIL2.test(v));
@@ -277405,378 +277807,6 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-
-// core/snapshots.mjs
-init_define_BUILDER_VALIDATORS();
-init_define_CONTACT_FILTER_FIELDS();
-init_define_ENDPOINT_CATALOG();
-init_define_ENDPOINT_OVERLAY();
-init_define_FUNNEL_ELEMENTS();
-init_define_TOOL_CATALOG();
-async function resolveCompanyId(gw, locationId) {
-  if (typeof gw.companyId === "string" && gw.companyId) return gw.companyId;
-  const r = await gw.call("GET", `/locations/${encodeURIComponent(locationId)}`);
-  if (!r.ok) return null;
-  const id = (r.json?.location ?? r.json ?? {}).companyId;
-  return typeof id === "string" && id ? id : null;
-}
-async function listAgencyLocations(gw, companyId, { pageSize = 100, maxPages = 50 } = {}) {
-  const locations = [];
-  let skip = 0;
-  for (let page = 0; page < maxPages; page++) {
-    const r = await gw.call("GET", `/snapshots/locations/${encodeURIComponent(companyId)}?limit=${pageSize}&skip=${skip}`);
-    if (!r.ok) return { failure: { status: r.status, json: r.json } };
-    const rows3 = Array.isArray(r.json?.data) ? r.json.data : null;
-    if (!rows3) return { failure: { status: r.status, json: r.json } };
-    for (const row2 of rows3) {
-      const id = row2?.id ?? row2?._id;
-      if (id && row2.deleted !== true) locations.push({ id: String(id), name: row2.locationName ?? row2.name ?? null });
-    }
-    if (!r.json?.meta?.hasNext || rows3.length === 0) return { locations };
-    skip += rows3.length;
-  }
-  return { failure: { status: 0, json: { message: `the agency's sub-account list ran past ${maxPages} pages` } } };
-}
-function resolveTargets(ids3, locations) {
-  const byId = new Map((locations ?? []).map((l) => [l.id, l]));
-  const resolved = [];
-  const unknown2 = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (const id of ids3 ?? []) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const hit = byId.get(id);
-    if (hit) resolved.push({ id: hit.id, name: hit.name });
-    else unknown2.push(id);
-  }
-  return { resolved, unknown: unknown2 };
-}
-function manifestIndex(prefetch) {
-  const out = {};
-  const idOf11 = (row2) => typeof row2 === "string" ? row2 : row2?.id ?? row2?._id ?? row2?.value ?? null;
-  const walk5 = (node, category) => {
-    if (Array.isArray(node)) {
-      for (const row2 of node) {
-        const id = idOf11(row2);
-        if (id) (out[category] ??= /* @__PURE__ */ new Set()).add(String(id));
-        if (row2 && typeof row2 === "object") {
-          for (const [k, v] of Object.entries(row2)) if (Array.isArray(v)) walk5(v, category);
-        }
-      }
-      return;
-    }
-    if (node && typeof node === "object") for (const [k, v] of Object.entries(node)) walk5(v, category ?? k);
-  };
-  const root = prefetch?.data ?? prefetch ?? {};
-  for (const [category, node] of Object.entries(root)) walk5(node, category);
-  return out;
-}
-function checkSelection(selectedAssets, index, knownCategories) {
-  const unknownCategories = [];
-  const unknownIds = [];
-  let requested = 0;
-  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
-    if (knownCategories && knownCategories.size && !knownCategories.has(category)) unknownCategories.push(category);
-    const have = index[category];
-    for (const id of Array.isArray(ids3) ? ids3 : []) {
-      requested += 1;
-      if (have && !have.has(String(id))) unknownIds.push(`${category}/${id}`);
-    }
-  }
-  return { requested, unknownCategories, unknownIds };
-}
-function diffStored(requested, storedIndex) {
-  const missing2 = [];
-  for (const [category, ids3] of Object.entries(requested ?? {})) {
-    const have = storedIndex[category];
-    for (const id of Array.isArray(ids3) ? ids3 : []) {
-      if (!have || !have.has(String(id))) missing2.push(`${category}/${id}`);
-    }
-  }
-  return missing2;
-}
-var CONFLICT_KEYS = { locations: "selectedLocationIds", assets: "selectedSnapshotAssets" };
-var PUSH_CATEGORIES = Object.freeze([
-  "agent_studio",
-  "teams",
-  "calendars",
-  "campaigns",
-  "chat_widget",
-  "custom_fields",
-  "custom_values",
-  "folders",
-  "knowledge_bases",
-  "membership_offers",
-  "membership_products",
-  "pipelines",
-  "sectionTemplates",
-  "social_planner",
-  "surveys",
-  "tags",
-  "text_templates",
-  "links",
-  "triggers",
-  "workflow"
-]);
-function buildPushBody(targetLocationIds, selectedAssets, { overwriteConflicts = false } = {}) {
-  const targets = [...targetLocationIds];
-  const assets = {};
-  for (const c of PUSH_CATEGORIES) assets[c] = [...selectedAssets?.[c] ?? []];
-  for (const [c, ids3] of Object.entries(selectedAssets ?? {})) if (!(c in assets)) assets[c] = [...ids3];
-  const tab = (ids3) => ({
-    selectedLocationIds: ids3,
-    excludedLocationIds: [],
-    isGlobalSelectChecked: false,
-    selectedLocationsCount: ids3.length
-  });
-  return {
-    selectedSnapshotAssets: assets,
-    snapshotType: "own",
-    selectedLocationsData: { all: tab([]), available: tab(targets), linked: tab([]) },
-    selectedLocationIds: targets,
-    globalLocationConflictSelect: false,
-    shouldOverwriteAllConflicts: overwriteConflicts,
-    skipData: Object.fromEntries(targets.map((id) => [id, { assets: {}, skipAllConflicts: false }]))
-  };
-}
-var q3 = (o) => new URLSearchParams(o).toString();
-var seg = (s) => encodeURIComponent(s);
-var ownRow = (s) => ({
-  id: s.id ?? s._id ?? null,
-  name: s.name ?? null,
-  status: s.status ?? null,
-  locationId: s.location_id ?? s.locationId ?? null,
-  updatedAt: s.updatedAt ?? s.dateUpdated ?? null
-});
-var SNAPSHOT_LISTS = Object.freeze({
-  own: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q3({ companyId, skip, limit, type: "own" })}`,
-    rows: (j) => j?.snapshots ?? j?.data ?? (Array.isArray(j) ? j : null),
-    row: ownRow
-  },
-  imported: {
-    path: ({ companyId, skip, limit }) => `/snapshots/v2/${seg(companyId)}?${q3({ companyId, skip, limit, type: "imported" })}`,
-    rows: (j) => j?.snapshots ?? null,
-    row: ownRow
-  },
-  shared: {
-    path: ({ companyId, skip, limit }) => `/snapshots/list/share-accounts/v2?${q3({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
-    rows: (j) => j?.shareAccounts ?? null,
-    row: (s) => ({
-      id: s.snapshotId ?? null,
-      shareId: s._id ?? null,
-      name: s.name ?? null,
-      status: s.status ?? null,
-      locationId: s.sourceLocationId ?? null,
-      type: s.type ?? null,
-      version: s.snapshotVersion ?? s.version ?? null,
-      updatedAt: s.updatedAt ?? s.dateUpdated ?? null
-    })
-  },
-  templates: {
-    path: ({ companyId, skip, limit }) => `/snapshots/snapshot-templates/list-v2?${q3({ companyId, skip, limit, sort_by: "name", order: "asc" })}`,
-    rows: (j) => j?.data ?? null,
-    row: (s) => ({
-      id: s.snapshotId ?? null,
-      templateId: s._id ?? null,
-      name: s.name ?? null,
-      category: s.category ?? null,
-      overview: s.overview ?? null,
-      version: s.version ?? null,
-      updatedAt: s.updatedAt ?? null
-    })
-  }
-});
-function hideOtherAccounts(rows3, allowed, name) {
-  if (!allowed) return { rows: rows3, hidden: 0 };
-  const isAsked = (row2) => typeof name === "string" && name.trim() !== "" && row2.name === name;
-  const shown2 = rows3.map((row2) => allowed.has(row2.locationId) ? row2 : { ...row2, name: isAsked(row2) ? row2.name : null, locationId: null, otherAccount: row2.locationId ? true : "nobody knows" });
-  return { rows: shown2, hidden: shown2.filter((row2) => row2.otherAccount).length };
-}
-var SNAPSHOT_INCLUDES = Object.freeze({
-  details: {
-    path: (id, companyId) => `/snapshots/snapshotDetails/${seg(id)}?${q3({ companyId })}`,
-    // assetDataPaths are internal storage paths: nothing a caller can use.
-    shape: (j) => {
-      const { assetDataPaths, ...rest } = j ?? {};
-      return rest;
-    }
-  },
-  versions: {
-    path: (id, companyId) => `/snapshots/snapshot-versions/${seg(id)}?${q3({ companyId, page: "1", limit: "20" })}`,
-    shape: (j) => ({
-      total: j?.total ?? null,
-      items: (j?.items ?? []).map((v) => ({ id: v._id ?? null, version: v.version ?? null, updateSummary: v.updateSummary ?? null, createdAt: v.createdAt ?? null }))
-    })
-  },
-  restricted: {
-    path: (id, companyId) => `/snapshots/${seg(id)}/restricted-assets?${q3({ companyId })}`,
-    shape: (j) => j
-  },
-  dependencies: {
-    path: (id, companyId) => `/snapshots/snapshot-asset-dependencies/${seg(id)}/graph?${q3({ companyId })}`,
-    shape: (j) => j
-  }
-});
-var pick2 = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] !== void 0).map((k) => [k, o[k]]));
-var list2 = (v) => Array.isArray(v) ? v : null;
-var BATCH_FIELDS = [
-  "_id",
-  "snapshotId",
-  "status",
-  "snapshotVersion",
-  "compiledTitleData",
-  "totalLocations",
-  "completedLocations",
-  "failedLocations",
-  "totalProcessed",
-  "createdAt",
-  "updatedAt"
-];
-var SNAPSHOT_LOADS = Object.freeze({
-  targets: {
-    needs: ["snapshotId"],
-    rowLocation: "id",
-    path: (a) => `/snapshots/locations/${seg(a.companyId)}?${q3({ snapshotId: a.snapshotId, companyId: a.companyId, skip: a.skip, limit: a.limit })}`,
-    shape: (j) => list2(j?.data) && {
-      rows: j.data.map((r) => ({ id: r.id ?? r._id ?? null, name: r.locationName ?? null, deleted: r.deleted ?? null, isLinked: r.isLinked ?? null })),
-      total: j.meta?.itemCount ?? null,
-      hasNext: j.meta?.hasNext ?? null
-    },
-    note: "This list includes the snapshot's own source sub-account, so it is not the list of valid targets."
-  },
-  in_progress: {
-    needs: ["snapshotId"],
-    path: (a) => `/snapshots/snapshot-push/${seg(a.snapshotId)}/push-in-progress?${q3({ companyId: a.companyId })}`,
-    shape: (j) => typeof j?.inProgress === "boolean" ? { inProgress: j.inProgress } : null,
-    note: "inProgress:false does not show that a load has landed. Read the target itself: a loaded workflow can arrive after the other assets."
-  },
-  linked: {
-    needs: ["snapshotId"],
-    rowLocation: "locationId",
-    maxLimit: 50,
-    // read live 2026-12-03: more answers 400 "take must not be greater than 50"
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}?${q3({ companyId: a.companyId, page: a.page, take: a.limit, q: "" })}`,
-    shape: (j) => list2(j?.data) && {
-      rows: j.data.map((r) => ({ snapshotStatusId: r._id ?? null, locationId: r.locationId ?? null, name: r.locationName ?? null, isEnabled: r.isEnabled ?? null })),
-      meta: j.meta ?? null
-    },
-    note: `Pass a row's snapshotStatusId to what:"linked_versions".`
-  },
-  linked_versions: {
-    needs: ["snapshotId", "snapshotStatusId"],
-    path: (a) => `/snapshots/location-assets/${seg(a.snapshotId)}/assets-list?${q3({ companyId: a.companyId, snapshotStatusId: a.snapshotStatusId })}`,
-    shape: (j) => j?.snapshotAssets ? pick2(j, ["snapshotAssets", "selectedAssets"]) : null
-  },
-  batches: {
-    needs: ["snapshotId"],
-    path: (a) => `/snapshots/push-batch/v2/${seg(a.snapshotId)}/batches?${q3({ companyId: a.companyId, skip: a.skip, limit: a.limit, sortOrder: "desc" })}`,
-    shape: (j) => list2(j?.batches) && {
-      rows: j.batches.map((b) => ({
-        batchId: b._id ?? null,
-        status: b.status ?? null,
-        version: b.snapshotVersion ?? null,
-        ...pick2(b, ["totalLocations", "completedLocations", "failedLocations", "totalProcessed", "createdAt"])
-      })),
-      total: j.totalCount ?? null
-    },
-    note: `Pass a row's batchId to what:"batch".`
-  },
-  batch: {
-    needs: ["batchId"],
-    path: (a) => `/snapshots/push-batch/${seg(a.batchId)}?${q3({ companyId: a.companyId })}`,
-    // Named fields only: a push batch is agency-wide, and a field added later could name another account.
-    shape: (j) => j?._id ? { batch: pick2(j, BATCH_FIELDS) } : null
-  },
-  by_location: {
-    needs: ["targetLocationId"],
-    path: (a) => `/snapshots/locations/${seg(a.targetLocationId)}/snapshot-history?${q3({ companyId: a.companyId, page: a.page, limit: a.limit, query: "" })}`,
-    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
-  },
-  status_history: {
-    needs: ["snapshotId", "targetLocationId"],
-    path: (a) => `/snapshots/snapshot-status/${seg(a.snapshotId)}/location/${seg(a.targetLocationId)}/history?${q3({ companyId: a.companyId, limit: a.limit })}`,
-    shape: (j) => list2(j?.data) && { rows: j.data, meta: j.meta ?? null }
-  }
-});
-function withoutEmptyCategories(selectedAssets) {
-  return Object.fromEntries(Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0));
-}
-function compareContents(selectedAssets, contents) {
-  const extra = [];
-  const notSeen = [];
-  const notChecked = [];
-  const held = {};
-  for (const [category, rows3] of Object.entries(contents ?? {})) {
-    if (!Array.isArray(rows3)) continue;
-    held[category] = new Set(rows3.map((r) => String(r?.id ?? r?._id ?? r)));
-    const wanted = new Set((selectedAssets?.[category] ?? []).map(String));
-    for (const id of held[category]) if (!wanted.has(id)) extra.push(`${category}/${id}`);
-  }
-  for (const [category, ids3] of Object.entries(selectedAssets ?? {})) {
-    if (!held[category]) {
-      notChecked.push(category);
-      continue;
-    }
-    for (const id of ids3) if (!held[category].has(String(id))) notSeen.push(`${category}/${id}`);
-  }
-  return { extra: extra.sort(), notSeen, notChecked };
-}
-function nonEmptyCategories(selectedAssets) {
-  return Object.entries(selectedAssets ?? {}).filter(([, ids3]) => Array.isArray(ids3) && ids3.length > 0).map(([c]) => c);
-}
-async function findOwnSnapshot(gw, companyId, snapshotId, { pageSize = 100, maxPages = 50 } = {}) {
-  let seen = 0;
-  for (let page = 0; page < maxPages; page += 1) {
-    const r = await gw.call("GET", SNAPSHOT_LISTS.own.path({ companyId, skip: String(seen), limit: String(pageSize) }));
-    if (!r.ok) return { failed: r };
-    const rows3 = SNAPSHOT_LISTS.own.rows(r.json);
-    if (!Array.isArray(rows3)) return { badBody: r.status };
-    const found = rows3.map(SNAPSHOT_LISTS.own.row).find((row2) => row2.id === snapshotId);
-    if (found) return { found };
-    seen += rows3.length;
-    const total = r.json?.totalCount;
-    if (typeof total === "number" ? seen >= total : rows3.length < pageSize) return { absent: true };
-    if (rows3.length === 0) break;
-  }
-  return { incomplete: true };
-}
-function manageArgsProblem({ action, expectedName, newName, assetStatus }) {
-  if (!String(expectedName ?? "").trim()) return "expectedName is required: the snapshot is only touched when its id and name both match";
-  const flags = Object.values(assetStatus ?? {}).some((ids3) => Object.keys(ids3 ?? {}).length > 0);
-  if (action === "rename") {
-    if (assetStatus !== void 0) return "rename takes newName only, not assetStatus";
-    if (!String(newName ?? "").trim()) return "rename needs a non-empty newName";
-    if (newName === expectedName) return "newName is the current name";
-    return null;
-  }
-  if (action === "set_asset_status") {
-    if (newName !== void 0) return "set_asset_status takes assetStatus only, not newName";
-    return flags ? null : "set_asset_status needs assetStatus: {category: {assetId: true|false}}";
-  }
-  if (action === "delete") {
-    return newName === void 0 && assetStatus === void 0 ? null : "delete takes no newName or assetStatus";
-  }
-  return `unknown action: ${action}`;
-}
-function assetStatusDrift({ before, requested, after }) {
-  const mismatched = [];
-  const otherChanged = [];
-  for (const [category, ids3] of Object.entries(requested)) {
-    for (const [id, value] of Object.entries(ids3)) if (after?.[category]?.[id] !== value) mismatched.push(`${category}/${id}`);
-  }
-  const categories = /* @__PURE__ */ new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
-  for (const category of categories) {
-    const ids3 = /* @__PURE__ */ new Set([...Object.keys(before?.[category] ?? {}), ...Object.keys(after?.[category] ?? {})]);
-    for (const id of ids3) {
-      if (requested[category] && Object.hasOwn(requested[category], id)) continue;
-      if ((before?.[category]?.[id] ?? true) !== (after?.[category]?.[id] ?? true)) otherChanged.push(`${category}/${id}`);
-    }
-  }
-  return { mismatched, otherChanged };
-}
-
-// core/place-sound.mjs
 var SOUND_KINDS = { webm: ["audio/webm", /^1a45dfa3/], m4a: ["audio/mp4", /^.{8}66747970/], ogg: ["audio/ogg", /^4f676753/] };
 var AT2 = "/copilot/ask-ai/dictation/transcribe";
 var host2 = { base: "https://services.leadconnectorhq.com" };
@@ -278497,7 +278527,7 @@ init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var TIMES3 = /^(date_?updated|updated_?(at|by)|last_?updated.*)$/i;
-var isMap8 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var isEmpty7 = (v) => holds(null, v);
 var same6 = (a, b) => sameValue(a, b) || isEmpty7(a) && isEmpty7(b);
 var pick3 = (keys, valueOf3) => Object.fromEntries(keys.map((k) => [k, valueOf3(k)]));
@@ -278510,20 +278540,20 @@ var fill = (path, params, write2 = encodeURIComponent) => path.replace(/\{([^}]+
   if (!params?.[name]) throw new Error(`update-whole: ${name} is missing`);
   return write2(params[name]);
 });
-var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap8(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
+var named3 = (v) => Array.isArray(v) ? v.map(named3) : isMap9(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== void 0).map(([k, x]) => [k, named3(x)])) : v;
 var plain7 = (v, inOrder2) => {
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
     const rows3 = v.map((x) => plain7(x, inOrder2));
     return inOrder2 ? rows3 : rows3.map((x) => [JSON.stringify(sortedKeys(x)), x]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, x]) => x);
   }
-  return isMap8(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder2 || !TIMES3.test(k)).map(([k, x]) => [k, plain7(x, inOrder2)])) : v;
+  return isMap9(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => inOrder2 || !TIMES3.test(k)).map(([k, x]) => [k, plain7(x, inOrder2)])) : v;
 };
-var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap8(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
+var sortedKeys = (v) => Array.isArray(v) ? v.map(sortedKeys) : isMap9(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortedKeys(v[k])])) : v;
 var alike = (a, b) => same6(plain7(a), plain7(b));
-var layOver2 = (stored2, given) => isMap8(stored2) && isMap8(given) ? { ...stored2, ...pick3(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
-var emptied = (stored2, given, path) => isMap8(stored2) && isMap8(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
-var noObject = (stored2, given, path) => !isMap8(given) ? null : isMap8(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
+var layOver2 = (stored2, given) => isMap9(stored2) && isMap9(given) ? { ...stored2, ...pick3(Object.keys(given), (k) => layOver2(stored2[k], given[k])) } : given;
+var emptied = (stored2, given, path) => isMap9(stored2) && isMap9(given) ? Object.assign({}, ...Object.keys(given).map((k) => emptied(stored2[k], given[k], `${path}.${k}`))) : isEmpty7(given) && !isEmpty7(stored2) ? { [path]: stored2 } : {};
+var noObject = (stored2, given, path) => !isMap9(given) ? null : isMap9(stored2) ? Object.keys(given).map((k) => noObject(stored2[k], given[k], `${path}.${k}`)).find(Boolean) ?? null : Object.keys(given).length === 0 && !isEmpty7(stored2) ? path : null;
 function planWhole({ route: route2, before, change: asked, params, table = ROUTE_SAVES }) {
   const row2 = specOf(table, route2), spec = { ...row2, ...row2.byType?.(before) };
   const { save, keys, names: names5 = {}, keeps = [], fixed = [], follows = [], along = {} } = spec;
@@ -278557,7 +278587,7 @@ async function readObject({ gw, spec, params, id, options }) {
   const { rows: rows3, one } = spec.read;
   const found = rows3 ? response.json[rows3] : [response.json[one]];
   if (!Array.isArray(found)) throw new Error("the list answered without rows");
-  const mine = found.filter((r) => isMap8(r) && String(r.id ?? r._id) === String(id));
+  const mine = found.filter((r) => isMap9(r) && String(r.id ?? r._id) === String(id));
   if (mine.length !== 1) throw new Error(mine.length ? `${mine.length} objects carry this id` : "the answer does not hold the object");
   return mine[0];
 }
@@ -279226,7 +279256,7 @@ init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
 var BACKEND14 = "https://backend.leadconnectorhq.com";
 var SAFE_ID17 = /^[A-Za-z0-9_-]{1,64}$/;
-var DAY2 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
 var MAX_DAYS = 366;
 var MAX_PAGES4 = 20;
 var variants = (loc2) => [`altId=${loc2}&altType=location`, `locationId=${loc2}`, `locationId=${loc2}&altId=${loc2}&altType=location`];
@@ -279384,7 +279414,7 @@ function makePaymentsTools({ describe: describe4, schema: schema2, guard: guard2
       handler: async (args, h) => guard2(async () => {
         const bad2 = checkIds7(args);
         if (bad2) return bad2;
-        if (!DAY2.test(args.startDate) || !DAY2.test(args.endDate)) return fail(CODES.VALIDATION_FAILED, "startDate and endDate must be YYYY-MM-DD", "Pass plain days.");
+        if (!DAY3.test(args.startDate) || !DAY3.test(args.endDate)) return fail(CODES.VALIDATION_FAILED, "startDate and endDate must be YYYY-MM-DD", "Pass plain days.");
         const a = Date.parse(`${args.startDate}T00:00:00Z`);
         const b = Date.parse(`${args.endDate}T00:00:00Z`);
         if (Number.isNaN(a) || Number.isNaN(b) || b < a) return fail(CODES.VALIDATION_FAILED, "endDate must be a real day on or after startDate", "Fix the range.");
@@ -280201,8 +280231,8 @@ async function versionsBefore({ gw, args }) {
 async function builtVersion({ gw, args, saved, earlier, waits }) {
   const file2 = saved?.pageDataUrl;
   let rows3 = [];
-  const isOurs = (v) => !v.updated_by || !gw.uid || v.updated_by === gw.uid;
-  const mine = () => file2 && rows3.some((v) => v.page_download_path) ? rows3.filter((v) => v.page_download_path === file2) : earlier ? rows3.filter((v) => !earlier.has(v.version_id) && isOurs(v)) : [];
+  const isOurs2 = (v) => !v.updated_by || !gw.uid || v.updated_by === gw.uid;
+  const mine = () => file2 && rows3.some((v) => v.page_download_path) ? rows3.filter((v) => v.page_download_path === file2) : earlier ? rows3.filter((v) => !earlier.has(v.version_id) && isOurs2(v)) : [];
   const result = await readBack({ ...waits(), saved: () => mine().length === 1 && Boolean(mine()[0].version_id), read: async () => {
     const r = await gw.call("GET", versionsPath(args));
     if (!r.ok || !Array.isArray(r.json)) throw readFailed(r);
@@ -285196,8 +285226,8 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap9 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list3 = (v) => Array.isArray(v) ? v.filter(isMap9) : [];
+var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list3 = (v) => Array.isArray(v) ? v.filter(isMap10) : [];
 var rows2 = (trigger, field2) => list3(trigger.conditions).filter((c) => c.field === field2);
 var values = (c) => [c.value].flat();
 var isNot = (c) => /^(!=|index-of-false|not-|is-not)/.test(String(c.operator ?? ""));
@@ -285213,7 +285243,7 @@ var texts = function* (v) {
   else if (v && typeof v === "object") for (const x of Object.values(v)) yield* texts(x);
 };
 function lintTriggerEffects(triggers, templates, settings) {
-  const T = list3(triggers), S = list3(templates).filter((s) => isMap9(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
+  const T = list3(triggers), S = list3(templates).filter((s) => isMap10(s.attributes)), out = [], types = new Set(T.map((t) => t.type));
   const add = (code, trigger, msg, stepId) => out.push({ code, severity: "warning", triggerId: trigger.id ?? trigger._id, name: trigger.name ?? trigger.type, type: trigger.type, ...stepId ? { stepId } : {}, msg });
   const once = settings?.allowMultiple === false && settings.allowMultipleOpportunity === false;
   const tagged = new Set(S.filter((s) => s.type === "add_contact_tag").flatMap((s) => [s.attributes.tags].flat()));
@@ -285459,8 +285489,8 @@ var NAMED_FIELDS = [
 ];
 var ROW_STEPS = /* @__PURE__ */ new Set(["create_opportunity", "create_opportunity_strict", "internal_create_opportunity", "update_opportunity", "internal_update_opportunity", "find_opportunity"]);
 var ROW_KINDS = new Map([...PIPELINE.map((k) => [k, "pipeline"]), ...STAGE.map((k) => [k, "stage"]), ...OWNER.map((k) => [k, "user"])]);
-var isMap10 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-var list4 = (v) => Array.isArray(v) ? v.filter(isMap10) : [];
+var isMap11 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var list4 = (v) => Array.isArray(v) ? v.filter(isMap11) : [];
 function* placesOf(holder, key, kind, where, isRow = false) {
   const v = holder?.[key];
   if (Array.isArray(v)) for (let i = 0; i < v.length; i += 1) yield { kind, where, isRow, get: () => v[i], set: (id) => {
@@ -285473,7 +285503,7 @@ function* placesOf(holder, key, kind, where, isRow = false) {
 var fieldPlaces = function* (type, a) {
   for (const [types, kind, keys] of NAMED_FIELDS) if (types.includes(type)) for (const path of keys) {
     const at5 = path.split("."), key = at5.pop();
-    yield* placesOf(at5.reduce((o, k) => isMap10(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
+    yield* placesOf(at5.reduce((o, k) => isMap11(o) ? o[k] : void 0, a), key, kind, `${type}.${path}`);
   }
 };
 var rowGroups = (type, node, a) => ROW_STEPS.has(type) ? [node.find?.filters, a.find?.filters, a.filters, a.updates, a.__customInputFields__].map(list4).filter((g) => g.length) : [];
@@ -285485,8 +285515,8 @@ var rowPlaces = function* (type, group) {
 };
 var stageConditions = (node, a) => [...list4(node.branches).flatMap((b) => list4(b.conditions)), ...list4(a.branches).flatMap((b) => list4(b.segments).flatMap((s) => list4(s.conditions)))].filter(isOppStageCondition);
 function namesInNode(node, ask, unresolved) {
-  if (!isMap10(node)) return;
-  const a = isMap10(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
+  if (!isMap11(node)) return;
+  const a = isMap11(node.attributes) ? node.attributes : {}, type = node.type ?? node.kind, stored2 = node[STORED], kept = stored2 ? new Set(rowValues(stored2)) : null;
   const put = (place, pipeline) => {
     const { kind, where } = place, name = place.get();
     if (hasIdForm(name)) return name;
@@ -285512,13 +285542,13 @@ function namesInNode(node, ask, unresolved) {
   for (const c of stageConditions(node, a)) for (const place of placesOf(c, "conditionValue", "stage", "if_else opportunities stage", true)) put(place, isName3("stage", place.get()) && c.pipeline !== void 0 ? put({ kind: "pipeline", where: "if_else opportunities pipeline", get: () => c.pipeline, set: () => {
   } }) : void 0);
 }
-var attributesOf = (step) => isMap10(step?.attributes) ? step.attributes : {};
+var attributesOf = (step) => isMap11(step?.attributes) ? step.attributes : {};
 var rowValues = (step) => {
   const a = attributesOf(step);
   return [...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)]), ...stageConditions(step, a).flatMap((c) => [...placesOf(c, "conditionValue", "stage", "", true)])].map((p2) => p2.get());
 };
 var pipelineOf = (step) => {
-  if (!isMap10(step)) return void 0;
+  if (!isMap11(step)) return void 0;
   const a = attributesOf(step);
   return [...fieldPlaces(step.type, a), ...rowGroups(step.type, step, a).flatMap((g) => [...rowPlaces(step.type, g)])].filter((p2) => p2.kind === "pipeline").map((p2) => p2.get()).find(hasIdForm);
 };
@@ -285667,12 +285697,12 @@ function resolveIR(ir, r) {
     for (const f of t.filters ?? []) {
       const field2 = fieldOf(f), kind = FILTER_KIND[field2];
       if (f.value == null) continue;
-      const isOurs = Array.isArray(f.value) ? Boolean(kind) : isIdBearingFilter(field2), where = `trigger ${t.type ? `${t.type} ` : ""}filter ${field2}`;
+      const isOurs2 = Array.isArray(f.value) ? Boolean(kind) : isIdBearingFilter(field2), where = `trigger ${t.type ? `${t.type} ` : ""}filter ${field2}`;
       const one = (v) => {
         if (typeof v !== "string" || !v) return v;
         const hit = kind ? ask(kind, v, kind === "stage" && pipelines.length === 1 ? { pipeline: pipelines[0] } : {}) : {};
         if (hit.id) return hit.id;
-        if (hit.among || isOurs && !looksLikeId2(v)) miss(where, v, hit);
+        if (hit.among || isOurs2 && !looksLikeId2(v)) miss(where, v, hit);
         return v;
       };
       f.value = Array.isArray(f.value) ? f.value.map(one) : one(f.value);
@@ -296757,22 +296787,22 @@ init_define_ENDPOINT_CATALOG();
 init_define_ENDPOINT_OVERLAY();
 init_define_FUNNEL_ELEMENTS();
 init_define_TOOL_CATALOG();
-var isMap11 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap12 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var list7 = (v) => Array.isArray(v) ? v : [];
 var text4 = (v) => typeof v === "string" ? v : "";
 var ids2 = (v) => list7(v).filter((x) => typeof x === "string" && x);
 function placeholderFaults(action) {
-  const { type, details } = isMap11(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text4(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
+  const { type, details } = isMap12(action) ? action : {}, kind = { humanHandOver: "handover", stopBot: "stop" }[type], found = [...new Set(text4(details?.finalMessage).match(/\{\{[^{}]*\}\}/g) ?? [])];
   if (!kind || !found.length) return [];
   const seen = kind === "handover" && found.some((p2) => /^\{\{\s*custom_values\./.test(p2));
   const says = kind === "handover" ? `The handover message holds ${found.join(" ")}. If the handover runs, HighLevel does not fill a custom value in: the person would read the braces. On 2026-12-24 a stored handover did not run.` : `The stop message holds ${found.join(" ")}. HighLevel does not fill braces in a stored final message; nobody has seen it fill in this one.`;
   return [{ code: "PLACEHOLDER_GOES_OUT", sure: seen ? "certain" : "likely", place: "details.finalMessage", repair: "Write the words themselves into finalMessage (conversation-ai__update-action).", says }];
 }
 function calendarsOf(details) {
-  if (!isMap11(details) || details.calendarActionType === "service") return [];
+  if (!isMap12(details) || details.calendarActionType === "service") return [];
   const many = details.calendarActionType === "multiple" || !details.calendarId && Array.isArray(details.calendarIds);
   return [
-    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap11(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
+    ...many ? list7(details.calendarIds).map((c, i) => ({ place: `calendarIds[${i}]`, id: isMap12(c) ? c.id : c })) : [{ place: "calendarId", id: details.calendarId }],
     ...details.fallbackCalendar === true ? [{ place: "fallbackCalendarId", id: details.fallbackCalendarId }] : []
   ].filter(({ id }) => typeof id === "string" && id);
 }
@@ -296794,15 +296824,15 @@ var PRODUCT = { conversation_ai: "chat", voice_ai: "voice", agent_studio: "manag
 var tidy = (given) => ({
   ...given,
   kind: PRODUCT[given?.surface] ?? null,
-  detail: isMap11(given?.detail) ? given.detail : null,
-  rows: list7(given?.rows).filter(isMap11),
+  detail: isMap12(given?.detail) ? given.detail : null,
+  rows: list7(given?.rows).filter(isMap12),
   rowsRead: Array.isArray(given?.rows),
   actionsRead: Array.isArray(given?.actions),
-  outboundRead: isMap11(given?.outbound),
-  configs: list7(given?.outbound?.configs).filter(isMap11),
-  actions: list7(given?.actions).filter((a) => isMap11(a) && isMap11(a.details) && a.details.enabled !== false)
+  outboundRead: isMap12(given?.outbound),
+  configs: list7(given?.outbound?.configs).filter(isMap12),
+  actions: list7(given?.actions).filter((a) => isMap12(a) && isMap12(a.details) && a.details.enabled !== false)
 });
-var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap11(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
+var booking = (agent) => agent.kind === "voice" ? [{ name: agent.detail?.appointmentBookingAction?.name, details: agent.detail?.appointmentBookingAction }].filter((a) => isMap12(a.details) && Object.keys(a.details).length && a.details.enabled !== false) : agent.actions.filter((a) => a.type === "appointmentBooking");
 function workflowsOf(agent) {
   if (agent.kind === "voice") return [...list7(agent.detail?.workflowActions).map((a) => ({ place: `action "${a?.name ?? ""}"`, id: a?.workflowId })), ...ids2(agent.detail?.callEndWorkflowIds).map((id) => ({ place: "callEndWorkflowIds", id }))].filter(({ id }) => typeof id === "string" && id);
   if (agent.kind !== "chat") return [];
@@ -296885,7 +296915,7 @@ function checkAgent(given, facts) {
   for (const [place, id] of modelsOf(agent)) {
     const m = facts.model(id);
     if (m === "gone") add({ code: "MODEL_NOT_OFFERED", sure: "certain", place, says: `HighLevel does not offer the model ${id} any more. It can put another one in its place on the next save.`, repair: "Choose a model on purpose (get_ai_agent_options, then update_convai_agent llm)." });
-    else if (isMap11(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
+    else if (isMap12(m)) add({ code: "MODEL_NOT_OFFERED", sure: "likely", place, says: `HighLevel retires the model ${id}${m.retires ? ` on ${m.retires.slice(0, 10)}` : ""}${m.instead ? ` and names ${m.instead} instead` : ""}.`, repair: "Choose a model on purpose (update_convai_agent llm)." });
   }
   if (agent.kind === "managed") {
     const f = skillsFault(detail.config, agent.id);
@@ -296920,9 +296950,9 @@ function verdict({ findings, notChecked, agents: agents2, kinds = Object.keys(KI
 var MOST_AGENTS = 25;
 var MOST_LOOKUPS = 60;
 var PAGE8 = 50;
-var isMap12 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var isMap13 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var enc8 = encodeURIComponent;
-var idOf10 = (o) => isMap12(o) ? o._id ?? o.id ?? null : null;
+var idOf10 = (o) => isMap13(o) ? o._id ?? o.id ?? null : null;
 var notThere = (r) => r.status === 404 || [400, 422].includes(r.status) && /not found|does not exist/i.test(JSON.stringify(r.json ?? ""));
 function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
   const loc2 = enc8(locationId), once = /* @__PURE__ */ new Map();
@@ -296981,17 +297011,17 @@ function accountStates({ locationId, ai, backend, pace = (run) => run() }) {
     /** The models of a chat bot, as HighLevel lists them now. A list without a default is not that list. */
     async models() {
       const r = await read(ai, `/ai-employees/employees/models?locationId=${loc2}`), rows3 = r.json?.models;
-      return !r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true && typeof m.value === "string") ? { rows: null, why: unread(r, "the list of models came back in another form").why } : { rows: rows3.filter(isMap12) };
+      return !r.ok || !Array.isArray(rows3) || !rows3.some((m) => m?.default === true && typeof m.value === "string") ? { rows: null, why: unread(r, "the list of models came back in another form").why } : { rows: rows3.filter(isMap13) };
     },
     async model(id) {
       const { rows: rows3, why } = await this.models();
       if (!rows3) return { state: null, why };
       const row2 = rows3.find((m) => m.value === id);
-      return { state: !row2 ? "gone" : isMap12(row2.deprecation) ? { retires: typeof row2.deprecation.effectiveAt === "string" ? row2.deprecation.effectiveAt : null, instead: typeof row2.deprecation.replacement === "string" ? row2.deprecation.replacement : null } : "offered" };
+      return { state: !row2 ? "gone" : isMap13(row2.deprecation) ? { retires: typeof row2.deprecation.effectiveAt === "string" ? row2.deprecation.effectiveAt : null, instead: typeof row2.deprecation.replacement === "string" ? row2.deprecation.replacement : null } : "offered" };
     }
   };
 }
-var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap12).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap12).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap12(details) ? details : flat })));
+var actionsIn = (json3) => (Array.isArray(json3?.data) ? json3.data : []).filter(isMap13).flatMap((g) => (Array.isArray(g.actions) ? g.actions : [g]).filter(isMap13).map(({ id, _id, name, type, details, ...flat }) => ({ id: id ?? _id ?? null, name: typeof name === "string" ? name : null, type: g.type, details: isMap13(details) ? details : flat })));
 var LOOKS = { calendar: ["the calendars", "nobody looked if a booking calendar is on"], workflow: ["some workflows", "nobody looked if a workflow that an agent starts is published"], widget: ["some chat widgets", "nobody looked if a channel is fixed to a deleted widget"], tag: ["the tags", "nobody looked if somebody has the tags of a channel"], model: ["the models", "nobody looked if HighLevel still offers the model"] };
 var SURFACES = { conversation_ai: "the chat agents", voice_ai: "the voice agents", agent_studio: "the Managed Agents" };
 async function checkBundle({ bundle, agentId = null, states }) {
@@ -297058,9 +297088,9 @@ async function checkBundle({ bundle, agentId = null, states }) {
   return { checks: { says, findings, notChecked, ...left > 0 ? { next: { skip: next } } : {}, checked: Object.keys(KINDS7) }, agents: agents2, records };
 }
 var ruleForm = (body3) => {
-  if (!isMap12(body3)) return null;
-  const voice = isMap12(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
-  const held = !isMap12(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
+  if (!isMap13(body3)) return null;
+  const voice = isMap13(body3.actionParameters) || body3.actionType !== void 0, details = voice ? body3.actionParameters : body3.details, type = voice ? body3.actionType : body3.type;
+  const held = !isMap13(details) ? void 0 : ["calendarId", "calendarIds", "calendarActionType"].some((k) => k in details) ? "appointmentBooking" : !voice && "finalMessage" in details ? "humanHandOver" : void 0;
   return { type: type === void 0 || type === null ? held : type === "APPOINTMENT_BOOKING" ? "appointmentBooking" : voice ? void 0 : type, name: body3.name, details };
 };
 var ACTION_ROUTE = /^\/(?:ai-employees|voice-ai)\/actions(?:\/[^/]+)?$/i;
@@ -297097,7 +297127,7 @@ async function modelLook({ named: named5 = {}, stored: stored2 = {}, needsDefaul
   const missing2 = (ids3) => ids3.filter((id) => !rows3.some((m) => m.value === id)), lost = missing2(asked), fallback = rows3.find((m) => m.default === true).value;
   if (lost.length) return refuse6(`HighLevel does not offer ${lost.join(" and ")} for a chat bot. It would answer ok and store another model, which can cost more.`, `Ask the user which one to take, then send the call again. Offered now: ${offered(rows3)}.`);
   if (needsDefault && fallback === named5.secondary) return refuse6(`HighLevel's default model is ${fallback}, and llm.secondary names the same one. The two must differ.`, "Name llm.primary too.");
-  const retiring = rows3.filter((m) => asked.includes(m.value) && isMap12(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
+  const retiring = rows3.filter((m) => asked.includes(m.value) && isMap13(m.deprecation)).map((m) => `HighLevel retires ${m.value}${typeof m.deprecation.effectiveAt === "string" ? ` on ${m.deprecation.effectiveAt.slice(0, 10)}` : ""}${typeof m.deprecation.replacement === "string" ? ` and names ${m.deprecation.replacement} instead` : ""}.`);
   return { refusal: null, notes: [], retiring, read: true, fallback, gone: missing2(kept) };
 }
 function goneModelNote(gone, before, now, named5) {
@@ -299592,7 +299622,7 @@ async function listSites2(args, deps) {
     note: "folderId is the folder a document is filed in. Folders themselves (create / rename / delete / move) are done on the Sites screen; folders:true lists them."
   };
 }
-var DAY3 = /^\d{4}-\d{2}-\d{2}$/;
+var DAY4 = /^\d{4}-\d{2}-\d{2}$/;
 async function siteRedirects(deps, locationId, range = {}) {
   const gw = deps.makeGw({ loc: locationId, state: deps.state });
   const dom = await gw.call("GET", `/funnels/domain?locationId=${encodeURIComponent(locationId)}`);
@@ -299602,7 +299632,7 @@ async function siteRedirects(deps, locationId, range = {}) {
   const from = new Date(today.getTime() - 30 * 864e5);
   const d = (x) => x.toISOString().slice(0, 10);
   const fromDate = range.from ?? d(from), toDate = range.to ?? d(today);
-  for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY3.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
+  for (const [k, v] of [["redirectClicksFrom", fromDate], ["redirectClicksTo", toDate]]) if (!DAY4.test(v)) return { checked: false, warning: `${k} must be YYYY-MM-DD` };
   if (fromDate > toDate) return { checked: false, warning: "redirectClicksFrom is after redirectClicksTo" };
   let clicks = null;
   if (list8.rows.length) {
@@ -306814,7 +306844,7 @@ var TOOLS2 = [
           "The copy body carries the target's name, as the builder sends it; it is not guessed. Nothing was sent."
         );
       }
-      const sameName = async () => {
+      const sameName2 = async () => {
         const ids3 = [];
         for (let off = 0; off < 5e3; off += 100) {
           const q5 = new URLSearchParams({
@@ -306835,7 +306865,7 @@ var TOOLS2 = [
         }
         return ids3;
       };
-      const before = await sameName();
+      const before = await sameName2();
       if (!before) return fail(CODES.ENGINE_ABORT, `the target's workflow list could not be read`, "Nothing was sent.");
       const templates = src.json?.workflowData?.templates ?? [];
       const listed2 = await listWorkflowTriggers(gw, args.locationId, args.workflowId), srcTriggers = listed2.response.ok ? listed2.triggers : null;
@@ -306885,7 +306915,7 @@ var TOOLS2 = [
         const logs = await copyLogs();
         log = (logs ?? []).find((l) => !logGroupsBefore.has(l.requestGroupId) && l.workflowId === args.workflowId && l.subLocationId === target) ?? log;
         if (log?.result === "failed") break;
-        const now = await sameName();
+        const now = await sameName2();
         copyId = (now ?? []).find((id) => !known.has(id)) ?? null;
       }
       for (let i = 0; i < 4 && copyId && log?.result === "processing"; i++) {
@@ -308969,7 +308999,7 @@ var TOOLS2 = [
         const read = SNAPSHOT_INCLUDES[item];
         const x = await gw.call("GET", read.path(args.snapshotId, companyId));
         extra[item] = x.ok ? read.shape(x.json) : { readFailed: true, status: x.status };
-        if (x.ok && item === "details") [extra.details] = hideOtherAccounts([extra.details], deps.state?.allowedLocations ?? null).rows;
+        if (x.ok && item === "details") extra.details = safeSnapshot(extra.details, deps.state?.allowedLocations ?? null);
       }
       return ok({
         snapshotId: args.snapshotId,

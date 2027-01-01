@@ -11,7 +11,8 @@
 // Only for a server that is bound to accounts. The ids of the others stay in memory: no file, no log and no answer ever holds one.
 // Reading the list never holds a read up for more than two seconds. A write waits for it. Without the list the first part and the rules by
 // name stay, and auth_status says so.
-import { agencyAsked, heldBack, namesClient, namesOthers, onlyOurs, showsAccount } from './agency-answers.mjs';
+import { agencyAsked, heldBack, namesClient, namesKnown, namesOthers, onlyOurs, sameName, showsAccount, snapshotAddress, withoutOtherIds } from './agency-answers.mjs';
+import { safeSnapshots } from './snapshots.mjs';
 import { CODES, fail } from './errors.mjs';
 import { flatOf } from './raw-form.mjs';
 import { accountArguments, valuesAt } from './location-binding.mjs';
@@ -171,7 +172,7 @@ export async function readAccounts(gw) {
     let r; try { r = await gw.call('GET', `/locations/search?${new URLSearchParams({ companyId: gw.companyId, limit: String(PAGE), skip: String(ids.size) })}`); } catch (error) { if (!ids.size) throw error; }
     if (!r?.ok) { refused = r?.status ?? 'no answer'; break; }
     const rows = r.json?.locations; if (!Array.isArray(rows)) break;
-    const before = ids.size; for (const row of rows) { const id = row?._id ?? row?.id; if (isId(id)) { ids.add(id); if (typeof row.name === 'string' && row.name.trim()) names.set(id, row.name.trim().toLowerCase()); } }
+    const before = ids.size; for (const row of rows) { const id = row?._id ?? row?.id; if (isId(id)) { ids.add(id); if (typeof row.name === 'string' && row.name.trim()) names.set(id, sameName(row.name)); } }
     total = Number.isFinite(r.json?.hit?.[0]?.count) ? r.json.hit[0].count : total;
     if (ids.size === before || (total === null ? rows.length < PAGE : ids.size >= total)) break;
   }
@@ -195,9 +196,9 @@ function startList({ state, makeGw, loc, clock, waits }) {
   if (list.status === 'reading' || (list.status === 'off' && wait)) return list;
   try { gw = makeGw({ loc, rail: 'jwt', state }); } catch { return list; }   // no login: the tool itself says it
   const login = loginOf(gw); if (list.status === 'on' && list.login === login && (list.complete || wait)) return list;
-  Object.assign(list, { status: 'reading', login, triedAt: clock(), others: null, ourNames: null, why: null });
+  Object.assign(list, { status: 'reading', login, triedAt: clock(), others: null, ourNames: null, otherNames: null, why: null });
   list.ready = Promise.race([readAccounts(gw), later(waits.write).then(() => { throw new Error('no answer in time'); })])
-    .then(({ ids, names, complete }) => { list.ourNames = [...state.allowedLocations].every((id) => names.has(id)) ? new Set([...state.allowedLocations].map((id) => names.get(id))) : null; list.others = new Set([...ids].filter((id) => !state.allowedLocations.has(id))); list.isOther = oneOf(list.others); list.status = 'on'; list.complete = complete; })
+    .then(({ ids, names, complete }) => { list.ourNames = [...state.allowedLocations].every((id) => names.has(id)) ? new Set([...state.allowedLocations].map((id) => names.get(id))) : null; list.others = new Set([...ids].filter((id) => !state.allowedLocations.has(id))); list.isOther = oneOf(list.others); const our = new Set([...state.allowedLocations].map((id) => names.get(id))); list.otherNames = new Set([...names].filter(([id, name]) => !state.allowedLocations.has(id) && !our.has(name)).map(([, name]) => name)); list.named = names.size > 0; list.status = 'on'; list.complete = complete; })
     .catch((error) => { list.status = 'off'; list.why = String(error?.message ?? error).replace(RUN, '…').slice(0, 160); });
   return list;
 }
@@ -518,13 +519,18 @@ export function guardCall({ tool, args, deps, isRead = () => false, isCheck = on
     if (changes) landed += 1;
     // A request for the agency can answer with the names of its clients, and without an id that lookAt would see (agency-answers.mjs).
     // Without the whole list of the other accounts nobody can know an id, so each one that may be an account counts as another one.
-    const raw = tool.name === 'raw_request', many = MANY_ACCOUNTS.test(String(path)), asked = raw && !many ? agencyAsked(path, request.body, target.companyId, allowed) : null;
+    const raw = tool.name === 'raw_request', shelf = raw ? snapshotAddress(path) : null, many = MANY_ACCOUNTS.test(String(path)), asked = raw && !many && !shelf ? agencyAsked(path, request.body, target.companyId, allowed) : null;
     if (many && NOTIFICATIONS.test(String(path))) { const list = start(); await list.ready; answer = { ...answer, json: onlyOurs(answer.json, allowed, (text) => holdsId(text, theirs())) }; }
-    else if (raw && many && showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, 'this answer names snapshots, or places of them, of other clients of the agency', `${changes ? 'HighLevel has taken this write: look at it with list_snapshots.' : 'Nothing is shown, and this request changed nothing.'} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
-    if (asked === 'ours') { const list = start(); await list.ready; if (namesOthers(answer.json, allowed, list.ourNames ?? null)) stop(heldBack(changes)); }
-    if (asked === 'agency') {
-      const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid;
-      if (namesClient(answer.json, allowed, (text) => holdsId(text, isOther))) stop(heldBack(changes));
+    else if (shelf) {
+      // The gallery belongs to no client: only a known other account holds it back.
+      if (shelf === 'gallery' ? holdsPlace(answer.json, theirs()) : showsAccount(answer.json, allowed)) stop(fail(CODES.LOCATION_FORBIDDEN, 'this answer names snapshots, or places of them, of other clients of the agency', `${changes ? 'HighLevel has taken this write: look at it with list_snapshots.' : 'Nothing is shown, and this request changed nothing.'} list_snapshots shows the list without the names and the accounts of the others, and get_snapshot_loads shows the loads of our own accounts.`));
+      if (shelf !== 'gallery') answer = { ...answer, json: safeSnapshots(answer.json, allowed, shelf === 'parts') };
+    }
+    if (asked) {
+      // Our account in the request decides only about a bare name that is no known account. What is known is held back either way, and without the whole list the look is the strict one.
+      const list = start(); await list.ready; const sure = list.status === 'on' && list.complete, isOther = sure ? theirs() : (id) => mayBeOther(id) && id !== target.companyId && id !== target.uid, holds = (text) => holdsId(text, isOther), names = list.otherNames ?? new Set();
+      if (asked === 'ours' && sure && list.named) { answer = { ...answer, json: withoutOtherIds(answer.json, holds) }; if (namesOthers(answer.json, allowed, list.ourNames ?? null, holds, names)) stop(heldBack(changes)); }
+      else if (namesClient(answer.json, allowed, holds) || (sure && namesKnown(answer.json, holds, names))) stop(heldBack(changes));
     }
     lookAt(answer.json, path, verb, changes, options?.ifForeign); movedHere(request, answer.json);
     if (verb === 'GET') answers.push({ path: String(path), json: answer.json });

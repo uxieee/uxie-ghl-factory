@@ -32,7 +32,10 @@ On a server that is bound to one client, the lists of snapshots and notification
 ### Security
 - On a server that is bound to sub-accounts `list_snapshots` and the details of `get_snapshot_contents` leave out the name and the account of a snapshot that does not say that it was made from one of them (`otherAccount`, counted in `hiddenOutsideBinding`). With the exact name from the owner (`name`) it shows that one. `raw_request` shows no answer about snapshots that names another account
 - The notifications of a user show only the rows of our accounts on such a server, and the number of the others
-- The second look at an answer about the agency knows more words for a client (`accountName`, `businessName`, `topAccounts`), also looks when our own account stands in the address, and when the agency stands only in the body
+- The second look at an answer about the agency knows more words for a client (`accountName`, `businessName`, `topAccounts`), and also looks when the agency stands only in the body
+- Our own account in the address, or in any other word of the request, makes this look no weaker. The server reads the list of all accounts with their names. An answer that holds the id or exactly the name of another one, at any depth and under any key, is held back (capital letters and blanks make no difference). Without the whole list the look is as strict as for a request without our account. The list of the accounts that a user may open loses the ids of the others, and nothing is refused for it
+- `raw_request` shows a snapshot that does not say from which account it was made without its name: only its id, state, version and days. The gallery of templates and the names of the parts of a snapshot stay
+- The details of `get_snapshot_contents` for such a snapshot hold the same few fields and never the whole record
 
 ### Changed
 - The page about numbers sends you to the pages about dashboards. It said that we have no way to make one
@@ -45,7 +48,7 @@ On a server that is bound to one client, the lists of snapshots and notification
 - A reply on a real page of reviews, a request for a review that arrives, and a message that is put to use
 - A number on a dashboard with its own period: the words come from HighLevel's own screen, and we have not read a stored period back
 - An email about a booking to an address of an owner who is no user
-- A bound server was tested with made-up answers, not with a real second client. When our own account stands in the address, one client name alone can still be shown if it stands under a word such as `accountName` or `name`. Then the names under a plain `accounts` are not judged at all, because they can be our own ad accounts. The contents of a snapshot still show the names of its parts
+- A bound server was tested with made-up answers, not with a real second client. A bare name under `accounts` or `clients` that is exactly no known account can still be shown when our own account stands in the request, and so can a name inside a longer text. The contents of a snapshot still show the names of its parts. An account with a very common word as its name ("Active") can hold back an honest answer
 
 ## [1.78.0] — 2027-01-01
 

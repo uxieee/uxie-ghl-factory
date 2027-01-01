@@ -197,11 +197,13 @@ export function buildPushBody(targetLocationIds, selectedAssets, { overwriteConf
 const q = (o) => new URLSearchParams(o).toString();
 const seg = (s) => encodeURIComponent(s);
 
+/** The account from which a snapshot was made: HighLevel writes it as location_id, locationId or sourceLocationId, and the three count as the same. Two different ones: nobody knows which, so it is none of ours. */
+const sourcesOf = (s) => [...new Set(['location_id', 'locationId', 'sourceLocationId', 'source_location_id'].map((k) => s?.[k]).filter((v) => typeof v === 'string' && v !== ''))];
 const ownRow = (s) => ({
   id: s.id ?? s._id ?? null,
   name: s.name ?? null,
   status: s.status ?? null,
-  locationId: s.location_id ?? s.locationId ?? null,
+  locationId: sourcesOf(s).join(',') || null,
   updatedAt: s.updatedAt ?? s.dateUpdated ?? null,
 });
 
@@ -225,7 +227,7 @@ export const SNAPSHOT_LISTS = Object.freeze({
       shareId: s._id ?? null,
       name: s.name ?? null,
       status: s.status ?? null,
-      locationId: s.sourceLocationId ?? null,
+      locationId: sourcesOf(s).join(',') || null,
       type: s.type ?? null,
       version: s.snapshotVersion ?? s.version ?? null,
       updatedAt: s.updatedAt ?? s.dateUpdated ?? null,
@@ -254,6 +256,27 @@ export function hideOtherAccounts(rows, allowed, name) {
   const isAsked = (row) => typeof name === 'string' && name.trim() !== '' && row.name === name;
   const shown = rows.map((row) => (allowed.has(row.locationId) ? row : { ...row, name: isAsked(row) ? row.name : null, locationId: null, otherAccount: row.locationId ? true : 'nobody knows' }));
   return { rows: shown, hidden: shown.filter((row) => row.otherAccount).length };
+}
+
+const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v), isOurs = (row, allowed) => { const from = sourcesOf(row); return from.length > 0 && from.every((id) => allowed.has(id)); };
+/** All that goes out about a snapshot that does not say that it was made from one of our accounts: its id, its state, its version and its days. Each value has to read like one: a name does not get through in them. */
+const IDS = (v) => typeof v === 'string' && /^(?=.*\d)[\w-]{1,64}$/.test(v), WORD = (v) => typeof v === 'string' && /^[a-z][a-z_-]{0,39}$/i.test(v) && !/\s/.test(v), DAY = (v) => (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(v));
+const STATES = new Set(['completed', 'complete', 'done', 'success', 'processing', 'in_progress', 'in-progress', 'inprogress', 'pending', 'queued', 'started', 'created', 'ready', 'live', 'active', 'inactive', 'draft', 'published', 'archived', 'deleted', 'failed', 'error', 'cancelled']);
+const STATE = (v) => WORD(v) && STATES.has(v.toLowerCase()), NUMBER = (v) => typeof v === 'number' || (typeof v === 'string' && /^\d{1,6}(?:\.\d{1,6}){0,3}$/.test(v));
+const SAFE = { id: IDS, _id: IDS, snapshotId: IDS, status: STATE, state: STATE, version: NUMBER, snapshotVersion: NUMBER, createdAt: DAY, updatedAt: DAY, dateAdded: DAY, dateUpdated: DAY };
+/** One record of a snapshot, as it may go out on a server that is bound to sub-accounts (`allowed`). */
+export function safeSnapshot(row, allowed) {
+  if (!allowed || !isMap(row) || isOurs(row, allowed)) return row; const state = row.dehydrationStatus?.state;
+  return { ...Object.fromEntries(Object.entries(SAFE).filter(([k, is]) => Object.hasOwn(row, k) && is(row[k])).map(([k]) => [k, row[k]])), ...(STATE(state) ? { dehydrationStatus: { state } } : {}), name: null, locationId: null, otherAccount: sourcesOf(row).length ? true : 'nobody knows' };
+}
+/** The same for a raw answer, at any depth: a record with a name that does not say that it was made from one of our accounts. `parts`: the answer lists what one snapshot holds, so
+ *  a name is that of a part, and only the name of the snapshot itself counts. */
+export function safeSnapshots(json, allowed, parts = false) {
+  let hidden = 0; const NAME = parts ? /^snapshot_?(?:name|title)$/i : /(?:name|title)$/i, says = (v) => (typeof v === 'string' ? v.trim() !== '' : isMap(v) || Array.isArray(v));
+  const visit = (v) => { if (Array.isArray(v)) return v.map(visit); if (!isMap(v)) return v; if (isOurs(v, allowed)) return v;
+    if (!Object.entries(v).some(([k, x]) => NAME.test(k) && says(x))) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visit(x)])); hidden += 1;
+    return parts ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, NAME.test(k) ? null : visit(x)])) : safeSnapshot(v, allowed); };
+  const shown = visit(json); return hidden ? (isMap(shown) ? { ...shown, hiddenOutsideBinding: hidden } : { rows: shown, hiddenOutsideBinding: hidden }) : json;
 }
 
 /** The details drawer, one GET per item asked for. */

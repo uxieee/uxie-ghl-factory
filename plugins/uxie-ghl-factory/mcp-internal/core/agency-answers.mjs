@@ -46,9 +46,10 @@ const someIn = (v, test, key = '') => test(key, v) || (v !== null && typeof v ==
  *  The body counts as well. It makes no address milder: an address for the agency without our account stays 'agency', whatever the body says. */
 export function agencyAsked(path, body, companyId, allowed) {
   const text = decoded(String(path)), words = text.split(/[^\w-]+/), ours = words.some((w) => allowed.has(w)), isAgency = (v) => isText(companyId) && v === companyId;
-  if (!ours && (words.some(isAgency) || /(?:^|[/?&[.])(?:compan(?:y|ies)|agenc(?:y|ies))(?:_?ids?)?(?=[/?=&\].]|$)/i.test(text))) return 'agency';
   let sent = body; if (typeof body === 'string') try { sent = JSON.parse(body); } catch { /* no JSON: the text itself */ }
-  if (!words.some(isAgency) && !/[?&](?:company|agency)_?id=[^&]/i.test(text) && !someIn(sent, (key, v) => isAgency(v) || (AGENCY_ID.test(key) && isText(v)))) return null;
+  const isAbout = /(?:^|[/?&[.])(?:compan(?:y|ies)|agenc(?:y|ies))(?:_?ids?)?(?=[/?=&\].]|$)/i.test(text);
+  if (!ours && (words.some(isAgency) || isAbout)) return 'agency';
+  if (!words.some(isAgency) && !isAbout && !someIn(sent, (key, v) => isAgency(v) || (AGENCY_ID.test(key) && isText(v)))) return null;
   return ours || someIn(sent, (_, v) => typeof v === 'string' && allowed.has(v)) ? 'ours' : 'agency';
 }
 const NAME = /^(?:location|sub_?account|client|account|business)_?names?$/i, HOLDER = /^(?:top_?)?(?:location|sub_?account|client|account)s?$/i, ID = /^(?:location|sub_?account)_?ids?$/i;
@@ -66,28 +67,33 @@ export function namesClient(json, allowed, isOther) {
 }
 
 const isAccount = (v) => typeof v === 'string' && /^(?=.*[A-Za-z])[A-Za-z0-9]{20}$/.test(v);
+/** A name as it is compared: case and blanks made equal. */
+export const sameName = (v) => String(v).normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+/** A key that is the word of a field (status, locationName). Any other key can be a name: {"Client A": 5}. */
+const IS_FIELD = /^[a-z_$][A-Za-z0-9_$]*$/;
+/** Does an answer hold a known account of somebody else, at any depth and under any key: its id, or exactly its name? */
+export const namesKnown = (json, isOther, otherNames) => someIn(json, (key, v) => isOther(key) || (!IS_FIELD.test(key) && otherNames.has(sameName(key))) || (typeof v === 'string' && (isOther(v) || otherNames.has(sameName(v)))));
 /**
- * The same for a request that names the agency and our account. Most such answers speak of our account, and a name can be our own or that of a place, a page or a
- * person. So these count: a row with the id of another account; a locationName or subAccountName that is none of our names; and two different names of
- * the other kinds. ourNames: the names of our accounts in small letters, or null when nobody knows them: then one name alone can be ours.
- * A list of ids (the accounts that a user may open) is no name and does not count. What stands under a plain "accounts" can be our own ad accounts: there only the id of another
- * account and a locationName count.
+ * The same for a request that names the agency and our account. Most such answers speak of our account, and a name can be our own or that of a place, a page or a person.
+ * Our account in the request makes the look no weaker for what is known: with the whole list of the accounts, each known id and each known name holds the answer back (namesKnown).
+ * So does an id of an account that nobody knows, in a field for an account, and a locationName or subAccountName that is none of our names. A bare name under accounts or
+ * clients that is no known account may go: it can be one of our own ad accounts. Without the whole list the caller takes namesClient, as for a request without our account.
  */
-export function namesOthers(json, allowed, ourNames) {
-  const sure = new Set(), all = new Set(), own = (o) => Object.values(o).some((v) => typeof v === 'string' && allowed.has(v));
-  const add = (v, set) => { for (const x of [v].flat()) { const name = isWord(x) ? x.trim().toLowerCase() : ''; if (name && !allowed.has(x) && !ourNames?.has(name)) { all.add(name); set?.add(name); } } };
-  const visit = (v, holder = false, plain = false) => {
-    if (Array.isArray(v)) return v.some((x) => visit(x, holder, plain)); if (!isMap(v)) return false; const ours = own(v);
-    if (holder && !ours && !plain) { add(v.name); add(v.title); }
-    return Object.entries(v).some(([key, x]) => {
-      if (/^(?:location|sub_?account)_?id$/i.test(key) && isAccount(x) && !allowed.has(x)) return true;
-      const isSure = /^(?:location|sub)/i.test(key), inPlain = /^accounts?$/i.test(key) || (plain && !HOLDER.test(key));
-      if (NAME.test(key) && !ours && (isSure || !plain)) add(x, isSure ? sure : null); if (HOLDER.test(key) && !inPlain && Array.isArray(x)) add(x);
-      return visit(x, HOLDER.test(key), inPlain);
-    });
-  };
-  return visit(json) || all.size > 1 || (Boolean(ourNames) && sure.size > 0);
+export function namesOthers(json, allowed, ourNames, isOther, otherNames) {
+  if (namesKnown(json, isOther, otherNames)) return true; const own = (o) => Object.values(o).some((v) => typeof v === 'string' && allowed.has(v));
+  const visit = (v) => { if (Array.isArray(v)) return v.some(visit); if (!isMap(v)) return false; const ours = own(v);
+    return Object.entries(v).some(([key, x]) => (/^(?:location|sub_?account)_?id$/i.test(key) && isAccount(x) && !allowed.has(x)) || (!ours && Boolean(ourNames) && /^(?:location|sub_?account)_?names?$/i.test(key) && [x].flat().some((w) => isWord(w) && !allowed.has(w) && !ourNames.has(sameName(w)))) || visit(x)); };
+  return visit(json);
 }
+/** A user can open several accounts, and the answer lists their ids (roles.locationIds). Such a list keeps what is not of a known other account; the rest is counted. */
+export function withoutOtherIds(json, isOther) {
+  let hidden = 0; const visit = (v) => (Array.isArray(v) ? v.map(visit) : !isMap(v) ? v : Object.fromEntries(Object.entries(v).map(([key, x]) => [key, /^(?:location|sub_?account)_?ids$/i.test(key) && Array.isArray(x) && x.every((id) => typeof id === 'string') ? x.filter((id) => !isOther(id) || (hidden += 1, false)) : visit(x)])));
+  const shown = visit(json); return hidden && isMap(shown) ? { ...shown, hiddenOutsideBinding: hidden } : hidden ? shown : json;
+}
+
+/** What an address of the snapshots answers with: 'gallery', the public templates; 'parts', the names of the parts of one snapshot; 'rows', the snapshots themselves. Null: another address. */
+export const snapshotAddress = (path) => { const at = folded(path); return !/^\/snapshots(?:-appengine)?(?:\/|$)/.test(at) ? null : /^\/snapshots\/snapshot-templates(?:\/|$)/.test(at) ? 'gallery'
+  : /^\/snapshots\/(?:assets|v2\/prefetchassets|prefetchassets|snapshot-ipp-assets|snapshot-asset-dependencies|snapshot-asset-mapper)\/|^\/snapshots\/[^/]+\/(?:assets|assets-status|restricted-assets|conflicts)$|^\/snapshots\/location-assets\/[^/]+\/assets-list$|^\/snapshots-appengine\/snapshot\/[^/]+\/(?:get_assets|conflicts)$/.test(at) ? 'parts' : 'rows'; };
 
 const ACCOUNT = /^(?:source_?)?(?:location|sub_?account|alt)_?ids?$/i;
 /** Does an answer name an account that is none of ours, in a field for an account? For the snapshots: a snapshot says from which account it was made. */
