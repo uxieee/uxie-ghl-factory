@@ -188803,16 +188803,40 @@ var CONSEQUENCE = {
   "gift-card-issue": "This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.",
   "email-numbers-mail": "This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.",
   "partners-from-contacts": "This makes a partner out of every contact that is named here, and HighLevel can write to them.",
-  "user-rights": 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422), so only the app can put them back. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
+  "user-rights": 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422). We know no way to put them back from here, and nobody has tried it in the app. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
   "reservation-notice": "This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications."
 };
 var RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
-var saysRight = (key) => String(key).split(/[.[\]]+/).some((part) => RIGHT.test(part.toLowerCase().replace(/[^a-z]/g, "")));
-function saysRightsOfUser(wire, query = "") {
-  const deep = (v) => Array.isArray(v) ? v.some(deep) : isPlainObject3(v) && Object.entries(v).some(([key, x]) => saysRight(key) || deep(x)), asked = (text5) => [...new URLSearchParams(text5)].some(([key]) => saysRight(key));
-  return deep(wire) || asked(query) || typeof wire === "string" && asked(wire);
+var partsOfKey = (key) => String(key).split(/[/.[\]]+/).map((part) => part.toLowerCase().replace(/[^a-z]/g, ""));
+var saysRight = (key) => partsOfKey(key).some((part) => RIGHT.test(part));
+var POINTS = /^(?:path|from|key|field|fieldname|property|attribute|pointer)$/i;
+function* fieldNames(wire, query = "") {
+  const deep = function* (v) {
+    if (Array.isArray(v)) for (const x of v) yield* deep(x);
+    else if (isPlainObject3(v)) for (const [key, x] of Object.entries(v)) {
+      yield partsOfKey(key);
+      if (POINTS.test(key) && typeof x === "string") yield partsOfKey(x);
+      yield* deep(x);
+    }
+  };
+  yield* deep(wire);
+  for (const text5 of [query, ...typeof wire === "string" ? [wire] : []]) for (const [key] of new URLSearchParams(text5)) yield partsOfKey(key);
 }
-var ONE_USER = /^\/users\/(?!search(?:\/|$))[^/]+(?:\/(.*))?$/;
+var saysRightsOfUser = (wire, query) => [...fieldNames(wire, query)].some((parts) => parts.some((part) => RIGHT.test(part)));
+function usersOfWrite(method, path, wireBody) {
+  const m = normMethod(method), p2 = cleanPath(path), low2 = p2.toLowerCase();
+  if (["GET", "HEAD", "DELETE"].includes(m) || !/^\/users(?:\/|$)/.test(low2) || /^\/users\/search(?:\/|$)/.test(low2)) return null;
+  const inPath = p2.split("/")[2];
+  if (inPath) return [inPath];
+  const wire = onWire(wireBody), ids3 = [], take = (key, v) => {
+    if (/^(?:id|ids|userids?)$/.test(String(key).toLowerCase().replace(/[^a-z]/g, ""))) {
+      for (const x of [v].flat(3)) if (["string", "number"].includes(typeof x) && String(x).trim()) ids3.push(String(x));
+    }
+  };
+  for (const o of [wire, isPlainObject3(wire) ? wire.user : void 0, isPlainObject3(wire) ? wire.data : void 0].flat().filter(isPlainObject3)) for (const [key, v] of Object.entries(o)) take(key, v);
+  for (const [key, v] of new URLSearchParams(queryOf(path))) take(key, v);
+  return ids3.length ? [...new Set(ids3)] : m === "POST" ? [] : [void 0];
+}
 var RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
 var WRITES_TO_PEOPLE = [
   ["POST", /^\/emails\/schedule\/start$/, "email-campaign-start"],
@@ -188860,8 +188884,7 @@ function sendClassFor(method, path, wireBody) {
   if (m !== "GET" && /^\/workflow\/[^/]+\/run-single-action$/.test(p2)) return send("webhook-test");
   const people = WRITES_TO_PEOPLE.find(([method2, route2]) => method2 === m && route2.test(p2));
   if (people) return send(people[2]);
-  const user = m === "DELETE" ? null : ONE_USER.exec(p2);
-  if (user && (saysRightsOfUser(wire, queryOf(path)) || String(user[1] ?? "").split("/").some(saysRight))) return { ...send("user-rights"), class: "irreversible" };
+  if (usersOfWrite(method, path, wireBody)?.length && (saysRightsOfUser(wire, queryOf(path)) || p2.split("/").slice(3).some(saysRight))) return { ...send("user-rights"), class: "irreversible" };
   const emp = /^\/ai-employees\/employees\/([^/]+)$/.exec(p2);
   if (emp && emp[1] !== "builder" && isPlainObject3(wire) && Object.hasOwn(wire, "mode") && wire.mode !== "off") {
     return send("employee-mode-on");
@@ -195071,31 +195094,34 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     );
   };
   const userFault = async (target, { method, path, body: body3 }, options) => {
-    const parts = partsOf3(path).filter(Boolean).map((part) => decoded5(part));
-    if (parts[0]?.toLowerCase() !== "users" || parts.length < 2 || /^search$/i.test(parts[1]) || method === "DELETE") return null;
-    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain4(key)), names5 = (v, test) => Array.isArray(v) ? v.some((x) => names5(x, test)) : isMap7(v) && Object.entries(v).some(([key, x]) => test(key) || names5(x, test));
-    if (!names5([fieldsOf(path), asJson(body3)], (key) => isList(key) || String(key).split(/[.[\]]+/).some((part) => /^(?:roles?|type|userrole|usertype)$/.test(plain4(part))))) return null;
+    const users = usersOfWrite(method, decoded5(path), body3);
+    if (!users?.length) return null;
+    const isList = (key) => /(?:location|subaccount)s?ids$|^(?:roles?)?locations$/.test(plain4(key)), isRole = (key) => /^(?:roles?|type|userrole|usertype)$/.test(key);
+    if (![...fieldNames(asJson(body3), queryOf2(path))].some((parts) => parts.some((part) => isList(part) || isRole(part)))) return null;
     const say = (why) => fail(
       CODES.LOCATION_FORBIDDEN,
       `this ${method} request holds the accounts that a user may open, or the role of the user, and ${why}. HighLevel can take the list as the whole new one: then the user could no longer open the others`,
       "Nothing was sent. Send the change without the list: leave out locationIds, roles as a whole, and type and role. A first name, a phone or a signature goes without them. Who may open which account is changed by the owner in HighLevel (Settings, My Staff)."
     );
-    let read;
-    try {
-      read = await target.call("GET", `/users/${encodeURIComponent(parts[1])}`, void 0, options);
-    } catch {
-    }
-    const user = read?.ok ? read.json?.user ?? read.json : null, lists = [];
-    const visit = (v) => {
-      if (Array.isArray(v)) v.forEach(visit);
-      else if (isMap7(v)) for (const [key, x] of Object.entries(v)) {
-        if (isList(key)) lists.push(Array.isArray(x) ? x : isMap7(x) ? Object.keys(x) : [x]);
-        visit(x);
+    for (const id of users) {
+      let read;
+      try {
+        read = id === void 0 ? null : await target.call("GET", `/users/${encodeURIComponent(id)}`, void 0, options);
+      } catch {
       }
-    };
-    visit(user);
-    if (!isMap7(user) || ![user.id, user._id].includes(parts[1]) || !lists.length) return say("nobody can read which ones the stored user has");
-    return lists.flat().every((id) => typeof id === "string" && allowed.has(id)) ? null : say("the stored user can open accounts that this server is not bound to");
+      const user = read?.ok ? read.json?.user ?? read.json : null, lists = [];
+      const visit = (v) => {
+        if (Array.isArray(v)) v.forEach(visit);
+        else if (isMap7(v)) for (const [key, x] of Object.entries(v)) {
+          if (isList(key)) lists.push(Array.isArray(x) ? x : isMap7(x) ? Object.keys(x) : [x]);
+          visit(x);
+        }
+      };
+      visit(user);
+      if (!isMap7(user) || ![user.id, user._id].includes(id) || !lists.length) return say("nobody can read which ones the stored user has");
+      if (!lists.flat().every((x) => typeof x === "string" && allowed.has(x))) return say("the stored user can open accounts that this server is not bound to");
+    }
+    return null;
   };
   const askedFor = ({ method, path, body: body3 }) => {
     const { parts, at: at5, row: row2 } = objectsOf(method, path), above = at5.map((i) => NO_OBJECT.test(parts[i - 1]) || NO_OBJECT.test((row2?.[i] ?? "").replace(/[{}]/g, "")) ? null : seenBy(state2).get(parts[i])), fields2 = fieldsOf(path), pairs3 = [...new URLSearchParams(queryOf2(path))], ofLocation = pairs3.some(([key, v]) => /^alt(?:Type|_type)$/.test(key) && v === "location");

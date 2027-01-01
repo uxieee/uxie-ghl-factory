@@ -144,20 +144,30 @@ const CONSEQUENCE = {
   'gift-card-issue': 'This issues gift cards with a value to every contact that is named here, and HighLevel can write to them.',
   'email-numbers-mail': 'This makes a file with the numbers of your emails, and HighLevel writes to every address in emails with the way to that file.',
   'partners-from-contacts': 'This makes a partner out of every contact that is named here, and HighLevel can write to them.',
-  'user-rights': 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422), so only the app can put them back. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
+  'user-rights': 'This changes the role or the rights of a user who exists. On one account a write with "permissions" and without "scopes" took 72 rights away at once, and HighLevel answered 200. The way back failed: HighLevel refused the scopes as they had been read (422). We know no way to put them back from here, and nobody has tried it in the app. Read the user first, show the owner role, permissions and scopes as they are, and prefer the app (My Staff in the settings).',
   'reservation-notice': 'This can tell the guest by email and by text, and the staff in the app. Read the notices first: GET /restaurants/reservations/notifications.',
 };
 
 /** The words of a user that say what this user may do: role, type, roles, permissions, scopes, scopesAssignedToOnly, in any spelling (roles.role, permissions[x], scopes_assigned_to_only). */
 const RIGHT = /^(?:roles?|type|userrole|usertype|permissions?|scopes?|scopesassignedtoonly)$/;
-const saysRight = (key) => String(key).split(/[.[\]]+/).some((part) => RIGHT.test(part.toLowerCase().replace(/[^a-z]/g, '')));
-/** Does a body or a query say one of them, at any depth? A body that is no object (a form as a text) is looked at as a query. */
-export function saysRightsOfUser(wire, query = '') {
-  const deep = (v) => (Array.isArray(v) ? v.some(deep) : isPlainObject(v) && Object.entries(v).some(([key, x]) => saysRight(key) || deep(x))), asked = (text) => [...new URLSearchParams(text)].some(([key]) => saysRight(key));
-  return deep(wire) || asked(query) || (typeof wire === 'string' && asked(wire));
+const partsOfKey = (key) => String(key).split(/[/.[\]]+/).map((part) => part.toLowerCase().replace(/[^a-z]/g, '')), saysRight = (key) => partsOfKey(key).some((part) => RIGHT.test(part));
+/** Every name that a body or a query uses for a field, at any depth, each as its parts in small letters: {roles: {role}}, "roles.role", and a list of changes [{op, path: "/roles/role"}].
+ *  A body that is no object (a form as a text) is read as a query. */
+const POINTS = /^(?:path|from|key|field|fieldname|property|attribute|pointer)$/i;
+export function* fieldNames(wire, query = '') {
+  const deep = function* (v) { if (Array.isArray(v)) for (const x of v) yield* deep(x); else if (isPlainObject(v)) for (const [key, x] of Object.entries(v)) { yield partsOfKey(key); if (POINTS.test(key) && typeof x === 'string') yield partsOfKey(x); yield* deep(x); } };
+  yield* deep(wire); for (const text of [query, ...(typeof wire === 'string' ? [wire] : [])]) for (const [key] of new URLSearchParams(text)) yield partsOfKey(key);
 }
-/** A user who exists: /users/<id>, and what stands below it. /users makes a new one, and /users/search only reads. */
-const ONE_USER = /^\/users\/(?!search(?:\/|$))[^/]+(?:\/(.*))?$/;
+const saysRightsOfUser = (wire, query) => [...fieldNames(wire, query)].some((parts) => parts.some((part) => RIGHT.test(part)));
+/** The users who exist already and whom this write is about: the one in the path, or those that the body or the query of /users names. [] for a new user; null when it is no write to a user.
+ *  A PUT or a PATCH of /users that names nobody changes somebody all the same: [undefined]. */
+export function usersOfWrite(method, path, wireBody) {
+  const m = normMethod(method), p = cleanPath(path), low = p.toLowerCase(); if (['GET', 'HEAD', 'DELETE'].includes(m) || !/^\/users(?:\/|$)/.test(low) || /^\/users\/search(?:\/|$)/.test(low)) return null;
+  const inPath = p.split('/')[2]; if (inPath) return [inPath];
+  const wire = onWire(wireBody), ids = [], take = (key, v) => { if (/^(?:id|ids|userids?)$/.test(String(key).toLowerCase().replace(/[^a-z]/g, ''))) for (const x of [v].flat(3)) if (['string', 'number'].includes(typeof x) && String(x).trim()) ids.push(String(x)); };
+  for (const o of [wire, isPlainObject(wire) ? wire.user : undefined, isPlainObject(wire) ? wire.data : undefined].flat().filter(isPlainObject)) for (const [key, v] of Object.entries(o)) take(key, v); for (const [key, v] of new URLSearchParams(queryOf(path))) take(key, v);
+  return ids.length ? [...new Set(ids)] : m === 'POST' ? [] : [undefined];
+}
 
 /** One reservation by its id: not one of the fixed words that stand in the same place of the path. */
 const RESERVATION = /^\/restaurants\/reservations\/(?!(?:search|blocks|notifications|settings|roster|free-slots|visits|walk-ins)$)[^/]+$/;
@@ -240,8 +250,7 @@ export function sendClassFor(method, path, wireBody) {
   if (people) return send(people[2]);
 
   // (c6) The role and the rights of a user who exists. A delete takes the user away and is a matter of its own (confirm).
-  const user = m === 'DELETE' ? null : ONE_USER.exec(p);
-  if (user && (saysRightsOfUser(wire, queryOf(path)) || String(user[1] ?? '').split('/').some(saysRight))) return { ...send('user-rights'), class: 'irreversible' };
+  if (usersOfWrite(method, path, wireBody)?.length && (saysRightsOfUser(wire, queryOf(path)) || p.split('/').slice(3).some(saysRight))) return { ...send('user-rights'), class: 'irreversible' };
 
   // (d) The call that armed an agent live (REV-C1): an employee write that sets mode to anything but
   // literal "off". Pure, so it cannot know whether outbound is armed — unknown counts as armed.

@@ -19,14 +19,16 @@ commit bodies carry the detail.
 On one account such a write took 72 rights away from a user at once, and HighLevel refused the way back.
 
 ### Added
-- A page about users, their role and their rights in `ghl-orientation`: read first, tell the owner, prefer the app. It says what goes without a risk for the rights (a name, a phone, a meeting place) and what comes with a new user. `ghl-calendars` leads to it
+- A page about users, their role and their rights in `ghl-orientation`: read first, tell the owner, prefer the app. It says which changes need one yes (a name, a phone, a signature, a meeting place), that `scopes` are read before and after each of them, and what comes with a new user. `ghl-calendars` leads to it
 
 ### Security
-- `raw_request` needs `acknowledge` beside `confirm` for a change of an existing user that holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`, in any spelling, in the body or in the address. The preview says what can be lost. A plain change of a user, and a new user, need one yes as before
+- `raw_request` needs `acknowledge` beside `confirm` for a change of an existing user that holds `permissions`, `scopes`, `scopesAssignedToOnly`, `role`, `type` or `roles`, in any spelling, in the body or in the address, also as a list of changes (`[{op, path: "/permissions"}]`), and also when `/users` names the user in the body or the query. The preview says what can be lost. A plain change of a user, and a new user, need one yes as before
 - On a server that is bound to sub-accounts a change of a user with only `type` and `role` gets the same look at the stored user as `locationIds` and `roles` in 1.79: it is refused when the user can open an account outside the binding, or when nobody can read that
 
 ### Not proven
-- Which write of rights is safe: nobody knows one. We did not run a change of a role, and no write of rights again
+- Which write of rights is safe: we know none. We did not run a change of a role, and no write of rights again
+- A way to put lost rights back: HighLevel refused the scopes as they had been read, and nobody has tried it in the app
+- A change of a name, a phone or a signature: we did not run one. The meeting place ran and was read back, and nobody compared the rights
 - Whether HighLevel keeps the list of the accounts of a user when only the role is new. We treat it as if it does not
 - The official server (`ghl`) changes a user with one yes, and its command does not warn about the lost rights
 
