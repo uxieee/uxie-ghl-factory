@@ -21,7 +21,7 @@ commit bodies carry the detail.
 - The page about restaurants says that the first floor plan sets the length of a visit to two hours for every party
 
 ### Security
-- A server that is bound to sub-accounts refuses the requests that answer for the whole agency and can name its other clients, before anything is sent: the wallet of the agency, the Trust Center for US texts, income and cost, the prices and the workflow settings of each sub-account, the accounts for a snapshot, and the agents of a voice. `ownerUnknown` does not open them. The answer to any other request for the agency is held back when it names another client, at any depth
+- A server that is bound to sub-accounts refuses the requests that answer for the whole agency and can name its other clients, before anything is sent: the wallet of the agency, the Trust Center for US texts, income and cost, the prices and the workflow settings of each sub-account, the accounts for a snapshot and those that got one, and the agents of a voice. `ownerUnknown` does not open them. The answer to any other request that names the agency in its address is held back when it names another client, at any depth. Exceptions, because their rows belong to many accounts on purpose: the other addresses of the snapshots (`/snapshots/…`, `/snapshots-appengine/…`) and `/notifications/users/…`
 
 ### Fixed
 - A server that is not bound can read the bookings of the agency's wallet: this one POST with its one body counts as a read there. Every other POST stays refused

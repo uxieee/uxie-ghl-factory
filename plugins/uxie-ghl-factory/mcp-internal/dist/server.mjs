@@ -188820,6 +188820,7 @@ var AGENCY_ANSWERS = [
   [/^\/saas-billing-v2\/billing-config\/locations(?:\/|$)/, "the prices of each sub-account"],
   [/^\/workflow\/[^/]+\/workflow-company-setting\/(?:bulk-)?location-settings(?:\/|$)/, "the workflow settings of each sub-account"],
   [/^\/snapshots\/locations\/(?:v2\/[^/]+(?:\/available)?|[^/]+)$/, "the sub-accounts with their names, for a snapshot; the snapshot tools have a limit of their own"],
+  [/^\/snapshots\/location-assets\/[^/]+$/, "the sub-accounts that got a snapshot, with their names", 'The tool get_snapshot_loads with what: "linked" shows the loads of our own accounts and counts the others.'],
   [/^\/voice-ai\/voices\/[^/]+\/agents(?:\/|$)/, "the agents that use a voice; nobody has read whose they are"]
 ];
 var decoded2 = (text5) => {
@@ -188831,14 +188832,14 @@ var folded = (path) => {
   const plain9 = decoded2(String(path ?? "").split(/[?#]/)[0]).split(/[?#]/)[0].replace(/\\/g, "/").replace(/;[^/]*/g, "").replace(/\s/g, "").replace(/\/{2,}/g, "/");
   return (wirePathname(plain9) ?? plain9).toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
 };
-var agencyAnswer = (path) => {
+var rowOf = (path) => {
   const at5 = folded(path);
-  return AGENCY_ANSWERS.find(([re]) => re.test(at5))?.[1] ?? null;
+  return AGENCY_ANSWERS.find(([re]) => re.test(at5)) ?? null;
 };
 var ONLY = "Only a server that is not bound to sub-accounts shows it, and only the owner of the agency should see it. No word in the call opens it here, and another tool is no way around it: ask the owner to open the page in the agency settings.";
 var refuseAgencyAnswer = (path) => {
-  const what = agencyAnswer(path);
-  return what === null ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, `Nothing was sent. ${ONLY}`);
+  const [, what, way] = rowOf(path) ?? [];
+  return what === void 0 ? null : fail(CODES.LOCATION_FORBIDDEN, `this address answers for the whole agency and can name other clients of the agency (${what})`, way ? `Nothing was sent. ${way} Only a server that is not bound to sub-accounts shows all of them. No word in the call opens it here.` : `Nothing was sent. ${ONLY}`);
 };
 var heldBack = (landed) => fail(CODES.LOCATION_FORBIDDEN, "this answer is about the agency and names other clients of the agency", `${landed ? "HighLevel has taken this write: look at the object in HighLevel." : "Nothing is shown, and this request changed nothing."} ${ONLY}`);
 var isMap4 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -194323,7 +194324,7 @@ function rememberRows(state2, json3, account, sent, other) {
 var HOW = "This server is bound to the account of this folder. For another client, open the folder of that client, or bind this folder to it on purpose with /uxie-ghl-factory:internal-connect (bind mode).";
 var refusal2 = (detail, more = "Nothing was sent.") => fail(CODES.LOCATION_FORBIDDEN, detail, `${more} ${HOW}`);
 var thrown = (failure2) => Object.assign(new Error(failure2.detail), { code: failure2.code, detail: failure2.detail, remediation: failure2.remediation });
-function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf3 = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
+function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyChecks, rowOf: rowOf4 = () => null, asksBy = () => [], clock = Date.now, waits = WAITS }) {
   const { state: state2 } = deps, allowed = state2?.allowedLocations;
   if (!allowed || !accountArguments(tool).length) return null;
   const named5 = accountArguments(tool).flatMap((at5) => valuesAt(args, at5)).filter((v) => typeof v === "string" && allowed.has(v));
@@ -194340,7 +194341,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     throw thrown(failure2);
   };
   const objectsOf = (method, path) => {
-    const wire = partsOf3(path), parts = wire.map(decoded5), known = String(rowOf3(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
+    const wire = partsOf3(path), parts = wire.map(decoded5), known = String(rowOf4(method, path) ?? "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
     return { wire, parts, row: row2, at: parts.flatMap((part, i) => !allowed.has(part) && (row2 ? row2[i].startsWith("{") && (isObjectId(part) || !/^[A-Za-z_-]*$/.test(part)) : isObjectId(part) || !isPlain2(part)) ? [i] : []) };
   };
   const targetOf = ({ method, path }) => {
@@ -194395,7 +194396,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   };
   const ofServer = (id) => allowed.has(seenBy(state2).get(id)) ? " Call again with the locationId of the account that holds it." : "";
   const isOf = (id, what, get3 = "") => {
-    const row2 = get3 && rowOf3("GET", get3);
+    const row2 = get3 && rowOf4("GET", get3);
     return refusal2(
       `${what} names an object of another account${ofServer(id) ? " than the one that the call names" : ""}, as an earlier answer said`,
       `Nothing was sent.${ofServer(id)} If the object has moved to this account, read it by itself first (${row2 ? `GET ${String(row2).split("?")[0]}` : "its own GET, with its id at the end of the path"}): when that answer names this account, the same call goes through.`
@@ -194443,7 +194444,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
       return part?.kind && mine().has(part.account) && plain4(place.at(-1)).includes(part.kind);
     };
     const unknown2 = () => named6(false).filter((x) => !known(x.id) && !isPart(x) && !stored2(x)), alien = () => named6(true).find((x) => isTheirs(x.id) && !stored2(x));
-    const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at5.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at5.length) && rowOf3("GET", p2));
+    const exact = wire.join("/"), gets = [.../* @__PURE__ */ new Set([exact, ...at5.map((i2) => wire.slice(0, i2 + 1).join("/")).reverse()])].filter((p2) => (object3 || at5.length) && rowOf4("GET", p2));
     let shown2 = false;
     for (const get3 of gets) {
       const i2 = at5.findLast((x) => x < get3.split("/").length);
@@ -194476,7 +194477,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
     const names5 = unknown2();
     if (!open2.size && !names5.length || args.ownerUnknown === "checked") return null;
     const i = Math.max(...open2), read = said5.get(i), word = /^[A-Za-z][A-Za-z_-]{0,39}$/.test(parts[i - 1] ?? "") && !isObjectId(parts[i - 1]) ? parts[i - 1] : "";
-    const lists = i > at5[0] && at5.every((x) => x === i || !open2.has(x)) && rowOf3("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
+    const lists = i > at5[0] && at5.every((x) => x === i || !open2.has(x)) && rowOf4("GET", wire.slice(0, i).join("/")) ? `Ask GET ${wire.slice(0, i).join("/")} first: it stands below an object that is known as ours now, so the server remembers its rows, and the same call goes through. ` : "";
     const list8 = [...new Set(names5.map((x) => nameOf3(x.at) ? `"${nameOf3(x.at)}"` : "a value"))].slice(0, 5).join(", ");
     return fail(
       CODES.LOCATION_FORBIDDEN,
@@ -194506,7 +194507,7 @@ function guardCall({ tool, args, deps, isRead = () => false, isCheck = onlyCheck
   const namedBy = ({ within, word, behind, on, query, itself, rows: rows3 }, method, path) => {
     const parts = partsOf3(path).map(decoded5).join("/").replace(/\/{2,}/g, "/").split("/"), route2 = parts.join("/");
     if (itself.test(route2)) return [];
-    const known = String(method === "GET" && rowOf3(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
+    const known = String(method === "GET" && rowOf4(method, route2) || "").split("?")[0].replace(/\/+$/, "").split("/"), row2 = known.length === parts.length ? known : null;
     const holds2 = (part, i) => row2 ? word.test(row2[i].replace(/[{}]/g, "")) || /^\{id\d*\}$/i.test(row2[i]) && behind.test(row2[i - 1]) : isObjectId(part) && behind.test(parts[i - 1] ?? "");
     return [...method === "GET" && within.test(route2) ? parts.filter(holds2).flatMap(wordsIn) : [], ...on.test(route2) && !rows3?.test(route2) ? fieldsOf(path).flatMap((field2) => query.flatMap((key) => wordsIn(field2[key]))) : []];
   };
@@ -198005,14 +198006,14 @@ function planAddEvent({ funnel, locationId, event, existing = [] }) {
   if (event.conversionApi !== void 0) return { refuse: "the Conversions API needs an access token, which is a credential and is never passed through this tool: add the event with the API off and turn it on in the Events screen" };
   return { method: "POST", path: "/funnels/event", body: { funnelId: funnel._id ?? funnel.id, type: "funnel", locationId, conversionEnabled: false, level: event.level, pixelId: event.pixelId, events: event.events, provider: "facebook", ...event.level === "page" ? { pageIds: event.pageIds } : {} } };
 }
-var rowOf = (rows3, eventId, expectPixelId) => {
+var rowOf2 = (rows3, eventId, expectPixelId) => {
   const r = rows3.filter((x) => (x._id ?? x.id) === eventId);
   if (r.length !== 1) return { refuse: `no single meta event ${eventId} on this funnel (${r.length} found)` };
   if (r[0].pixelId !== expectPixelId) return { refuse: `target check failed: event ${eventId} is pixel ${r[0].pixelId}, not ${expectPixelId}. Nothing was sent.` };
   return { row: r[0] };
 };
 function planEditEvent({ funnel, locationId, rows: rows3, eventId, expectPixelId, event }) {
-  const t = rowOf(rows3, eventId, expectPixelId);
+  const t = rowOf2(rows3, eventId, expectPixelId);
   if (t.refuse) return t;
   const cur = t.row;
   const next = { pixelId: event?.pixelId ?? cur.pixelId, level: event?.level ?? cur.level, pageIds: event?.pageIds ?? (event?.level === "funnel" ? [] : cur.pageIds ?? []), events: event?.events ?? cur.events };
@@ -198028,7 +198029,7 @@ function planEditEvent({ funnel, locationId, rows: rows3, eventId, expectPixelId
   };
 }
 function planDeleteEvent({ rows: rows3, eventId, expectPixelId }) {
-  const t = rowOf(rows3, eventId, expectPixelId);
+  const t = rowOf2(rows3, eventId, expectPixelId);
   if (t.refuse) return t;
   return { method: "DELETE", path: `/funnels/event/${encodeURIComponent(eventId)}`, target: { eventId, pixelId: t.row.pixelId, level: t.row.level, events: t.row.events } };
 }
@@ -275257,7 +275258,7 @@ var MOST_PAGES3 = 20;
 var MOST_STEPS = 5e3;
 var idOf2 = (r) => r?.id ?? r?._id ?? r?.redirect ?? null;
 var nameOf6 = (r) => r?.name ?? r?.title ?? null;
-var rowOf2 = (r) => ({ id: idOf2(r), name: nameOf6(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
+var rowOf3 = (r) => ({ id: idOf2(r), name: nameOf6(r), title: r?.title ?? r?.name ?? null, type: r?.type ?? null, updatedAt: r?.updatedAt ?? r?.lastUpdated ?? null });
 var LOOKS_HTML = /<[a-z][\s\S]*>/i;
 var SKIP_HTML_KEYS = /* @__PURE__ */ new Set(["name", "title", "previewUrl", "traceId", "templateSource"]);
 var htmlBodiesOf = (o, out = []) => {
@@ -275369,7 +275370,7 @@ function makeEmailTemplateTools(deps) {
         if (bad2) return bad2;
         const { rows: rows3, error: error51 } = await listTemplates(gwFor(args, h), args.locationId);
         if (error51) return error51;
-        return ok({ count: rows3.length, templates: rows3.map(rowOf2) });
+        return ok({ count: rows3.length, templates: rows3.map(rowOf3) });
       }, args)
     },
     {
@@ -275500,7 +275501,7 @@ function makeEmailTemplateTools(deps) {
         const why = proveTarget2(pre.rows, args.templateId, args.expectedName);
         if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
         const used = await workflowsUsing(gw, args.locationId, args.templateId);
-        if (!args.confirm) return ok({ preview: true, target: rowOf2(pre.rows.find((r) => idOf2(r) === args.templateId)), ...useOf(used), note: "Preview only. Confirm to delete. Workflows were searched; e-mail campaigns were not." });
+        if (!args.confirm) return ok({ preview: true, target: rowOf3(pre.rows.find((r) => idOf2(r) === args.templateId)), ...useOf(used), note: "Preview only. Confirm to delete. Workflows were searched; e-mail campaigns were not." });
         if (!used.complete && args.evenIfUseUnknown !== true) return fail(CODES.VALIDATION_FAILED, `refused: ${useOf(used).workflowsNote}`, "Nothing was deleted. Try again in a minute. If the person wants it gone all the same, send the same call with evenIfUseUnknown:true.");
         const d = await gw.call("DELETE", `/emails/builder/${encodeURIComponent(args.locationId)}/${encodeURIComponent(args.templateId)}`);
         if (!d.ok) return fromHttp(d.status, d.json);
@@ -275565,7 +275566,7 @@ function makeStoreTools(deps) {
   const cap = (method, path) => ({ method, path, origin: BACKEND6 });
   const LIST_PROFILES = cap("GET", "/store/shipping-profile");
   const LIST_PICKUPS = cap("GET", "/store/pickup-store");
-  const family = ({ route: route2, label: label3, rowOf: rowOf3, idArg }) => ({
+  const family = ({ route: route2, label: label3, rowOf: rowOf4, idArg }) => ({
     async read(gw, loc2) {
       return listAll(gw, route2, loc2);
     },
@@ -275581,7 +275582,7 @@ function makeStoreTools(deps) {
         if (same10.length === 1) id = same10[0]._id;
       }
       const row2 = id ? post.rows.find((r) => r._id === id) : null;
-      return ok({ outcome: row2 ? "created" : "unconfirmed", [label3]: row2 ? rowOf3(row2) : null, httpStatus: c.status });
+      return ok({ outcome: row2 ? "created" : "unconfirmed", [label3]: row2 ? rowOf4(row2) : null, httpStatus: c.status });
     },
     async remove(args, h, idKey) {
       const bad2 = checkIds3(args, idKey);
@@ -275591,7 +275592,7 @@ function makeStoreTools(deps) {
       if (pre.error) return pre.error;
       const why = proveTarget3(pre.rows, args[idKey], args.expectedName);
       if (why) return fail(CODES.VALIDATION_FAILED, `refused: ${why}`, "Nothing was deleted.");
-      if (!args.confirm) return ok({ preview: true, target: rowOf3(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
+      if (!args.confirm) return ok({ preview: true, target: rowOf4(pre.rows.find((r) => r._id === args[idKey])), note: "Preview only. Confirm to delete." });
       const d = await gw.call("DELETE", `${route2}/${args[idKey]}?${q(args.locationId)}`);
       if (!d.ok) return fromHttp(d.status, d.json);
       const post = await listAll(gw, route2, args.locationId);
