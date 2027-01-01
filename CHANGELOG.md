@@ -15,7 +15,7 @@ commit bodies carry the detail.
 
 ## [1.78.0] — 2027-01-01
 
-**A server that is bound to one client no longer shows the names and costs of the other clients of the agency.**
+**A server that is bound to one client refuses the agency's known lists that name the other clients and their costs.**
 An agency owner can now ask what the agency paid HighLevel, and for which client.
 
 ### Added
@@ -40,7 +40,8 @@ An agency owner can now ask what the agency paid HighLevel, and for which client
 - A delete of an attachment that was saved to the documents of a contact
 - A bound server was tested with made-up answers that name other clients, not with a real second client. `list_snapshots` still shows the name of every snapshot of the agency, and a snapshot can carry the name of a client
 - Nobody has run the campaign of a partner program from the first link to the payment
-- Dashboards: in a test job an agent made the right three numbers and could not set them to "last week", because our page does not show how a number carries its dates
+- A bound server can still pass on the name of another client when the address also names an allowed sub-account, or when the answer gives the name under a word that we do not check
+- A dashboard number set to "last week": the page does not show how a number gets its dates, and our test run could not set them. Set them in the app
 
 ## [1.77.0] — 2027-01-01
 
